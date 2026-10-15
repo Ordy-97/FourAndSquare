@@ -1,8 +1,94 @@
-export type { RandomPort, ClockPort, PlayerId, Point } from './types.js';
+import type { GameState } from './turn/index.js';
+import type { GameEndResult } from './endgame/index.js';
+import { evaluateGameOver } from './endgame/index.js';
 
-export function createPoint(
-  row: number,
-  col: number,
-): { readonly row: number; readonly col: number } {
-  return Object.freeze({ row, col });
+export {
+  FAT_SQUARES_TO_WIN,
+  STAR_RATING_ZERO,
+  STAR_RATING_ONE,
+  STAR_RATING_TWO,
+  STAR_RATING_THREE,
+  TODO_SPEC_POINT_TO_HIT,
+  parseLevelConfig,
+  levelConfigSchema,
+} from './config/index.js';
+export type {
+  GameMode,
+  VictoryCondition,
+  LevelConfig,
+  LevelConfigInput,
+  PrePlacedDot,
+} from './config/index.js';
+
+export {
+  createPoint,
+  pointsEqual,
+  pointToKey,
+  isPointInBounds,
+  createGrid,
+  getCell,
+  setCell,
+  isCellFree,
+} from './grid/index.js';
+export type { PlayerId, Point, CellState, Grid } from './grid/index.js';
+
+export {
+  makeSquareKey,
+  createSquare,
+  createSquareCorners,
+  squareContainsCorner,
+  detectNewSquares,
+} from './squares/index.js';
+export type { Square } from './squares/index.js';
+
+export {
+  hasPotentialSquares,
+  canAnyPlayerFormSquare,
+  isGridFull,
+  evaluateGameOver,
+} from './endgame/index.js';
+export type { GameEndReason, GameEndResult, EvaluateGameOverParams } from './endgame/index.js';
+
+export { createGame, legalMoves, applyMove, skipTurn, computeExtraTurn } from './turn/index.js';
+export type { GameState, MoveResult } from './turn/index.js';
+
+export { computeStars } from './stars/index.js';
+
+export {
+  createAi,
+  chooseMove,
+  resolveAiProfile,
+  AI_PROFILES,
+  AI_PROFILE_BEGINNER,
+  AI_PROFILE_BEGINNER_EASY,
+  AI_PROFILE_EASY_BEGINNER,
+  AI_PROFILE_EASY,
+  AI_PROFILE_EASY_MOYEN,
+  AI_PROFILE_MOYEN,
+  AI_PROFILE_MOYEN_HARD,
+  AI_PROFILE_HARD,
+} from './ai/index.js';
+export type {
+  AiInstance,
+  AiProfile,
+  AiProfileKey,
+  ChooseMoveOptions,
+  ConstructionStrategy,
+} from './ai/index.js';
+
+export type { RandomPort, ClockPort } from './types.js';
+
+export function getResult(state: GameState, elapsedMs?: number): GameEndResult | null {
+  if (elapsedMs !== undefined && !state.endResult.isGameOver) {
+    const end = evaluateGameOver({
+      grid: state.grid,
+      scores: state.scores,
+      movesCount: state.movesCount,
+      completedSquares: state.completedSquares,
+      config: state.config,
+      elapsedMs,
+    });
+    return end.isGameOver ? end : null;
+  }
+  return state.endResult.isGameOver ? state.endResult : null;
 }

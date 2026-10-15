@@ -1,0 +1,21 @@
+import type { Grid, PlayerId } from '../grid/index.js';
+import type { LevelConfig } from '../config/index.js';
+import type { Square } from '../squares/index.js';
+import type { GameEndResult } from '../endgame/index.js';
+
+export interface GameState {
+  readonly config: LevelConfig;
+  readonly grid: Grid;
+  readonly activePlayer: PlayerId;
+  readonly movesCount: number;
+  readonly scores: Readonly<Record<PlayerId, number>>;
+  readonly completedSquares: readonly Square[];
+  readonly endResult: GameEndResult;
+  readonly elapsedMs?: number;
+}
+
+export interface MoveResult {
+  readonly state: GameState;
+  readonly newSquares: readonly Square[];
+  readonly extraTurn: boolean;
+}
