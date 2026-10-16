@@ -32,3 +32,7 @@ coverage/
 # Capacitor / Mobile native builds (future)
 android/
 ios/
+
+
+#Doc files
+FourAndSquare/

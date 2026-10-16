@@ -1,0 +1,101 @@
+import type { Components } from '@mui/material/styles';
+
+export const components: Components = {
+  MuiAppBar: {
+    defaultProps: {
+      elevation: 0,
+    },
+    styleOverrides: {
+      root: {
+        backgroundColor: 'var(--mui-palette-background-paper)',
+        color: 'var(--mui-palette-text-primary)',
+        borderBottom: '1px solid var(--mui-palette-divider)',
+      },
+    },
+  },
+  MuiButton: {
+    defaultProps: {
+      disableElevation: true,
+    },
+    styleOverrides: {
+      root: {
+        borderRadius: 12,
+        minHeight: 44,
+        padding: '10px 20px',
+        fontWeight: 600,
+        textTransform: 'none',
+      },
+      containedPrimary: {
+        boxShadow: '0 4px 12px rgba(46, 49, 146, 0.25)',
+        '&:hover': {
+          boxShadow: '0 6px 16px rgba(46, 49, 146, 0.35)',
+        },
+      },
+      containedSecondary: {
+        boxShadow: '0 4px 12px rgba(242, 89, 75, 0.25)',
+        '&:hover': {
+          boxShadow: '0 6px 16px rgba(242, 89, 75, 0.35)',
+        },
+      },
+    },
+  },
+  MuiBottomNavigation: {
+    styleOverrides: {
+      root: {
+        height: 64,
+        backgroundColor: 'var(--mui-palette-background-paper)',
+        borderTop: '1px solid var(--mui-palette-divider)',
+      },
+    },
+  },
+  MuiBottomNavigationAction: {
+    styleOverrides: {
+      root: {
+        minWidth: 0,
+        minHeight: 48,
+        padding: '6px 4px',
+        color: 'var(--mui-palette-text-secondary)',
+        '&.Mui-selected': {
+          color: 'var(--mui-palette-primary-main)',
+          '& .MuiBottomNavigationAction-label': {
+            fontWeight: 700,
+            fontSize: '0.75rem',
+          },
+        },
+      },
+      label: {
+        fontSize: '0.75rem',
+        fontWeight: 500,
+      },
+    },
+  },
+  MuiCard: {
+    styleOverrides: {
+      root: {
+        borderRadius: 14,
+        border: '1px solid var(--mui-palette-divider)',
+        boxShadow: '0 2px 8px rgba(26, 29, 32, 0.05)',
+      },
+    },
+  },
+  MuiChip: {
+    styleOverrides: {
+      root: {
+        borderRadius: 8,
+        fontWeight: 600,
+      },
+    },
+  },
+  MuiLinearProgress: {
+    styleOverrides: {
+      root: {
+        borderRadius: 6,
+        height: 8,
+        backgroundColor: 'var(--mui-palette-divider)',
+      },
+      bar: {
+        borderRadius: 6,
+      },
+    },
+  },
+};

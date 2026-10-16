@@ -9,6 +9,7 @@ export {
   STAR_RATING_TWO,
   STAR_RATING_THREE,
   TODO_SPEC_POINT_TO_HIT,
+  ONLINE_UNLOCK_XP,
   parseLevelConfig,
   levelConfigSchema,
 } from './config/index.js';

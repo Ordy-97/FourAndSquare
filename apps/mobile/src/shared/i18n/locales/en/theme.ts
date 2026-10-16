@@ -1,0 +1,15 @@
+export const enTheme = {
+  title: 'MUI Theme Validation',
+  subtitle: 'Official #2E3192 & Coral palette, Outfit/Inter typography, and components',
+  paletteSection: 'Color Palette',
+  primaryColor: 'Logo Blue (Primary)',
+  secondaryColor: 'Opponent Coral (Secondary)',
+  surfaceColor: 'Surfaces and Backgrounds',
+  typographySection: 'Typography Scale',
+  componentsSection: 'Custom MUI Components',
+  buttonsTitle: 'Interactive Buttons',
+  chipsTitle: 'Chips and Badges',
+  cardsTitle: 'Cards and Surfaces',
+  sampleCard: 'Sample card showcasing subtle elevation and custom corner rounding',
+  backToApp: 'Back to Application',
+} as const;

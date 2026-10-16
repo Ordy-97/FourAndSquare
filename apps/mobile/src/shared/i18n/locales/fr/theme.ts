@@ -1,0 +1,15 @@
+export const frTheme = {
+  title: 'Validation du thème MUI',
+  subtitle: 'Palette officielle #2E3192 & Corail, typographie française Outfit/Inter',
+  paletteSection: 'Palette de couleurs',
+  primaryColor: 'Bleu Logo (Primaire)',
+  secondaryColor: 'Corail Adversaire (Secondaire)',
+  surfaceColor: 'Surfaces et Arrière-plans',
+  typographySection: 'Échelle Typographique',
+  componentsSection: 'Composants MUI Personnalisés',
+  buttonsTitle: 'Boutons interactifs',
+  chipsTitle: 'Chips et Badges',
+  cardsTitle: 'Cartes et Surfaces',
+  sampleCard: "Carte d'exemple avec élévation soignée, coins adoucis et cœur du thème.",
+  backToApp: "Retour à l'application",
+} as const;
