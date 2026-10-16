@@ -23,6 +23,13 @@ interface MoveContext {
   readonly options?: ChooseMoveOptions;
 }
 
+function selectCandidate(candidates: readonly Point[], ctx: MoveContext): Point | null {
+  if (candidates.length === 0) return null;
+  return ctx.profile.id === 'hard'
+    ? (candidates[0] ?? null)
+    : pickRandomMove(candidates, ctx.random);
+}
+
 function tryAttack(ctx: MoveContext): Point | null {
   const winningMoves = findWinningMoves(ctx.scanned);
   if (winningMoves.length === 0) return null;
@@ -39,9 +46,9 @@ function tryAttack(ctx: MoveContext): Point | null {
       },
       ctx.scanned,
     );
-    if (combos.length > 0) return pickRandomMove(combos, ctx.random);
+    if (combos.length > 0) return selectCandidate(combos, ctx);
   }
-  return pickRandomMove(winningMoves, ctx.random);
+  return selectCandidate(winningMoves, ctx);
 }
 
 function tryDefense(ctx: MoveContext): Point | null {
@@ -56,7 +63,7 @@ function tryDefense(ctx: MoveContext): Point | null {
 function tryFork(ctx: MoveContext): Point | null {
   if (!ctx.profile.allowForks) return null;
   const forks = findForkMoves(ctx.scanned, ctx.profile.forksSmallSquaresOnly);
-  return forks.length > 0 ? pickRandomMove(forks, ctx.random) : null;
+  return selectCandidate(forks, ctx);
 }
 
 function tryConstruction(ctx: MoveContext): Point | null {
@@ -68,7 +75,7 @@ function tryConstruction(ctx: MoveContext): Point | null {
     return null;
   }
   const moves = findConstructionMoves(ctx.profile.constructionStrategy, ctx.scanned);
-  return moves.length > 0 ? pickRandomMove(moves, ctx.random) : null;
+  return selectCandidate(moves, ctx);
 }
 
 function filterOutMissedMoves(
@@ -123,5 +130,5 @@ export function chooseMove(
     return constructionMove;
   }
 
-  return pickRandomMove(nonThreatLegal, random);
+  return selectCandidate(nonThreatLegal, ctx);
 }

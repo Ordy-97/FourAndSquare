@@ -1,15 +1,18 @@
 import type { Point } from '../grid/index.js';
 import type { GameState } from '../turn/index.js';
 
-export type AiProfileKey =
-  | 'beginner'
-  | 'beginner-easy'
-  | 'easy-beginner'
-  | 'easy'
-  | 'easy-moyen'
-  | 'moyen'
-  | 'moyen-hard'
-  | 'hard';
+export const AI_PROFILE_KEYS = [
+  'beginner',
+  'beginner-easy',
+  'easy-beginner',
+  'easy',
+  'easy-moyen',
+  'moyen',
+  'moyen-hard',
+  'hard',
+] as const;
+
+export type AiProfileKey = (typeof AI_PROFILE_KEYS)[number];
 
 export type ConstructionStrategy =
   'random' | 'simple-alignment' | 'small-adjacent' | 'active-and-sabotage';

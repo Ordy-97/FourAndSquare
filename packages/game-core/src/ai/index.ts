@@ -13,6 +13,7 @@ export {
   resolveAiProfile,
 } from './profiles.js';
 
+export { AI_PROFILE_KEYS } from './types.js';
 export type {
   AiInstance,
   AiProfile,

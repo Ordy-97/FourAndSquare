@@ -31,7 +31,7 @@ export default [
       'import/resolver': {
         typescript: {
           alwaysTryTypes: true,
-          project: ['packages/*/tsconfig.json', 'apps/*/tsconfig.json'],
+          project: './tsconfig.json',
         },
         node: {
           extensions: ['.ts', '.tsx', '.js', '.jsx', '.json'],
@@ -39,27 +39,15 @@ export default [
       },
       'boundaries/include': ['apps/mobile/src/**/*', 'packages/game-core/src/**/*'],
       'boundaries/elements': [
-        {
-          type: 'app',
-          pattern: 'apps/mobile/src/app',
-          mode: 'folder',
-        },
+        { type: 'app', pattern: 'apps/mobile/src/app', mode: 'folder' },
         {
           type: 'module',
           pattern: 'apps/mobile/src/modules/*',
           mode: 'folder',
           capture: ['moduleName'],
         },
-        {
-          type: 'shared',
-          pattern: 'apps/mobile/src/shared',
-          mode: 'folder',
-        },
-        {
-          type: 'game-core',
-          pattern: 'packages/game-core',
-          mode: 'folder',
-        },
+        { type: 'shared', pattern: 'apps/mobile/src/shared', mode: 'folder' },
+        { type: 'game-core', pattern: 'packages/game-core', mode: 'folder' },
       ],
       'boundaries/ignore': ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts'],
     },
