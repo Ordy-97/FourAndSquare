@@ -38,8 +38,9 @@ export {
   createSquareCorners,
   squareContainsCorner,
   detectNewSquares,
+  getVisualAids,
 } from './squares/index.js';
-export type { Square } from './squares/index.js';
+export type { Square, VisualAid } from './squares/index.js';
 
 export {
   hasPotentialSquares,

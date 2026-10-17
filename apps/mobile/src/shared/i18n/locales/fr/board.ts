@@ -1,0 +1,15 @@
+export const frBoard = {
+  title: 'Plateau (Dev)',
+  gridSize: 'Taille',
+  showAids: 'Aides',
+  reset: 'Rejouer',
+  player1: 'Joueur 1',
+  player2: 'Joueur 2',
+  player1FullDot: 'Plein',
+  player2Ring: 'Anneau',
+  turn: 'Tour : {{player}}',
+  bonusTurn: 'Tour bonus !',
+  winner: 'Victoire : {{player}} !',
+  draw: 'Match nul !',
+  devStepInfo: 'Largeur : {{innerWidth}} px — dpr : {{dpr}} — Pas : {{step}} px',
+} as const;

@@ -1,0 +1,45 @@
+import { useCallback, useEffect, useRef } from 'react';
+import type { GameState, Point, VisualAid } from '@fourandsquare/game-core';
+import type { BoardLayout } from '../geometry/index.js';
+import type { BoardPalette } from '../draw/index.js';
+import { renderBoard } from '../draw/index.js';
+
+export interface BoardSchedulerParams {
+  readonly canvasRef: React.RefObject<HTMLCanvasElement | null>;
+  readonly state: GameState;
+  readonly layout: BoardLayout;
+  readonly palette: BoardPalette;
+  readonly showAids: boolean;
+  readonly aids: readonly VisualAid[];
+  readonly pressedRef: React.MutableRefObject<Point | null>;
+}
+
+export function useBoardScheduler(params: BoardSchedulerParams): () => void {
+  const { canvasRef, state, layout, palette, showAids, aids, pressedRef } = params;
+  const animFrameRef = useRef<number | null>(null);
+
+  const scheduleRender = useCallback(() => {
+    if (animFrameRef.current !== null) cancelAnimationFrame(animFrameRef.current);
+    animFrameRef.current = requestAnimationFrame(() => {
+      if (!canvasRef.current || layout.width <= 0 || layout.height <= 0) return;
+      renderBoard({
+        canvas: canvasRef.current,
+        state,
+        layout,
+        palette,
+        showAids,
+        aids,
+        pressedPoint: pressedRef.current,
+      });
+    });
+  }, [canvasRef, state, layout, palette, showAids, aids, pressedRef]);
+
+  useEffect(() => {
+    scheduleRender();
+    return () => {
+      if (animFrameRef.current !== null) cancelAnimationFrame(animFrameRef.current);
+    };
+  }, [scheduleRender]);
+
+  return scheduleRender;
+}

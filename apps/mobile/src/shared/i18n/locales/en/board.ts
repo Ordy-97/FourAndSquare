@@ -1,0 +1,15 @@
+export const enBoard = {
+  title: 'Board (Dev)',
+  gridSize: 'Size',
+  showAids: 'Aids',
+  reset: 'Restart',
+  player1: 'Player 1',
+  player2: 'Player 2',
+  player1FullDot: 'Solid',
+  player2Ring: 'Ring',
+  turn: 'Turn: {{player}}',
+  bonusTurn: 'Bonus turn!',
+  winner: 'Winner: {{player}}!',
+  draw: 'Draw!',
+  devStepInfo: 'Width: {{innerWidth}} px — dpr: {{dpr}} — Step: {{step}} px',
+} as const;

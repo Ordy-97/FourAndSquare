@@ -20,6 +20,9 @@ const ShopScreen = lazy(() =>
 const ThemeDevScreen = lazy(() =>
   import('../../modules/theme-dev/index.js').then((m) => ({ default: m.ThemeDevScreen })),
 );
+const BoardPlaygroundScreen = lazy(() =>
+  import('../../modules/board/index.js').then((m) => ({ default: m.BoardPlaygroundScreen })),
+);
 
 export function AppRouter(): ReactNode {
   return (
@@ -33,6 +36,9 @@ export function AppRouter(): ReactNode {
           <Route path="/season" element={<SeasonScreen />} />
           <Route path="/shop" element={<ShopScreen />} />
           <Route path="/theme" element={<ThemeDevScreen />} />
+          {import.meta.env.DEV ? (
+            <Route path="/dev/board" element={<BoardPlaygroundScreen />} />
+          ) : null}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

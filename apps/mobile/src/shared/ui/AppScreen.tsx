@@ -13,15 +13,19 @@ interface AppScreenProps {
 
 const rootSx: SxProps<Theme> = {
   width: '100%',
+  height: '100dvh',
   minHeight: '100dvh',
   bgcolor: 'background.default',
   color: 'text.primary',
   display: 'flex',
   flexDirection: 'column',
+  overflow: 'hidden',
 };
 
 const containerSx: SxProps<Theme> = {
   flex: 1,
+  height: '100%',
+  minHeight: 0,
   display: 'flex',
   flexDirection: 'column',
   width: '100%',
@@ -41,7 +45,18 @@ export function AppScreen({
     <Box sx={rootSx}>
       <Container maxWidth="xs" disableGutters sx={containerSx}>
         {showStatusBar ? <TopStatusBar>{statusBarContent}</TopStatusBar> : null}
-        <Box component="main" sx={{ flex: 1, p: contentPadding, pb: 10, overflowY: 'auto' }}>
+        <Box
+          component="main"
+          sx={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 0,
+            p: contentPadding,
+            pb: 10,
+            overflowY: 'auto',
+          }}
+        >
           {children}
         </Box>
       </Container>
