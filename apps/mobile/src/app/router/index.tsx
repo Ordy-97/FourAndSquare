@@ -1,12 +1,25 @@
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router';
 import { AppLayout } from './AppLayout.js';
-import { MapScreen } from '../../modules/campaign/index.js';
-import { ArenaScreen } from '../../modules/arena/index.js';
-import { LoungeScreen } from '../../modules/lounge/index.js';
-import { SeasonScreen } from '../../modules/season/index.js';
-import { ShopScreen } from '../../modules/shop/index.js';
-import { ThemeDevScreen } from '../../modules/theme-dev/index.js';
+
+const MapScreen = lazy(() =>
+  import('../../modules/campaign/index.js').then((m) => ({ default: m.MapScreen })),
+);
+const ArenaScreen = lazy(() =>
+  import('../../modules/arena/index.js').then((m) => ({ default: m.ArenaScreen })),
+);
+const LoungeScreen = lazy(() =>
+  import('../../modules/lounge/index.js').then((m) => ({ default: m.LoungeScreen })),
+);
+const SeasonScreen = lazy(() =>
+  import('../../modules/season/index.js').then((m) => ({ default: m.SeasonScreen })),
+);
+const ShopScreen = lazy(() =>
+  import('../../modules/shop/index.js').then((m) => ({ default: m.ShopScreen })),
+);
+const ThemeDevScreen = lazy(() =>
+  import('../../modules/theme-dev/index.js').then((m) => ({ default: m.ThemeDevScreen })),
+);
 
 export function AppRouter(): ReactNode {
   return (

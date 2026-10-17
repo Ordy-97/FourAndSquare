@@ -11,7 +11,7 @@ import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOu
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { usePlayerXp } from '../../shared/hooks/index.js';
+import { useEconomy } from '../../modules/economy/index.js';
 
 function getActiveTab(pathname: string): string {
   if (pathname.startsWith('/arena')) return '/arena';
@@ -33,28 +33,50 @@ function ArenaNavAction({ isUnlocked }: { readonly isUnlocked: boolean }): React
   return <BottomNavigationAction value="/arena" label={t('nav.arena')} icon={icon} />;
 }
 
+function NavigationActions({ isArenaUnlocked }: { readonly isArenaUnlocked: boolean }): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <>
+      <BottomNavigationAction value="/" label={t('nav.map')} icon={<MapOutlinedIcon />} />
+      <ArenaNavAction isUnlocked={isArenaUnlocked} />
+      <BottomNavigationAction
+        value="/lounge"
+        label={t('nav.lounge')}
+        icon={<GroupsOutlinedIcon />}
+      />
+      <BottomNavigationAction
+        value="/season"
+        label={t('nav.season')}
+        icon={<WorkspacePremiumOutlinedIcon />}
+      />
+      <BottomNavigationAction
+        value="/shop"
+        label={t('nav.shop')}
+        icon={<StorefrontOutlinedIcon />}
+      />
+    </>
+  );
+}
+
+const paperSx = {
+  position: 'fixed' as const,
+  bottom: 0,
+  left: 0,
+  right: 0,
+  zIndex: 1100,
+  maxWidth: { xs: '100%', sm: 440 },
+  mx: 'auto',
+};
+
 export function BottomNavBar(): ReactNode {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isArenaUnlocked } = usePlayerXp();
+  const { isArenaUnlocked } = useEconomy();
   const activeTab = getActiveTab(location.pathname);
 
   return (
-    <Paper
-      elevation={4}
-      component="nav"
-      aria-label={t('nav.ariaNavLabel')}
-      sx={{
-        position: 'fixed',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        zIndex: 1100,
-        maxWidth: { xs: '100%', sm: 440 },
-        mx: 'auto',
-      }}
-    >
+    <Paper elevation={4} component="nav" aria-label={t('nav.ariaNavLabel')} sx={paperSx}>
       <BottomNavigation
         showLabels
         value={activeTab}
@@ -62,23 +84,7 @@ export function BottomNavBar(): ReactNode {
           void navigate(val);
         }}
       >
-        <BottomNavigationAction value="/" label={t('nav.map')} icon={<MapOutlinedIcon />} />
-        <ArenaNavAction isUnlocked={isArenaUnlocked} />
-        <BottomNavigationAction
-          value="/lounge"
-          label={t('nav.lounge')}
-          icon={<GroupsOutlinedIcon />}
-        />
-        <BottomNavigationAction
-          value="/season"
-          label={t('nav.season')}
-          icon={<WorkspacePremiumOutlinedIcon />}
-        />
-        <BottomNavigationAction
-          value="/shop"
-          label={t('nav.shop')}
-          icon={<StorefrontOutlinedIcon />}
-        />
+        <NavigationActions isArenaUnlocked={isArenaUnlocked} />
       </BottomNavigation>
     </Paper>
   );

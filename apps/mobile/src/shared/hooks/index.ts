@@ -1,1 +1,2 @@
-export { usePlayerXp } from './usePlayerXp.js';
+// Shared hooks index
+export {};

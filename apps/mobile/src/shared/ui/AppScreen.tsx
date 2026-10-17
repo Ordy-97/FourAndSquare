@@ -33,7 +33,7 @@ const containerSx: SxProps<Theme> = {
 
 export function AppScreen({
   children,
-  showStatusBar = true,
+  showStatusBar = false,
   statusBarContent,
   contentPadding = 2,
 }: AppScreenProps): ReactNode {

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ONLINE_UNLOCK_XP } from '@fourandsquare/game-core';
 import { theme } from './app/theme/index.js';
 import { resources } from './shared/i18n/resources.js';
-import { usePlayerXp } from './shared/hooks/index.js';
+import { ONLINE_UNLOCK_XP, useEconomyStore } from './modules/economy/index.js';
 
 describe('FourAndSquare Mobile Theme and Configuration', () => {
   it('configures brand colors: primary #2E3192, secondary #F2594B, background #FDFDF8', () => {
@@ -50,24 +49,24 @@ describe('FourAndSquare Mobile Theme and Configuration', () => {
     expect(frStrings).toContain('œ');
   });
 
-  it('locks arena until ONLINE_UNLOCK_XP (210) is reached', () => {
-    const store = usePlayerXp.getState();
+  it('locks arena until ONLINE_UNLOCK_XP (210) is reached', async () => {
+    const store = useEconomyStore.getState();
     expect(store.requiredArenaXp).toBe(ONLINE_UNLOCK_XP);
     expect(store.requiredArenaXp).toBe(210);
 
-    store.setXp(0);
-    expect(usePlayerXp.getState().isArenaUnlocked).toBe(false);
+    await store.setXp(0);
+    expect(useEconomyStore.getState().isArenaUnlocked).toBe(false);
 
-    store.setXp(150);
-    expect(usePlayerXp.getState().isArenaUnlocked).toBe(false);
+    await store.setXp(150);
+    expect(useEconomyStore.getState().isArenaUnlocked).toBe(false);
 
-    store.setXp(210);
-    expect(usePlayerXp.getState().isArenaUnlocked).toBe(true);
+    await store.setXp(210);
+    expect(useEconomyStore.getState().isArenaUnlocked).toBe(true);
 
-    store.toggleDevXp();
-    expect(usePlayerXp.getState().isArenaUnlocked).toBe(false);
+    await store.toggleDevXp();
+    expect(useEconomyStore.getState().isArenaUnlocked).toBe(false);
 
-    store.toggleDevXp();
-    expect(usePlayerXp.getState().isArenaUnlocked).toBe(true);
+    await store.toggleDevXp();
+    expect(useEconomyStore.getState().isArenaUnlocked).toBe(true);
   });
 });

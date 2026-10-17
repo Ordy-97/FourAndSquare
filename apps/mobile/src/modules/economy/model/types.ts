@@ -1,0 +1,29 @@
+import type { EconomyData, LevelRecord } from './schema.js';
+
+export interface EconomyState {
+  readonly xp: number;
+  readonly coins: number;
+  readonly lives: number;
+  readonly totalStars: number;
+  readonly lastLifeLostTimestamp: number | null;
+  readonly completedLevels: Record<string, LevelRecord>;
+  readonly isArenaUnlocked: boolean;
+  readonly requiredArenaXp: number;
+  readonly isLoaded: boolean;
+  load(): Promise<void>;
+  syncLives(nowMs?: number): void;
+  recordVictory(levelNumber: number, starsEarned: number, nowMs?: number): Promise<void>;
+  recordDefeat(gameMode: string, nowMs?: number): Promise<void>;
+  setXp(xp: number): Promise<void>;
+  toggleDevXp(): Promise<void>;
+  reset(): Promise<void>;
+}
+
+export interface LivesDisplayInfo {
+  readonly lives: number;
+  readonly maxLives: number;
+  readonly formattedCountdown: string | null;
+  readonly remainingCooldownMs: number | null;
+}
+
+export type { EconomyData, LevelRecord };

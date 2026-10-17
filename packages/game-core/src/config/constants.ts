@@ -5,8 +5,6 @@ export const MIN_IA_LEVEL = 0;
 
 export const MIN_SQUARE_SIZE = 1;
 
-export const ONLINE_UNLOCK_XP = 210;
-
 export const STAR_RATING_ZERO = 0;
 export const STAR_RATING_ONE = 1;
 export const STAR_RATING_TWO = 2;

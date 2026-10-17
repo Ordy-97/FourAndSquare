@@ -10,6 +10,37 @@ import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
 import { useTranslation } from 'react-i18next';
 import { AppScreen, OfflineChip, PlaceholderScreen } from '../../../shared/ui/index.js';
 
+function SeasonBadges(): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box sx={{ display: 'flex', gap: 1 }}>
+      <Chip
+        icon={<AccessTimeIcon />}
+        label={t('season.timeRemaining')}
+        size="small"
+        variant="outlined"
+      />
+      <Chip label={t('season.currentTier')} size="small" color="primary" variant="outlined" />
+    </Box>
+  );
+}
+
+function SeasonRewardCard(): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Card sx={{ width: '100%', maxWidth: 360, bgcolor: 'background.paper' }}>
+      <CardContent
+        sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, '&:last-child': { pb: 2 } }}
+      >
+        <CardGiftcardIcon color="secondary" />
+        <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
+          {t('season.nextReward')}
+        </Typography>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function SeasonScreen(): ReactNode {
   const { t } = useTranslation();
 
@@ -19,36 +50,9 @@ export function SeasonScreen(): ReactNode {
         icon={<WorkspacePremiumOutlinedIcon sx={{ fontSize: 36 }} />}
         title={t('season.title')}
         subtitle={t('season.subtitle')}
-        badge={
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            <Chip
-              icon={<AccessTimeIcon />}
-              label={t('season.timeRemaining')}
-              size="small"
-              variant="outlined"
-            />
-            <Chip label={t('season.currentTier')} size="small" color="primary" variant="outlined" />
-          </Box>
-        }
+        badge={<SeasonBadges />}
         description={t('season.description')}
-        extra={
-          <Card sx={{ width: '100%', maxWidth: 360, bgcolor: 'background.paper' }}>
-            <CardContent
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1.5,
-                p: 2,
-                '&:last-child': { pb: 2 },
-              }}
-            >
-              <CardGiftcardIcon color="secondary" />
-              <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                {t('season.nextReward')}
-              </Typography>
-            </CardContent>
-          </Card>
-        }
+        extra={<SeasonRewardCard />}
       />
     </AppScreen>
   );
