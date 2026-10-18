@@ -1,6 +1,17 @@
-# External Assets Register
+# Registre des assets externes et embarqués
 
-Every external asset (icons, sounds, avatars, illustrations) used in the project must be registered here before merging.
+Conformément à la règle `.agents/rules/ui-design.md`, chaque asset externe ou embarqué (sons, polices, logo, etc.) est consigné dans ce registre avec sa source, son URL, sa licence, le besoin d'attribution et ses modifications.
 
-| Name | Type | Source | Licence | URL | Usage |
-| ---- | ---- | ------ | ------- | --- | ----- |
+| Fichier      | Pack ou source                          | URL                                       | Licence           | Attribution requise | Modifications                |
+| ------------ | --------------------------------------- | ----------------------------------------- | ----------------- | ------------------- | ---------------------------- |
+| `place.mp3`  | Kenney Interface Sounds                 | https://kenney.nl/assets/interface-sounds | CC0 1.0 Universal | Non                 | Conversion OGG vers MP3      |
+| `square.mp3` | Kenney Digital Audio                    | https://kenney.nl/assets/digital-audio    | CC0 1.0 Universal | Non                 | Conversion OGG vers MP3      |
+| `combo.mp3`  | Kenney Digital Audio                    | https://kenney.nl/assets/digital-audio    | CC0 1.0 Universal | Non                 | Conversion OGG vers MP3      |
+| `win.mp3`    | Kenney Digital Audio                    | https://kenney.nl/assets/digital-audio    | CC0 1.0 Universal | Non                 | Conversion OGG vers MP3      |
+| `lose.mp3`   | Kenney Digital Audio                    | https://kenney.nl/assets/digital-audio    | CC0 1.0 Universal | Non                 | Conversion OGG vers MP3      |
+| `tap.mp3`    | Kenney Interface Sounds                 | https://kenney.nl/assets/interface-sounds | CC0 1.0 Universal | Non                 | Conversion OGG vers MP3      |
+| `Outfit`     | @fontsource/outfit (Rodrigo Fuenzalida) | https://fontsource.org/fonts/outfit       | OFL-1.1           | Oui (notice OFL)    | Fichiers woff2 auto-hébergés |
+| `Inter`      | @fontsource/inter (Rasmus Andersson)    | https://fontsource.org/fonts/inter        | OFL-1.1           | Oui (notice OFL)    | Fichiers woff2 auto-hébergés |
+| `logo.svg`   | Création propriétaire (projet)          | docs/brand/logo.svg                       | Propriétaire      | Non                 | Aucune                       |
+| `logo.png`   | Création propriétaire (projet)          | docs/brand/logo.png                       | Propriétaire      | Non                 | Aucune                       |
+| `logo2.psd`  | Création propriétaire (projet)          | docs/brand/logo2.psd                      | Propriétaire      | Non                 | Aucune                       |

@@ -65,10 +65,7 @@ function useSessionRefs(state: GameState, status: SessionStatus, initialNow: num
   return { stateRef, statusRef, timerRefs, lastExtraTurnRef, turnStartTimeRef };
 }
 
-export function useGameSession(
-  config: LevelConfig | LevelConfigInput,
-  options: GameSessionOptions = {},
-): GameSessionReturn {
+function useSessionContext(config: LevelConfig | LevelConfigInput, options: GameSessionOptions) {
   const {
     vsAi = false,
     aiLevel = 'beginner',
@@ -79,7 +76,14 @@ export function useGameSession(
   const turnDurationMs = chronoSeconds * 1000;
   const s = useSessionState(config, turnDurationMs);
   const refs = useSessionRefs(s.state, s.status, ports.clock.now());
+  return { vsAi, aiLevel, onEvent, ports, turnDurationMs, s, refs };
+}
 
+function useSessionHandlers(
+  ctx: ReturnType<typeof useSessionContext>,
+  config: LevelConfig | LevelConfigInput,
+) {
+  const { s, refs, ports, turnDurationMs, vsAi, aiLevel, onEvent } = ctx;
   const { handleMove, handleSkip } = useSessionMoveHandler({
     ...refs,
     ...s,
@@ -87,7 +91,6 @@ export function useGameSession(
     ports,
     onEvent,
   });
-
   const scheduleAi = useSessionAi({
     vsAi,
     aiLevel,
@@ -96,7 +99,6 @@ export function useGameSession(
     handleMove,
     setAiThinking: s.setAiThinking,
   });
-
   useSessionLifecycle({
     ...s,
     vsAi,
@@ -106,8 +108,7 @@ export function useGameSession(
     scheduleAi,
     handleSkip,
   });
-
-  const { play, restart } = useSessionActions({
+  return useSessionActions({
     config,
     vsAi,
     turnDurationMs,
@@ -116,6 +117,15 @@ export function useGameSession(
     ports,
     handleMove,
   });
+}
+
+export function useGameSession(
+  config: LevelConfig | LevelConfigInput,
+  options: GameSessionOptions = {},
+): GameSessionReturn {
+  const ctx = useSessionContext(config, options);
+  const { play, restart } = useSessionHandlers(ctx, config);
+  const { s } = ctx;
 
   return {
     state: s.state,
