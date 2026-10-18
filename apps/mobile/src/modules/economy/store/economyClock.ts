@@ -1,10 +1,7 @@
-import type { ClockPort } from '@fourandsquare/game-core';
+import type { ClockPort } from '../../../shared/lib/ports/index.js';
+import { systemClockPort } from '../../../shared/lib/ports/index.js';
 
-let activeClock: ClockPort = {
-  now(): number {
-    return Date.now();
-  },
-};
+let activeClock: ClockPort = systemClockPort;
 
 export function getEconomyClock(): ClockPort {
   return activeClock;

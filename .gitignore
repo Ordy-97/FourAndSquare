@@ -26,8 +26,10 @@ Thumbs.db
 !.vscode/settings.json
 .idea/
 
-# Coverage
+# Coverage & Test outputs
 coverage/
+test-results/
+playwright-report/
 
 # Capacitor / Mobile native builds (future)
 android/

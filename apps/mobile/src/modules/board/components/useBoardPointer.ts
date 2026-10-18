@@ -10,66 +10,63 @@ export interface UseBoardPointerOptions {
   readonly pressedRef: { current: Point | null };
   readonly onPlay: (point: Point) => void;
   readonly scheduleRender: () => void;
+  readonly disabled?: boolean;
 }
 
-function safeCapturePointer(canvas: HTMLCanvasElement, pointerId: number): void {
-  try {
-    canvas.setPointerCapture(pointerId);
-  } catch {
-    // Ignored for synthetic pointer events
+function handlePointerDown(e: PointerEvent<HTMLCanvasElement>, opts: UseBoardPointerOptions): void {
+  const { state, layout, canvasRef, pressedRef, scheduleRender, disabled } = opts;
+  if (disabled || state.endResult.isGameOver || !canvasRef.current) return;
+  const rect = canvasRef.current.getBoundingClientRect();
+  const pt = pixelToNearestPoint(e.clientX - rect.left, e.clientY - rect.top, layout);
+  if (pt && isCellFree(state.grid, pt)) {
+    try {
+      canvasRef.current.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignored
+    }
+    pressedRef.current = pt;
+    scheduleRender();
   }
 }
 
-function safeReleasePointer(canvas: HTMLCanvasElement | null, pointerId: number): void {
+function handlePointerMove(e: PointerEvent<HTMLCanvasElement>, opts: UseBoardPointerOptions): void {
+  const { state, layout, canvasRef, pressedRef, scheduleRender, disabled } = opts;
+  if (disabled || !pressedRef.current || !canvasRef.current) return;
+  const rect = canvasRef.current.getBoundingClientRect();
+  const cur = pixelToNearestPoint(e.clientX - rect.left, e.clientY - rect.top, layout);
+  const valid = cur && isCellFree(state.grid, cur) ? cur : null;
+  const same = valid?.row === pressedRef.current.row && valid?.col === pressedRef.current.col;
+  if (!same) {
+    pressedRef.current = valid;
+    scheduleRender();
+  }
+}
+
+function handlePointerUp(e: PointerEvent<HTMLCanvasElement>, opts: UseBoardPointerOptions): void {
+  const { canvasRef, pressedRef, onPlay, scheduleRender, disabled, state } = opts;
+  const target = pressedRef.current;
+  pressedRef.current = null;
+  scheduleRender();
   try {
-    if (canvas?.hasPointerCapture(pointerId)) {
-      canvas.releasePointerCapture(pointerId);
+    if (canvasRef.current?.hasPointerCapture(e.pointerId)) {
+      canvasRef.current.releasePointerCapture(e.pointerId);
     }
   } catch {
-    // Ignored for synthetic pointer events
+    // Ignored
+  }
+  if (!disabled && target && isCellFree(state.grid, target)) {
+    onPlay(target);
   }
 }
 
 export function useBoardPointer(options: UseBoardPointerOptions) {
-  const { state, layout, canvasRef, pressedRef, onPlay, scheduleRender } = options;
-
-  const onDown = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (state.endResult.isGameOver || !canvasRef.current) return;
-    const rect = canvasRef.current.getBoundingClientRect();
-    const pt = pixelToNearestPoint(e.clientX - rect.left, e.clientY - rect.top, layout);
-    if (pt && isCellFree(state.grid, pt)) {
-      safeCapturePointer(canvasRef.current, e.pointerId);
-      pressedRef.current = pt;
-      scheduleRender();
-    }
+  return {
+    onDown: (e: PointerEvent<HTMLCanvasElement>) => handlePointerDown(e, options),
+    onMove: (e: PointerEvent<HTMLCanvasElement>) => handlePointerMove(e, options),
+    onUp: (e: PointerEvent<HTMLCanvasElement>) => handlePointerUp(e, options),
+    onCancel: () => {
+      options.pressedRef.current = null;
+      options.scheduleRender();
+    },
   };
-
-  const onMove = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (!pressedRef.current || !canvasRef.current) return;
-    const rect = canvasRef.current.getBoundingClientRect();
-    const current = pixelToNearestPoint(e.clientX - rect.left, e.clientY - rect.top, layout);
-    const valid = current && isCellFree(state.grid, current) ? current : null;
-    const isSame = valid?.row === pressedRef.current.row && valid?.col === pressedRef.current.col;
-    if (!isSame) {
-      pressedRef.current = valid;
-      scheduleRender();
-    }
-  };
-
-  const onUp = (e: PointerEvent<HTMLCanvasElement>) => {
-    const target = pressedRef.current;
-    pressedRef.current = null;
-    scheduleRender();
-    safeReleasePointer(canvasRef.current, e.pointerId);
-    if (target && isCellFree(state.grid, target)) {
-      onPlay(target);
-    }
-  };
-
-  const onCancel = () => {
-    pressedRef.current = null;
-    scheduleRender();
-  };
-
-  return { onDown, onMove, onUp, onCancel };
 }

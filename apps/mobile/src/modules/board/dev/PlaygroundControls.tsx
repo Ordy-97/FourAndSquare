@@ -1,19 +1,21 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
-import Switch from '@mui/material/Switch';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import Typography from '@mui/material/Typography';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import type { AiProfileKey } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
+import { PlaygroundModeSelectors } from './PlaygroundModeSelectors.js';
+import { PlaygroundSwitches, type PlaygroundSwitchesProps } from './PlaygroundSwitches.js';
 
-export interface PlaygroundControlsProps {
+export interface PlaygroundControlsProps extends PlaygroundSwitchesProps {
   readonly size: number;
-  readonly showAids: boolean;
+  readonly vsAi: boolean;
+  readonly aiLevel: AiProfileKey;
   readonly onSizeChange: (newSize: number) => void;
-  readonly onToggleAids: (show: boolean) => void;
+  readonly onToggleVsAi: (vsAi: boolean) => void;
+  readonly onAiLevelChange: (level: AiProfileKey) => void;
   readonly onReset: () => void;
 }
 
@@ -39,7 +41,7 @@ function SizeSelector({
           px: 0.8,
           py: 0.25,
           fontSize: '0.75rem',
-          minWidth: 32,
+          minWidth: 30,
           fontWeight: 600,
         },
       }}
@@ -54,38 +56,24 @@ function SizeSelector({
 }
 
 export function PlaygroundControls(props: PlaygroundControlsProps): ReactNode {
-  const { size, showAids, onSizeChange, onToggleAids, onReset } = props;
+  const { size, vsAi, aiLevel, onSizeChange, onToggleVsAi, onAiLevelChange, onReset } = props;
   const { t } = useTranslation();
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 0.5,
-        mb: 1,
-      }}
-    >
-      <SizeSelector size={size} onSizeChange={onSizeChange} />
-      <FormControlLabel
-        control={
-          <Switch
-            size="small"
-            checked={showAids}
-            onChange={(e) => onToggleAids(e.target.checked)}
-          />
-        }
-        label={
-          <Typography variant="caption" sx={{ fontWeight: 600 }}>
-            {t('board.showAids')}
-          </Typography>
-        }
-        sx={{ m: 0 }}
+    <Box sx={{ mb: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
+        <SizeSelector size={size} onSizeChange={onSizeChange} />
+        <IconButton size="small" color="inherit" onClick={onReset} aria-label={t('board.reset')}>
+          <RestartAltIcon fontSize="small" />
+        </IconButton>
+      </Box>
+      <PlaygroundModeSelectors
+        vsAi={vsAi}
+        aiLevel={aiLevel}
+        onToggleVsAi={onToggleVsAi}
+        onAiLevelChange={onAiLevelChange}
       />
-      <IconButton size="small" color="inherit" onClick={onReset} aria-label={t('board.reset')}>
-        <RestartAltIcon fontSize="small" />
-      </IconButton>
+      <PlaygroundSwitches {...props} />
     </Box>
   );
 }

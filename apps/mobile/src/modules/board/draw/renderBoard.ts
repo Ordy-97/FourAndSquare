@@ -1,4 +1,5 @@
 import type { GameState, Point, VisualAid } from '@fourandsquare/game-core';
+import type { BoardAnimation, PointAnimation, SquareAnimation } from '../animations/index.js';
 import type { BoardLayout } from '../geometry/index.js';
 import { drawAids } from './drawAids.js';
 import { drawDots } from './drawDots.js';
@@ -14,10 +15,20 @@ export interface RenderBoardParams {
   readonly showAids?: boolean;
   readonly aids?: readonly VisualAid[];
   readonly pressedPoint?: Point | null;
+  readonly animations?: readonly BoardAnimation[];
 }
 
 export function renderBoard(params: RenderBoardParams): void {
-  const { canvas, state, layout, palette, showAids, aids = [], pressedPoint } = params;
+  const {
+    canvas,
+    state,
+    layout,
+    palette,
+    showAids,
+    aids = [],
+    pressedPoint,
+    animations = [],
+  } = params;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
@@ -34,14 +45,17 @@ export function renderBoard(params: RenderBoardParams): void {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, layout.width, layout.height);
 
+  const squareAnims = animations.filter((a): a is SquareAnimation => a.type === 'square_formed');
+  const pointAnims = animations.filter((a): a is PointAnimation => a.type === 'point_placed');
+
   drawGrid(ctx, layout, palette);
-  drawSquares(ctx, state.completedSquares, layout, palette);
+  drawSquares(ctx, state.completedSquares, layout, { palette, animations: squareAnims });
 
   if (showAids) {
     drawAids(ctx, { aids, activePlayer: state.activePlayer, layout, palette });
   }
 
-  drawDots(ctx, state.grid, layout, { palette, pressedPoint });
+  drawDots(ctx, state.grid, layout, { palette, pressedPoint, animations: pointAnims });
 
   ctx.restore();
 }

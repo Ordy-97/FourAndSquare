@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import type { GameState, Point } from '@fourandsquare/game-core';
+import type { BoardAnimation } from '../animations/index.js';
 import type { BoardLayout } from '../geometry/index.js';
 import { useBoardCanvasController } from './useBoardCanvasController.js';
 
@@ -9,6 +10,9 @@ export interface BoardCanvasProps {
   readonly onPlay: (point: Point) => void;
   readonly showAids?: boolean;
   readonly onLayoutChange?: (layout: BoardLayout) => void;
+  readonly animations?: readonly BoardAnimation[];
+  readonly disabled?: boolean;
+  readonly banner?: ReactNode;
 }
 
 export function BoardCanvas(props: BoardCanvasProps): ReactNode {
@@ -25,6 +29,7 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        position: 'relative',
         touchAction: 'none',
         userSelect: 'none',
       }}
@@ -37,13 +42,14 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
           width: `${layout.width}px`,
           height: `${layout.height}px`,
           display: 'block',
-          cursor: 'pointer',
+          cursor: props.disabled ? 'not-allowed' : 'pointer',
         }}
         onPointerDown={pointer.onDown}
         onPointerMove={pointer.onMove}
         onPointerUp={pointer.onUp}
         onPointerCancel={pointer.onCancel}
       />
+      {props.banner}
     </Box>
   );
 }

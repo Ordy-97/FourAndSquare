@@ -21,6 +21,10 @@ function woff2OnlyPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: './',
+  build: {
+    assetsInlineLimit: 0,
+  },
   plugins: [woff2OnlyPlugin(), react()],
   resolve: {
     alias: {

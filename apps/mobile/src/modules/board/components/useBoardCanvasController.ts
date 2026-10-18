@@ -9,7 +9,7 @@ import { useBoardScheduler } from './useBoardScheduler.js';
 import { useContainerSize } from './useContainerSize.js';
 
 export function useBoardCanvasController(props: BoardCanvasProps) {
-  const { state, onPlay, showAids = false, onLayoutChange } = props;
+  const { state, onPlay, showAids = false, onLayoutChange, animations, disabled } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pressedRef = useRef<Point | null>(null);
@@ -38,6 +38,7 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
     showAids,
     aids,
     pressedRef,
+    animations,
   });
 
   const pointer = useBoardPointer({
@@ -47,6 +48,7 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
     pressedRef,
     onPlay,
     scheduleRender,
+    disabled,
   });
 
   return { containerRef, canvasRef, layout, pointer };

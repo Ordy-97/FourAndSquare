@@ -1,0 +1,17 @@
+import type { Point, Square } from '@fourandsquare/game-core';
+
+export interface PointAnimation {
+  readonly type: 'point_placed';
+  readonly point: Point;
+  readonly startMs: number;
+  readonly durationMs: number;
+}
+
+export interface SquareAnimation {
+  readonly type: 'square_formed';
+  readonly square: Square;
+  readonly startMs: number;
+  readonly durationMs: number;
+}
+
+export type BoardAnimation = PointAnimation | SquareAnimation;

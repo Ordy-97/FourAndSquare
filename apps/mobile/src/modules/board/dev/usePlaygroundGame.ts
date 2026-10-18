@@ -1,40 +1,39 @@
-import { useCallback, useState } from 'react';
-import type { GameState, Point } from '@fourandsquare/game-core';
-import { applyMove, createGame } from '@fourandsquare/game-core';
+import { useMemo } from 'react';
+import type { LevelConfigInput } from '@fourandsquare/game-core';
+import { useSettingsStore } from '../../settings/index.js';
+import { useGameSession } from '../session/index.js';
+import { usePlaygroundEffects } from './usePlaygroundEffects.js';
+import { usePlaygroundToggles } from './usePlaygroundToggles.js';
 
 export function usePlaygroundGame() {
-  const [size, setSize] = useState<number>(4);
-  const [showAids, setShowAids] = useState<boolean>(false);
-  const [gameState, setGameState] = useState<GameState>(() => createGame({ nbRow: 4, nbCol: 4 }));
+  const toggles = usePlaygroundToggles();
+  const { soundEnabled, hapticsEnabled, toggleSound, toggleHaptics } = useSettingsStore();
+  const { showBanner, animations, effectsHandler } = usePlaygroundEffects();
 
-  const handleSizeChange = useCallback((newSize: number) => {
-    setSize(newSize);
-    setGameState(createGame({ nbRow: newSize, nbCol: newSize }));
-  }, []);
+  const gameConfig: LevelConfigInput = useMemo(
+    () => ({
+      nbRow: toggles.size,
+      nbCol: toggles.size,
+      mode: toggles.isFat ? 'fat' : toggles.isChrono ? 'chronoTurn' : 'normal',
+    }),
+    [toggles.size, toggles.isFat, toggles.isChrono],
+  );
 
-  const handleReset = useCallback(() => {
-    setGameState(createGame({ nbRow: size, nbCol: size }));
-  }, [size]);
-
-  const handlePlay = useCallback((point: Point) => {
-    setGameState((current) => {
-      if (current.endResult.isGameOver) return current;
-      try {
-        const { state } = applyMove(current, point);
-        return state;
-      } catch {
-        return current;
-      }
-    });
-  }, []);
+  const session = useGameSession(gameConfig, {
+    vsAi: toggles.vsAi,
+    aiLevel: toggles.aiLevel,
+    onEvent: effectsHandler,
+  });
 
   return {
-    size,
-    showAids,
-    gameState,
-    setShowAids,
-    handleSizeChange,
-    handleReset,
-    handlePlay,
+    ...toggles,
+    showBanner,
+    soundEnabled,
+    hapticsEnabled,
+    animations,
+    session,
+    toggleSound,
+    toggleHaptics,
+    handleReset: session.restart,
   };
 }

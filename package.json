@@ -14,7 +14,8 @@
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "build": "pnpm -r run build",
-    "check": "pnpm lint && pnpm stylelint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm lint && pnpm stylelint && pnpm typecheck && pnpm test && pnpm build",
+    "e2e": "pnpm --filter @fourandsquare/mobile run e2e"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.7.1",
