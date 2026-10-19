@@ -9,16 +9,22 @@ export interface SchedulerPort {
 
 export type HapticsStyle = 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error';
 
+export interface HapticsOptions {
+  readonly controller?: 'human' | 'ai';
+}
+
 export interface HapticsRecord {
   readonly type: 'impact' | 'vibrate';
   readonly style?: HapticsStyle;
   readonly durationMs?: number;
+  readonly controller?: 'human' | 'ai';
 }
 
 export interface HapticsPort {
-  impact(style?: HapticsStyle): Promise<void>;
-  vibrate(durationMs?: number): Promise<void>;
+  impact(style?: HapticsStyle, options?: HapticsOptions): Promise<void>;
+  vibrate(durationMs?: number, options?: HapticsOptions): Promise<void>;
   getVibrations?(): readonly HapticsRecord[];
+  clearVibrations?(): void;
 }
 
 export type AudioSoundKey = 'place' | 'square' | 'combo' | 'win' | 'lose' | 'tap';
@@ -28,11 +34,13 @@ export type AudioSoundState = 'unloaded' | 'loading' | 'loaded' | 'error';
 export interface AudioPlayOptions {
   readonly rate?: number;
   readonly volume?: number;
+  readonly controller?: 'human' | 'ai';
 }
 
 export interface PlayedSoundRecord {
   readonly key: AudioSoundKey;
   readonly volume: number;
+  readonly controller?: 'human' | 'ai';
 }
 
 export interface AudioPort {
@@ -42,4 +50,5 @@ export interface AudioPort {
   getSoundState?(key: AudioSoundKey): AudioSoundState;
   getSoundStates?(): Record<AudioSoundKey, AudioSoundState>;
   getPlayedSounds?(): readonly PlayedSoundRecord[];
+  clearPlayedSounds?(): void;
 }

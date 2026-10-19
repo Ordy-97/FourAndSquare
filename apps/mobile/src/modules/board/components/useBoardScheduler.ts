@@ -14,10 +14,12 @@ export interface BoardSchedulerParams {
   readonly aids: readonly VisualAid[];
   readonly pressedRef: React.MutableRefObject<Point | null>;
   readonly animations?: readonly BoardAnimation[];
+  readonly lastAiMove?: Point | null;
 }
 
 export function useBoardScheduler(params: BoardSchedulerParams): () => void {
-  const { canvasRef, state, layout, palette, showAids, aids, pressedRef, animations } = params;
+  const { canvasRef, state, layout, palette, showAids, aids, pressedRef, animations, lastAiMove } =
+    params;
   const animFrameRef = useRef<number | null>(null);
 
   const scheduleRender = useCallback(() => {
@@ -33,9 +35,10 @@ export function useBoardScheduler(params: BoardSchedulerParams): () => void {
         aids,
         pressedPoint: pressedRef.current,
         animations,
+        lastAiMove,
       });
     });
-  }, [canvasRef, state, layout, palette, showAids, aids, pressedRef, animations]);
+  }, [canvasRef, state, layout, palette, showAids, aids, pressedRef, animations, lastAiMove]);
 
   useEffect(() => {
     scheduleRender();

@@ -1,4 +1,4 @@
-import { useCallback, type MutableRefObject } from 'react';
+import { useCallback, useRef, type MutableRefObject } from 'react';
 import type { LevelConfig, LevelConfigInput, GameState, Point } from '@fourandsquare/game-core';
 import { createGame } from '@fourandsquare/game-core';
 import type { GameSessionPorts, SessionStatus } from './types.js';
@@ -19,6 +19,8 @@ interface SessionActionParams {
   readonly setStatus: (status: SessionStatus) => void;
   readonly setAiThinking: (thinking: boolean) => void;
   readonly setRemainingMs: (ms: number | null) => void;
+  readonly setIsBonusTurn?: (isBonus: boolean) => void;
+  readonly setLastAiMove?: (pt: Point | null) => void;
   readonly lastExtraTurnRef: MutableRefObject<boolean>;
   readonly turnStartTimeRef: MutableRefObject<number>;
 }
@@ -35,7 +37,7 @@ function usePlayAction(params: SessionActionParams) {
   );
 }
 
-function useRestartAction(params: SessionActionParams) {
+function resetSessionState(params: SessionActionParams): void {
   const {
     config,
     isChrono,
@@ -46,32 +48,27 @@ function useRestartAction(params: SessionActionParams) {
     setStatus,
     setAiThinking,
     setRemainingMs,
+    setIsBonusTurn,
+    setLastAiMove,
     lastExtraTurnRef,
     turnStartTimeRef,
   } = params;
 
-  return useCallback(() => {
-    clearSessionTimers(timerRefs, ports.scheduler);
-    lastExtraTurnRef.current = false;
-    turnStartTimeRef.current = ports.clock.now();
-    setState(createGame(config));
-    setStatus('playing');
-    setAiThinking(false);
-    if (isChrono) setRemainingMs(turnDurationMs);
-  }, [
-    config,
-    isChrono,
-    ports.clock,
-    ports.scheduler,
-    setAiThinking,
-    setRemainingMs,
-    setState,
-    setStatus,
-    timerRefs,
-    turnDurationMs,
-    turnStartTimeRef,
-    lastExtraTurnRef,
-  ]);
+  clearSessionTimers(timerRefs, ports.scheduler);
+  lastExtraTurnRef.current = false;
+  setIsBonusTurn?.(false);
+  setLastAiMove?.(null);
+  turnStartTimeRef.current = ports.clock.now();
+  setState(createGame(config));
+  setStatus('playing');
+  setAiThinking(false);
+  if (isChrono) setRemainingMs(turnDurationMs);
+}
+
+function useRestartAction(params: SessionActionParams) {
+  const paramsRef = useRef(params);
+  paramsRef.current = params;
+  return useCallback(() => resetSessionState(paramsRef.current), []);
 }
 
 export function useSessionActions(params: SessionActionParams) {

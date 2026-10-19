@@ -4,6 +4,7 @@ import type { BoardLayout } from '../geometry/index.js';
 import { drawAids } from './drawAids.js';
 import { drawDots } from './drawDots.js';
 import { drawGrid } from './drawGrid.js';
+import { drawLastAiMove } from './drawLastAiMove.js';
 import { drawSquares } from './drawSquares.js';
 import type { BoardPalette } from './types.js';
 
@@ -16,6 +17,7 @@ export interface RenderBoardParams {
   readonly aids?: readonly VisualAid[];
   readonly pressedPoint?: Point | null;
   readonly animations?: readonly BoardAnimation[];
+  readonly lastAiMove?: Point | null;
 }
 
 export function renderBoard(params: RenderBoardParams): void {
@@ -28,6 +30,7 @@ export function renderBoard(params: RenderBoardParams): void {
     aids = [],
     pressedPoint,
     animations = [],
+    lastAiMove,
   } = params;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -56,6 +59,7 @@ export function renderBoard(params: RenderBoardParams): void {
   }
 
   drawDots(ctx, state.grid, layout, { palette, pressedPoint, animations: pointAnims });
+  drawLastAiMove(ctx, layout, { lastAiMove, palette });
 
   ctx.restore();
 }

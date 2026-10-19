@@ -6,7 +6,7 @@ import {
   isReducedMotionPreferred,
   type PointAnimation,
 } from '../animations/index.js';
-import { getEmptyDotRadius, getPlayerDotRadius, getRingLineWidth } from '../config/index.js';
+import { getEmptyDotRadius, getPlayerDotRadius } from '../config/index.js';
 import type { BoardLayout, PixelPoint } from '../geometry/index.js';
 import { pointToPixel } from '../geometry/index.js';
 import type { BoardPalette } from './types.js';
@@ -21,25 +21,19 @@ interface DotRenderContext {
   readonly ctx: CanvasRenderingContext2D;
   readonly playerRadius: number;
   readonly emptyRadius: number;
-  readonly ringWidth: number;
   readonly palette: BoardPalette;
 }
 
-function drawPlayer1(renderCtx: DotRenderContext, pix: PixelPoint, radius: number): void {
-  const { ctx, palette } = renderCtx;
-  ctx.fillStyle = palette.player1;
+function drawPlayerDot(
+  ctx: CanvasRenderingContext2D,
+  pix: PixelPoint,
+  radius: number,
+  color: string,
+): void {
+  ctx.fillStyle = color;
   ctx.beginPath();
   ctx.arc(pix.x, pix.y, radius, 0, Math.PI * 2);
   ctx.fill();
-}
-
-function drawPlayer2(renderCtx: DotRenderContext, pix: PixelPoint, radius: number): void {
-  const { ctx, ringWidth, palette } = renderCtx;
-  ctx.strokeStyle = palette.player2;
-  ctx.lineWidth = ringWidth;
-  ctx.beginPath();
-  ctx.arc(pix.x, pix.y, Math.max(1, radius - ringWidth / 2), 0, Math.PI * 2);
-  ctx.stroke();
 }
 
 function drawEmpty(renderCtx: DotRenderContext, pix: PixelPoint): void {
@@ -66,9 +60,9 @@ function drawInactive(renderCtx: DotRenderContext, pix: PixelPoint): void {
 function drawCell(renderCtx: DotRenderContext, pix: PixelPoint, cell: string, scale: number): void {
   const radius = renderCtx.playerRadius * scale;
   if (cell === 'player1') {
-    drawPlayer1(renderCtx, pix, radius);
+    drawPlayerDot(renderCtx.ctx, pix, radius, renderCtx.palette.player1);
   } else if (cell === 'player2') {
-    drawPlayer2(renderCtx, pix, radius);
+    drawPlayerDot(renderCtx.ctx, pix, radius, renderCtx.palette.player2);
   } else if (cell === 'empty') {
     drawEmpty(renderCtx, pix);
   } else {
@@ -104,14 +98,13 @@ export function drawDots(
   options: DrawDotsOptions,
 ): void {
   ctx.save();
-  const playerRadius = getPlayerDotRadius(layout.cellSize);
-  const emptyRadius = getEmptyDotRadius(layout.cellSize);
-  const ringWidth = getRingLineWidth(layout.cellSize);
+  const dotStep = layout.dotCellSize ?? layout.cellSize;
+  const playerRadius = getPlayerDotRadius(dotStep);
+  const emptyRadius = getEmptyDotRadius(dotStep);
   const renderCtx: DotRenderContext = {
     ctx,
     playerRadius,
     emptyRadius,
-    ringWidth,
     palette: options.palette,
   };
 

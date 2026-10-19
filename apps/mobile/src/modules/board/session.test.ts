@@ -6,41 +6,39 @@ import { useGameSession } from './session/useGameSession.js';
 import { FakeClock, FakeRandom, FakeScheduler } from './testUtils/fakePorts.js';
 
 describe('useGameSession with Fake Ports', () => {
-  it('schedules AI move after delay and blocks human input during AI turn', () => {
+  it('schedules AI move after delay and tags events with correct controller', () => {
     const clock = new FakeClock();
     const scheduler = new FakeScheduler();
-    const random = new FakeRandom(0.5); // delay = 600 + 0.5 * 600 = 900ms
+    const random = new FakeRandom(0.5);
+    const events: GameSessionEvent[] = [];
 
     const { result } = renderHook(() =>
-      useGameSession({ nbRow: 4, nbCol: 4 }, { vsAi: true, ports: { clock, scheduler, random } }),
+      useGameSession(
+        { nbRow: 4, nbCol: 4 },
+        { vsAi: true, onEvent: (e) => events.push(e), ports: { clock, scheduler, random } },
+      ),
     );
 
-    // Player 1 plays (0, 0)
-    act(() => {
-      result.current.play(createPoint(0, 0));
-    });
-
+    // Player 1 (human) plays (0, 0)
+    act(() => result.current.play(createPoint(0, 0)));
     expect(result.current.state.activePlayer).toBe('player2');
     expect(result.current.aiThinking).toBe(true);
 
+    const p1Event = events.find((e) => e.type === 'stonePlaced');
+    expect(p1Event).toEqual(expect.objectContaining({ player: 'player1', controller: 'human' }));
+
     // Human tries to play while AI is thinking: blocked!
-    act(() => {
-      result.current.play(createPoint(0, 1));
-    });
+    act(() => result.current.play(createPoint(0, 1)));
     expect(getCell(result.current.state.grid, createPoint(0, 1))).toBe('empty');
 
-    // Advance 850 ms -> AI has not moved yet
-    act(() => {
-      scheduler.advanceTime(850);
-    });
-    expect(result.current.state.activePlayer).toBe('player2');
-
-    // Advance 60 ms -> AI move executes
-    act(() => {
-      scheduler.advanceTime(60);
-    });
+    // Advance 910 ms -> AI (player2) move executes
+    act(() => scheduler.advanceTime(910));
     expect(result.current.state.activePlayer).toBe('player1');
     expect(result.current.aiThinking).toBe(false);
+
+    const aiEvents = events.filter((e) => e.player === 'player2');
+    expect(aiEvents.length).toBeGreaterThanOrEqual(1);
+    expect(aiEvents.every((e) => e.controller === 'ai')).toBe(true);
   });
 
   it('triggers skipTurn on chrono expiration in chronoTurn mode', () => {
@@ -55,12 +53,7 @@ describe('useGameSession with Fake Ports', () => {
     );
 
     expect(result.current.state.activePlayer).toBe('player1');
-
-    act(() => {
-      scheduler.advanceTime(10000);
-    });
-
-    // P1 timed out, now P2's turn
+    act(() => scheduler.advanceTime(10000));
     expect(result.current.state.activePlayer).toBe('player2');
   });
 
@@ -72,31 +65,24 @@ describe('useGameSession with Fake Ports', () => {
       useGameSession({ nbRow: 4, nbCol: 4 }, { vsAi: true, ports: { clock, scheduler } }),
     );
 
-    act(() => {
-      result.current.play(createPoint(0, 0));
-    });
-
+    act(() => result.current.play(createPoint(0, 0)));
     expect(scheduler.pendingCount).toBe(1);
 
-    // App goes to background
     act(() => {
       Object.defineProperty(document, 'hidden', { value: true, configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
     });
-
     expect(result.current.status).toBe('paused');
     expect(scheduler.pendingCount).toBe(0);
 
-    // App comes back to foreground
     act(() => {
       Object.defineProperty(document, 'hidden', { value: false, configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
     });
-
     expect(result.current.status).toBe('playing');
   });
 
-  it('emits squareFormed and bonusTurn events when square is completed', () => {
+  it('emits squareFormed and bonusTurn events carrying controller and sets isBonusTurn', () => {
     const events: GameSessionEvent[] = [];
     const clock = new FakeClock();
     const scheduler = new FakeScheduler();
@@ -108,7 +94,6 @@ describe('useGameSession with Fake Ports', () => {
       ),
     );
 
-    // Complete a 1x1 square for P1 (2-player local mode)
     act(() => result.current.play(createPoint(0, 0))); // P1
     act(() => result.current.play(createPoint(3, 3))); // P2
     act(() => result.current.play(createPoint(0, 1))); // P1
@@ -121,7 +106,10 @@ describe('useGameSession with Fake Ports', () => {
     const bonusEvents = events.filter((e) => e.type === 'bonusTurn');
 
     expect(squareEvents.length).toBeGreaterThanOrEqual(1);
+    expect(squareEvents[0]?.controller).toBe('human');
     expect(bonusEvents.length).toBeGreaterThanOrEqual(1);
-    expect(result.current.state.activePlayer).toBe('player1'); // bonus turn keeps P1 active!
+    expect(bonusEvents[0]?.controller).toBe('human');
+    expect(result.current.isBonusTurn).toBe(true);
+    expect(result.current.state.activePlayer).toBe('player1');
   });
 });

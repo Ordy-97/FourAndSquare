@@ -6,13 +6,20 @@ export {
 } from './geometry/index.js';
 export type { BoardLayout, PixelPoint } from './geometry/index.js';
 
-export { drawGrid, drawSquares, drawAids, drawDots, renderBoard } from './draw/index.js';
-export type { BoardPalette, RenderBoardParams } from './draw/index.js';
+export {
+  drawGrid,
+  drawSquares,
+  drawAids,
+  drawDots,
+  drawLastAiMove,
+  renderBoard,
+} from './draw/index.js';
+export type { BoardPalette, DrawLastAiMoveOptions, RenderBoardParams } from './draw/index.js';
 
 export { useBoardPalette, buildBoardPalette } from './hooks/index.js';
 
-export { BoardCanvas, BonusTurnBanner } from './components/index.js';
-export type { BoardCanvasProps, BonusTurnBannerProps } from './components/index.js';
+export { BoardCanvas, TurnTimer, ActivePlayerTimerSeconds } from './components/index.js';
+export type { BoardCanvasProps, TurnTimerProps } from './components/index.js';
 
 export { useGameSession } from './session/index.js';
 export type {
@@ -20,11 +27,12 @@ export type {
   GameSessionOptions,
   GameSessionPorts,
   GameSessionReturn,
+  PlayerController,
   SessionStatus,
 } from './session/index.js';
 
-export { createEffectsHandler } from './effects/index.js';
-export type { EffectsHandlerOptions } from './effects/index.js';
+export { createEffectsHandler, EFFECTS_POLICY } from './effects/index.js';
+export type { EffectsHandlerOptions, EffectRule, SoundEffectSpec } from './effects/index.js';
 
 export {
   computeProgress,

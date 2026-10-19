@@ -9,15 +9,6 @@ import type { BoardLayout } from '../geometry/index.js';
 import { pointToPixel } from '../geometry/index.js';
 import type { BoardPalette } from './types.js';
 
-interface HaloParams {
-  readonly ctx: CanvasRenderingContext2D;
-  readonly x: number;
-  readonly y: number;
-  readonly size: number;
-  readonly progress: number;
-  readonly color: string;
-}
-
 interface SquareRenderParams {
   readonly ctx: CanvasRenderingContext2D;
   readonly sq: Square;
@@ -31,22 +22,6 @@ export interface DrawSquaresOptions {
   readonly animations?: readonly SquareAnimation[];
 }
 
-function drawSequentialHalo(params: HaloParams): void {
-  const { ctx, x, y, size, progress, color } = params;
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-
-  const p = Math.min(1, Math.max(0, progress));
-  if (p > 0) (ctx.moveTo(x, y), ctx.lineTo(x + size * Math.min(1, p * 4), y));
-  if (p > 0.25) ctx.lineTo(x + size, y + size * Math.min(1, (p - 0.25) * 4));
-  if (p > 0.5) ctx.lineTo(x + size - size * Math.min(1, (p - 0.5) * 4), y + size);
-  if (p > 0.75) ctx.lineTo(x, y + size - size * Math.min(1, (p - 0.75) * 4));
-  ctx.stroke();
-  ctx.restore();
-}
-
 function renderSingleSquare(params: SquareRenderParams): void {
   const { ctx, sq, layout, palette, anim } = params;
   const topLeft = pointToPixel(sq.topLeft, layout);
@@ -57,23 +32,13 @@ function renderSingleSquare(params: SquareRenderParams): void {
 
   const isReduced = isReducedMotionPreferred();
   const progress = anim ? computeProgress(anim.startMs, Date.now(), anim.durationMs) : 1;
+  const alpha = isReduced ? 1 : easeOutQuad(progress);
 
   ctx.save();
-  if (anim && !isReduced) {
-    ctx.globalAlpha = easeOutQuad(progress);
-    drawSequentialHalo({
-      ctx,
-      x: topLeft.x,
-      y: topLeft.y,
-      size: sizePx,
-      progress,
-      color: borderColor,
-    });
-  }
-
+  ctx.globalAlpha = alpha;
   ctx.fillStyle = fillColor;
   ctx.strokeStyle = borderColor;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 1.5;
   ctx.fillRect(topLeft.x, topLeft.y, sizePx, sizePx);
   ctx.strokeRect(topLeft.x, topLeft.y, sizePx, sizePx);
   ctx.restore();

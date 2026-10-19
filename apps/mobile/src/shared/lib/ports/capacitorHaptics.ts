@@ -1,5 +1,5 @@
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
-import type { HapticsPort, HapticsRecord, HapticsStyle } from './types.js';
+import type { HapticsOptions, HapticsPort, HapticsRecord, HapticsStyle } from './types.js';
 
 function mapStyleToImpact(style: HapticsStyle): ImpactStyle | null {
   if (style === 'light') return ImpactStyle.Light;
@@ -11,8 +11,8 @@ function mapStyleToImpact(style: HapticsStyle): ImpactStyle | null {
 const vibrationHistory: HapticsRecord[] = [];
 
 export const capacitorHapticsPort: HapticsPort = {
-  async impact(style: HapticsStyle = 'light'): Promise<void> {
-    vibrationHistory.push({ type: 'impact', style });
+  async impact(style: HapticsStyle = 'light', options?: HapticsOptions): Promise<void> {
+    vibrationHistory.push({ type: 'impact', style, controller: options?.controller });
     try {
       const impactStyle = mapStyleToImpact(style);
       if (impactStyle) {
@@ -26,8 +26,8 @@ export const capacitorHapticsPort: HapticsPort = {
     }
   },
 
-  async vibrate(durationMs: number = 300): Promise<void> {
-    vibrationHistory.push({ type: 'vibrate', durationMs });
+  async vibrate(durationMs: number = 300, options?: HapticsOptions): Promise<void> {
+    vibrationHistory.push({ type: 'vibrate', durationMs, controller: options?.controller });
     try {
       await Haptics.vibrate({ duration: durationMs });
     } catch {
@@ -38,10 +38,15 @@ export const capacitorHapticsPort: HapticsPort = {
   getVibrations(): readonly HapticsRecord[] {
     return vibrationHistory;
   },
+
+  clearVibrations(): void {
+    vibrationHistory.length = 0;
+  },
 };
 
 export const noopHapticsPort: HapticsPort = {
   impact: async () => {},
   vibrate: async () => {},
   getVibrations: () => [],
+  clearVibrations: () => {},
 };

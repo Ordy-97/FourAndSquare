@@ -4,6 +4,7 @@ export interface BoardLayout {
   readonly nbRow: number;
   readonly nbCol: number;
   readonly cellSize: number;
+  readonly dotCellSize: number;
   readonly gridWidth: number;
   readonly gridHeight: number;
   readonly originX: number;

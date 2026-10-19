@@ -1,5 +1,5 @@
 import { Howler } from 'howler';
-import type { GameState } from '@fourandsquare/game-core';
+import type { GameState, Point } from '@fourandsquare/game-core';
 import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
 import { getBoardAudio } from '../audio/index.js';
 import { AUDIO_MANIFEST } from '../audio/manifest.js';
@@ -9,6 +9,7 @@ export interface DebugStateSource {
   readonly getBoardState: () => GameState | null;
   readonly getLayout: () => BoardLayout | null;
   readonly getCanvasElement: () => HTMLCanvasElement | null;
+  readonly getLastAiMove?: () => Point | null;
 }
 
 let activeSource: DebugStateSource = {
@@ -16,6 +17,7 @@ let activeSource: DebugStateSource = {
   getLayout: () => null,
   getCanvasElement: () =>
     typeof document !== 'undefined' ? document.querySelector('canvas') : null,
+  getLastAiMove: () => null,
 };
 
 export function setDebugSource(source: DebugStateSource): void {
@@ -56,11 +58,18 @@ if (typeof window !== 'undefined' && import.meta.env.DEV) {
     get boardState(): GameState | null {
       return activeSource.getBoardState();
     },
+    get lastAiMove(): Point | null {
+      return activeSource.getLastAiMove?.() ?? null;
+    },
     get soundUrls(): Record<string, string> {
       return AUDIO_MANIFEST;
     },
     unlockAudio(): void {
       getBoardAudio().unlock?.();
+    },
+    clearLogs(): void {
+      getBoardAudio().clearPlayedSounds?.();
+      capacitorHapticsPort.clearVibrations?.();
     },
     pointToClient(col: number, row: number): { x: number; y: number } | null {
       return resolvePointToClient(col, row);

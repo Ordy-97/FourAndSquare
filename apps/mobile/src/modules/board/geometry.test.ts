@@ -17,6 +17,19 @@ describe('Board Geometry', () => {
     expect(layout.cellSize).toBeCloseTo(100, 0.1);
     expect(layout.originX).toBeCloseTo(35, 0.1);
     expect(layout.originY).toBeCloseTo(35, 0.1);
+    expect(layout.dotCellSize).toBeCloseTo(370 / 8.7, 0.1);
+  });
+
+  it('guarantees identical dotCellSize and dot radius across all grid sizes for a given container', () => {
+    const containers = [320, 360, 400, 500];
+    for (const container of containers) {
+      const layout9 = calculateLayout(container, container, 9, 9);
+      for (let size = 4; size <= 9; size += 1) {
+        const layout = calculateLayout(container, container, size, size);
+        expect(layout.dotCellSize).toBeCloseTo(layout9.cellSize, 0.001);
+        expect(getPlayerDotRadius(layout.dotCellSize)).toBe(getPlayerDotRadius(layout9.cellSize));
+      }
+    }
   });
 
   it('guarantees max dot disk is entirely within canvas for sizes 4-9 and containers 320-500px', () => {
@@ -24,7 +37,7 @@ describe('Board Geometry', () => {
     for (let size = 4; size <= 9; size += 1) {
       for (const container of containers) {
         const layout = calculateLayout(container, container, size, size);
-        const maxRadius = getPlayerDotRadius(layout.cellSize);
+        const maxRadius = getPlayerDotRadius(layout.dotCellSize);
 
         for (let r = 0; r < size; r += 1) {
           for (let c = 0; c < size; c += 1) {

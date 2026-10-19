@@ -2,117 +2,81 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
-import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import type { GameState } from '@fourandsquare/game-core';
+import { PlayerBadge } from './PlaygroundPlayerBadge.js';
 
-function AiDots(): ReactNode {
-  return (
-    <Box component="span" sx={{ display: 'inline-flex', gap: 0.3, ml: 0.5 }}>
-      {[0, 1, 2].map((i) => (
-        <Box
-          key={i}
-          component="span"
-          sx={{
-            width: 3,
-            height: 3,
-            borderRadius: '50%',
-            bgcolor: 'secondary.main',
-            display: 'inline-block',
-          }}
-        />
-      ))}
-    </Box>
-  );
-}
+type ChipColor = 'success' | 'error' | 'default';
 
-interface PlayerBadgeProps {
-  readonly isP1: boolean;
-  readonly score: number;
-  readonly isActive: boolean;
-  readonly isAi?: boolean;
-  readonly aiThinking?: boolean;
-}
+function resolveGameOverChip(
+  endResult: GameState['endResult'],
+  vsAi: boolean | undefined,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): { label: string; color: ChipColor } {
+  if (!endResult.winner || endResult.winner === 'draw') {
+    return { label: t('board.draw'), color: 'default' };
+  }
 
-function PlayerBadge(props: PlayerBadgeProps): ReactNode {
-  const { isP1, score, isActive, isAi, aiThinking } = props;
-  const { t } = useTranslation();
-  const color = isP1 ? 'primary.main' : 'secondary.main';
+  if (vsAi) {
+    if (endResult.winner === 'player1') {
+      return { label: t('board.victory'), color: 'success' };
+    }
+    return { label: t('board.defeat'), color: 'error' };
+  }
 
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1,
-        px: 1.5,
-        py: 0.5,
-        borderRadius: 2,
-        bgcolor: isActive ? 'action.hover' : 'transparent',
-        border: '1px solid',
-        borderColor: isActive ? color : 'divider',
-      }}
-    >
-      <Box
-        sx={{
-          width: 14,
-          height: 14,
-          borderRadius: '50%',
-          bgcolor: isP1 ? color : 'transparent',
-          border: isP1 ? 'none' : '3px solid',
-          borderColor: color,
-        }}
-      />
-      <Box>
-        <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', lineHeight: 1.2 }}>
-          {isP1 ? t('board.player1') : isAi ? 'IA' : t('board.player2')}
-          {aiThinking && <AiDots />}
-        </Typography>
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          {score} {score > 1 ? 'pts' : 'pt'}
-        </Typography>
-      </Box>
-    </Box>
-  );
+  const player = endResult.winner === 'player1' ? t('board.player1') : t('board.player2');
+  return { label: t('board.winner', { player }), color: 'success' };
 }
 
 function GameStatusChip({
   state,
-  remainingMs,
+  vsAi,
+  aiThinking,
+  isBonusTurn,
 }: {
   readonly state: GameState;
-  readonly remainingMs?: number | null;
+  readonly vsAi?: boolean;
+  readonly aiThinking?: boolean;
+  readonly isBonusTurn?: boolean;
 }): ReactNode {
   const { t } = useTranslation();
   const { activePlayer, endResult } = state;
 
   if (endResult.isGameOver) {
-    const label = endResult.winner
-      ? t('board.winner', {
-          player: endResult.winner === 'player1' ? t('board.player1') : t('board.player2'),
-        })
-      : t('board.draw');
-    return <Chip size="small" color="success" label={label} />;
+    const { label, color } = resolveGameOverChip(endResult, vsAi, t);
+    return <Chip size="small" color={color} label={label} data-testid="game-over-chip" />;
   }
 
-  const seconds =
-    remainingMs !== null && remainingMs !== undefined ? ` (${Math.ceil(remainingMs / 1000)}s)` : '';
+  if (aiThinking) {
+    return (
+      <Chip
+        size="small"
+        variant="outlined"
+        color="secondary"
+        label={t('board.aiThinking')}
+        data-testid="ai-thinking-chip"
+      />
+    );
+  }
+
   const player = activePlayer === 'player1' ? t('board.player1') : t('board.player2');
-  return (
-    <Chip size="small" variant="outlined" label={`${t('board.turn', { player })}${seconds}`} />
-  );
+  const label = isBonusTurn ? t('board.turnReplays', { player }) : t('board.turn', { player });
+
+  return <Chip size="small" variant="outlined" label={label} data-testid="turn-status-chip" />;
 }
 
 export interface PlaygroundScoreCardProps {
   readonly state: GameState;
   readonly vsAi?: boolean;
+  readonly isBonusTurn?: boolean;
+  readonly isChrono?: boolean;
   readonly aiThinking?: boolean;
-  readonly remainingMs?: number | null;
+  readonly turnDurationMs?: number;
 }
 
 export function PlaygroundScoreCard(props: PlaygroundScoreCardProps): ReactNode {
-  const { state, vsAi, aiThinking, remainingMs } = props;
-  const { scores, activePlayer, endResult } = state;
+  const { state, vsAi, isBonusTurn, isChrono, aiThinking, turnDurationMs } = props;
+  const { scores, activePlayer, endResult, movesCount } = state;
 
   return (
     <Paper
@@ -123,16 +87,30 @@ export function PlaygroundScoreCard(props: PlaygroundScoreCardProps): ReactNode 
         isP1={true}
         score={scores.player1}
         isActive={activePlayer === 'player1' && !endResult.isGameOver}
+        isBonusTurn={activePlayer === 'player1' && isBonusTurn}
+        isChrono={isChrono}
+        turnDurationMs={turnDurationMs}
+        movesCount={movesCount}
+        isGameOver={endResult.isGameOver}
       />
       <Box sx={{ textAlign: 'center' }}>
-        <GameStatusChip state={state} remainingMs={remainingMs} />
+        <GameStatusChip
+          state={state}
+          vsAi={vsAi}
+          aiThinking={aiThinking}
+          isBonusTurn={isBonusTurn}
+        />
       </Box>
       <PlayerBadge
         isP1={false}
         score={scores.player2}
         isActive={activePlayer === 'player2' && !endResult.isGameOver}
+        isBonusTurn={activePlayer === 'player2' && isBonusTurn}
         isAi={vsAi}
-        aiThinking={aiThinking}
+        isChrono={isChrono}
+        turnDurationMs={turnDurationMs}
+        movesCount={movesCount}
+        isGameOver={endResult.isGameOver}
       />
     </Paper>
   );

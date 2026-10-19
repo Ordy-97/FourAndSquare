@@ -1,3 +1,4 @@
+import type { PlayerId } from '@fourandsquare/game-core';
 import type { AudioPort, HapticsPort } from '../../../shared/lib/ports/index.js';
 import type { BoardAnimation } from '../animations/types.js';
 
@@ -5,7 +6,7 @@ export interface EffectsHandlerOptions {
   readonly haptics: HapticsPort;
   readonly audio: AudioPort;
   readonly triggerAnimation?: (anim: BoardAnimation) => void;
-  readonly triggerBanner?: () => void;
+  readonly onReplayIndicator?: (player: PlayerId) => void;
   readonly soundEnabled: () => boolean;
   readonly hapticsEnabled: () => boolean;
 }

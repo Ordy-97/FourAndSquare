@@ -1,7 +1,12 @@
-import { useCallback, type MutableRefObject } from 'react';
-import type { GameState, Point } from '@fourandsquare/game-core';
+import { useCallback, useRef, type MutableRefObject } from 'react';
+import type { GameState, PlayerId, Point } from '@fourandsquare/game-core';
 import { applyMove, skipTurn } from '@fourandsquare/game-core';
-import type { GameSessionEvent, GameSessionPorts, SessionStatus } from './types.js';
+import type {
+  GameSessionEvent,
+  GameSessionPorts,
+  PlayerController,
+  SessionStatus,
+} from './types.js';
 import { clearSessionTimers, type TimerRefs } from './sessionTimers.js';
 import { emitApplyMoveEvents, emitSkipTurnEvents } from './sessionEvents.js';
 
@@ -11,10 +16,13 @@ interface MoveHandlerParams {
   readonly isChrono: boolean;
   readonly turnDurationMs: number;
   readonly ports: GameSessionPorts;
+  readonly controllers: Record<PlayerId, PlayerController>;
   readonly onEvent?: (event: GameSessionEvent) => void;
   readonly setState: (state: GameState) => void;
   readonly setStatus: (status: SessionStatus) => void;
   readonly setRemainingMs: (ms: number | null) => void;
+  readonly setIsBonusTurn?: (isBonus: boolean) => void;
+  readonly setLastAiMove?: (pt: Point | null) => void;
   readonly lastExtraTurnRef: MutableRefObject<boolean>;
   readonly turnStartTimeRef: MutableRefObject<number>;
 }
@@ -26,10 +34,13 @@ function applyMoveAndAdvance(params: MoveHandlerParams, point: Point): void {
     isChrono,
     turnDurationMs,
     ports,
+    controllers,
     onEvent,
     setState,
     setStatus,
     setRemainingMs,
+    setIsBonusTurn,
+    setLastAiMove,
     lastExtraTurnRef,
     turnStartTimeRef,
   } = params;
@@ -38,8 +49,15 @@ function applyMoveAndAdvance(params: MoveHandlerParams, point: Point): void {
   const elapsed = (cur.elapsedMs ?? 0) + (ports.clock.now() - turnStartTimeRef.current);
   const res = applyMove(cur, point, elapsed);
   lastExtraTurnRef.current = res.extraTurn;
+  setIsBonusTurn?.(res.extraTurn);
+  const activeController = controllers[cur.activePlayer];
+  if (activeController === 'ai') {
+    setLastAiMove?.(point);
+  } else {
+    setLastAiMove?.(null);
+  }
   setState(res.state);
-  emitApplyMoveEvents(cur, point, res, onEvent);
+  emitApplyMoveEvents({ prev: cur, point, result: res }, controllers, onEvent);
   turnStartTimeRef.current = ports.clock.now();
   if (isChrono) setRemainingMs(turnDurationMs);
   if (res.state.endResult.isGameOver) {
@@ -54,10 +72,12 @@ function applySkipAndAdvance(params: MoveHandlerParams): void {
     timerRefs,
     turnDurationMs,
     ports,
+    controllers,
     onEvent,
     setState,
     setStatus,
     setRemainingMs,
+    setIsBonusTurn,
     lastExtraTurnRef,
     turnStartTimeRef,
   } = params;
@@ -65,8 +85,9 @@ function applySkipAndAdvance(params: MoveHandlerParams): void {
   const cur = stateRef.current;
   const nextState = skipTurn(cur, (cur.elapsedMs ?? 0) + turnDurationMs);
   lastExtraTurnRef.current = false;
+  setIsBonusTurn?.(false);
   setState(nextState);
-  emitSkipTurnEvents(nextState, onEvent);
+  emitSkipTurnEvents(nextState, controllers, onEvent);
   turnStartTimeRef.current = ports.clock.now();
   setRemainingMs(turnDurationMs);
   if (nextState.endResult.isGameOver) {
@@ -76,7 +97,12 @@ function applySkipAndAdvance(params: MoveHandlerParams): void {
 }
 
 export function useSessionMoveHandler(params: MoveHandlerParams) {
-  const handleMove = useCallback((point: Point) => applyMoveAndAdvance(params, point), [params]);
-  const handleSkip = useCallback(() => applySkipAndAdvance(params), [params]);
+  const paramsRef = useRef(params);
+  paramsRef.current = params;
+  const handleMove = useCallback(
+    (point: Point) => applyMoveAndAdvance(paramsRef.current, point),
+    [],
+  );
+  const handleSkip = useCallback(() => applySkipAndAdvance(paramsRef.current), []);
   return { handleMove, handleSkip };
 }

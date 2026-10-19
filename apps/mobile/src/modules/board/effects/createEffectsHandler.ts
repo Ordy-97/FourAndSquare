@@ -1,69 +1,67 @@
 import { POINT_APPEAR_DURATION_MS, SQUARE_FORMED_DURATION_MS } from '../config/index.js';
-import type { GameSessionEvent } from '../session/types.js';
+import type { GameSessionEvent, PlayerController } from '../session/types.js';
+import { EFFECTS_POLICY, type EffectRule } from './effectsPolicy.js';
 import type { EffectsHandlerOptions } from './types.js';
 
-function handleStonePlaced(
-  event: Extract<GameSessionEvent, { type: 'stonePlaced' }>,
+function applyAudio(
+  rule: EffectRule,
+  event: GameSessionEvent,
+  controller: PlayerController,
   options: EffectsHandlerOptions,
 ): void {
-  if (options.soundEnabled()) options.audio.play('place');
-  if (options.hapticsEnabled()) void options.haptics.impact('light');
-  options.triggerAnimation?.({
-    type: 'point_placed',
-    point: event.point,
-    startMs: Date.now(),
-    durationMs: POINT_APPEAR_DURATION_MS,
-  });
+  if (!rule.sound || !options.soundEnabled()) return;
+  const key = typeof rule.sound.key === 'function' ? rule.sound.key(event) : rule.sound.key;
+  if (!key) return;
+  const rate = rule.sound.getRate?.(event);
+  options.audio.play(key, { volume: rule.sound.volume, rate, controller });
 }
 
-function handleSquareFormed(
-  event: Extract<GameSessionEvent, { type: 'squareFormed' }>,
+function applyHaptics(
+  rule: EffectRule,
+  controller: PlayerController,
   options: EffectsHandlerOptions,
 ): void {
-  if (options.soundEnabled()) {
-    if (event.comboCount > 1) {
-      const rate = Math.min(2.0, 1.0 + (event.comboCount - 1) * 0.15);
-      options.audio.play('combo', { rate });
-    } else {
-      options.audio.play('square');
-    }
-  }
-  if (options.hapticsEnabled()) void options.haptics.impact('medium');
-  options.triggerAnimation?.({
-    type: 'square_formed',
-    square: event.square,
-    startMs: Date.now(),
-    durationMs: SQUARE_FORMED_DURATION_MS,
-  });
+  if (!rule.haptics || !options.hapticsEnabled()) return;
+  void options.haptics.impact(rule.haptics, { controller });
 }
 
-function handleGameOver(
-  event: Extract<GameSessionEvent, { type: 'gameOver' }>,
+function applyAnimation(
+  rule: EffectRule,
+  event: GameSessionEvent,
   options: EffectsHandlerOptions,
 ): void {
-  if (options.soundEnabled()) {
-    if (event.winner === 'player1') {
-      options.audio.play('win');
-    } else if (event.winner === 'player2') {
-      options.audio.play('lose');
-    }
+  if (!rule.animation || !options.triggerAnimation) return;
+  if (event.type === 'stonePlaced') {
+    options.triggerAnimation({
+      type: 'point_placed',
+      point: event.point,
+      startMs: Date.now(),
+      durationMs: POINT_APPEAR_DURATION_MS,
+    });
+  } else if (event.type === 'squareFormed') {
+    options.triggerAnimation({
+      type: 'square_formed',
+      square: event.square,
+      startMs: Date.now(),
+      durationMs: SQUARE_FORMED_DURATION_MS,
+    });
   }
-  if (options.hapticsEnabled()) void options.haptics.impact('heavy');
 }
 
 export function createEffectsHandler(
   options: EffectsHandlerOptions,
 ): (event: GameSessionEvent) => void {
   return (event: GameSessionEvent) => {
-    if (event.type === 'stonePlaced') {
-      handleStonePlaced(event, options);
-    } else if (event.type === 'squareFormed') {
-      handleSquareFormed(event, options);
-    } else if (event.type === 'bonusTurn') {
-      if (options.hapticsEnabled()) void options.haptics.impact('success');
-      options.triggerBanner?.();
-    } else if (event.type === 'gameOver') {
-      handleGameOver(event, options);
+    const controller = event.controller;
+    if (!controller) return;
+    const rule = EFFECTS_POLICY[event.type]?.[controller];
+    if (!rule) return;
+
+    applyAudio(rule, event, controller, options);
+    applyHaptics(rule, controller, options);
+    applyAnimation(rule, event, options);
+    if (rule.replayIndicator && event.type === 'bonusTurn') {
+      options.onReplayIndicator?.(event.player);
     }
   };
 }

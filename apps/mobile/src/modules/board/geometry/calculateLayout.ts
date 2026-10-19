@@ -3,6 +3,8 @@ import {
   MARGIN_CLEARANCE_PX,
   MIN_STEP_8X8,
   MIN_STEP_9X9,
+  REFERENCE_GRID_INTERVALS,
+  REFERENCE_GRID_SIZE,
   getPlayerDotRadius,
 } from '../config/index.js';
 import type { BoardLayout } from './types.js';
@@ -50,6 +52,11 @@ export function calculateLayout(
   const n = Math.max(nbCol, nbRow);
 
   const { cellSize, margin } = computeStepAndMargin(side, intervals, n);
+  const dotCellSize = computeStepAndMargin(
+    side,
+    REFERENCE_GRID_INTERVALS,
+    REFERENCE_GRID_SIZE,
+  ).cellSize;
   const gridWidth = cellSize * cols;
   const gridHeight = cellSize * rows;
 
@@ -59,6 +66,7 @@ export function calculateLayout(
     nbRow,
     nbCol,
     cellSize,
+    dotCellSize,
     gridWidth,
     gridHeight,
     originX: margin,

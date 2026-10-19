@@ -13,6 +13,9 @@ export const RING_WIDTH_MAX = 4;
 export const MIN_STEP_8X8 = 40;
 export const MIN_STEP_9X9 = 35;
 
+export const REFERENCE_GRID_SIZE = 9;
+export const REFERENCE_GRID_INTERVALS = 8;
+
 export const DEFAULT_MARGIN_RATIO = 0.35;
 export const MARGIN_CLEARANCE_PX = 4;
 

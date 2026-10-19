@@ -1,4 +1,4 @@
-import { useCallback, type MutableRefObject } from 'react';
+import { useCallback, useRef, type MutableRefObject } from 'react';
 import type { AiProfileKey, GameState, Point } from '@fourandsquare/game-core';
 import { createAi } from '@fourandsquare/game-core';
 import type { GameSessionPorts, SessionStatus } from './types.js';
@@ -29,26 +29,20 @@ function runAiMove(params: SessionAiParams): void {
 }
 
 export function useSessionAi(params: SessionAiParams) {
-  const { vsAi, stateRef, statusRef, timerRefs, lastExtraTurnRef, ports, setAiThinking } = params;
+  const paramsRef = useRef(params);
+  paramsRef.current = params;
 
   return useCallback(() => {
-    if (!vsAi || statusRef.current !== 'playing' || stateRef.current.endResult.isGameOver) return;
-    if (stateRef.current.activePlayer !== 'player2') return;
+    const p = paramsRef.current;
+    if (!p.vsAi || p.statusRef.current !== 'playing' || p.stateRef.current.endResult.isGameOver)
+      return;
+    if (p.stateRef.current.activePlayer !== 'player2') return;
 
-    setAiThinking(true);
-    const delay = computeAiDelay(lastExtraTurnRef.current, ports.random);
-    timerRefs.aiTimerRef.current = ports.scheduler.setTimeout(() => {
-      timerRefs.aiTimerRef.current = null;
-      runAiMove(params);
+    p.setAiThinking(true);
+    const delay = computeAiDelay(p.lastExtraTurnRef.current, p.ports.random);
+    p.timerRefs.aiTimerRef.current = p.ports.scheduler.setTimeout(() => {
+      p.timerRefs.aiTimerRef.current = null;
+      runAiMove(p);
     }, delay);
-  }, [
-    params,
-    vsAi,
-    statusRef,
-    stateRef,
-    setAiThinking,
-    lastExtraTurnRef,
-    ports,
-    timerRefs.aiTimerRef,
-  ]);
+  }, []);
 }

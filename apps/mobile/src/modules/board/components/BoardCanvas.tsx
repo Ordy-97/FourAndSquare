@@ -12,44 +12,56 @@ export interface BoardCanvasProps {
   readonly onLayoutChange?: (layout: BoardLayout) => void;
   readonly animations?: readonly BoardAnimation[];
   readonly disabled?: boolean;
-  readonly banner?: ReactNode;
+  readonly isBonusTurn?: boolean;
+  readonly lastAiMove?: Point | null;
 }
+
+const CONTAINER_SX = {
+  width: '100%',
+  height: '100%',
+  flex: 1,
+  minHeight: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  position: 'relative',
+  touchAction: 'none',
+  userSelect: 'none',
+} as const;
 
 export function BoardCanvas(props: BoardCanvasProps): ReactNode {
   const { containerRef, canvasRef, layout, pointer } = useBoardCanvasController(props);
+  const isP1 = props.state.activePlayer === 'player1';
+  const playerColor = isP1 ? 'primary.main' : 'secondary.main';
 
   return (
-    <Box
-      ref={containerRef}
-      sx={{
-        width: '100%',
-        height: '100%',
-        flex: 1,
-        minHeight: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative',
-        touchAction: 'none',
-        userSelect: 'none',
-      }}
-    >
-      <canvas
-        ref={canvasRef}
-        role="application"
-        aria-label="Plateau FourAndSquare"
-        style={{
-          width: `${layout.width}px`,
-          height: `${layout.height}px`,
-          display: 'block',
-          cursor: props.disabled ? 'not-allowed' : 'pointer',
+    <Box ref={containerRef} sx={CONTAINER_SX}>
+      <Box
+        data-testid="board-wrapper"
+        sx={{
+          border: '2px solid',
+          borderColor: props.isBonusTurn ? playerColor : 'transparent',
+          borderRadius: 1,
+          p: 0.25,
+          display: 'inline-flex',
         }}
-        onPointerDown={pointer.onDown}
-        onPointerMove={pointer.onMove}
-        onPointerUp={pointer.onUp}
-        onPointerCancel={pointer.onCancel}
-      />
-      {props.banner}
+      >
+        <canvas
+          ref={canvasRef}
+          role="application"
+          aria-label="Plateau FourAndSquare"
+          style={{
+            width: `${layout.width}px`,
+            height: `${layout.height}px`,
+            display: 'block',
+            cursor: props.disabled ? 'not-allowed' : 'pointer',
+          }}
+          onPointerDown={pointer.onDown}
+          onPointerMove={pointer.onMove}
+          onPointerUp={pointer.onUp}
+          onPointerCancel={pointer.onCancel}
+        />
+      </Box>
     </Box>
   );
 }
