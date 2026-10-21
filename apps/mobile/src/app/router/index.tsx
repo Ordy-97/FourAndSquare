@@ -3,7 +3,10 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router';
 import { AppLayout } from './AppLayout.js';
 
 const MapScreen = lazy(() =>
-  import('../../modules/campaign/index.js').then((m) => ({ default: m.MapScreen })),
+  import('../../modules/adventure/index.js').then((m) => ({ default: m.MapScreen })),
+);
+const AdventurePlayScreen = lazy(() =>
+  import('../../modules/adventure/index.js').then((m) => ({ default: m.AdventurePlayScreen })),
 );
 const ArenaScreen = lazy(() =>
   import('../../modules/arena/index.js').then((m) => ({ default: m.ArenaScreen })),
@@ -31,6 +34,8 @@ export function AppRouter(): ReactNode {
         <Route element={<AppLayout />}>
           <Route path="/" element={<MapScreen />} />
           <Route path="/map" element={<Navigate to="/" replace />} />
+          <Route path="/adventure" element={<Navigate to="/" replace />} />
+          <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
           <Route path="/arena" element={<ArenaScreen />} />
           <Route path="/lounge" element={<LoungeScreen />} />
           <Route path="/season" element={<SeasonScreen />} />

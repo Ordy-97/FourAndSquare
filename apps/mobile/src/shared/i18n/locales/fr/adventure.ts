@@ -1,0 +1,63 @@
+export const frAdventure = {
+  chapterBadge: 'Chapitre {{number}}',
+  levelTitle: 'Niveau {{number}}',
+  playLevelButton: 'JOUER NIVEAU {{number}}',
+  backToMap: 'Retour à la carte',
+  // TODO(spec): Noms de chapitres provisoires
+  chapters: {
+    1: { title: "L'Éveil des Carrés" },
+    2: { title: "L'Épreuve du Stratège" },
+  },
+  levels: {
+    1: { name: 'Premier Carré' },
+    2: { name: 'Premier Duel' },
+    3: { name: 'Combos en Série' },
+    4: { name: 'Blocage Décisif' },
+    5: { name: "Zone d'Obstacles" },
+    6: { name: 'Mode FAT' },
+    7: { name: 'Endurance 25 Coups' },
+    8: { name: 'Face aux Rouges' },
+    9: { name: 'Course Contre la Montre' },
+    10: { name: 'Précision Éclair' },
+    11: { name: 'Duel sous Pression' },
+    12: { name: 'Victoire Parfaite' },
+  },
+  objectives: {
+    solo: 'Formez {{totalPoint}} carré en {{coups}} coups maximum.',
+    duel: 'Formez {{totalPoint}} carrés avant votre adversaire.',
+    puzzleBlock: "Bloquez l'adversaire et gagnez sans concéder de carré !",
+    puzzleEfficiency:
+      'Complétez le puzzle en formant {{totalPoint}} carrés en {{coups}} coups max.',
+    sprint: 'Formez {{totalPoint}} carrés avant la fin du chrono de {{totalTime}} s !',
+    chronoTurn: 'Duel chrono (10 s par tour) : formez {{totalPoint}} carrés.',
+    fat: 'Mode FAT : soyez le premier à former {{totalPoint}} carrés !',
+    obstacles: 'Contournez les points inactifs et formez {{totalPoint}} carrés.',
+    endurance: 'Formez un maximum de carrés dans la limite des {{coups}} coups alloués.',
+    noConcede: "Gagnez la partie sans concéder aucun carré à l'adversaire !",
+  },
+  criteria: {
+    star1: '1 étoile : Gagner la partie',
+    star2Moves: '2 étoiles : Victoire en ≤ {{coups}} coups',
+    star2Default: '2 étoiles : Performance avancée',
+    star3Moves: '3 étoiles : Victoire en ≤ {{coups}} coups',
+    star3Default: '3 étoiles : Maîtrise parfaite',
+  },
+  portal: {
+    title: 'Portail du Chapitre {{chapter}}',
+    requirement: 'Débloquez avec {{stars}} étoiles (actuel : {{current}}) ou {{coins}} pièces',
+    buyButton: 'Débloquer ({{coins}} pièces)',
+    unlocked: 'Portail du Chapitre {{chapter}} déverrouillé',
+  },
+  sidebar: {
+    starChest: "Coffre d'Étoiles",
+    missions: 'Missions',
+    dailyGift: 'Cadeau du Jour',
+  },
+  drawer: {
+    objectiveLabel: 'OBJECTIF DU NIVEAU',
+    criteriaLabel: 'CRITÈRES DES 3 ÉTOILES',
+    bonusTitle: 'Bonus & Boosters',
+    bonusDisabled: 'Bientôt (Release 2)',
+    playButton: 'JOUER',
+  },
+} as const;

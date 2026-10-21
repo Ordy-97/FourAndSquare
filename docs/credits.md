@@ -28,3 +28,11 @@ Ce document recense les attributions et licences des ressources tierces et élé
 ## Graphismes et Identité visuelle
 
 - **Logo FourAndSquare** : Création originale exclusive du propriétaire du projet (`docs/brand/`). Tous droits réservés.
+
+## Animations (Lottie)
+
+- **Auteur** : Noto Animated Emoji, Google
+- **Site web** : [https://fonts.google.com/noto/specimen/Noto+Color+Emoji](https://fonts.google.com/noto/specimen/Noto+Color+Emoji)
+- **Licence** : [CC BY 4.0 (Creative Commons Attribution 4.0 International)](https://creativecommons.org/licenses/by/4.0/)
+- **Attribution** : « Noto Animated Emoji, Google, CC BY 4.0 »
+- **Fichiers** : `chapter-1.json`, `chapter-2.json`

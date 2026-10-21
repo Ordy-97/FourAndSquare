@@ -1,0 +1,127 @@
+{
+  "id": "chapter-1",
+  "number": 1,
+  "titleKey": "adventure.chapters.1.title",
+  "colorKey": "chapter-1",
+  "unlockRequirement": null,
+  "levels": [
+    {
+      "id": "level-1",
+      "number": 1,
+      "chapterId": "chapter-1",
+      "nameKey": "adventure.levels.1.name",
+      "showAids": false,
+      "config": {
+        "nbRow": 4,
+        "nbCol": 4,
+        "only": true,
+        "totalPoint": 1,
+        "coups": 4,
+        "coup2": 6,
+        "coup3": 4,
+        "victoryCondition": "targetScore",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "level-2",
+      "number": 2,
+      "chapterId": "chapter-1",
+      "nameKey": "adventure.levels.2.name",
+      "showAids": false,
+      "config": {
+        "nbRow": 4,
+        "nbCol": 4,
+        "only": false,
+        "iaLevel": 1,
+        "totalPoint": 1,
+        "coups": 0,
+        "coup2": 6,
+        "coup3": 4,
+        "victoryCondition": "targetScore",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "level-3",
+      "number": 3,
+      "chapterId": "chapter-1",
+      "nameKey": "adventure.levels.3.name",
+      "showAids": true,
+      "config": {
+        "nbRow": 5,
+        "nbCol": 5,
+        "only": false,
+        "iaLevel": 0,
+        "totalPoint": 2,
+        "coups": 0,
+        "coup2": 8,
+        "coup3": 6,
+        "victoryCondition": "targetScore",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "level-4",
+      "number": 4,
+      "chapterId": "chapter-1",
+      "nameKey": "adventure.levels.4.name",
+      "showAids": false,
+      "config": {
+        "nbRow": 3,
+        "nbCol": 3,
+        "only": false,
+        "coups": 1,
+        "coup2": 2,
+        "coup3": 1,
+        "victoryCondition": "noConcede",
+        "mode": "normal",
+        "pointToHit": { "row": 1, "col": 1 },
+        "preList": [
+          { "point": { "row": 0, "col": 0 }, "player": "player2" },
+          { "point": { "row": 0, "col": 1 }, "player": "player2" },
+          { "point": { "row": 1, "col": 0 }, "player": "player2" }
+        ]
+      }
+    },
+    {
+      "id": "level-5",
+      "number": 5,
+      "chapterId": "chapter-1",
+      "nameKey": "adventure.levels.5.name",
+      "showAids": false,
+      "config": {
+        "nbRow": 5,
+        "nbCol": 5,
+        "only": false,
+        "iaLevel": 2,
+        "totalPoint": 2,
+        "coups": 0,
+        "coup2": 10,
+        "coup3": 8,
+        "inactiveDots": [{ "row": 2, "col": 2 }],
+        "victoryCondition": "targetScore",
+        "mode": "normal"
+      }
+    },
+    {
+      "id": "level-6",
+      "number": 6,
+      "chapterId": "chapter-1",
+      "nameKey": "adventure.levels.6.name",
+      "showAids": false,
+      "config": {
+        "nbRow": 6,
+        "nbCol": 6,
+        "only": false,
+        "iaLevel": 2,
+        "totalPoint": 3,
+        "coups": 0,
+        "coup2": 12,
+        "coup3": 8,
+        "victoryCondition": "fat",
+        "mode": "fat"
+      }
+    }
+  ]
+}

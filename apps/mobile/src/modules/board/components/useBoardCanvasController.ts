@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import type { GameState, Point, VisualAid } from '@fourandsquare/game-core';
 import { getVisualAids } from '@fourandsquare/game-core';
-import { calculateLayout } from '../geometry/index.js';
+import { calculateLayout, type BoardLayout } from '../geometry/index.js';
 import { useBoardPalette } from '../hooks/index.js';
 import type { BoardCanvasProps } from './BoardCanvas.js';
 import { useBoardPointer } from './useBoardPointer.js';
@@ -13,6 +13,22 @@ function useVisualAids(state: GameState, showAids: boolean): readonly VisualAid[
     () => (showAids && !state.endResult.isGameOver ? getVisualAids(state, state.activePlayer) : []),
     [showAids, state],
   );
+}
+
+function useBoardLayout(
+  containerRef: RefObject<HTMLDivElement | null>,
+  state: GameState,
+  onLayoutChange?: (layout: BoardLayout) => void,
+): BoardLayout {
+  const { width, height } = useContainerSize(containerRef);
+  const layout = useMemo(
+    () => calculateLayout(width, height, state.grid.nbRow, state.grid.nbCol),
+    [width, height, state.grid.nbRow, state.grid.nbCol],
+  );
+  useEffect(() => {
+    onLayoutChange?.(layout);
+  }, [layout, onLayoutChange]);
+  return layout;
 }
 
 export function useBoardCanvasController(props: BoardCanvasProps) {
@@ -29,17 +45,7 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pressedRef = useRef<Point | null>(null);
   const palette = useBoardPalette();
-  const { width, height } = useContainerSize(containerRef);
-
-  const layout = useMemo(
-    () => calculateLayout(width, height, state.grid.nbRow, state.grid.nbCol),
-    [width, height, state.grid.nbRow, state.grid.nbCol],
-  );
-
-  useEffect(() => {
-    onLayoutChange?.(layout);
-  }, [layout, onLayoutChange]);
-
+  const layout = useBoardLayout(containerRef, state, onLayoutChange);
   const aids = useVisualAids(state, showAids);
 
   const scheduleRender = useBoardScheduler({

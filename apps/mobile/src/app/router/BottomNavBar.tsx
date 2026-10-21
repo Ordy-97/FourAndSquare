@@ -73,6 +73,9 @@ export function BottomNavBar(): ReactNode {
   const location = useLocation();
   const navigate = useNavigate();
   const { isArenaUnlocked } = useEconomy();
+  if (location.pathname.startsWith('/adventure/play')) {
+    return null;
+  }
   const activeTab = getActiveTab(location.pathname);
 
   return (

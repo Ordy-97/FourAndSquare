@@ -1,0 +1,63 @@
+export const enAdventure = {
+  chapterBadge: 'Chapter {{number}}',
+  levelTitle: 'Level {{number}}',
+  playLevelButton: 'PLAY LEVEL {{number}}',
+  backToMap: 'Back to map',
+  // TODO(spec): Provisional chapter names
+  chapters: {
+    1: { title: 'Awakening of Squares' },
+    2: { title: 'Trial of the Strategist' },
+  },
+  levels: {
+    1: { name: 'First Square' },
+    2: { name: 'First Duel' },
+    3: { name: 'Combo Chain' },
+    4: { name: 'Decisive Block' },
+    5: { name: 'Obstacle Zone' },
+    6: { name: 'FAT Mode' },
+    7: { name: '25-Move Endurance' },
+    8: { name: 'Face the Reds' },
+    9: { name: 'Race Against Time' },
+    10: { name: 'Lightning Precision' },
+    11: { name: 'Pressure Duel' },
+    12: { name: 'Flawless Victory' },
+  },
+  objectives: {
+    solo: 'Form {{totalPoint}} square in {{coups}} turns maximum.',
+    duel: 'Form {{totalPoint}} squares before your opponent.',
+    puzzleBlock: 'Block the opponent and win without conceding a square!',
+    puzzleEfficiency:
+      'Complete the puzzle by forming {{totalPoint}} squares in {{coups}} turns max.',
+    sprint: 'Form {{totalPoint}} squares before the {{totalTime}}s timer expires!',
+    chronoTurn: 'Turn timer duel (10s per turn): form {{totalPoint}} squares.',
+    fat: 'FAT Mode: be the first to form {{totalPoint}} squares!',
+    obstacles: 'Navigate around inactive dots and form {{totalPoint}} squares.',
+    endurance: 'Form as many squares as possible within the {{coups}} turn limit.',
+    noConcede: 'Win the match without conceding any square to the opponent!',
+  },
+  criteria: {
+    star1: '1 star: Win the game',
+    star2Moves: '2 stars: Win in ≤ {{coups}} turns',
+    star2Default: '2 stars: Advanced performance',
+    star3Moves: '3 stars: Win in ≤ {{coups}} turns',
+    star3Default: '3 stars: Flawless mastery',
+  },
+  portal: {
+    title: 'Chapter {{chapter}} Portal',
+    requirement: 'Unlock with {{stars}} stars (current: {{current}}) or {{coins}} coins',
+    buyButton: 'Unlock ({{coins}} coins)',
+    unlocked: 'Chapter {{chapter}} Portal unlocked',
+  },
+  sidebar: {
+    starChest: 'Star Chest',
+    missions: 'Missions',
+    dailyGift: 'Daily Gift',
+  },
+  drawer: {
+    objectiveLabel: 'LEVEL OBJECTIVE',
+    criteriaLabel: '3-STAR CRITERIA',
+    bonusTitle: 'Boosters & Power-ups',
+    bonusDisabled: 'Soon (Release 2)',
+    playButton: 'PLAY',
+  },
+} as const;

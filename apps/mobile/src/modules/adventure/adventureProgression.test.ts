@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { getActiveLevel, isChapterUnlocked, isLevelUnlocked } from './services/progression.js';
+import { LocalLevelRepository } from './services/levelRepository.js';
+
+describe('Adventure Progression Logic', () => {
+  it('isChapterUnlocked unlocks via free access, stars, or purchase', () => {
+    // Free access (price = 0)
+    expect(isChapterUnlocked(0, 0, 0, false)).toBe(true);
+
+    // Locked chapter (requiredStars = 9, price = 500)
+    expect(isChapterUnlocked(5, 100, 500, false)).toBe(false);
+
+    // Unlocked by enough stars (>= 9)
+    expect(isChapterUnlocked(9, 0, 500, false)).toBe(true);
+    expect(isChapterUnlocked(12, 0, 500, false)).toBe(true);
+
+    // Unlocked by purchase
+    expect(isChapterUnlocked(0, 500, 500, true)).toBe(true);
+  });
+
+  it('isLevelUnlocked respects chapter lock and sequential completion', () => {
+    // If chapter locked, level is locked
+    expect(isLevelUnlocked(1, {}, false)).toBe(false);
+    expect(isLevelUnlocked(2, { '1': { stars: 3 } }, false)).toBe(false);
+
+    // Level 1 of unlocked chapter is always unlocked
+    expect(isLevelUnlocked(1, {}, true)).toBe(true);
+
+    // Level 2 locked if level 1 incomplete
+    expect(isLevelUnlocked(2, {}, true)).toBe(false);
+    expect(isLevelUnlocked(2, { '1': { stars: 0 } }, true)).toBe(false);
+
+    // Level 2 unlocked when level 1 has at least 1 star
+    expect(isLevelUnlocked(2, { '1': { stars: 1 } }, true)).toBe(true);
+  });
+
+  it('getActiveLevel derives the first incomplete level', async () => {
+    const repo = new LocalLevelRepository();
+    const levels = await repo.getAllLevels();
+
+    // No level completed -> active is level 1
+    const active1 = getActiveLevel(levels, {}, () => true);
+    expect(active1?.number).toBe(1);
+
+    // Levels 1 and 2 completed -> active is level 3
+    const active3 = getActiveLevel(levels, { '1': { stars: 2 }, '2': { stars: 3 } }, () => true);
+    expect(active3?.number).toBe(3);
+
+    // When chapter 2 is locked and chapter 1 completed
+    const activeChap1Done = getActiveLevel(
+      levels,
+      {
+        '1': { stars: 3 },
+        '2': { stars: 3 },
+        '3': { stars: 3 },
+        '4': { stars: 3 },
+        '5': { stars: 3 },
+        '6': { stars: 3 },
+      },
+      (chapterId) => chapterId === 'chapter-1',
+    );
+    expect(activeChap1Done?.number).toBe(6);
+  });
+});

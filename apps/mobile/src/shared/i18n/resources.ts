@@ -8,6 +8,7 @@ import { frShop } from './locales/fr/shop.js';
 import { frTheme } from './locales/fr/theme.js';
 import { frEconomy } from './locales/fr/economy.js';
 import { frBoard } from './locales/fr/board.js';
+import { frAdventure } from './locales/fr/adventure.js';
 
 import { enCommon } from './locales/en/common.js';
 import { enNav } from './locales/en/nav.js';
@@ -19,6 +20,7 @@ import { enShop } from './locales/en/shop.js';
 import { enTheme } from './locales/en/theme.js';
 import { enEconomy } from './locales/en/economy.js';
 import { enBoard } from './locales/en/board.js';
+import { enAdventure } from './locales/en/adventure.js';
 
 export const resources = {
   fr: {
@@ -33,6 +35,7 @@ export const resources = {
       theme: frTheme,
       economy: frEconomy,
       board: frBoard,
+      adventure: frAdventure,
     },
   },
   en: {
@@ -47,6 +50,7 @@ export const resources = {
       theme: enTheme,
       economy: enEconomy,
       board: enBoard,
+      adventure: enAdventure,
     },
   },
 } as const;

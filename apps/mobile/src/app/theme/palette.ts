@@ -3,6 +3,29 @@ import type { PaletteOptions } from '@mui/material/styles';
 
 const basePalette = createTheme().palette;
 
+export interface ChapterColors {
+  readonly bg: string;
+  readonly border: string;
+  readonly accent: string;
+}
+
+export const CHAPTER_COLORS: Record<string, ChapterColors> = {
+  'chapter-1': { bg: '#EEF2FF', border: '#C7D2FE', accent: '#2E3192' },
+  'chapter-2': { bg: '#FFF1F0', border: '#FECDD3', accent: '#F2594B' },
+  'chapter-3': { bg: '#F0FDF4', border: '#BBF7D0', accent: '#16A34A' },
+  'chapter-4': { bg: '#FFFBEB', border: '#FDE68A', accent: '#D97706' },
+  'chapter-5': { bg: '#FAF5FF', border: '#E9D5FF', accent: '#7C3AED' },
+};
+
+declare module '@mui/material/styles' {
+  interface Palette {
+    chapters: Record<string, ChapterColors>;
+  }
+  interface PaletteOptions {
+    chapters?: Record<string, ChapterColors>;
+  }
+}
+
 export const palette: PaletteOptions = {
   mode: 'light',
   primary: basePalette.augmentColor({
@@ -13,6 +36,7 @@ export const palette: PaletteOptions = {
     color: { main: '#F2594B' },
     name: 'secondary',
   }),
+  chapters: CHAPTER_COLORS,
   background: {
     default: '#FDFDF8',
     paper: '#FFFFFF',

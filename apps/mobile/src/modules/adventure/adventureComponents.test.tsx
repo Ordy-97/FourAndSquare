@@ -1,0 +1,82 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { ThemeProvider } from '@mui/material/styles';
+import { theme } from '../../app/theme/index.js';
+import '../../shared/i18n/index.js';
+import { createMemoryStorage } from '../../shared/storage/index.js';
+import { setEconomyStoragePort, useEconomyStore } from '../economy/index.js';
+import { MapScreen } from './components/MapScreen.js';
+import { setAdventureStoragePort } from './storage/adventureStorage.js';
+
+describe('Adventure Map Components', () => {
+  beforeEach(async () => {
+    setEconomyStoragePort(createMemoryStorage());
+    setAdventureStoragePort(createMemoryStorage());
+    await useEconomyStore.getState().reset();
+  });
+
+  function renderMap() {
+    return render(
+      <ThemeProvider theme={theme}>
+        <MemoryRouter initialEntries={['/']}>
+          <MapScreen />
+        </MemoryRouter>
+      </ThemeProvider>,
+    );
+  }
+
+  it('renders Map with active Level 1, locked Chapter 2 portal, and locked Level 2', async () => {
+    renderMap();
+
+    // Wait for async chapters to load
+    await waitFor(() => {
+      expect(screen.getByTestId('adventure-map')).toBeTruthy();
+    });
+
+    // Level 1 should be unlocked with player pawn
+    const level1 = screen.getByTestId('level-node-1');
+    expect(level1).toBeTruthy();
+    expect(screen.getByTestId('player-pawn')).toBeTruthy();
+
+    // Level 2 should be locked
+    const level2 = screen.getByTestId('level-node-2');
+    expect(level2).toHaveProperty('disabled', true);
+
+    // Chapter 2 portal should be locked with 9 required stars
+    const portal = screen.getByTestId('chapter-portal-locked');
+    expect(portal.textContent).toContain('9');
+  });
+
+  it('shows stars on completed level and opens objective drawer on node tap', async () => {
+    // Complete level 1 with 3 stars
+    await useEconomyStore.getState().recordVictory(1, 3);
+    renderMap();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('adventure-map')).toBeTruthy();
+    });
+
+    // Level 2 is now active
+    const level2 = screen.getByTestId('level-node-2');
+    expect(level2).not.toHaveProperty('disabled', true);
+
+    // Floating play button exists
+    const playBtn = screen.getByTestId('floating-play-button');
+    expect(playBtn).toBeTruthy();
+
+    // Tap level 1 pastille -> opens objective dialog
+    const level1 = screen.getByTestId('level-node-1');
+    fireEvent.click(level1);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('objective-dialog')).toBeTruthy();
+    });
+
+    // Objective dialog contains start button and 3-star criteria
+    expect(screen.getByTestId('start-level-button')).toBeTruthy();
+    expect(screen.getByText(/1 étoile/i)).toBeTruthy();
+    expect(screen.getByText(/2 étoiles/i)).toBeTruthy();
+    expect(screen.getByText(/3 étoiles/i)).toBeTruthy();
+  });
+});

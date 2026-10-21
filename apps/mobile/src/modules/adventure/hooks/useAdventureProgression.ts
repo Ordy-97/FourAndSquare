@@ -1,0 +1,54 @@
+import { useCallback, useMemo } from 'react';
+import type { LevelRecord } from '../../economy/index.js';
+import type { AdventureLevel, Chapter } from '../model/types.js';
+import {
+  getActiveLevel,
+  isChapterUnlocked as checkChapterUnlocked,
+  isLevelUnlocked as checkLevelUnlocked,
+} from '../services/progression.js';
+
+export interface AdventureProgressionParams {
+  readonly chapters: readonly Chapter[];
+  readonly boughtChapters: readonly string[];
+  readonly totalStars: number;
+  readonly coins: number;
+  readonly completedLevels: Record<string, LevelRecord>;
+}
+
+export function useAdventureProgression(params: AdventureProgressionParams) {
+  const { chapters, boughtChapters, totalStars, coins, completedLevels } = params;
+  const allLevels = useMemo(() => chapters.flatMap((c) => c.levels), [chapters]);
+
+  const isChapterUnlocked = useCallback(
+    (chapter: Chapter): boolean => {
+      const isBought = boughtChapters.includes(chapter.id);
+      const req = chapter.unlockRequirement;
+      return checkChapterUnlocked(totalStars, coins, req?.coinsPrice ?? 0, isBought);
+    },
+    [boughtChapters, totalStars, coins],
+  );
+
+  const isLevelUnlocked = useCallback(
+    (level: AdventureLevel): boolean => {
+      const parentChapter = chapters.find((c) => c.id === level.chapterId);
+      const chapterOk = parentChapter ? isChapterUnlocked(parentChapter) : false;
+      return checkLevelUnlocked(level.number, completedLevels, chapterOk);
+    },
+    [chapters, isChapterUnlocked, completedLevels],
+  );
+
+  const isChapterUnlockedById = useCallback(
+    (chapterId: string): boolean => {
+      const c = chapters.find((chap) => chap.id === chapterId);
+      return c ? isChapterUnlocked(c) : false;
+    },
+    [chapters, isChapterUnlocked],
+  );
+
+  const activeLevel = useMemo(
+    () => getActiveLevel(allLevels, completedLevels, isChapterUnlockedById),
+    [allLevels, completedLevels, isChapterUnlockedById],
+  );
+
+  return { allLevels, activeLevel, isChapterUnlocked, isLevelUnlocked };
+}
