@@ -51,47 +51,36 @@ function useBoardDebugRegistration(
 }
 
 export function useBoardCanvasController(props: BoardCanvasProps) {
-  const {
-    state,
-    onPlay,
-    showAids = false,
-    onLayoutChange,
-    animations,
-    disabled,
-    lastAiMove,
-    hintPoint,
-  } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pressedRef = useRef<Point | null>(null);
   const palette = useBoardPalette();
-  const layout = useBoardLayout(containerRef, state, onLayoutChange);
-  const aids = useVisualAids(state, showAids);
+  const layout = useBoardLayout(containerRef, props.state, props.onLayoutChange);
+  const aids = useVisualAids(props.state, props.showAids ?? false);
 
   const scheduleRender = useBoardScheduler({
     canvasRef,
-    state,
+    state: props.state,
     layout,
     palette,
-    showAids,
+    showAids: props.showAids ?? false,
     aids,
     pressedRef,
-    animations,
-    lastAiMove,
-    hintPoint,
+    animations: props.animations,
+    lastAiMove: props.lastAiMove,
+    hintPoint: props.hintPoint,
   });
 
   const pointer = useBoardPointer({
-    state,
+    state: props.state,
     layout,
     canvasRef,
     pressedRef,
-    onPlay,
+    onPlay: props.onPlay,
     scheduleRender,
-    disabled,
+    disabled: props.disabled,
   });
 
-  useBoardDebugRegistration(state, layout, canvasRef, lastAiMove);
-
+  useBoardDebugRegistration(props.state, layout, canvasRef, props.lastAiMove);
   return { containerRef, canvasRef, layout, pointer };
 }

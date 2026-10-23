@@ -32,20 +32,17 @@ const CONTAINER_SX = {
 
 export function BoardCanvas(props: BoardCanvasProps): ReactNode {
   const { containerRef, canvasRef, layout, pointer } = useBoardCanvasController(props);
-  const isP1 = props.state.activePlayer === 'player1';
-  const playerColor = isP1 ? 'primary.main' : 'secondary.main';
+  const borderColor = props.isBonusTurn
+    ? props.state.activePlayer === 'player1'
+      ? 'primary.main'
+      : 'secondary.main'
+    : 'transparent';
 
   return (
     <Box ref={containerRef} sx={CONTAINER_SX}>
       <Box
         data-testid="board-wrapper"
-        sx={{
-          border: '2px solid',
-          borderColor: props.isBonusTurn ? playerColor : 'transparent',
-          borderRadius: 1,
-          p: 0.25,
-          display: 'inline-flex',
-        }}
+        sx={{ border: '2px solid', borderColor, borderRadius: 1, p: 0.25, display: 'inline-flex' }}
       >
         <canvas
           ref={canvasRef}
