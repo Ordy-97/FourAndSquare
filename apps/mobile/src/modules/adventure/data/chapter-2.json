@@ -20,8 +20,8 @@
         "only": false,
         "iaLevel": 2,
         "coups": 25,
-        "coup2": 20,
-        "coup3": 15,
+        "coup2": 6,
+        "coup3": 10,
         "victoryCondition": "maxSquares",
         "mode": "normal"
       }
@@ -38,7 +38,6 @@
         "only": false,
         "iaLevel": 1,
         "totalPoint": 1,
-        "coups": 0,
         "coup2": 6,
         "coup3": 4,
         "victoryCondition": "targetScore",
@@ -58,7 +57,6 @@
         "iaLevel": 2,
         "totalTime": 60,
         "totalPoint": 3,
-        "coups": 0,
         "coup2": 8,
         "coup3": 6,
         "victoryCondition": "targetScore",
@@ -82,12 +80,48 @@
         "victoryCondition": "targetScore",
         "mode": "normal",
         "preList": [
-          { "point": { "row": 0, "col": 0 }, "player": "player1" },
-          { "point": { "row": 0, "col": 1 }, "player": "player1" },
-          { "point": { "row": 1, "col": 0 }, "player": "player1" },
-          { "point": { "row": 3, "col": 3 }, "player": "player1" },
-          { "point": { "row": 3, "col": 4 }, "player": "player1" },
-          { "point": { "row": 4, "col": 3 }, "player": "player1" }
+          {
+            "point": {
+              "row": 0,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 3
+            },
+            "player": "player1"
+          }
         ]
       }
     },
@@ -103,7 +137,6 @@
         "only": false,
         "iaLevel": 3,
         "totalPoint": 3,
-        "coups": 0,
         "coup2": 10,
         "coup3": 7,
         "victoryCondition": "targetScore",
@@ -122,7 +155,6 @@
         "only": false,
         "iaLevel": 4,
         "totalPoint": 3,
-        "coups": 0,
         "coup2": 12,
         "coup3": 9,
         "victoryCondition": "noConcede",

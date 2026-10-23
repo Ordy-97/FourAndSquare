@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import type { GameState, Point, VisualAid } from '@fourandsquare/game-core';
 import { getVisualAids } from '@fourandsquare/game-core';
+import { setDebugSource } from '../debug/index.js';
 import { calculateLayout, type BoardLayout } from '../geometry/index.js';
 import { useBoardPalette } from '../hooks/index.js';
 import type { BoardCanvasProps } from './BoardCanvas.js';
@@ -31,6 +32,24 @@ function useBoardLayout(
   return layout;
 }
 
+function useBoardDebugRegistration(
+  state: GameState,
+  layout: BoardLayout,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  lastAiMove?: Point | null,
+): void {
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      setDebugSource({
+        getBoardState: () => state,
+        getLayout: () => layout,
+        getCanvasElement: () => canvasRef.current,
+        getLastAiMove: () => lastAiMove ?? null,
+      });
+    }
+  }, [state, layout, canvasRef, lastAiMove]);
+}
+
 export function useBoardCanvasController(props: BoardCanvasProps) {
   const {
     state,
@@ -40,6 +59,7 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
     animations,
     disabled,
     lastAiMove,
+    hintPoint,
   } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -58,6 +78,7 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
     pressedRef,
     animations,
     lastAiMove,
+    hintPoint,
   });
 
   const pointer = useBoardPointer({
@@ -69,6 +90,8 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
     scheduleRender,
     disabled,
   });
+
+  useBoardDebugRegistration(state, layout, canvasRef, lastAiMove);
 
   return { containerRef, canvasRef, layout, pointer };
 }

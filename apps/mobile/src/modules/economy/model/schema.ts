@@ -11,6 +11,8 @@ export const economyDataSchema = z.object({
   lives: z.number().int().min(0).max(MAX_LIVES),
   lastLifeLostTimestamp: z.number().nullable(),
   completedLevels: z.record(z.string(), levelRecordSchema),
+  winStreak: z.number().int().nonnegative().optional().default(0),
+  arenaUnlockSeen: z.boolean().optional().default(false),
 });
 
 export type LevelRecord = z.infer<typeof levelRecordSchema>;
@@ -22,4 +24,6 @@ export const defaultEconomyData: EconomyData = {
   lives: INITIAL_LIVES,
   lastLifeLostTimestamp: null,
   completedLevels: {},
+  winStreak: 0,
+  arenaUnlockSeen: false,
 };

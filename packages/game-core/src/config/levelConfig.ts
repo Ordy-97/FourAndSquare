@@ -36,7 +36,7 @@ export const levelConfigSchema = z.object({
   only: z.boolean().default(false),
   iaLevel: z.number().int().min(MIN_IA_LEVEL).max(MAX_IA_LEVEL).default(0),
   totalTime: z.number().nonnegative().default(0),
-  coups: z.number().int().nonnegative().default(0),
+  coups: z.number().int('coups must be an integer').min(1, 'coups must be at least 1').optional(),
   totalPoint: z.number().int().nonnegative().default(0),
   inactiveDots: z.array(pointSchema).default([]),
   pointToHit: pointSchema.nullable().optional().default(null),

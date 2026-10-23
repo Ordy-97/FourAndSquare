@@ -9,6 +9,7 @@ import {
   getEconomyStorage,
   INITIAL_LIVES,
   ONLINE_UNLOCK_XP,
+  toEconomyData,
 } from './economyActions.js';
 
 interface StoreContext {
@@ -28,6 +29,8 @@ async function executeLoad(set: (partial: Partial<EconomyState>) => void): Promi
     totalStars: calculateTotalStars(data.completedLevels),
     lastLifeLostTimestamp: data.lastLifeLostTimestamp,
     completedLevels: data.completedLevels,
+    winStreak: data.winStreak ?? 0,
+    arenaUnlockSeen: data.arenaUnlockSeen ?? false,
     isArenaUnlocked: data.xp >= ONLINE_UNLOCK_XP,
     isLoaded: true,
   });
@@ -35,18 +38,26 @@ async function executeLoad(set: (partial: Partial<EconomyState>) => void): Promi
 
 function executeSync(ctx: StoreContext, nowMs?: number): void {
   const now = nowMs ?? getEconomyClock().now();
-  const state = ctx.get();
-  const current: EconomyData = {
-    xp: state.xp,
-    coins: state.coins,
-    lives: state.lives,
-    lastLifeLostTimestamp: state.lastLifeLostTimestamp,
-    completedLevels: state.completedLevels,
-  };
+  const current = toEconomyData(ctx.get());
   const { data, changed } = computeRegen(current, now);
   if (!changed) return;
   ctx.set({ lives: data.lives, lastLifeLostTimestamp: data.lastLifeLostTimestamp });
   void getEconomyStorage().save(data);
+}
+
+async function executeApplyEconomy(ctx: StoreContext, data: EconomyData): Promise<void> {
+  ctx.set({
+    xp: data.xp,
+    coins: data.coins,
+    lives: data.lives,
+    lastLifeLostTimestamp: data.lastLifeLostTimestamp,
+    completedLevels: data.completedLevels,
+    totalStars: calculateTotalStars(data.completedLevels),
+    winStreak: data.winStreak ?? 0,
+    arenaUnlockSeen: data.arenaUnlockSeen ?? false,
+    isArenaUnlocked: data.xp >= ONLINE_UNLOCK_XP,
+  });
+  await getEconomyStorage().save(data);
 }
 
 async function executeVictory(
@@ -56,36 +67,25 @@ async function executeVictory(
   nowMs?: number,
 ): Promise<void> {
   const now = nowMs ?? getEconomyClock().now();
-  const { data, nextLevels } = buildVictoryState(ctx.get(), level, stars, now);
-  ctx.set({
-    xp: data.xp,
-    coins: data.coins,
-    lives: data.lives,
-    lastLifeLostTimestamp: data.lastLifeLostTimestamp,
-    completedLevels: nextLevels,
-    totalStars: calculateTotalStars(nextLevels),
-    isArenaUnlocked: data.xp >= ONLINE_UNLOCK_XP,
-  });
-  await getEconomyStorage().save(data);
+  const { data } = buildVictoryState(toEconomyData(ctx.get()), level, stars, now);
+  await executeApplyEconomy(ctx, data);
 }
 
 async function executeDefeat(ctx: StoreContext, mode: string, nowMs?: number): Promise<void> {
   const now = nowMs ?? getEconomyClock().now();
-  const nextData = buildDefeatData(ctx.get(), mode, now);
-  ctx.set({ lives: nextData.lives, lastLifeLostTimestamp: nextData.lastLifeLostTimestamp });
-  await getEconomyStorage().save(nextData);
+  const nextData = buildDefeatData(toEconomyData(ctx.get()), mode, now);
+  await executeApplyEconomy(ctx, nextData);
 }
 
 async function executeSetXp(ctx: StoreContext, xp: number): Promise<void> {
-  const state = ctx.get();
-  const nextData: EconomyData = {
-    xp,
-    coins: state.coins,
-    lives: state.lives,
-    lastLifeLostTimestamp: state.lastLifeLostTimestamp,
-    completedLevels: state.completedLevels,
-  };
+  const nextData = toEconomyData(ctx.get(), { xp });
   ctx.set({ xp, isArenaUnlocked: xp >= ONLINE_UNLOCK_XP });
+  await getEconomyStorage().save(nextData);
+}
+
+async function executeMarkArenaUnlockSeen(ctx: StoreContext): Promise<void> {
+  const nextData = toEconomyData(ctx.get(), { arenaUnlockSeen: true });
+  ctx.set({ arenaUnlockSeen: true });
   await getEconomyStorage().save(nextData);
 }
 
@@ -98,6 +98,8 @@ async function executeReset(set: (partial: Partial<EconomyState>) => void): Prom
     totalStars: 0,
     lastLifeLostTimestamp: null,
     completedLevels: {},
+    winStreak: 0,
+    arenaUnlockSeen: false,
     isArenaUnlocked: false,
     isLoaded: true,
   });
@@ -110,7 +112,9 @@ function createActions(ctx: StoreContext) {
     recordVictory: (lvl: number, stars: number, now?: number) =>
       executeVictory(ctx, lvl, stars, now),
     recordDefeat: (mode: string, now?: number) => executeDefeat(ctx, mode, now),
+    markArenaUnlockSeen: () => executeMarkArenaUnlockSeen(ctx),
     setXp: (xp: number) => executeSetXp(ctx, xp),
+    applyEconomyData: (data: EconomyData) => executeApplyEconomy(ctx, data),
     toggleDevXp: async () => {
       const nextXp = ctx.get().xp >= ONLINE_UNLOCK_XP ? 0 : ONLINE_UNLOCK_XP;
       await executeSetXp(ctx, nextXp);
@@ -128,6 +132,8 @@ export const useEconomyStore = create<EconomyState>((set, get) => {
     totalStars: 0,
     lastLifeLostTimestamp: null,
     completedLevels: {},
+    winStreak: 0,
+    arenaUnlockSeen: false,
     isArenaUnlocked: false,
     requiredArenaXp: ONLINE_UNLOCK_XP,
     isLoaded: false,

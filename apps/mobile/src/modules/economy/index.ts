@@ -28,6 +28,7 @@ export {
   getEconomyStorage,
   setEconomyClock,
   getEconomyClock,
+  toEconomyData,
 } from './store/index.js';
 
 export { useEconomy, useLives } from './hooks/index.js';

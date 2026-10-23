@@ -7,6 +7,7 @@ import { computeAiDelay, type TimerRefs } from './sessionTimers.js';
 interface SessionAiParams {
   readonly vsAi: boolean;
   readonly aiLevel: AiProfileKey;
+  readonly defenseMalus?: number;
   readonly stateRef: MutableRefObject<GameState>;
   readonly statusRef: MutableRefObject<SessionStatus>;
   readonly timerRefs: TimerRefs;
@@ -17,13 +18,13 @@ interface SessionAiParams {
 }
 
 function runAiMove(params: SessionAiParams): void {
-  const { aiLevel, ports, stateRef, statusRef, handleMove, setAiThinking } = params;
+  const { aiLevel, defenseMalus, ports, stateRef, statusRef, handleMove, setAiThinking } = params;
   if (statusRef.current !== 'playing' || stateRef.current.activePlayer !== 'player2') {
     setAiThinking(false);
     return;
   }
   const ai = createAi(aiLevel, ports.random);
-  const move = ai.chooseMove(stateRef.current);
+  const move = ai.chooseMove(stateRef.current, defenseMalus ? { defenseMalus } : undefined);
   setAiThinking(false);
   if (move) handleMove(move);
 }

@@ -8,3 +8,10 @@ export const MAP_CYCLE_LENGTH = 5;
 
 export const ADVENTURE_STORAGE_KEY = 'fas_adventure_v1';
 export const ADVENTURE_SCHEMA_VERSION = 1;
+
+export const TUTORIAL_STORAGE_KEY = 'fas_tutorial_v1';
+export const TUTORIAL_SCHEMA_VERSION = 1;
+export const COACH_IDLE_DEFAULT_MS = 1500;
+export const COACH_BUBBLE_DEFAULT_MS = 3500;
+export const COACH_CHECKMARK_DURATION_MS = 600;
+export const COACH_SHAKE_DURATION_MS = 400;

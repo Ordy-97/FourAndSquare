@@ -48,4 +48,25 @@ describe('computeStars rating', () => {
     const unconstrained = parseLevelConfig({ nbRow: 4, nbCol: 4 });
     expect(computeStars(victoryResult, unconstrained, 15)).toBe(1);
   });
+
+  it('evaluates stars based on playerSquares when victoryCondition is maxSquares', () => {
+    const maxSqConfig = parseLevelConfig({
+      nbRow: 7,
+      nbCol: 7,
+      victoryCondition: 'maxSquares',
+      coups: 25,
+      coup2: 2,
+      coup3: 3,
+    });
+    // Victory with 1 square -> 1 star
+    expect(computeStars(victoryResult, maxSqConfig, 25, 1)).toBe(1);
+    // Victory with 2 squares -> 2 stars
+    expect(computeStars(victoryResult, maxSqConfig, 25, 2)).toBe(2);
+    // Victory with 3 squares -> 3 stars
+    expect(computeStars(victoryResult, maxSqConfig, 25, 3)).toBe(3);
+    // Victory with 4 squares -> 3 stars
+    expect(computeStars(victoryResult, maxSqConfig, 25, 4)).toBe(3);
+    // Defeat -> 0 stars
+    expect(computeStars(defeatResult, maxSqConfig, 25, 3)).toBe(0);
+  });
 });

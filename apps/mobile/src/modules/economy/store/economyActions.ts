@@ -49,6 +49,8 @@ export function buildVictoryState(
     lives: state.lives,
     lastLifeLostTimestamp: state.lastLifeLostTimestamp,
     completedLevels: nextLevels,
+    winStreak: (state.winStreak ?? 0) + 1,
+    arenaUnlockSeen: state.arenaUnlockSeen ?? false,
   };
   const { data } = computeRegen(current, now);
   return { data, nextLevels };
@@ -61,6 +63,32 @@ export function buildDefeatData(state: EconomyData, gameMode: string, now: numbe
     ...regened,
     lives: defeat.lives,
     lastLifeLostTimestamp: defeat.lastLostTimestamp,
+    winStreak: 0,
+    arenaUnlockSeen: state.arenaUnlockSeen ?? false,
+  };
+}
+
+export function toEconomyData(
+  state: {
+    readonly xp: number;
+    readonly coins: number;
+    readonly lives: number;
+    readonly lastLifeLostTimestamp: number | null;
+    readonly completedLevels: Record<string, LevelRecord>;
+    readonly winStreak?: number;
+    readonly arenaUnlockSeen?: boolean;
+  },
+  overrides?: Partial<EconomyData>,
+): EconomyData {
+  return {
+    xp: state.xp,
+    coins: state.coins,
+    lives: state.lives,
+    lastLifeLostTimestamp: state.lastLifeLostTimestamp,
+    completedLevels: state.completedLevels,
+    winStreak: state.winStreak ?? 0,
+    arenaUnlockSeen: state.arenaUnlockSeen ?? false,
+    ...overrides,
   };
 }
 

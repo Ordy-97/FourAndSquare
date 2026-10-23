@@ -5,7 +5,7 @@ import { useAdventureData } from './useAdventureData.js';
 import { useAdventureProgression } from './useAdventureProgression.js';
 
 export function useAdventure() {
-  const { totalStars, coins, completedLevels } = useEconomy();
+  const { totalStars, coins, completedLevels, lives } = useEconomy();
   const { chapters, boughtChapters, isLoaded, buyChapter } = useAdventureData(coins);
   const [selectedLevel, setSelectedLevel] = useState<AdventureLevel | null>(null);
   const [isObjectiveOpen, setIsObjectiveOpen] = useState(false);
@@ -37,6 +37,7 @@ export function useAdventure() {
     isLoaded,
     totalStars,
     coins,
+    lives,
     completedLevels,
   };
 }

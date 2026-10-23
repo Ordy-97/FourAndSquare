@@ -8,8 +8,8 @@ import { describeObjective } from './services/objective.js';
 import '../../shared/i18n/index.js';
 
 describe('Adventure Level Validation - Star Criteria & Objectives', () => {
-  it('enforces Zod rule: coup3 must be strictly less than coup2', () => {
-    const baseConfig = {
+  it('enforces Zod rule: coup3 and coup2 ordering based on victoryCondition', () => {
+    const baseMovesConfig = {
       id: 'lvl-test',
       number: 1,
       chapterId: 'chap-1',
@@ -28,40 +28,86 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
       },
     };
 
-    // Valid: 4 < 6
-    expect(() => adventureLevelSchema.parse(baseConfig)).not.toThrow();
+    expect(() => adventureLevelSchema.parse(baseMovesConfig)).not.toThrow();
 
-    // Invalid: coup3 == coup2 (6 == 6)
     const equalConfig = {
-      ...baseConfig,
-      config: { ...baseConfig.config, coup2: 6, coup3: 6 },
+      ...baseMovesConfig,
+      config: { ...baseMovesConfig.config, coup2: 6, coup3: 6 },
     };
     expect(() => adventureLevelSchema.parse(equalConfig)).toThrow(
-      /coup3 must be strictly less than coup2/,
+      /Star criteria invalid: coup3 and coup2 ordering mismatch/,
     );
 
-    // Invalid: coup3 > coup2 (7 > 6)
-    const greaterConfig = {
-      ...baseConfig,
-      config: { ...baseConfig.config, coup2: 6, coup3: 7 },
+    const greaterMovesConfig = {
+      ...baseMovesConfig,
+      config: { ...baseMovesConfig.config, coup2: 6, coup3: 7 },
     };
-    expect(() => adventureLevelSchema.parse(greaterConfig)).toThrow(
-      /coup3 must be strictly less than coup2/,
+    expect(() => adventureLevelSchema.parse(greaterMovesConfig)).toThrow(
+      /Star criteria invalid: coup3 and coup2 ordering mismatch/,
+    );
+
+    const baseMaxSqConfig = {
+      ...baseMovesConfig,
+      config: {
+        ...baseMovesConfig.config,
+        victoryCondition: 'maxSquares',
+        coup2: 2,
+        coup3: 3,
+      },
+    };
+    expect(() => adventureLevelSchema.parse(baseMaxSqConfig)).not.toThrow();
+
+    const invertedMaxSqConfig = {
+      ...baseMovesConfig,
+      config: {
+        ...baseMovesConfig.config,
+        victoryCondition: 'maxSquares',
+        coup2: 3,
+        coup3: 2,
+      },
+    };
+    expect(() => adventureLevelSchema.parse(invertedMaxSqConfig)).toThrow(
+      /Star criteria invalid: coup3 and coup2 ordering mismatch/,
     );
   });
 
-  it('validates that every level in chapter-1 and chapter-2 respects coup3 < coup2', () => {
+  it('validates that every level in chapter-1 and chapter-2 respects star ordering', () => {
     const allChapters = [chapter1Data, chapter2Data];
 
     for (const chapter of allChapters) {
       for (const level of chapter.levels) {
         expect(() => adventureLevelSchema.parse(level)).not.toThrow();
-        const { coup2, coup3 } = level.config;
+        const { coup2, coup3, victoryCondition } = level.config;
         if (coup2 > 0 && coup3 > 0) {
-          expect(coup3).toBeLessThan(coup2);
+          if (victoryCondition === 'maxSquares') {
+            expect(coup3).toBeGreaterThan(coup2);
+          } else {
+            expect(coup3).toBeLessThan(coup2);
+          }
         }
       }
     }
+  });
+
+  it('rejects coups = 0 and accepts coups >= 1 or absent (unlimited)', () => {
+    const invalidConfig = {
+      id: 'lvl-zero-coups',
+      number: 1,
+      chapterId: 'chapter-1',
+      nameKey: 'adventure.levels.1.name',
+      config: { nbRow: 4, nbCol: 4, coups: 0 },
+    };
+    expect(() => adventureLevelSchema.parse(invalidConfig)).toThrow(/coups must be at least 1/);
+
+    const level1 = chapter1Data.levels[0];
+    if (!level1) throw new Error('Missing level 1');
+    const parsedLevel1 = adventureLevelSchema.parse(level1);
+    expect(parsedLevel1.config.coups).toBeUndefined();
+
+    const level4 = chapter1Data.levels[3];
+    if (!level4) throw new Error('Missing level 4');
+    const parsedLevel4 = adventureLevelSchema.parse(level4);
+    expect(parsedLevel4.config.coups).toBe(1);
   });
 
   it('describeObjective uses "en N coups maximum" and contains no "moins de"', async () => {
@@ -74,7 +120,7 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
 
         expect(translated.toLowerCase()).not.toContain('moins de');
         if (level.number === 1) {
-          expect(translated).toBe('Formez 1 carré en 4 coups maximum.');
+          expect(translated).toBe('Formez 1 carré pour terminer le niveau.');
         }
       }
     }
@@ -84,7 +130,7 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
     if (!firstLevel) throw new Error('Missing level 1 in chapter1Data');
     const level1En = describeObjective(firstLevel.config as unknown as LevelConfig);
     const translatedEn = i18n.t(level1En.translationKey, level1En.params);
-    expect(translatedEn).toBe('Form 1 square in 4 turns maximum.');
+    expect(translatedEn).toBe('Form 1 square to complete the level.');
     expect(translatedEn.toLowerCase()).not.toContain('fewer than');
   });
 });

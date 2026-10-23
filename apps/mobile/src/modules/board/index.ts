@@ -12,9 +12,15 @@ export {
   drawAids,
   drawDots,
   drawLastAiMove,
+  drawHintRing,
   renderBoard,
 } from './draw/index.js';
-export type { BoardPalette, DrawLastAiMoveOptions, RenderBoardParams } from './draw/index.js';
+export type {
+  BoardPalette,
+  DrawLastAiMoveOptions,
+  DrawHintRingOptions,
+  RenderBoardParams,
+} from './draw/index.js';
 
 export { useBoardPalette, buildBoardPalette } from './hooks/index.js';
 
@@ -41,10 +47,15 @@ export {
   isReducedMotionPreferred,
   useAnimationEngine,
 } from './animations/index.js';
-export type { BoardAnimation, PointAnimation, SquareAnimation } from './animations/index.js';
+export type {
+  BoardAnimation,
+  PointAnimation,
+  PointShakeAnimation,
+  SquareAnimation,
+} from './animations/index.js';
 
 export { AUDIO_MANIFEST, getBoardAudio } from './audio/index.js';
 
-export { setDebugSource } from './debug/index.js';
+export { setDebugSource, registerDebugGameOverHandler } from './debug/index.js';
 
 export { BoardPlaygroundScreen } from './dev/index.js';

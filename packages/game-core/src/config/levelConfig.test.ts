@@ -51,4 +51,14 @@ describe('LevelConfig schema parsing', () => {
     const config = parseLevelConfig({ nbRow: 4, nbCol: 4, victoryCondition: 'noConcede' });
     expect(config.victoryCondition).toBe('noConcede');
   });
+
+  it('validates coups: rejects 0 and negative, accepts >= 1 or omitted', () => {
+    expect(() => parseLevelConfig({ nbRow: 4, nbCol: 4, coups: 0 })).toThrow(
+      /coups must be at least 1/,
+    );
+    expect(() => parseLevelConfig({ nbRow: 4, nbCol: 4, coups: -1 })).toThrow();
+    expect(parseLevelConfig({ nbRow: 4, nbCol: 4, coups: 1 }).coups).toBe(1);
+    expect(parseLevelConfig({ nbRow: 4, nbCol: 4, coups: 5 }).coups).toBe(5);
+    expect(parseLevelConfig({ nbRow: 4, nbCol: 4 }).coups).toBeUndefined();
+  });
 });

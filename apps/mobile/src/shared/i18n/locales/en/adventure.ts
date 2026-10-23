@@ -24,6 +24,7 @@ export const enAdventure = {
   },
   objectives: {
     solo: 'Form {{totalPoint}} square in {{coups}} turns maximum.',
+    soloFree: 'Form {{totalPoint}} square to complete the level.',
     duel: 'Form {{totalPoint}} squares before your opponent.',
     puzzleBlock: 'Block the opponent and win without conceding a square!',
     puzzleEfficiency:
@@ -38,8 +39,10 @@ export const enAdventure = {
   criteria: {
     star1: '1 star: Win the game',
     star2Moves: '2 stars: Win in ≤ {{coups}} turns',
+    star2Squares: '2 stars: Form ≥ {{count}} squares',
     star2Default: '2 stars: Advanced performance',
     star3Moves: '3 stars: Win in ≤ {{coups}} turns',
+    star3Squares: '3 stars: Form ≥ {{count}} squares',
     star3Default: '3 stars: Flawless mastery',
   },
   portal: {
@@ -47,6 +50,8 @@ export const enAdventure = {
     requirement: 'Unlock with {{stars}} stars (current: {{current}}) or {{coins}} coins',
     buyButton: 'Unlock ({{coins}} coins)',
     unlocked: 'Chapter {{chapter}} Portal unlocked',
+    improvableTitle: 'Improve your stars:',
+    improveLevel: 'Level {{number}} ({{stars}} ★)',
   },
   sidebar: {
     starChest: 'Star Chest',
@@ -59,5 +64,59 @@ export const enAdventure = {
     bonusTitle: 'Boosters & Power-ups',
     bonusDisabled: 'Soon (Release 2)',
     playButton: 'PLAY',
+    noLives: 'No lives available',
+    nextLifeIn: 'Next life in {{time}}',
+    freeLoungeButton: 'Free Lounge (Soon)',
+  },
+  abandon: {
+    title: 'Give up? -1 life',
+    titleFree: 'Leave match?',
+    message: 'Giving up the ongoing game will cost 1 life. Are you sure?',
+    messageFree: 'Do you really want to abandon the current game?',
+    confirm: 'Give up',
+    cancel: 'Continue game',
+  },
+  play: {
+    movesCount: 'Moves: {{count}} / {{max}}',
+    totalTime: 'Time left: {{time}}',
+  },
+  anchor: {
+    backToCurrent: 'Back to current level',
+  },
+  result: {
+    victoryTitle: 'Victory!',
+    defeatTitle: 'Defeat',
+    starsCount: '{{count}} star(s)',
+    xpReward: '+{{count}} XP',
+    coinsReward: '+{{count}} coins',
+    xpGain: '+{{xp}} XP',
+    coinsGain: '+{{coins}} coins',
+    firstWinBonus: 'First win bonus!',
+    lifeLost: '-1 life',
+    reasons: {
+      opponentWon: 'Opponent won the match.',
+      movesExceeded: 'Turn limit exceeded.',
+      timeExceeded: 'Time limit expired.',
+      surrender: 'Match surrendered.',
+    },
+    continueButton: 'Continue',
+    replayButton: 'Replay',
+    retryButton: 'Try again',
+    nextLevelButton: 'Next level',
+  },
+  arenaUnlock: {
+    title: 'Arena Unlocked!',
+    description: 'Congratulations! You reached {{xp}} XP and unlocked access to the online Arena.',
+    button: 'Close',
+    message: 'Congratulations! You reached {{xp}} XP and unlocked access to the online Arena.',
+    confirmButton: 'Close',
+  },
+  tutorial: {
+    level1: 'Connect 4 dots into square',
+    level2: 'Make more squares than him',
+    level3: 'Form two squares',
+    level4: 'Block their square!',
+    level5: 'Square closed: play again',
+    level6: 'No aids: your turn!',
   },
 } as const;

@@ -9,14 +9,19 @@ import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined';
 import StarIcon from '@mui/icons-material/Star';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
 import { useTranslation } from 'react-i18next';
-import type { Chapter } from '../model/types.js';
+import type { LevelRecord } from '../../economy/index.js';
+import type { AdventureLevel, Chapter } from '../model/types.js';
+import { PortalImprovableLevels } from './PortalImprovableLevels.js';
 
 export interface ChapterPortalProps {
   readonly chapter: Chapter;
   readonly isUnlocked: boolean;
   readonly totalStars: number;
   readonly coins: number;
+  readonly completedLevels?: Readonly<Record<string, LevelRecord>>;
   readonly onBuy: (chapter: Chapter) => void;
+  readonly onSelectLevel?: (level: AdventureLevel) => void;
+  readonly improvableLevels?: readonly AdventureLevel[];
 }
 
 interface ActionButtonsProps {
@@ -54,6 +59,17 @@ function PortalActionButtons(props: ActionButtonsProps): ReactNode {
   );
 }
 
+const cardSx = {
+  p: 2,
+  my: 2,
+  mx: 'auto',
+  maxWidth: 320,
+  textAlign: 'center' as const,
+  border: '1px solid',
+  borderColor: 'warning.light',
+  bgcolor: 'background.paper',
+};
+
 function PortalLockedHeader({ chapterNumber }: { readonly chapterNumber: number }): ReactNode {
   const { t } = useTranslation();
   return (
@@ -67,26 +83,14 @@ function PortalLockedHeader({ chapterNumber }: { readonly chapterNumber: number 
 }
 
 function PortalLockedView(props: ChapterPortalProps): ReactNode {
-  const { chapter, totalStars, coins, onBuy } = props;
+  const { chapter, totalStars, coins, completedLevels, onBuy, onSelectLevel } = props;
   const { t } = useTranslation();
   const req = chapter.unlockRequirement;
   const starsNeeded = req?.starsRequired ?? 0;
   const coinsNeeded = req?.coinsPrice ?? 0;
 
   return (
-    <Card
-      data-testid="chapter-portal-locked"
-      sx={{
-        p: 2,
-        my: 2,
-        mx: 'auto',
-        maxWidth: 320,
-        textAlign: 'center',
-        border: '1px solid',
-        borderColor: 'warning.light',
-        bgcolor: 'background.paper',
-      }}
-    >
+    <Card data-testid="chapter-portal-locked" sx={cardSx}>
       <PortalLockedHeader chapterNumber={chapter.number} />
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
         {t('adventure.portal.requirement', {
@@ -102,29 +106,34 @@ function PortalLockedView(props: ChapterPortalProps): ReactNode {
         canAfford={coins >= coinsNeeded}
         onBuy={() => onBuy(chapter)}
       />
+      {totalStars < starsNeeded ? (
+        <PortalImprovableLevels
+          levels={props.improvableLevels ?? chapter.levels}
+          completedLevels={completedLevels}
+          onSelectLevel={onSelectLevel}
+        />
+      ) : null}
     </Card>
   );
 }
 
-function PortalUnlockedView({ chapter }: { readonly chapter: Chapter }): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Box
-      sx={{ display: 'flex', justifyContent: 'center', my: 2 }}
-      data-testid="chapter-portal-unlocked"
-    >
-      <Chip
-        icon={<LockOpenOutlinedIcon />}
-        color="success"
-        variant="outlined"
-        label={t('adventure.portal.unlocked', { chapter: chapter.number })}
-      />
-    </Box>
-  );
-}
-
 export function ChapterPortal(props: ChapterPortalProps): ReactNode {
+  const { t } = useTranslation();
   if (!props.chapter.unlockRequirement) return null;
-  if (props.isUnlocked) return <PortalUnlockedView chapter={props.chapter} />;
+  if (props.isUnlocked) {
+    return (
+      <Box
+        sx={{ display: 'flex', justifyContent: 'center', my: 2 }}
+        data-testid="chapter-portal-unlocked"
+      >
+        <Chip
+          icon={<LockOpenOutlinedIcon />}
+          color="success"
+          variant="outlined"
+          label={t('adventure.portal.unlocked', { chapter: props.chapter.number })}
+        />
+      </Box>
+    );
+  }
   return <PortalLockedView {...props} />;
 }

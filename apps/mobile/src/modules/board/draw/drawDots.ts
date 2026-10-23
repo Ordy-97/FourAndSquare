@@ -5,6 +5,7 @@ import {
   easeOutCubic,
   isReducedMotionPreferred,
   type PointAnimation,
+  type PointShakeAnimation,
 } from '../animations/index.js';
 import { getEmptyDotRadius, getPlayerDotRadius } from '../config/index.js';
 import type { BoardLayout, PixelPoint } from '../geometry/index.js';
@@ -14,7 +15,7 @@ import type { BoardPalette } from './types.js';
 export interface DrawDotsOptions {
   readonly palette: BoardPalette;
   readonly pressedPoint?: Point | null;
-  readonly animations?: readonly PointAnimation[];
+  readonly animations?: readonly (PointAnimation | PointShakeAnimation)[];
 }
 
 interface DotRenderContext {
@@ -84,11 +85,31 @@ function drawCandidateHalo(
   ctx.restore();
 }
 
-function resolvePointScale(pt: Point, animations?: readonly PointAnimation[]): number {
+function resolvePointScale(
+  pt: Point,
+  animations?: readonly (PointAnimation | PointShakeAnimation)[],
+): number {
   if (!animations || animations.length === 0 || isReducedMotionPreferred()) return 1;
-  const anim = animations.find((a) => a.point.row === pt.row && a.point.col === pt.col);
+  const anim = animations.find(
+    (a): a is PointAnimation =>
+      a.type === 'point_placed' && a.point.row === pt.row && a.point.col === pt.col,
+  );
   if (!anim) return 1;
   return easeOutCubic(computeProgress(anim.startMs, Date.now(), anim.durationMs));
+}
+
+function resolvePointOffset(
+  pt: Point,
+  animations?: readonly (PointAnimation | PointShakeAnimation)[],
+): PixelPoint {
+  if (!animations || animations.length === 0 || isReducedMotionPreferred()) return { x: 0, y: 0 };
+  const shake = animations.find(
+    (a): a is PointShakeAnimation =>
+      a.type === 'point_shake' && a.point.row === pt.row && a.point.col === pt.col,
+  );
+  if (!shake) return { x: 0, y: 0 };
+  const p = computeProgress(shake.startMs, Date.now(), shake.durationMs);
+  return { x: Math.sin(p * Math.PI * 8) * (1 - p) * 3.5, y: 0 };
 }
 
 export function drawDots(
@@ -117,7 +138,9 @@ export function drawDots(
     for (let col = 0; col < layout.nbCol; col += 1) {
       const pt = createPoint(row, col);
       const cell = getCell(grid, pt);
-      const pix = pointToPixel(pt, layout);
+      const basePix = pointToPixel(pt, layout);
+      const offset = resolvePointOffset(pt, options.animations);
+      const pix = { x: basePix.x + offset.x, y: basePix.y + offset.y };
       const scale = resolvePointScale(pt, options.animations);
       drawCell(renderCtx, pix, cell, scale);
     }

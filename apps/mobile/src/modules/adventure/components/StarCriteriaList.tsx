@@ -7,7 +7,8 @@ import type { AdventureLevel } from '../model/types.js';
 
 export function StarCriteriaList({ level }: { readonly level: AdventureLevel }): ReactNode {
   const { t } = useTranslation();
-  const { coup2, coup3 } = level.config;
+  const { coup2, coup3, victoryCondition } = level.config;
+  const isMaxSquares = victoryCondition === 'maxSquares';
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, my: 1.5 }}>
@@ -22,7 +23,9 @@ export function StarCriteriaList({ level }: { readonly level: AdventureLevel }):
         </Box>
         <Typography variant="body2">
           {coup2 > 0
-            ? t('adventure.criteria.star2Moves', { coups: coup2 })
+            ? isMaxSquares
+              ? t('adventure.criteria.star2Squares', { count: coup2 })
+              : t('adventure.criteria.star2Moves', { coups: coup2 })
             : t('adventure.criteria.star2Default')}
         </Typography>
       </Box>
@@ -34,7 +37,9 @@ export function StarCriteriaList({ level }: { readonly level: AdventureLevel }):
         </Box>
         <Typography variant="body2">
           {coup3 > 0
-            ? t('adventure.criteria.star3Moves', { coups: coup3 })
+            ? isMaxSquares
+              ? t('adventure.criteria.star3Squares', { count: coup3 })
+              : t('adventure.criteria.star3Moves', { coups: coup3 })
             : t('adventure.criteria.star3Default')}
         </Typography>
       </Box>

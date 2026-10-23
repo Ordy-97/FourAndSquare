@@ -41,7 +41,7 @@ export function useAnimationEngine(onFrame: () => void) {
   }, []);
 
   return {
-    animations: animationsRef.current,
+    animations: [...animationsRef.current],
     addAnimation,
     getActiveAnimations: () => animationsRef.current,
   };

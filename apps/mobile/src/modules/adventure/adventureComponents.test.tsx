@@ -1,18 +1,21 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { ThemeProvider } from '@mui/material/styles';
 import { theme } from '../../app/theme/index.js';
 import '../../shared/i18n/index.js';
 import { createMemoryStorage } from '../../shared/storage/index.js';
 import { setEconomyStoragePort, useEconomyStore } from '../economy/index.js';
+import { AdventurePlayScreen } from './components/AdventurePlayScreen.js';
 import { MapScreen } from './components/MapScreen.js';
 import { setAdventureStoragePort } from './storage/adventureStorage.js';
+import { setTutorialStoragePort } from './storage/tutorialStorage.js';
 
 describe('Adventure Map Components', () => {
   beforeEach(async () => {
     setEconomyStoragePort(createMemoryStorage());
     setAdventureStoragePort(createMemoryStorage());
+    setTutorialStoragePort(createMemoryStorage());
     await useEconomyStore.getState().reset();
   });
 
@@ -78,5 +81,28 @@ describe('Adventure Map Components', () => {
     expect(screen.getByText(/1 étoile/i)).toBeTruthy();
     expect(screen.getByText(/2 étoiles/i)).toBeTruthy();
     expect(screen.getByText(/3 étoiles/i)).toBeTruthy();
+  });
+
+  it('AdventurePlayScreen: renders coach strip with fixed height without overlapping the board', async () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <MemoryRouter initialEntries={['/adventure/play/level-1']}>
+          <Routes>
+            <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('coach-strip')).toBeTruthy();
+    });
+
+    const strip = screen.getByTestId('coach-strip');
+    expect(strip).toBeTruthy();
+    expect(window.getComputedStyle(strip).height).toBe('40px');
+
+    const board = screen.getByTestId('board-canvas');
+    expect(board).toBeTruthy();
   });
 });

@@ -57,4 +57,4 @@ Cette checklist regroupe les vérifications manuelles à réaliser sur télépho
 - [ ] **Absence de halo agressif** : Aucun halo flou ni pulsation agressive autour de la carte IA.
 - [ ] **Délai respecté** : L'IA joue son coup en moins de 1,6 seconde.
 - [ ] **Coup de l'IA silencieux et sans animation** : Dès que l'IA joue, son coup apparaît directement sans son ni animation ni vibration.
-- [ ] **Repère du dernier coup de l'IA** : Un fin anneau statique couleur corail entoure le dernier disque posé par l'IA jusqu'au prochain coup du joueur humain.
+- [ ] **Repère du dernier coup de l'IA** : Un fin anneau statique couleur corail entoure le dernier disque posé par l'IA jusqu'au prochain coup du joueur humain (actif sur les grilles 4x4 et plus ; omis sur les grilles 2x2 et 3x3 car la taille réduite rend le coup immédiatement évident).

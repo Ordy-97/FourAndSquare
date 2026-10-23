@@ -78,6 +78,9 @@ export type {
   ConstructionStrategy,
 } from './ai/index.js';
 
+export { getHint } from './hint/index.js';
+export type { HintIntent, HintResult } from './hint/index.js';
+
 export type { RandomPort, ClockPort } from './types.js';
 
 export function getResult(state: GameState, elapsedMs?: number): GameEndResult | null {

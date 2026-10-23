@@ -13,6 +13,8 @@ export const RING_WIDTH_MAX = 4;
 export const MIN_STEP_8X8 = 40;
 export const MIN_STEP_9X9 = 35;
 
+export const MIN_GRID_SIZE_FOR_LAST_AI_MOVE = 4;
+
 export const REFERENCE_GRID_SIZE = 9;
 export const REFERENCE_GRID_INTERVALS = 8;
 

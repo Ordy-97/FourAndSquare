@@ -20,6 +20,14 @@ let activeSource: DebugStateSource = {
   getLastAiMove: () => null,
 };
 
+let activeGameOverHandler: ((isVictory: boolean, reason?: string) => void) | null = null;
+
+export function registerDebugGameOverHandler(
+  handler: ((isVictory: boolean, reason?: string) => void) | null,
+): void {
+  activeGameOverHandler = handler;
+}
+
 export function setDebugSource(source: DebugStateSource): void {
   activeSource = source;
 }
@@ -73,6 +81,9 @@ if (typeof window !== 'undefined' && import.meta.env.DEV) {
     },
     pointToClient(col: number, row: number): { x: number; y: number } | null {
       return resolvePointToClient(col, row);
+    },
+    triggerGameOver(isVictory: boolean, reason?: string): void {
+      activeGameOverHandler?.(isVictory, reason);
     },
   };
 }

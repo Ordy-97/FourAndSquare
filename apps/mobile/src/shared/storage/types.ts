@@ -1,4 +1,4 @@
-import type { ZodType } from 'zod';
+import type { ZodType, ZodTypeDef } from 'zod';
 
 export interface StoragePort {
   getItem(key: string): Promise<string | null>;
@@ -16,7 +16,7 @@ export interface VersionedStorageOptions<T> {
   readonly key: string;
   readonly storage: StoragePort;
   readonly currentVersion: number;
-  readonly schema: ZodType<T>;
+  readonly schema: ZodType<T, ZodTypeDef, unknown>;
   readonly defaultData: T;
   readonly migrations?: readonly MigrationStep[];
 }

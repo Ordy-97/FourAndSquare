@@ -14,4 +14,11 @@ export interface SquareAnimation {
   readonly durationMs: number;
 }
 
-export type BoardAnimation = PointAnimation | SquareAnimation;
+export interface PointShakeAnimation {
+  readonly type: 'point_shake';
+  readonly point: Point;
+  readonly startMs: number;
+  readonly durationMs: number;
+}
+
+export type BoardAnimation = PointAnimation | SquareAnimation | PointShakeAnimation;

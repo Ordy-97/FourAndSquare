@@ -31,6 +31,8 @@ function renderDialog(props: Partial<Parameters<typeof ObjectiveDialog>[0]>) {
       <ObjectiveDialog
         level={props.level ?? mockLevel}
         open={props.open ?? true}
+        lives={props.lives}
+        countdown={props.countdown}
         onClose={props.onClose ?? vi.fn()}
         onStart={props.onStart ?? vi.fn()}
       />
@@ -78,5 +80,25 @@ describe('ObjectiveDialog component', () => {
     const playBtn = screen.getByTestId('start-level-button');
     fireEvent.click(playBtn);
     expect(onStart).toHaveBeenCalledWith(mockLevel);
+  });
+
+  it('refuses start and displays cooldown + disabled lounge at 0 lives if consumesLife is true', () => {
+    const consumesLevel = { ...mockLevel, consumesLife: true };
+    renderDialog({ level: consumesLevel, lives: 0, countdown: '14:22' });
+
+    expect(screen.queryByTestId('start-level-button')).toBeNull();
+    expect(screen.getByTestId('no-lives-container')).toBeTruthy();
+    expect(screen.getByText(/14:22/i)).toBeTruthy();
+
+    const loungeBtn = screen.getByTestId('free-lounge-button');
+    expect(loungeBtn).toHaveProperty('disabled', true);
+  });
+
+  it('allows start at 0 lives if consumesLife is false', () => {
+    const freeLevel = { ...mockLevel, consumesLife: false };
+    renderDialog({ level: freeLevel, lives: 0 });
+
+    expect(screen.getByTestId('start-level-button')).toBeTruthy();
+    expect(screen.queryByTestId('no-lives-container')).toBeNull();
   });
 });

@@ -4,6 +4,20 @@ test.describe('Mode Aventure E2E', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.clear();
+      localStorage.setItem(
+        'CapacitorStorage.fas_tutorial_v1',
+        JSON.stringify({
+          version: 1,
+          data: { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true },
+        }),
+      );
+      localStorage.setItem(
+        'fas_tutorial_v1',
+        JSON.stringify({
+          version: 1,
+          data: { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true },
+        }),
+      );
     });
   });
 
@@ -45,8 +59,10 @@ test.describe('Mode Aventure E2E', () => {
     await expect(page.getByText('Solo')).toBeVisible();
     await expect(page.getByText('Niveau 1')).toBeVisible();
 
-    // Return to Map
+    // Return to Map (shows abandon confirmation modal even on free levels)
     await page.getByRole('button', { name: 'Retour à la carte' }).click();
+    await expect(page.getByTestId('abandon-dialog')).toBeVisible();
+    await page.getByTestId('abandon-confirm-button').click();
     await expect(page).toHaveURL(/.*#\//);
     await expect(page.getByTestId('adventure-map')).toBeVisible();
   });

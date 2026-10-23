@@ -47,6 +47,7 @@ export interface GameSessionPorts {
 export interface GameSessionOptions {
   readonly vsAi?: boolean;
   readonly aiLevel?: AiProfileKey;
+  readonly defenseMalus?: number;
   readonly controllers?: Partial<Record<PlayerId, PlayerController>>;
   readonly onEvent?: (event: GameSessionEvent) => void;
   readonly ports?: Partial<GameSessionPorts>;

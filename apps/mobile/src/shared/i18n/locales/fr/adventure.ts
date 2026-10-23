@@ -24,6 +24,7 @@ export const frAdventure = {
   },
   objectives: {
     solo: 'Formez {{totalPoint}} carré en {{coups}} coups maximum.',
+    soloFree: 'Formez {{totalPoint}} carré pour terminer le niveau.',
     duel: 'Formez {{totalPoint}} carrés avant votre adversaire.',
     puzzleBlock: "Bloquez l'adversaire et gagnez sans concéder de carré !",
     puzzleEfficiency:
@@ -38,8 +39,10 @@ export const frAdventure = {
   criteria: {
     star1: '1 étoile : Gagner la partie',
     star2Moves: '2 étoiles : Victoire en ≤ {{coups}} coups',
+    star2Squares: '2 étoiles : Former ≥ {{count}} carrés',
     star2Default: '2 étoiles : Performance avancée',
     star3Moves: '3 étoiles : Victoire en ≤ {{coups}} coups',
+    star3Squares: '3 étoiles : Former ≥ {{count}} carrés',
     star3Default: '3 étoiles : Maîtrise parfaite',
   },
   portal: {
@@ -47,6 +50,8 @@ export const frAdventure = {
     requirement: 'Débloquez avec {{stars}} étoiles (actuel : {{current}}) ou {{coins}} pièces',
     buyButton: 'Débloquer ({{coins}} pièces)',
     unlocked: 'Portail du Chapitre {{chapter}} déverrouillé',
+    improvableTitle: 'Améliorez vos étoiles :',
+    improveLevel: 'Niveau {{number}} ({{stars}} ★)',
   },
   sidebar: {
     starChest: "Coffre d'Étoiles",
@@ -59,5 +64,60 @@ export const frAdventure = {
     bonusTitle: 'Bonus & Boosters',
     bonusDisabled: 'Bientôt (Release 2)',
     playButton: 'JOUER',
+    noLives: 'Aucune vie disponible',
+    nextLifeIn: 'Prochaine vie dans {{time}}',
+    freeLoungeButton: 'Salon libre (Bientôt)',
+  },
+  abandon: {
+    title: 'Abandonner ? -1 vie',
+    titleFree: 'Quitter la partie ?',
+    message: 'Abandonner la partie en cours vous coûtera 1 vie. Êtes-vous sûr ?',
+    messageFree: 'Voulez-vous vraiment abandonner la partie en cours ?',
+    confirm: 'Abandonner',
+    cancel: 'Continuer la partie',
+  },
+  play: {
+    movesCount: 'Coups : {{count}} / {{max}}',
+    totalTime: 'Temps restant : {{time}}',
+  },
+  anchor: {
+    backToCurrent: 'Revenir au niveau actuel',
+  },
+  result: {
+    victoryTitle: 'Victoire !',
+    defeatTitle: 'Défaite',
+    starsCount: '{{count}} étoile(s)',
+    xpReward: '+{{count}} XP',
+    coinsReward: '+{{count}} pièces',
+    xpGain: '+{{xp}} XP',
+    coinsGain: '+{{coins}} pièces',
+    firstWinBonus: 'Bonus 1ère réussite !',
+    lifeLost: '-1 vie',
+    reasons: {
+      opponentWon: "L'adversaire a remporté la partie.",
+      movesExceeded: 'Nombre de coups maximum dépassé.',
+      timeExceeded: 'Temps imparti écoulé.',
+      surrender: 'Partie abandonnée.',
+    },
+    continueButton: 'Continuer',
+    replayButton: 'Rejouer',
+    retryButton: 'Réessayer',
+    nextLevelButton: 'Niveau suivant',
+  },
+  arenaUnlock: {
+    title: 'Arène débloquée !',
+    description:
+      'Félicitations ! Vous avez atteint {{xp}} XP et débloqué l’accès à l’Arène en ligne.',
+    button: 'Fermer',
+    message: 'Félicitations ! Vous avez atteint {{xp}} XP et débloqué l’accès à l’Arène en ligne.',
+    confirmButton: 'Fermer',
+  },
+  tutorial: {
+    level1: 'Relie 4 points en carré',
+    level2: 'Fais plus de carrés que lui',
+    level3: 'Forme deux carrés',
+    level4: 'Bloque son carré !',
+    level5: 'Carré fermé : tu rejoues',
+    level6: "Plus d'aide : à toi !",
   },
 } as const;

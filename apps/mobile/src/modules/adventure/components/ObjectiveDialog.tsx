@@ -1,19 +1,20 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { useTranslation } from 'react-i18next';
 import type { AdventureLevel } from '../model/types.js';
 import { describeObjective } from '../services/objective.js';
 import { StarCriteriaList } from './StarCriteriaList.js';
+import { ObjectiveDialogFooter } from './ObjectiveDialogFooter.js';
 
 export interface ObjectiveDialogProps {
   readonly level: AdventureLevel | null;
   readonly open: boolean;
+  readonly lives?: number;
+  readonly countdown?: string | null;
   readonly onClose: () => void;
   readonly onStart: (level: AdventureLevel) => void;
 }
@@ -73,32 +74,8 @@ function ObjectivePill({ level }: { readonly level: AdventureLevel }): ReactNode
   );
 }
 
-function DialogPlayButton({
-  onStart,
-  level,
-}: {
-  readonly onStart: (level: AdventureLevel) => void;
-  readonly level: AdventureLevel;
-}): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Button
-      variant="contained"
-      color="primary"
-      size="large"
-      fullWidth
-      startIcon={<PlayArrowIcon />}
-      onClick={() => onStart(level)}
-      data-testid="start-level-button"
-      sx={{ mt: 2, py: 1.2, fontWeight: 800, fontSize: '1rem', borderRadius: 3 }}
-    >
-      {t('adventure.drawer.playButton')}
-    </Button>
-  );
-}
-
 export function ObjectiveDialog(props: ObjectiveDialogProps): ReactNode {
-  const { level, open, onClose, onStart } = props;
+  const { level, open, lives, countdown, onClose, onStart } = props;
   if (!level) return null;
 
   return (
@@ -124,7 +101,7 @@ export function ObjectiveDialog(props: ObjectiveDialogProps): ReactNode {
       <DialogHeader level={level} onClose={onClose} />
       <ObjectivePill level={level} />
       <StarCriteriaList level={level} />
-      <DialogPlayButton onStart={onStart} level={level} />
+      <ObjectiveDialogFooter level={level} lives={lives} countdown={countdown} onStart={onStart} />
     </Dialog>
   );
 }

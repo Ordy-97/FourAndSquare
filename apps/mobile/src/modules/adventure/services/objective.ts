@@ -4,12 +4,16 @@ import type { ObjectiveDescription } from '../model/types.js';
 function describePuzzleObjective(config: LevelConfig): ObjectiveDescription | null {
   if (!config.preList || config.preList.length === 0) return null;
   const isBlock = config.victoryCondition === 'noConcede';
+  const params: Record<string, string | number> = { totalPoint: config.totalPoint };
+  if (config.coups !== undefined) {
+    params.coups = config.coups;
+  }
   return {
     archetype: 'puzzle',
     translationKey: isBlock
       ? 'adventure.objectives.puzzleBlock'
       : 'adventure.objectives.puzzleEfficiency',
-    params: { totalPoint: config.totalPoint, coups: config.coups },
+    params,
   };
 }
 
@@ -46,7 +50,7 @@ function describeConstraintObjective(config: LevelConfig): ObjectiveDescription 
       params: { totalPoint: config.totalPoint },
     };
   }
-  if (config.coups > 0 && config.victoryCondition === 'maxSquares') {
+  if (config.coups !== undefined && config.coups > 0 && config.victoryCondition === 'maxSquares') {
     return {
       archetype: 'constraints',
       translationKey: 'adventure.objectives.endurance',
@@ -65,10 +69,15 @@ function describeConstraintObjective(config: LevelConfig): ObjectiveDescription 
 
 export function describeObjective(config: LevelConfig): ObjectiveDescription {
   if (config.only) {
+    const hasCoups = config.coups !== undefined && config.coups > 0;
+    const params: Record<string, string | number> = { totalPoint: config.totalPoint };
+    if (config.coups !== undefined) {
+      params.coups = config.coups;
+    }
     return {
       archetype: 'solo',
-      translationKey: 'adventure.objectives.solo',
-      params: { totalPoint: config.totalPoint, coups: config.coups },
+      translationKey: hasCoups ? 'adventure.objectives.solo' : 'adventure.objectives.soloFree',
+      params,
     };
   }
 

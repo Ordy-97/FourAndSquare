@@ -7,6 +7,8 @@ export interface EconomyState {
   readonly totalStars: number;
   readonly lastLifeLostTimestamp: number | null;
   readonly completedLevels: Record<string, LevelRecord>;
+  readonly winStreak: number;
+  readonly arenaUnlockSeen: boolean;
   readonly isArenaUnlocked: boolean;
   readonly requiredArenaXp: number;
   readonly isLoaded: boolean;
@@ -14,8 +16,10 @@ export interface EconomyState {
   syncLives(nowMs?: number): void;
   recordVictory(levelNumber: number, starsEarned: number, nowMs?: number): Promise<void>;
   recordDefeat(gameMode: string, nowMs?: number): Promise<void>;
+  markArenaUnlockSeen(): Promise<void>;
   setXp(xp: number): Promise<void>;
   toggleDevXp(): Promise<void>;
+  applyEconomyData(data: EconomyData): Promise<void>;
   reset(): Promise<void>;
 }
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { GameState, Point, VisualAid } from '@fourandsquare/game-core';
 import type { BoardAnimation } from '../animations/index.js';
+import { isReducedMotionPreferred } from '../animations/index.js';
 import type { BoardPalette } from '../draw/index.js';
 import { renderBoard } from '../draw/index.js';
 import type { BoardLayout } from '../geometry/index.js';
@@ -15,37 +16,70 @@ export interface BoardSchedulerParams {
   readonly pressedRef: React.MutableRefObject<Point | null>;
   readonly animations?: readonly BoardAnimation[];
   readonly lastAiMove?: Point | null;
+  readonly hintPoint?: Point | null;
+}
+
+function hasPendingAnimations(animations?: readonly BoardAnimation[]): boolean {
+  if (!animations || animations.length === 0) return false;
+  const now = Date.now();
+  return animations.some((anim) => now < anim.startMs + anim.durationMs);
+}
+
+function performRender(
+  params: BoardSchedulerParams,
+  animFrameRef: React.MutableRefObject<number | null>,
+  scheduleRender: () => void,
+): void {
+  const {
+    canvasRef,
+    state,
+    layout,
+    palette,
+    showAids,
+    aids,
+    pressedRef,
+    animations,
+    lastAiMove,
+    hintPoint,
+  } = params;
+  if (!canvasRef.current || layout.width <= 0 || layout.height <= 0) return;
+  renderBoard({
+    canvas: canvasRef.current,
+    state,
+    layout,
+    palette,
+    showAids,
+    aids,
+    pressedPoint: pressedRef.current,
+    animations,
+    lastAiMove,
+    hintPoint,
+  });
+  const shouldLoop =
+    (Boolean(hintPoint) || hasPendingAnimations(animations)) && !isReducedMotionPreferred();
+  if (shouldLoop) {
+    animFrameRef.current = requestAnimationFrame(scheduleRender);
+  }
 }
 
 export function useBoardScheduler(params: BoardSchedulerParams): () => void {
-  const { canvasRef, state, layout, palette, showAids, aids, pressedRef, animations, lastAiMove } =
-    params;
+  const paramsRef = useRef(params);
+  paramsRef.current = params;
   const animFrameRef = useRef<number | null>(null);
 
   const scheduleRender = useCallback(() => {
     if (animFrameRef.current !== null) cancelAnimationFrame(animFrameRef.current);
     animFrameRef.current = requestAnimationFrame(() => {
-      if (!canvasRef.current || layout.width <= 0 || layout.height <= 0) return;
-      renderBoard({
-        canvas: canvasRef.current,
-        state,
-        layout,
-        palette,
-        showAids,
-        aids,
-        pressedPoint: pressedRef.current,
-        animations,
-        lastAiMove,
-      });
+      performRender(paramsRef.current, animFrameRef, scheduleRender);
     });
-  }, [canvasRef, state, layout, palette, showAids, aids, pressedRef, animations, lastAiMove]);
+  }, []);
 
   useEffect(() => {
     scheduleRender();
     return () => {
       if (animFrameRef.current !== null) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [scheduleRender]);
+  }, [scheduleRender, params.state, params.layout, params.hintPoint, params.animations]);
 
   return scheduleRender;
 }

@@ -14,6 +14,7 @@ export interface UseBoardPointerOptions {
 }
 
 function handlePointerDown(e: PointerEvent<HTMLCanvasElement>, opts: UseBoardPointerOptions): void {
+  e.preventDefault();
   const { state, layout, canvasRef, pressedRef, scheduleRender, disabled } = opts;
   if (disabled || state.endResult.isGameOver || !canvasRef.current) return;
   const rect = canvasRef.current.getBoundingClientRect();
@@ -43,6 +44,7 @@ function handlePointerMove(e: PointerEvent<HTMLCanvasElement>, opts: UseBoardPoi
 }
 
 function handlePointerUp(e: PointerEvent<HTMLCanvasElement>, opts: UseBoardPointerOptions): void {
+  e.preventDefault();
   const { canvasRef, pressedRef, onPlay, scheduleRender, disabled, state } = opts;
   const target = pressedRef.current;
   pressedRef.current = null;

@@ -4,8 +4,10 @@ import type {
   adventureLevelSchema,
   chapterSchema,
   chapterUnlockRequirementSchema,
+  tutorialStepSchema,
 } from './schema.js';
 
+export type TutorialStep = z.infer<typeof tutorialStepSchema>;
 export type AdventureLevel = z.infer<typeof adventureLevelSchema>;
 export type Chapter = z.infer<typeof chapterSchema>;
 export type ChapterUnlockRequirement = z.infer<typeof chapterUnlockRequirementSchema>;

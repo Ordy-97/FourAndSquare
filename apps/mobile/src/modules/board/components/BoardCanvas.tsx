@@ -14,6 +14,7 @@ export interface BoardCanvasProps {
   readonly disabled?: boolean;
   readonly isBonusTurn?: boolean;
   readonly lastAiMove?: Point | null;
+  readonly hintPoint?: Point | null;
 }
 
 const CONTAINER_SX = {
@@ -50,6 +51,12 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
           ref={canvasRef}
           role="application"
           aria-label="Plateau FourAndSquare"
+          data-testid="board-canvas"
+          data-show-aids={props.showAids ? 'true' : 'false'}
+          data-hint-ring={props.hintPoint ? 'true' : undefined}
+          data-hint-point={
+            props.hintPoint ? `${props.hintPoint.row},${props.hintPoint.col}` : undefined
+          }
           style={{
             width: `${layout.width}px`,
             height: `${layout.height}px`,

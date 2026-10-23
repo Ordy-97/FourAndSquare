@@ -66,7 +66,7 @@ function checkScoreTrigger(
 
 function checkLimitTrigger(params: EvaluateGameOverParams): GameEndResult | null {
   const { scores, config, movesCount, elapsedMs, grid, completedSquares } = params;
-  if (config.coups > 0 && movesCount >= config.coups) {
+  if (config.coups !== undefined && config.coups > 0 && movesCount >= config.coups) {
     const { winner, isVictory } = resolveWinner(scores, config, grid, completedSquares);
     return { isGameOver: true, reason: 'movesExhausted', winner, isVictory };
   }

@@ -52,9 +52,15 @@ test.describe('Last AI Move Debug Journal and Visual Indicator E2E', () => {
     );
     expect(cellValue).toBe('player2');
 
-    // Human plays next move at (3, 3) -> AI move marker is cleared
-    const pt2 = await page.evaluate(() =>
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(3, 3),
+    // Human plays next move at a free cell (not the AI move) -> AI move marker is cleared
+    const targetCell = move.row === 3 && move.col === 3 ? { r: 2, c: 2 } : { r: 3, c: 3 };
+    const pt2 = await page.evaluate(
+      (tc) =>
+        (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(
+          tc.c,
+          tc.r,
+        ),
+      targetCell,
     );
     expect(pt2).not.toBeNull();
     if (pt2) await page.mouse.click(pt2.x, pt2.y);

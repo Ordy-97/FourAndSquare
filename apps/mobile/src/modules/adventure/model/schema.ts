@@ -1,6 +1,15 @@
 import { z } from 'zod';
 import { parseLevelConfig, type LevelConfig } from '@fourandsquare/game-core';
 
+export const tutorialStepSchema = z.object({
+  id: z.string().min(1),
+  intent: z.enum(['build', 'complete', 'block', 'chain', 'best']),
+  idleMs: z.number().int().nonnegative().default(4000),
+  bubbleMs: z.number().int().nonnegative().default(8000),
+  bubbleKey: z.string().min(1),
+  completeWhen: z.enum(['pointPlaced', 'squareFormed', 'blocked', 'chained']),
+});
+
 export const adventureLevelSchema = z
   .object({
     id: z.string().min(1),
@@ -8,6 +17,9 @@ export const adventureLevelSchema = z
     chapterId: z.string().min(1),
     nameKey: z.string().min(1),
     showAids: z.boolean().default(false),
+    consumesLife: z.boolean().default(true),
+    tutorial: z.array(tutorialStepSchema).default([]),
+    introBubbleKey: z.string().optional(),
     config: z.unknown().transform((val, ctx): LevelConfig => {
       try {
         return parseLevelConfig(val);
@@ -39,14 +51,17 @@ export const adventureLevelSchema = z
   })
   .refine(
     (lvl) => {
-      const { coup2, coup3 } = lvl.config;
+      const { coup2, coup3, victoryCondition } = lvl.config;
       if (coup2 > 0 && coup3 > 0) {
+        if (victoryCondition === 'maxSquares') {
+          return coup3 > coup2;
+        }
         return coup3 < coup2;
       }
       return true;
     },
     {
-      message: 'Star criteria invalid: coup3 must be strictly less than coup2 (coup3 < coup2)',
+      message: 'Star criteria invalid: coup3 and coup2 ordering mismatch',
       path: ['config', 'coup3'],
     },
   );

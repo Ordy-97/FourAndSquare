@@ -18,6 +18,7 @@ describe('drawDots', () => {
     squareBorder2: '#ff5500',
     visualAids1: '#0055ffaa',
     visualAids2: '#ff5500aa',
+    hintRing: '#ff5500',
   };
 
   function createMockCtx() {

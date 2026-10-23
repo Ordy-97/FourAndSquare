@@ -20,6 +20,7 @@ export interface ChapterSectionProps {
   readonly coins: number;
   readonly onSelectLevel: (level: AdventureLevel) => void;
   readonly onBuyChapter: (chapter: Chapter) => void;
+  readonly improvableLevels?: readonly AdventureLevel[];
 }
 
 function ChapterHeader({ chapter }: { readonly chapter: Chapter }): ReactNode {
@@ -85,7 +86,10 @@ export function ChapterSection(props: ChapterSectionProps): ReactNode {
         isUnlocked={isChapterUnlocked}
         totalStars={totalStars}
         coins={coins}
+        completedLevels={props.completedLevels}
         onBuy={onBuyChapter}
+        onSelectLevel={props.onSelectLevel}
+        improvableLevels={props.improvableLevels}
       />
       <ChapterNodesTrack {...props} />
     </Box>

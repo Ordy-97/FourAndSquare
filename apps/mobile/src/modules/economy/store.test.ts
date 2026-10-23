@@ -75,4 +75,28 @@ describe('Economy Store and Persistence', () => {
     store.syncLives();
     expect(useEconomyStore.getState().lives).toBe(5);
   });
+
+  it('tracks win streak (+1 on victory, 0 on defeat) and arenaUnlockSeen marker', async () => {
+    const store = useEconomyStore.getState();
+    await store.reset();
+    expect(useEconomyStore.getState().winStreak).toBe(0);
+    expect(useEconomyStore.getState().arenaUnlockSeen).toBe(false);
+
+    await store.recordVictory(1, 3);
+    expect(useEconomyStore.getState().winStreak).toBe(1);
+
+    await store.recordVictory(2, 2);
+    expect(useEconomyStore.getState().winStreak).toBe(2);
+
+    await store.recordDefeat('adventure');
+    expect(useEconomyStore.getState().winStreak).toBe(0);
+
+    await store.markArenaUnlockSeen();
+    expect(useEconomyStore.getState().arenaUnlockSeen).toBe(true);
+
+    // Reload persists winStreak and arenaUnlockSeen
+    useEconomyStore.setState({ isLoaded: false, winStreak: 0, arenaUnlockSeen: false });
+    await useEconomyStore.getState().load();
+    expect(useEconomyStore.getState().arenaUnlockSeen).toBe(true);
+  });
 });

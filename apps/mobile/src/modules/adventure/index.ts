@@ -33,21 +33,50 @@ export {
   describeObjective,
   buildChapterGradient,
   buildChapterGradientStops,
+  applyLevelResult,
+  resolveDefeatReason,
 } from './services/index.js';
-export type { LevelRepository } from './services/index.js';
+export type {
+  LevelRepository,
+  AdventureDefeatReason,
+  ApplyLevelResultInput,
+  ApplyLevelResultOutput,
+} from './services/index.js';
 
-export { getAdventureStorage, setAdventureStoragePort } from './storage/index.js';
+export {
+  getAdventureStorage,
+  setAdventureStoragePort,
+  getTutorialStorage,
+  setTutorialStoragePort,
+  loadTutorialData,
+  isStepCompleted,
+  markStepCompleted,
+  isFirstLaunchDone,
+  markFirstLaunchDone,
+  loadPityData,
+  getPityDefenseMalus,
+  recordLevelFailure,
+  recordLevelVictory,
+  setPityStoragePort,
+} from './storage/index.js';
 
-export { useAdventure } from './hooks/index.js';
+export { useAdventure, useCoach, useAdventurePlayLoop } from './hooks/index.js';
 
 export {
   MapScreen,
   AdventurePlayScreen,
+  CoachStrip,
   ChapterSection,
   LevelNode,
   ChapterPortal,
   FloatingPlayButton,
   ObjectiveDialog,
   ObjectiveDrawer,
+  ObjectiveDialogFooter,
+  PortalImprovableLevels,
+  AbandonDialog,
+  ArenaUnlockDialog,
+  ResultDialog,
+  ActiveGameBoard,
   MapSidebar,
 } from './components/index.js';
