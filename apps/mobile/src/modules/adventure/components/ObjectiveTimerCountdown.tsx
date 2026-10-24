@@ -12,17 +12,28 @@ export function ObjectiveTimerCountdown({
   paused = false,
 }: ObjectiveTimerCountdownProps): ReactNode {
   const [remainingSec, setRemainingSec] = useState(totalTime);
-  const startTimeRef = useRef(Date.now());
+  const elapsedAccumulatedRef = useRef(0);
+  const resumeTimeRef = useRef(Date.now());
 
   useEffect(() => {
-    startTimeRef.current = Date.now();
+    elapsedAccumulatedRef.current = 0;
+    resumeTimeRef.current = Date.now();
     setRemainingSec(totalTime);
-  }, [totalTime, paused]);
+  }, [totalTime]);
+
+  useEffect(() => {
+    if (paused) {
+      elapsedAccumulatedRef.current += Date.now() - resumeTimeRef.current;
+      return;
+    }
+    resumeTimeRef.current = Date.now();
+  }, [paused]);
 
   useEffect(() => {
     if (totalTime <= 0 || isGameOver || paused) return undefined;
     const interval = setInterval(() => {
-      const elapsedSec = Math.floor((Date.now() - startTimeRef.current) / 1000);
+      const currentElapsedMs = elapsedAccumulatedRef.current + (Date.now() - resumeTimeRef.current);
+      const elapsedSec = Math.floor(currentElapsedMs / 1000);
       setRemainingSec(Math.max(0, totalTime - elapsedSec));
     }, 250);
     return () => clearInterval(interval);

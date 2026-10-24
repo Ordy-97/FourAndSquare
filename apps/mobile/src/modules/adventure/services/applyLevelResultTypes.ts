@@ -10,6 +10,8 @@ export interface ApplyLevelResultInput {
   readonly consumesLife: boolean;
   readonly movesCount: number;
   readonly playerSquares?: number;
+  readonly playerSeconds?: number;
+  readonly margin?: number;
   readonly isVictory: boolean;
   readonly surrender?: boolean;
   readonly defeatReason?: AdventureDefeatReason;

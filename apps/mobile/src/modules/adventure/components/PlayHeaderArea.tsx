@@ -26,6 +26,8 @@ function PlayTimerSection({
   readonly onGameOver: ActiveGameBoardProps['onGameOver'];
 }): ReactNode {
   const isOver = session.state.endResult.isGameOver;
+  const isAiActive = session.state.activePlayer !== 'player1' || session.aiThinking;
+  const isClockPaused = isEntranceAnimating || isAiActive;
   const handleTimeUp = () => {
     onGameOver({
       ...session.state,
@@ -38,7 +40,7 @@ function PlayTimerSection({
         config={level.config}
         movesCount={session.state.movesCount}
         isGameOver={isOver}
-        paused={isEntranceAnimating}
+        paused={isClockPaused}
         onTimeUp={handleTimeUp}
       />
       <TurnTimer
@@ -61,6 +63,8 @@ export function PlayHeaderArea({
 }: PlayHeaderAreaProps): ReactNode {
   const { level, onBack, onGameOver } = props;
   const isOver = session.state.endResult.isGameOver;
+  const isAiActive = session.state.activePlayer !== 'player1' || session.aiThinking;
+  const isClockPaused = isEntranceAnimating || isAiActive;
 
   return (
     <>
@@ -79,7 +83,7 @@ export function PlayHeaderArea({
         level={level}
         gameState={session.state}
         isGameOver={isOver}
-        paused={isEntranceAnimating}
+        paused={isClockPaused}
         isTutorialActive={coach.isTutorialActive}
       />
       <CoachStrip messageKey={coach.bubbleKey} completedRecently={coach.completedRecently} />

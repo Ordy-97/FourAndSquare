@@ -8,8 +8,7 @@ describe('applyLevelResult pure service victory & idempotency', () => {
   const dummyConfig: LevelConfig = parseLevelConfig({
     nbRow: 4,
     nbCol: 4,
-    coup2: 6,
-    coup3: 4,
+    stars: { metric: 'moves', two: 6, three: 4 },
     totalPoint: 1,
   });
 

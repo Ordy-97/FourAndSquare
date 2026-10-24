@@ -14,8 +14,7 @@ describe('game-core public API', () => {
     let game = createGame({
       nbRow: 3,
       nbCol: 3,
-      coup2: 5,
-      coup3: 3,
+      stars: { metric: 'moves', two: 5, three: 3 },
       totalPoint: 1,
     });
     expect(getResult(game)).toBeNull();

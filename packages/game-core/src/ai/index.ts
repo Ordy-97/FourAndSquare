@@ -1,5 +1,6 @@
 export { createAi } from './createAi.js';
 export { chooseMove } from './chooseMove.js';
+export { applyAiStyle } from './styles.js';
 export {
   AI_PROFILES,
   AI_PROFILE_BEGINNER,

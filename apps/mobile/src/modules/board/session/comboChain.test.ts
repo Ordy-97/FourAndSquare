@@ -16,147 +16,68 @@ const mockSquare: Square = {
   completedBy: 'player1',
 };
 
+function createMove(
+  player: 'player1' | 'player2',
+  controller: 'human' | 'ai',
+  formsSquare = false,
+  combo = 1,
+): GameSessionEvent[] {
+  const events: GameSessionEvent[] = [
+    { type: 'stonePlaced', player, controller, point: { row: 0, col: 0 } },
+  ];
+  if (formsSquare) {
+    events.push({
+      type: 'squareFormed',
+      player,
+      controller,
+      square: mockSquare,
+      comboCount: combo,
+    });
+  }
+  return events;
+}
+
 describe('computeComboChain', () => {
-  it('returns 0 for empty event array', () => {
+  it('returns 0 for empty event array or non-square last move', () => {
     expect(computeComboChain([])).toBe(0);
+    expect(computeComboChain(createMove('player1', 'human', false))).toBe(0);
   });
 
-  it('returns 0 if the last move did not form any square', () => {
-    const events: GameSessionEvent[] = [
-      {
-        type: 'stonePlaced',
-        player: 'player1',
-        controller: 'human',
-        point: { row: 0, col: 0 },
-      },
-    ];
-    expect(computeComboChain(events)).toBe(0);
+  it('returns 1 if only one move formed a square', () => {
+    expect(computeComboChain(createMove('player1', 'human', true, 1))).toBe(1);
   });
 
-  it('returns 1 if only one move formed a square (no streak yet)', () => {
+  it('returns 2 when two consecutive human moves form squares', () => {
     const events: GameSessionEvent[] = [
-      {
-        type: 'stonePlaced',
-        player: 'player1',
-        controller: 'human',
-        point: { row: 0, col: 0 },
-      },
-      {
-        type: 'squareFormed',
-        player: 'player1',
-        controller: 'human',
-        square: mockSquare,
-        comboCount: 1,
-      },
-    ];
-    expect(computeComboChain(events)).toBe(1);
-  });
-
-  it('returns 2 when two consecutive human moves form squares (Combo x2)', () => {
-    const events: GameSessionEvent[] = [
-      {
-        type: 'stonePlaced',
-        player: 'player1',
-        controller: 'human',
-        point: { row: 0, col: 0 },
-      },
-      {
-        type: 'squareFormed',
-        player: 'player1',
-        controller: 'human',
-        square: mockSquare,
-        comboCount: 1,
-      },
+      ...createMove('player1', 'human', true, 1),
       { type: 'bonusTurn', player: 'player1', controller: 'human' },
-      {
-        type: 'stonePlaced',
-        player: 'player1',
-        controller: 'human',
-        point: { row: 1, col: 1 },
-      },
-      {
-        type: 'squareFormed',
-        player: 'player1',
-        controller: 'human',
-        square: { ...mockSquare, key: '1,1-2,2' },
-        comboCount: 2,
-      },
+      ...createMove('player1', 'human', true, 2),
     ];
     expect(computeComboChain(events)).toBe(2);
   });
 
-  it('returns 3 when three consecutive human moves form squares (Combo x3)', () => {
+  it('returns 3 when three consecutive human moves form squares', () => {
     const events: GameSessionEvent[] = [
-      { type: 'stonePlaced', player: 'player1', controller: 'human', point: { row: 0, col: 0 } },
-      {
-        type: 'squareFormed',
-        player: 'player1',
-        controller: 'human',
-        square: mockSquare,
-        comboCount: 1,
-      },
-      { type: 'stonePlaced', player: 'player1', controller: 'human', point: { row: 1, col: 1 } },
-      {
-        type: 'squareFormed',
-        player: 'player1',
-        controller: 'human',
-        square: mockSquare,
-        comboCount: 2,
-      },
-      { type: 'stonePlaced', player: 'player1', controller: 'human', point: { row: 2, col: 2 } },
-      {
-        type: 'squareFormed',
-        player: 'player1',
-        controller: 'human',
-        square: mockSquare,
-        comboCount: 3,
-      },
+      ...createMove('player1', 'human', true, 1),
+      ...createMove('player1', 'human', true, 2),
+      ...createMove('player1', 'human', true, 3),
     ];
     expect(computeComboChain(events)).toBe(3);
   });
 
   it('returns 1 if a previous streak was interrupted by a move with no squares', () => {
     const events: GameSessionEvent[] = [
-      { type: 'stonePlaced', player: 'player1', controller: 'human', point: { row: 0, col: 0 } },
-      {
-        type: 'squareFormed',
-        player: 'player1',
-        controller: 'human',
-        square: mockSquare,
-        comboCount: 1,
-      },
-      { type: 'stonePlaced', player: 'player1', controller: 'human', point: { row: 1, col: 1 } },
-      // no square here
-      { type: 'stonePlaced', player: 'player1', controller: 'human', point: { row: 2, col: 2 } },
-      {
-        type: 'squareFormed',
-        player: 'player1',
-        controller: 'human',
-        square: mockSquare,
-        comboCount: 1,
-      },
+      ...createMove('player1', 'human', true, 1),
+      ...createMove('player1', 'human', false),
+      ...createMove('player1', 'human', true, 1),
     ];
     expect(computeComboChain(events)).toBe(1);
   });
 
   it('returns 0 for AI moves even if they form consecutive squares', () => {
     const events: GameSessionEvent[] = [
-      { type: 'stonePlaced', player: 'player2', controller: 'ai', point: { row: 0, col: 0 } },
-      {
-        type: 'squareFormed',
-        player: 'player2',
-        controller: 'ai',
-        square: mockSquare,
-        comboCount: 1,
-      },
-      { type: 'stonePlaced', player: 'player2', controller: 'ai', point: { row: 1, col: 1 } },
-      {
-        type: 'squareFormed',
-        player: 'player2',
-        controller: 'ai',
-        square: mockSquare,
-        comboCount: 2,
-      },
+      ...createMove('player2', 'ai', true, 1),
+      ...createMove('player2', 'ai', true, 2),
     ];
     expect(computeComboChain(events)).toBe(0);
   });

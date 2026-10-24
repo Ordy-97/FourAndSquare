@@ -54,12 +54,13 @@ test.describe('Performance Benchmark (CPU x6, Grille 9x9)', () => {
     await page.evaluate(() => {
       const canvas = document.querySelector('canvas');
       if (canvas) {
-        // Trigger rapid re-renders simulating illumination pulse
-        for (let i = 0; i < 30; i++) {
-          requestAnimationFrame(() => {
-            canvas.dispatchEvent(new Event('render-pulse'));
-          });
-        }
+        let count = 0;
+        const pulse = () => {
+          if (count++ >= 30) return;
+          canvas.dispatchEvent(new Event('render-pulse'));
+          requestAnimationFrame(pulse);
+        };
+        requestAnimationFrame(pulse);
       }
     });
     await page.waitForTimeout(600);

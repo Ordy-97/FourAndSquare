@@ -52,9 +52,13 @@ export const frAdventure = {
   criteria: {
     star1: '1 étoile : Gagner la partie',
     star2Moves: '2 étoiles : Victoire en ≤ {{coups}} coups',
+    star2Seconds: '2 étoiles : Victoire en ≤ {{seconds}} s',
+    star2Margin: '2 étoiles : Écart de carrés ≥ +{{margin}}',
     star2Squares: '2 étoiles : Former ≥ {{count}} carrés',
     star2Default: '2 étoiles : Performance avancée',
     star3Moves: '3 étoiles : Victoire en ≤ {{coups}} coups',
+    star3Seconds: '3 étoiles : Victoire en ≤ {{seconds}} s',
+    star3Margin: '3 étoiles : Écart de carrés ≥ +{{margin}}',
     star3Squares: '3 étoiles : Former ≥ {{count}} carrés',
     star3Default: '3 étoiles : Maîtrise parfaite',
   },

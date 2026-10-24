@@ -5,10 +5,41 @@ import StarIcon from '@mui/icons-material/Star';
 import { useTranslation } from 'react-i18next';
 import type { AdventureLevel } from '../model/types.js';
 
+function formatStarText(
+  t: (key: string, options?: Record<string, unknown>) => string,
+  starLevel: 2 | 3,
+  stars?: AdventureLevel['config']['stars'],
+): string {
+  if (!stars) {
+    return t(
+      starLevel === 2 ? 'adventure.criteria.star2Default' : 'adventure.criteria.star3Default',
+    );
+  }
+  const val = starLevel === 2 ? stars.two : stars.three;
+  if (stars.metric === 'seconds') {
+    return t(
+      starLevel === 2 ? 'adventure.criteria.star2Seconds' : 'adventure.criteria.star3Seconds',
+      {
+        seconds: val,
+      },
+    );
+  }
+  if (stars.metric === 'margin') {
+    return t(
+      starLevel === 2 ? 'adventure.criteria.star2Margin' : 'adventure.criteria.star3Margin',
+      {
+        margin: val,
+      },
+    );
+  }
+  return t(starLevel === 2 ? 'adventure.criteria.star2Moves' : 'adventure.criteria.star3Moves', {
+    coups: val,
+  });
+}
+
 export function StarCriteriaList({ level }: { readonly level: AdventureLevel }): ReactNode {
   const { t } = useTranslation();
-  const { coup2, coup3, victoryCondition } = level.config;
-  const isMaxSquares = victoryCondition === 'maxSquares';
+  const { stars } = level.config;
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, my: 1.5 }}>
@@ -21,13 +52,7 @@ export function StarCriteriaList({ level }: { readonly level: AdventureLevel }):
           <StarIcon sx={{ color: 'warning.main', fontSize: 18 }} />
           <StarIcon sx={{ color: 'warning.main', fontSize: 18 }} />
         </Box>
-        <Typography variant="body2">
-          {coup2 > 0
-            ? isMaxSquares
-              ? t('adventure.criteria.star2Squares', { count: coup2 })
-              : t('adventure.criteria.star2Moves', { coups: coup2 })
-            : t('adventure.criteria.star2Default')}
-        </Typography>
+        <Typography variant="body2">{formatStarText(t, 2, stars)}</Typography>
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <Box sx={{ display: 'flex' }}>
@@ -35,13 +60,7 @@ export function StarCriteriaList({ level }: { readonly level: AdventureLevel }):
           <StarIcon sx={{ color: 'warning.main', fontSize: 18 }} />
           <StarIcon sx={{ color: 'warning.main', fontSize: 18 }} />
         </Box>
-        <Typography variant="body2">
-          {coup3 > 0
-            ? isMaxSquares
-              ? t('adventure.criteria.star3Squares', { count: coup3 })
-              : t('adventure.criteria.star3Moves', { coups: coup3 })
-            : t('adventure.criteria.star3Default')}
-        </Typography>
+        <Typography variant="body2">{formatStarText(t, 3, stars)}</Typography>
       </Box>
     </Box>
   );

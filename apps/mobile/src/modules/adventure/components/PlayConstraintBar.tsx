@@ -21,20 +21,30 @@ function useTotalTimeCountdown(
   onTimeUp?: () => void,
 ) {
   const [remainingSec, setRemainingSec] = useState(totalTime);
-  const startTimeRef = useRef(Date.now());
+  const elapsedAccumulatedRef = useRef(0);
+  const resumeTimeRef = useRef(Date.now());
   const hasEndedRef = useRef(false);
 
   useEffect(() => {
-    startTimeRef.current = Date.now();
+    elapsedAccumulatedRef.current = 0;
+    resumeTimeRef.current = Date.now();
     hasEndedRef.current = false;
     setRemainingSec(totalTime);
-  }, [totalTime, paused]);
+  }, [totalTime]);
+
+  useEffect(() => {
+    if (paused) {
+      elapsedAccumulatedRef.current += Date.now() - resumeTimeRef.current;
+      return;
+    }
+    resumeTimeRef.current = Date.now();
+  }, [paused]);
 
   useEffect(() => {
     if (totalTime <= 0 || isGameOver || paused) return;
     const interval = setInterval(() => {
-      const elapsedSec = Math.floor((Date.now() - startTimeRef.current) / 1000);
-      const remaining = Math.max(0, totalTime - elapsedSec);
+      const currentMs = elapsedAccumulatedRef.current + (Date.now() - resumeTimeRef.current);
+      const remaining = Math.max(0, totalTime - Math.floor(currentMs / 1000));
       setRemainingSec(remaining);
       if (remaining <= 0 && !hasEndedRef.current) {
         hasEndedRef.current = true;

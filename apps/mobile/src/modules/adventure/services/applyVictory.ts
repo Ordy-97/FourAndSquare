@@ -30,12 +30,11 @@ export function handleVictory(input: ApplyLevelResultInput): ApplyLevelResultOut
   const nowMs = input.nowMs ?? Date.now();
   const levelKey = String(levelNumber);
   const isFirstWin = !previousEconomy.completedLevels[levelKey];
-  const starsEarned = computeStars(
-    { isGameOver: true, isVictory: true },
-    levelConfig,
-    movesCount,
-    input.playerSquares,
-  );
+  const starsEarned = computeStars({ isGameOver: true, isVictory: true }, levelConfig, {
+    movesUsed: movesCount,
+    playerSeconds: input.playerSeconds,
+    margin: input.margin ?? input.playerSquares,
+  });
   const bestStars = calculateLevelStars(
     previousEconomy.completedLevels[levelKey]?.stars,
     starsEarned,

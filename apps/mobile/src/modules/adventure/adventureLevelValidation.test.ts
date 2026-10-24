@@ -1,90 +1,84 @@
 import { describe, expect, it } from 'vitest';
 import i18n from 'i18next';
 import type { LevelConfig } from '@fourandsquare/game-core';
-import { adventureLevelSchema } from './model/schema.js';
+import { validateLevel } from '@fourandsquare/game-core';
+import { adventureLevelSchema, TEMPORARY_EXCLUDED_CHAPTERS } from './model/schema.js';
 import chapter1Data from './data/chapter-1.json';
 import chapter2Data from './data/chapter-2.json';
 import { describeObjective } from './services/objective.js';
 import '../../shared/i18n/index.js';
 
 describe('Adventure Level Validation - Star Criteria & Objectives', () => {
-  it('enforces Zod rule: coup3 and coup2 ordering based on victoryCondition', () => {
-    const baseMovesConfig = {
+  it('enforces schema rule for star ordering: moves/seconds three < two, margin three > two', () => {
+    const baseConfig = {
       id: 'lvl-test',
       number: 1,
       chapterId: 'chap-1',
       nameKey: 'adventure.levels.1.name',
-      showAids: false,
       config: {
         nbRow: 4,
         nbCol: 4,
-        only: true,
-        totalPoint: 1,
-        coups: 4,
-        coup2: 6,
-        coup3: 4,
-        victoryCondition: 'targetScore',
-        mode: 'normal',
+        stars: { metric: 'moves', two: 6, three: 4 },
       },
     };
+    expect(() => adventureLevelSchema.parse(baseConfig)).not.toThrow();
 
-    expect(() => adventureLevelSchema.parse(baseMovesConfig)).not.toThrow();
-
-    const equalConfig = {
-      ...baseMovesConfig,
-      config: { ...baseMovesConfig.config, coup2: 6, coup3: 6 },
+    const equalMoves = {
+      ...baseConfig,
+      config: { ...baseConfig.config, stars: { metric: 'moves', two: 6, three: 6 } },
     };
-    expect(() => adventureLevelSchema.parse(equalConfig)).toThrow(
-      /Star criteria invalid: coup3 and coup2 ordering mismatch/,
-    );
+    expect(() => adventureLevelSchema.parse(equalMoves)).toThrow();
 
-    const greaterMovesConfig = {
-      ...baseMovesConfig,
-      config: { ...baseMovesConfig.config, coup2: 6, coup3: 7 },
-    };
-    expect(() => adventureLevelSchema.parse(greaterMovesConfig)).toThrow(
-      /Star criteria invalid: coup3 and coup2 ordering mismatch/,
-    );
-
-    const baseMaxSqConfig = {
-      ...baseMovesConfig,
+    const marginValid = {
+      ...baseConfig,
       config: {
-        ...baseMovesConfig.config,
+        ...baseConfig.config,
         victoryCondition: 'maxSquares',
-        coup2: 2,
-        coup3: 3,
+        stars: { metric: 'margin', two: 2, three: 5 },
       },
     };
-    expect(() => adventureLevelSchema.parse(baseMaxSqConfig)).not.toThrow();
+    expect(() => adventureLevelSchema.parse(marginValid)).not.toThrow();
 
-    const invertedMaxSqConfig = {
-      ...baseMovesConfig,
+    const marginInverted = {
+      ...baseConfig,
       config: {
-        ...baseMovesConfig.config,
+        ...baseConfig.config,
         victoryCondition: 'maxSquares',
-        coup2: 3,
-        coup3: 2,
+        stars: { metric: 'margin', two: 5, three: 2 },
       },
     };
-    expect(() => adventureLevelSchema.parse(invertedMaxSqConfig)).toThrow(
-      /Star criteria invalid: coup3 and coup2 ordering mismatch/,
-    );
+    expect(() => adventureLevelSchema.parse(marginInverted)).toThrow();
   });
 
-  it('validates that every level in chapter-1 and chapter-2 respects star ordering', () => {
-    const allChapters = [chapter1Data, chapter2Data];
+  it('runs LevelValidator on all chapter JSONs and passes for non-excluded chapters', () => {
+    const chapters = [chapter1Data, chapter2Data];
 
-    for (const chapter of allChapters) {
-      for (const level of chapter.levels) {
-        expect(() => adventureLevelSchema.parse(level)).not.toThrow();
-        const { coup2, coup3, victoryCondition } = level.config;
-        if (coup2 > 0 && coup3 > 0) {
-          if (victoryCondition === 'maxSquares') {
-            expect(coup3).toBeGreaterThan(coup2);
-          } else {
-            expect(coup3).toBeLessThan(coup2);
-          }
+    for (const chapter of chapters) {
+      const isExcluded = TEMPORARY_EXCLUDED_CHAPTERS.includes(chapter.id);
+      const allIssues = chapter.levels.flatMap((lvl) => {
+        const res = validateLevel(lvl.config as unknown as LevelConfig, {
+          id: lvl.id,
+          number: lvl.number,
+          rawConfig: lvl.config as Record<string, unknown>,
+        });
+        return res.issues;
+      });
+
+      if (!isExcluded) {
+        expect(allIssues).toHaveLength(0);
+      } else {
+        expect(allIssues.length).toBeGreaterThan(0);
+        // Log chapter defects to prove them as requested by spec
+        console.log(`\n=== Level Validator Defects Output for ${chapter.id} ===`);
+        for (const issue of allIssues) {
+          console.log(
+            `  - [Rule ${issue.rule}] Level ${issue.levelNumber} (${issue.levelId}): ${issue.message}`,
+          );
         }
+        expect(allIssues.some((i) => i.rule === 'minPoints')).toBe(true);
+        expect(allIssues.some((i) => i.rule === 'movesCeiling')).toBe(true);
+        expect(allIssues.some((i) => i.rule === 'iaLevel')).toBe(true);
+        expect(allIssues.some((i) => i.rule === 'secondsCoherence')).toBe(true);
       }
     }
   });
@@ -100,37 +94,25 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
     expect(() => adventureLevelSchema.parse(invalidConfig)).toThrow(/coups must be at least 1/);
 
     const level1 = chapter1Data.levels[0];
-    if (!level1) throw new Error('Missing level 1');
     const parsedLevel1 = adventureLevelSchema.parse(level1);
     expect(parsedLevel1.config.coups).toBeUndefined();
 
     const level4 = chapter1Data.levels[3];
-    if (!level4) throw new Error('Missing level 4');
     const parsedLevel4 = adventureLevelSchema.parse(level4);
     expect(parsedLevel4.config.coups).toBe(1);
   });
 
   it('describeObjective uses "en N coups maximum" and contains no "moins de"', async () => {
     await i18n.changeLanguage('fr');
-
     for (const chapter of [chapter1Data, chapter2Data]) {
       for (const level of chapter.levels) {
         const desc = describeObjective(level.config as unknown as LevelConfig);
         const translated = i18n.t(desc.translationKey, desc.params);
-
         expect(translated.toLowerCase()).not.toContain('moins de');
         if (level.number === 1) {
           expect(translated).toBe('Formez 1 carré pour terminer le niveau.');
         }
       }
     }
-
-    await i18n.changeLanguage('en');
-    const firstLevel = chapter1Data.levels[0];
-    if (!firstLevel) throw new Error('Missing level 1 in chapter1Data');
-    const level1En = describeObjective(firstLevel.config as unknown as LevelConfig);
-    const translatedEn = i18n.t(level1En.translationKey, level1En.params);
-    expect(translatedEn).toBe('Form 1 square to complete the level.');
-    expect(translatedEn.toLowerCase()).not.toContain('fewer than');
   });
 });

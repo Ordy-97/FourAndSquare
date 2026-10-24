@@ -52,9 +52,13 @@ export const enAdventure = {
   criteria: {
     star1: '1 star: Win the game',
     star2Moves: '2 stars: Win in ≤ {{coups}} turns',
+    star2Seconds: '2 stars: Win in ≤ {{seconds}}s',
+    star2Margin: '2 stars: Square margin ≥ +{{margin}}',
     star2Squares: '2 stars: Form ≥ {{count}} squares',
     star2Default: '2 stars: Advanced performance',
     star3Moves: '3 stars: Win in ≤ {{coups}} turns',
+    star3Seconds: '3 stars: Win in ≤ {{seconds}}s',
+    star3Margin: '3 stars: Square margin ≥ +{{margin}}',
     star3Squares: '3 stars: Form ≥ {{count}} squares',
     star3Default: '3 stars: Flawless mastery',
   },

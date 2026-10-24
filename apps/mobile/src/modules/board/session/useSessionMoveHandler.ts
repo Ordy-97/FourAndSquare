@@ -43,7 +43,9 @@ function applyMoveAndAdvance(
 ): void {
   const { stateRef, ports, controllers, onEvent, turnStartTimeRef } = params;
   const cur = stateRef.current;
-  const elapsed = (cur.elapsedMs ?? 0) + (ports.clock.now() - turnStartTimeRef.current);
+  const isHuman = controllers[cur.activePlayer] === 'human';
+  const delta = isHuman ? ports.clock.now() - turnStartTimeRef.current : 0;
+  const elapsed = (cur.elapsedMs ?? 0) + delta;
   const res = applyMove(cur, point, elapsed);
 
   params.lastExtraTurnRef.current = res.extraTurn;

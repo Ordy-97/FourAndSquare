@@ -21,5 +21,15 @@ export {
   prePlacedDotSchema,
   levelConfigSchema,
   parseLevelConfig,
+  starMetricSchema,
+  starCriteriaSchema,
+  aiStyleSchema,
 } from './levelConfig.js';
-export type { LevelConfig, LevelConfigInput, PrePlacedDot } from './levelConfig.js';
+export type {
+  LevelConfig,
+  LevelConfigInput,
+  PrePlacedDot,
+  StarMetric,
+  StarCriteria,
+  AiStyle,
+} from './levelConfig.js';

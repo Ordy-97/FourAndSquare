@@ -11,8 +11,7 @@ describe('Level specific scenarios (levels 1-7)', () => {
       only: true,
       totalPoint: 1,
       coups: 4,
-      coup2: 4,
-      coup3: 4,
+      stars: { metric: 'moves' as const, two: 5, three: 4 },
       victoryCondition: 'targetScore' as const,
     };
     let game = createGame(config);

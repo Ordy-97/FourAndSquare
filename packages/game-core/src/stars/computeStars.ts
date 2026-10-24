@@ -7,27 +7,47 @@ import {
 } from '../config/index.js';
 import type { GameEndResult } from '../endgame/index.js';
 
-function computeSquaresStars(config: LevelConfig, squares: number): number {
-  if (config.coup3 > 0 && squares >= config.coup3) return STAR_RATING_THREE;
-  if (config.coup2 > 0 && squares >= config.coup2) return STAR_RATING_TWO;
+export interface StarComputationContext {
+  readonly movesUsed?: number;
+  readonly playerSeconds?: number;
+  readonly margin?: number;
+}
+
+function computeThresholdStars(
+  val: number,
+  two: number,
+  three: number,
+  isDescending: boolean,
+): number {
+  if (isDescending) {
+    if (val <= three) return STAR_RATING_THREE;
+    if (val <= two) return STAR_RATING_TWO;
+    return STAR_RATING_ONE;
+  }
+  if (val >= three) return STAR_RATING_THREE;
+  if (val >= two) return STAR_RATING_TWO;
   return STAR_RATING_ONE;
 }
 
-function computeMovesStars(config: LevelConfig, movesUsed: number): number {
-  if (config.coup3 > 0 && movesUsed <= config.coup3) return STAR_RATING_THREE;
-  if (config.coup2 > 0 && movesUsed <= config.coup2) return STAR_RATING_TWO;
-  return STAR_RATING_ONE;
+function extractMetricValue(
+  metric: 'moves' | 'seconds' | 'margin',
+  ctx: StarComputationContext,
+): number {
+  if (metric === 'seconds') return ctx.playerSeconds ?? 0;
+  if (metric === 'margin') return ctx.margin ?? 0;
+  return ctx.movesUsed ?? 0;
 }
 
 export function computeStars(
   result: GameEndResult,
   config: LevelConfig,
-  movesUsed: number,
-  playerSquares?: number,
+  context: StarComputationContext | number = 0,
 ): number {
   if (!result.isVictory) return STAR_RATING_ZERO;
-  if (config.victoryCondition === 'maxSquares' && config.coup3 > config.coup2) {
-    return computeSquaresStars(config, playerSquares ?? 0);
-  }
-  return computeMovesStars(config, movesUsed);
+  if (!config.stars) return STAR_RATING_ONE;
+
+  const { metric, two, three } = config.stars;
+  const ctx = typeof context === 'number' ? { movesUsed: context } : context;
+  const val = extractMetricValue(metric, ctx);
+  return computeThresholdStars(val, two, three, metric !== 'margin');
 }

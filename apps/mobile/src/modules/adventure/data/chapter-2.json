@@ -20,8 +20,11 @@
         "only": false,
         "iaLevel": 2,
         "coups": 25,
-        "coup2": 6,
-        "coup3": 10,
+        "stars": {
+          "metric": "moves",
+          "two": 6,
+          "three": 10
+        },
         "victoryCondition": "maxSquares",
         "mode": "normal"
       }
@@ -38,8 +41,11 @@
         "only": false,
         "iaLevel": 1,
         "totalPoint": 1,
-        "coup2": 6,
-        "coup3": 4,
+        "stars": {
+          "metric": "moves",
+          "two": 6,
+          "three": 4
+        },
         "victoryCondition": "targetScore",
         "mode": "normal"
       }
@@ -57,8 +63,11 @@
         "iaLevel": 2,
         "totalTime": 60,
         "totalPoint": 3,
-        "coup2": 8,
-        "coup3": 6,
+        "stars": {
+          "metric": "moves",
+          "two": 8,
+          "three": 6
+        },
         "victoryCondition": "targetScore",
         "mode": "normal"
       }
@@ -74,8 +83,11 @@
         "nbCol": 5,
         "only": false,
         "coups": 5,
-        "coup2": 4,
-        "coup3": 3,
+        "stars": {
+          "metric": "moves",
+          "two": 4,
+          "three": 3
+        },
         "totalPoint": 2,
         "victoryCondition": "targetScore",
         "mode": "normal",
@@ -137,8 +149,11 @@
         "only": false,
         "iaLevel": 3,
         "totalPoint": 3,
-        "coup2": 10,
-        "coup3": 7,
+        "stars": {
+          "metric": "moves",
+          "two": 10,
+          "three": 7
+        },
         "victoryCondition": "targetScore",
         "mode": "chronoTurn"
       }
@@ -155,8 +170,11 @@
         "only": false,
         "iaLevel": 4,
         "totalPoint": 3,
-        "coup2": 12,
-        "coup3": 9,
+        "stars": {
+          "metric": "moves",
+          "two": 12,
+          "three": 9
+        },
         "victoryCondition": "noConcede",
         "mode": "normal"
       }

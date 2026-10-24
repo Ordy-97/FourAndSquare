@@ -97,6 +97,13 @@ const BUTTON_SX = {
   '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
 } as const;
 
+const TYPOGRAPHY_SX = {
+  color: 'text.secondary',
+  fontWeight: 600,
+  display: 'inline-flex',
+  alignItems: 'center',
+} as const;
+
 export function ObjectiveReminderLine({
   level,
   gameState,
@@ -118,16 +125,7 @@ export function ObjectiveReminderLine({
         sx={BUTTON_SX}
       >
         <InfoOutlinedIcon sx={{ fontSize: '0.95rem', color: 'text.secondary' }} />
-        <Typography
-          variant="caption"
-          data-testid="objective-reminder-text"
-          sx={{
-            color: 'text.secondary',
-            fontWeight: 600,
-            display: 'inline-flex',
-            alignItems: 'center',
-          }}
-        >
+        <Typography variant="caption" data-testid="objective-reminder-text" sx={TYPOGRAPHY_SX}>
           {renderProgressContent(level, gameState, isGameOver, paused)}
         </Typography>
       </Box>

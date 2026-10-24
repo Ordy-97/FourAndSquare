@@ -73,6 +73,8 @@ function buildResult(
     consumesLife: level.consumesLife,
     movesCount: gameState.movesCount,
     playerSquares: gameState.scores.player1,
+    playerSeconds: Math.floor((gameState.elapsedMs ?? 0) / 1000),
+    margin: gameState.scores.player1 - gameState.scores.player2,
     isVictory: gameState.endResult?.isVictory ?? false,
     endResult: gameState.endResult,
     previousEconomy: prev,

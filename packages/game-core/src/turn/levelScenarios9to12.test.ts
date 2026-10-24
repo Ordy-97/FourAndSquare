@@ -29,8 +29,7 @@ describe('Level specific scenarios (levels 9-12)', () => {
       nbRow: 5,
       nbCol: 5,
       coups: 5,
-      coup2: 4,
-      coup3: 3,
+      stars: { metric: 'moves' as const, two: 4, three: 3 },
       totalPoint: 2,
       victoryCondition: 'targetScore' as const,
       preList: [

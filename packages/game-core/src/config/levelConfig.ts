@@ -14,6 +14,33 @@ export const prePlacedDotSchema = z.object({
   player: z.enum(['player1', 'player2']),
 });
 
+export const starMetricSchema = z.enum(['moves', 'seconds', 'margin']);
+export type StarMetric = z.infer<typeof starMetricSchema>;
+
+export const starCriteriaSchema = z
+  .object({
+    metric: starMetricSchema.default('moves'),
+    two: z.number().int().nonnegative(),
+    three: z.number().int().nonnegative(),
+  })
+  .refine(
+    (val) => {
+      if (val.metric === 'moves' || val.metric === 'seconds') {
+        return val.three < val.two;
+      }
+      return val.three > val.two;
+    },
+    {
+      message: "Pour 'moves' et 'seconds', three < two ; pour 'margin', three > two",
+      path: ['three'],
+    },
+  );
+
+export type StarCriteria = z.infer<typeof starCriteriaSchema>;
+
+export const aiStyleSchema = z.enum(['balanced', 'racer', 'blocker']);
+export type AiStyle = z.infer<typeof aiStyleSchema>;
+
 export const levelConfigSchema = z.object({
   nbCol: z
     .number({
@@ -35,14 +62,14 @@ export const levelConfigSchema = z.object({
     .positive('nbRow must be positive'),
   only: z.boolean().default(false),
   iaLevel: z.number().int().min(MIN_IA_LEVEL).max(MAX_IA_LEVEL).default(0),
+  aiStyle: aiStyleSchema.default('balanced').optional(),
   totalTime: z.number().nonnegative().default(0),
   coups: z.number().int('coups must be an integer').min(1, 'coups must be at least 1').optional(),
   totalPoint: z.number().int().nonnegative().default(0),
   inactiveDots: z.array(pointSchema).default([]),
   pointToHit: pointSchema.nullable().optional().default(null),
   preList: z.array(prePlacedDotSchema).default([]),
-  coup2: z.number().int().nonnegative().default(0),
-  coup3: z.number().int().nonnegative().default(0),
+  stars: starCriteriaSchema.optional(),
   victoryCondition: victoryConditionSchema.default('maxSquares'),
   mode: gameModeSchema.default('normal'),
 });

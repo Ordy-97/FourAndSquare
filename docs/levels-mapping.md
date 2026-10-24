@@ -18,8 +18,9 @@ Tous les niveaux utilisent exclusivement les attributs suivants :
 - `inactiveDots` (points inactifs de la grille)
 - `pointToHit` (point cible obligatoire pour valider les carrés)
 - `preList` (points déjà posés au démarrage avec leur couleur)
-- `coup2` (seuil de coups pour 2 étoiles)
-- `coup3` (seuil de coups pour 3 étoiles)
+- `stars` (critères 2 et 3 étoiles : `{ metric: 'moves' | 'seconds' | 'margin', two, three }`)
+- `aiStyle` (optionnel : `'balanced' | 'racer' | 'blocker'`)
+- `coup2`, `coup3` (anciens seuils de coups conservés pour compatibilité descendante)
 
 ---
 

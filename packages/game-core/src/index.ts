@@ -11,6 +11,9 @@ export {
   TODO_SPEC_POINT_TO_HIT,
   parseLevelConfig,
   levelConfigSchema,
+  starMetricSchema,
+  starCriteriaSchema,
+  aiStyleSchema,
 } from './config/index.js';
 export type {
   GameMode,
@@ -18,6 +21,9 @@ export type {
   LevelConfig,
   LevelConfigInput,
   PrePlacedDot,
+  StarMetric,
+  StarCriteria,
+  AiStyle,
 } from './config/index.js';
 
 export {
@@ -54,10 +60,12 @@ export { createGame, legalMoves, applyMove, skipTurn, computeExtraTurn } from '.
 export type { GameState, MoveResult } from './turn/index.js';
 
 export { computeStars } from './stars/index.js';
+export type { StarComputationContext } from './stars/index.js';
 
 export {
   createAi,
   chooseMove,
+  applyAiStyle,
   resolveAiProfile,
   AI_PROFILES,
   AI_PROFILE_KEYS,
@@ -80,6 +88,21 @@ export type {
 
 export { getHint } from './hint/index.js';
 export type { HintIntent, HintResult } from './hint/index.js';
+
+export {
+  solvePuzzle,
+  validatePuzzle,
+  solveGreedy,
+  findOptimalSolutions,
+} from './tools/solver/index.js';
+export type { PuzzleSolverResult, PuzzleValidationResult } from './tools/solver/index.js';
+
+export { validateLevel, computeMinPointsForSquares } from './tools/validator/index.js';
+export type {
+  LevelValidationIssue,
+  LevelValidationResult,
+  ValidationRule,
+} from './tools/validator/index.js';
 
 export type { RandomPort, ClockPort } from './types.js';
 
