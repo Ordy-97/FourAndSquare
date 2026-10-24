@@ -1,5 +1,6 @@
 import type { GameState, MoveResult, PlayerId, Point } from '@fourandsquare/game-core';
 import type { GameSessionEvent, PlayerController } from './types.js';
+import { computeComboChain } from './comboChain.js';
 
 export interface EmitMoveContext {
   readonly prev: GameState;
@@ -7,39 +8,82 @@ export interface EmitMoveContext {
   readonly result: MoveResult;
 }
 
+function emitSquareEvents(
+  ctx: EmitMoveContext,
+  controllers: Record<PlayerId, PlayerController>,
+  onEvent: (event: GameSessionEvent) => void,
+  history?: GameSessionEvent[],
+): void {
+  const squares = ctx.result.newSquares;
+  const first = squares[0];
+  if (!first) return;
+  const player = ctx.prev.activePlayer;
+  const controller = controllers[player];
+  const mockSq: GameSessionEvent = {
+    type: 'squareFormed',
+    player,
+    controller,
+    square: first,
+    comboCount: 1,
+  };
+  const synthetic = history ? [...history, mockSq] : [mockSq];
+  const comboCount = Math.max(squares.length, computeComboChain(synthetic));
+
+  for (const square of squares) {
+    const sqEvent: GameSessionEvent = {
+      type: 'squareFormed',
+      player,
+      controller,
+      square,
+      comboCount,
+    };
+    history?.push(sqEvent);
+    onEvent(sqEvent);
+  }
+}
+
+function emitGameOverEvent(
+  endResult: GameState['endResult'],
+  controllers: Record<PlayerId, PlayerController>,
+  onEvent: (event: GameSessionEvent) => void,
+  history?: GameSessionEvent[],
+): void {
+  if (!endResult.isGameOver) return;
+  const winner = endResult.winner ?? null;
+  const isWinnerPlayer = winner === 'player1' || winner === 'player2';
+  const gameOverController = isWinnerPlayer ? controllers[winner] : null;
+  const goEvent: GameSessionEvent = {
+    type: 'gameOver',
+    player: winner,
+    winner,
+    controller: gameOverController,
+  };
+  history?.push(goEvent);
+  onEvent(goEvent);
+}
+
 export function emitApplyMoveEvents(
   ctx: EmitMoveContext,
   controllers: Record<PlayerId, PlayerController>,
   onEvent?: (event: GameSessionEvent) => void,
+  history?: GameSessionEvent[],
 ): void {
   if (!onEvent) return;
   const { prev, point, result } = ctx;
   const player = prev.activePlayer;
   const controller = controllers[player];
-  onEvent({ type: 'stonePlaced', player, controller, point });
-  for (const square of result.newSquares) {
-    onEvent({
-      type: 'squareFormed',
-      player,
-      controller,
-      square,
-      comboCount: result.newSquares.length,
-    });
-  }
+  const stoneEvent: GameSessionEvent = { type: 'stonePlaced', player, controller, point };
+  history?.push(stoneEvent);
+  onEvent(stoneEvent);
+
+  emitSquareEvents(ctx, controllers, onEvent, history);
+
   if (result.extraTurn) {
-    onEvent({ type: 'bonusTurn', player, controller });
+    const bonusEvent: GameSessionEvent = { type: 'bonusTurn', player, controller };
+    history?.push(bonusEvent);
+    onEvent(bonusEvent);
   }
-  if (result.state.endResult.isGameOver) {
-    const winner = result.state.endResult.winner ?? null;
-    const isWinnerPlayer = winner === 'player1' || winner === 'player2';
-    const gameOverController = isWinnerPlayer ? controllers[winner] : null;
-    onEvent({
-      type: 'gameOver',
-      player: winner,
-      winner,
-      controller: gameOverController,
-    });
-  }
+  emitGameOverEvent(result.state.endResult, controllers, onEvent, history);
 }
 
 export function emitSkipTurnEvents(
@@ -48,15 +92,5 @@ export function emitSkipTurnEvents(
   onEvent?: (event: GameSessionEvent) => void,
 ): void {
   if (!onEvent) return;
-  if (nextState.endResult.isGameOver) {
-    const winner = nextState.endResult.winner ?? null;
-    const isWinnerPlayer = winner === 'player1' || winner === 'player2';
-    const gameOverController = isWinnerPlayer ? controllers[winner] : null;
-    onEvent({
-      type: 'gameOver',
-      player: winner,
-      winner,
-      controller: gameOverController,
-    });
-  }
+  emitGameOverEvent(nextState.endResult, controllers, onEvent);
 }

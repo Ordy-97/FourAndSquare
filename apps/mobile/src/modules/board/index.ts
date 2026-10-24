@@ -28,7 +28,7 @@ export { useBoardPalette, buildBoardPalette } from './hooks/index.js';
 export { BoardCanvas, TurnTimer, ActivePlayerTimerSeconds } from './components/index.js';
 export type { BoardCanvasProps, TurnTimerProps } from './components/index.js';
 
-export { useGameSession } from './session/index.js';
+export { useGameSession, computeComboChain } from './session/index.js';
 export type {
   GameSessionEvent,
   GameSessionOptions,
@@ -56,6 +56,7 @@ export { ENTRANCE_MAX_DURATION_MS } from './config/index.js';
 export type {
   BoardAnimation,
   BoardEntranceAnimation,
+  ComboAnimation,
   PointAnimation,
   PointShakeAnimation,
   SquareAnimation,

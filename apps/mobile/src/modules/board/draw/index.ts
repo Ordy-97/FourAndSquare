@@ -5,6 +5,7 @@ export { drawAids } from './drawAids.js';
 export { drawDots } from './drawDots.js';
 export { drawLastAiMove, type DrawLastAiMoveOptions } from './drawLastAiMove.js';
 export { drawHintRing, type DrawHintRingOptions } from './drawHintRing.js';
+export { drawComboIndicator, type DrawComboIndicatorOptions } from './drawComboIndicator.js';
 export { drawWinnerIllumination, type DrawIlluminationOptions } from './drawWinnerIllumination.js';
 export { renderBoard } from './renderBoard.js';
 export type { BoardIllumination, RenderBoardParams } from './renderBoard.js';

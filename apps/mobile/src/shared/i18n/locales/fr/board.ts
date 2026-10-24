@@ -25,5 +25,6 @@ export const frBoard = {
   sound: 'Son',
   vibration: 'Vibrations',
   aiThinking: "L'IA réfléchit…",
+  combo: 'Combo x{{count}}',
   devStepInfo: 'Largeur : {{innerWidth}} px — dpr : {{dpr}} — Pas : {{step}} px',
 } as const;

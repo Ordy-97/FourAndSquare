@@ -21,4 +21,13 @@ export interface PointShakeAnimation {
   readonly durationMs: number;
 }
 
-export type BoardAnimation = PointAnimation | SquareAnimation | PointShakeAnimation;
+export interface ComboAnimation {
+  readonly type: 'combo_indicator';
+  readonly square: Square;
+  readonly count: number;
+  readonly startMs: number;
+  readonly durationMs: number;
+}
+
+export type BoardAnimation =
+  PointAnimation | SquareAnimation | PointShakeAnimation | ComboAnimation;

@@ -25,5 +25,6 @@ export const enBoard = {
   sound: 'Sound',
   vibration: 'Haptics',
   aiThinking: 'AI is thinking…',
+  combo: 'Combo x{{count}}',
   devStepInfo: 'Width: {{innerWidth}} px — dpr: {{dpr}} — Step: {{step}} px',
 } as const;

@@ -1,12 +1,14 @@
 import type { GameState, Point, VisualAid } from '@fourandsquare/game-core';
 import type {
   BoardAnimation,
+  ComboAnimation,
   PointAnimation,
   PointShakeAnimation,
   SquareAnimation,
 } from '../animations/index.js';
 import type { BoardLayout } from '../geometry/index.js';
 import { drawAids } from './drawAids.js';
+import { drawComboIndicator } from './drawComboIndicator.js';
 import { drawDots } from './drawDots.js';
 import { drawGrid } from './drawGrid.js';
 import { drawHintRing } from './drawHintRing.js';
@@ -79,6 +81,11 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
   drawDots(ctx, state.grid, layout, { palette, pressedPoint, animations: pointAnims });
   drawLastAiMove(ctx, layout, { lastAiMove: params.lastAiMove, palette });
   drawHintRing(ctx, layout, { hintPoint: params.hintPoint, palette });
+
+  const comboAnim = animations.find((a): a is ComboAnimation => a.type === 'combo_indicator');
+  if (comboAnim) {
+    drawComboIndicator(ctx, layout, { animation: comboAnim, palette });
+  }
 }
 
 export function renderBoard(params: RenderBoardParams): void {

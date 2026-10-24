@@ -39,17 +39,27 @@ function resolveBorderColor(isBonusTurn?: boolean, activePlayer?: string): strin
   return activePlayer === 'player1' ? 'primary.main' : 'secondary.main';
 }
 
+function getActiveComboText(animations?: readonly BoardAnimation[]): string | undefined {
+  if (!animations) return undefined;
+  const now = Date.now();
+  const combo = animations.find(
+    (a): a is Extract<BoardAnimation, { type: 'combo_indicator' }> =>
+      a.type === 'combo_indicator' && now < a.startMs + a.durationMs,
+  );
+  return combo ? `Combo x${combo.count}` : undefined;
+}
+
 export function BoardCanvas(props: BoardCanvasProps): ReactNode {
   const { containerRef, canvasRef, layout, pointer } = useBoardCanvasController(props);
   const borderColor = resolveBorderColor(props.isBonusTurn, props.state.activePlayer);
-  const entrance = props.entranceAnimation;
-  const entranceClass = entrance ? styles[entrance] : undefined;
+  const entranceClass = props.entranceAnimation ? styles[props.entranceAnimation] : undefined;
+  const comboText = getActiveComboText(props.animations);
 
   return (
     <Box ref={containerRef} sx={CONTAINER_SX}>
       <Box
         data-testid="board-wrapper"
-        data-entrance-animation={entrance}
+        data-entrance-animation={props.entranceAnimation}
         className={entranceClass}
         sx={{ border: '2px solid', borderColor, borderRadius: 1, p: 0.25, display: 'inline-flex' }}
       >
@@ -58,6 +68,7 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
           role="application"
           aria-label="Plateau FourAndSquare"
           data-testid="board-canvas"
+          data-combo-indicator={comboText}
           data-show-aids={props.showAids ? 'true' : 'false'}
           data-hint-ring={props.hintPoint ? 'true' : undefined}
           data-hint-point={
