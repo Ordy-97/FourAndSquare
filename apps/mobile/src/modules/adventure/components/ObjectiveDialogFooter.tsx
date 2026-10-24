@@ -13,7 +13,9 @@ export interface ObjectiveDialogFooterProps {
   readonly level: AdventureLevel;
   readonly lives?: number;
   readonly countdown?: string | null;
-  readonly onStart: (level: AdventureLevel) => void;
+  readonly onStart?: (level: AdventureLevel) => void;
+  readonly readOnly?: boolean;
+  readonly onClose?: () => void;
 }
 
 function NoLivesView({ countdown }: { readonly countdown: string | null }): ReactNode {
@@ -54,9 +56,25 @@ function NoLivesView({ countdown }: { readonly countdown: string | null }): Reac
 }
 
 export function ObjectiveDialogFooter(props: ObjectiveDialogFooterProps): ReactNode {
-  const { level, lives: propLives, countdown: propCountdown, onStart } = props;
+  const { level, lives: propLives, countdown: propCountdown, onStart, readOnly, onClose } = props;
   const { t } = useTranslation();
   const economyLives = useLives();
+
+  if (readOnly) {
+    return (
+      <Button
+        variant="outlined"
+        color="primary"
+        size="large"
+        fullWidth
+        onClick={onClose}
+        data-testid="close-readonly-dialog-button"
+        sx={{ mt: 2, py: 1.2, fontWeight: 700, borderRadius: 3 }}
+      >
+        {t('common.close', 'Fermer')}
+      </Button>
+    );
+  }
 
   const effectiveLives = propLives ?? economyLives.lives;
   const effectiveCountdown = propCountdown ?? economyLives.formattedCountdown;
@@ -73,7 +91,7 @@ export function ObjectiveDialogFooter(props: ObjectiveDialogFooterProps): ReactN
       size="large"
       fullWidth
       startIcon={<PlayArrowIcon />}
-      onClick={() => onStart(level)}
+      onClick={() => onStart?.(level)}
       data-testid="start-level-button"
       sx={{ mt: 2, py: 1.2, fontWeight: 800, fontSize: '1rem', borderRadius: 3 }}
     >

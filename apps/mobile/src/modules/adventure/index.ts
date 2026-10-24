@@ -19,6 +19,7 @@ export type {
   LevelNodePosition,
   ObjectiveArchetype,
   ObjectiveDescription,
+  ObjectiveShortDescription,
   SequencePhase,
   SequenceContext,
   SequenceState,
@@ -35,6 +36,7 @@ export {
   isLevelUnlocked,
   getActiveLevel,
   describeObjective,
+  describeObjectiveShort,
   buildChapterGradient,
   buildChapterGradientStops,
   applyLevelResult,
@@ -101,4 +103,5 @@ export {
   ResultDialog,
   ActiveGameBoard,
   MapSidebar,
+  ObjectiveReminderLine,
 } from './components/index.js';

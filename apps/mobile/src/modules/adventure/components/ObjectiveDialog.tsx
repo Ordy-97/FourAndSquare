@@ -18,7 +18,8 @@ export interface ObjectiveDialogProps {
   readonly lives?: number;
   readonly countdown?: string | null;
   readonly onClose: () => void;
-  readonly onStart: (level: AdventureLevel) => void;
+  readonly onStart?: (level: AdventureLevel) => void;
+  readonly readOnly?: boolean;
 }
 
 function DialogHeader({
@@ -76,14 +77,25 @@ function ObjectivePill({ level }: { readonly level: AdventureLevel }): ReactNode
   );
 }
 
-export function ObjectiveDialog(props: ObjectiveDialogProps): ReactNode {
-  const { level, open, lives, countdown, onClose, onStart } = props;
+const DIALOG_PAPER_SX = {
+  m: 2,
+  p: 2.5,
+  borderRadius: 3,
+  overflow: 'hidden',
+  maxHeight: 'none',
+} as const;
 
+function useDialogSound(open: boolean): void {
   useEffect(() => {
     if (open && useSettingsStore.getState().soundEnabled) {
       getBoardAudio().play('dialogOpen');
     }
   }, [open]);
+}
+
+export function ObjectiveDialog(props: ObjectiveDialogProps): ReactNode {
+  const { level, open, lives, countdown, onClose, onStart } = props;
+  useDialogSound(open);
 
   if (!level) return null;
 
@@ -97,19 +109,20 @@ export function ObjectiveDialog(props: ObjectiveDialogProps): ReactNode {
       PaperProps={{
         'data-testid': 'objective-dialog-paper',
         style: { overflow: 'hidden' },
-        sx: {
-          m: 2,
-          p: 2.5,
-          borderRadius: 3,
-          overflow: 'hidden',
-          maxHeight: 'none',
-        },
+        sx: DIALOG_PAPER_SX,
       }}
     >
       <DialogHeader level={level} onClose={onClose} />
       <ObjectivePill level={level} />
       <StarCriteriaList level={level} />
-      <ObjectiveDialogFooter level={level} lives={lives} countdown={countdown} onStart={onStart} />
+      <ObjectiveDialogFooter
+        level={level}
+        lives={lives}
+        countdown={countdown}
+        onStart={onStart}
+        readOnly={props.readOnly}
+        onClose={onClose}
+      />
     </Dialog>
   );
 }

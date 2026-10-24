@@ -29,3 +29,10 @@ export interface ObjectiveDescription {
   readonly translationKey: string;
   readonly params: Record<string, string | number>;
 }
+
+export interface ObjectiveShortDescription {
+  readonly archetype: ObjectiveArchetype;
+  readonly translationKey: string;
+  readonly params: Record<string, string | number>;
+  readonly text: string;
+}

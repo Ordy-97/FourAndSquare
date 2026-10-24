@@ -17,7 +17,9 @@ export { AdventurePlayScreen } from './AdventurePlayScreen.js';
 export { CoachStrip } from './CoachStrip.js';
 export { PlayConstraintBar } from './PlayConstraintBar.js';
 export { MapAnchorFab } from './MapAnchorFab.js';
+export { ObjectiveReminderLine } from './ObjectiveReminderLine.js';
 
+export type { ObjectiveReminderLineProps } from './ObjectiveReminderLine.js';
 export type { LevelNodeProps } from './LevelNode.js';
 export type { ChapterPortalProps } from './ChapterPortal.js';
 export type { ChapterSectionProps } from './ChapterSection.js';

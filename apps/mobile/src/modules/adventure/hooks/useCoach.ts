@@ -139,6 +139,7 @@ export function useCoach(params: UseCoachParams) {
     hintPoint,
     bubbleKey: getActiveBubbleKey(state),
     completedRecently: state.completedRecently,
+    isTutorialActive: Boolean(step),
     onUserInteraction: () => dispatch({ type: 'INTERACTION' }),
     handleMovePlayed,
   };

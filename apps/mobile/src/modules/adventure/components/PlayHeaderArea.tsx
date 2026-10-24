@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { TurnTimer } from '../../board/index.js';
 import type { ActiveGameBoardProps } from './ActiveGameBoard.js';
 import { CoachStrip } from './CoachStrip.js';
+import { ObjectiveReminderLine } from './ObjectiveReminderLine.js';
 import { PlayConstraintBar } from './PlayConstraintBar.js';
 import { PlayHeader } from './PlayHeader.js';
 import type { useActiveGameBoard } from './useActiveGameBoard.js';
@@ -13,13 +14,17 @@ export interface PlayHeaderAreaProps {
   readonly isEntranceAnimating: boolean;
 }
 
-export function PlayHeaderArea({
-  props,
+function PlayTimerSection({
+  level,
   session,
-  coach,
   isEntranceAnimating,
-}: PlayHeaderAreaProps): ReactNode {
-  const { level, onBack, onGameOver } = props;
+  onGameOver,
+}: {
+  readonly level: ActiveGameBoardProps['level'];
+  readonly session: PlayHeaderAreaProps['session'];
+  readonly isEntranceAnimating: boolean;
+  readonly onGameOver: ActiveGameBoardProps['onGameOver'];
+}): ReactNode {
   const isOver = session.state.endResult.isGameOver;
   const handleTimeUp = () => {
     onGameOver({
@@ -27,14 +32,8 @@ export function PlayHeaderArea({
       endResult: { isGameOver: true, isVictory: false, reason: 'timeExhausted' },
     });
   };
-
   return (
     <>
-      <PlayHeader
-        level={level}
-        onBack={() => onBack(isOver)}
-        activePlayer={session.state.activePlayer}
-      />
       <PlayConstraintBar
         config={level.config}
         movesCount={session.state.movesCount}
@@ -49,6 +48,39 @@ export function PlayHeaderArea({
         isChrono={level.config.mode === 'chronoTurn'}
         isGameOver={isOver}
         isPaused={isEntranceAnimating}
+      />
+    </>
+  );
+}
+
+export function PlayHeaderArea({
+  props,
+  session,
+  coach,
+  isEntranceAnimating,
+}: PlayHeaderAreaProps): ReactNode {
+  const { level, onBack, onGameOver } = props;
+  const isOver = session.state.endResult.isGameOver;
+
+  return (
+    <>
+      <PlayHeader
+        level={level}
+        onBack={() => onBack(isOver)}
+        activePlayer={session.state.activePlayer}
+      />
+      <PlayTimerSection
+        level={level}
+        session={session}
+        isEntranceAnimating={isEntranceAnimating}
+        onGameOver={onGameOver}
+      />
+      <ObjectiveReminderLine
+        level={level}
+        gameState={session.state}
+        isGameOver={isOver}
+        paused={isEntranceAnimating}
+        isTutorialActive={coach.isTutorialActive}
       />
       <CoachStrip messageKey={coach.bubbleKey} completedRecently={coach.completedRecently} />
     </>

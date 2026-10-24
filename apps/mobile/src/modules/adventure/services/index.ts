@@ -10,3 +10,4 @@ export * from './counterInterpolation.js';
 export * from './flightPlan.js';
 export * from './flyingTokens.js';
 export * from './computePawnPath.js';
+export * from './objectiveShort.js';
