@@ -27,7 +27,17 @@ export interface HapticsPort {
   clearVibrations?(): void;
 }
 
-export type AudioSoundKey = 'place' | 'square' | 'combo' | 'win' | 'lose' | 'tap';
+export type AudioSoundKey =
+  | 'place'
+  | 'square'
+  | 'combo'
+  | 'win'
+  | 'lose'
+  | 'tap'
+  | 'levelClick'
+  | 'dialogOpen'
+  | 'victoryModal'
+  | 'star';
 
 export type AudioSoundState = 'unloaded' | 'loading' | 'loaded' | 'error';
 

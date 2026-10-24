@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState, type MutableRefObject } from 'react';
 import type { GameState } from '@fourandsquare/game-core';
-import { ONLINE_UNLOCK_XP, toEconomyData, useEconomyStore } from '../../economy/index.js';
+import {
+  ONLINE_UNLOCK_XP,
+  calculateTotalStars,
+  toEconomyData,
+  useEconomyStore,
+  type EconomyData,
+} from '../../economy/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { applyLevelResult, type ApplyLevelResultOutput } from '../services/applyLevelResult.js';
 import { getLevelRepository } from '../services/levelRepository.js';
@@ -10,6 +16,7 @@ import {
   recordLevelFailure,
   recordLevelVictory,
 } from '../storage/pityStorage.js';
+import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 
 export function usePlayLoopPity(level: AdventureLevel, attemptCount: number) {
   const [defenseMalus, setDefenseMalus] = useState(0);
@@ -74,10 +81,33 @@ function buildResult(
   return { prev, res };
 }
 
+function startResultSequence(
+  res: ApplyLevelResultOutput,
+  prev: EconomyData,
+  level: AdventureLevel,
+  nextLevel?: AdventureLevel | null,
+): void {
+  useResultSequenceStore.getState().startSequence({
+    isVictory: res.isVictory,
+    starsEarned: res.starsEarned,
+    xpGained: res.xpGained,
+    coinsGained: res.coinsGained,
+    previousCoins: prev.coins,
+    previousStars: calculateTotalStars(prev.completedLevels),
+    previousWinStreak: prev.winStreak ?? 0,
+    nextWinStreak: res.nextEconomy.winStreak ?? 0,
+    defeatReason: res.defeatReason,
+    fromLevelNumber: level.number,
+    toLevelNumber: nextLevel?.number ?? null,
+    chapterUnlocked: false,
+  });
+}
+
 export function usePlayLoopGameOver(
   attemptId: string,
   level: AdventureLevel,
   processedAttempts: MutableRefObject<Set<string>>,
+  nextLevel?: AdventureLevel | null,
 ) {
   const [playResult, setPlayResult] = useState<ApplyLevelResultOutput | null>(null);
   const [showArenaUnlock, setShowArenaUnlock] = useState(false);
@@ -90,12 +120,11 @@ export function usePlayLoopGameOver(
       if (res.isDuplicate) return;
       processedAttempts.current.add(attemptId);
       const unlocked = commitGameOverResult(level, res, prev.xp, prev.arenaUnlockSeen ?? false);
-      setTimeout(() => {
-        setPlayResult(res);
-        if (unlocked) setShowArenaUnlock(true);
-      }, 500);
+      startResultSequence(res, prev, level, nextLevel);
+      setPlayResult(res);
+      if (unlocked) setShowArenaUnlock(true);
     },
-    [attemptId, level, processedAttempts],
+    [attemptId, level, processedAttempts, nextLevel],
   );
 
   return {

@@ -12,6 +12,8 @@ export interface EconomyState {
   readonly isArenaUnlocked: boolean;
   readonly requiredArenaXp: number;
   readonly isLoaded: boolean;
+  readonly displayOverrides?: { readonly coins?: number; readonly stars?: number } | null;
+  setDisplayOverrides(overrides: { readonly coins?: number; readonly stars?: number } | null): void;
   load(): Promise<void>;
   syncLives(nowMs?: number): void;
   recordVictory(levelNumber: number, starsEarned: number, nowMs?: number): Promise<void>;

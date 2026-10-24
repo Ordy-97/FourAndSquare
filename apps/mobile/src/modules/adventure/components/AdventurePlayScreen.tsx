@@ -2,11 +2,12 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Container from '@mui/material/Container';
 import { useNavigate, useParams } from 'react-router';
 import { useAdventurePlayLoop } from '../hooks/useAdventurePlayLoop.js';
+import { useResultSequence } from '../hooks/useResultSequence.js';
 import type { AdventureLevel } from '../model/types.js';
 import { getLevelRepository } from '../services/levelRepository.js';
 import { ActiveGameBoard } from './ActiveGameBoard.js';
 import { ArenaUnlockDialog } from './ArenaUnlockDialog.js';
-import { ResultDialog } from './ResultDialog.js';
+import { PlayResultDialog } from './PlayResultDialog.js';
 
 const playContainerSx = {
   flex: 1,
@@ -21,54 +22,46 @@ const playContainerSx = {
   overflow: 'hidden',
 } as const;
 
-function extractResultStats(playResult: ReturnType<typeof useAdventurePlayLoop>['playResult']) {
-  if (!playResult) {
-    return {
-      isVictory: false,
-      starsEarned: 0,
-      xpGained: 0,
-      coinsGained: 0,
-      defeatReason: undefined,
-    };
-  }
+function getBoardIllumination(
+  isIlluminating: boolean,
+  playResult: ReturnType<typeof useAdventurePlayLoop>['playResult'],
+  progress: number,
+) {
+  if (!isIlluminating || !playResult) return null;
   return {
+    winner: playResult.isVictory ? ('player1' as const) : ('player2' as const),
+    progress,
     isVictory: playResult.isVictory,
-    starsEarned: playResult.starsEarned,
-    xpGained: playResult.xpGained,
-    coinsGained: playResult.coinsGained,
-    defeatReason: playResult.defeatReason,
   };
 }
 
-function PlayResultDialog({
+function ActiveGameBoardContainer({
   loop,
   level,
-  onExit,
+  sequence,
+  illumination,
 }: {
   readonly loop: ReturnType<typeof useAdventurePlayLoop>;
   readonly level: AdventureLevel;
-  readonly onExit: () => void;
+  readonly sequence: ReturnType<typeof useResultSequence>;
+  readonly illumination: ReturnType<typeof getBoardIllumination>;
 }): ReactNode {
-  const navigate = useNavigate();
-  const stats = extractResultStats(loop.playResult);
-  const handleContinue = () => {
-    if (loop.showArenaUnlock) loop.dismissResultDialog();
-    else onExit();
-  };
-  const handleNext = () => {
-    if (loop.nextLevel) void navigate(`/adventure/play/${loop.nextLevel.id}`);
-  };
-
   return (
-    <ResultDialog
-      open={Boolean(loop.playResult) && !loop.isResultDismissed}
-      {...stats}
-      consumesLife={level.consumesLife}
-      isTutorial={!level.consumesLife}
-      hasNextLevel={Boolean(loop.nextLevel)}
-      onContinue={handleContinue}
-      onReplay={loop.handleReplay}
-      onNextLevel={handleNext}
+    <ActiveGameBoard
+      key={loop.attemptId}
+      level={level}
+      attemptId={loop.attemptId}
+      attemptCount={loop.attemptCount}
+      defenseMalus={loop.defenseMalus}
+      onGameOver={loop.handleGameOver}
+      onBack={loop.requestBack}
+      onAbandonConfirm={loop.confirmAbandon}
+      showAbandonDialog={loop.showAbandonDialog}
+      onCancelAbandon={loop.cancelAbandon}
+      illumination={illumination}
+      onTap={() => {
+        if (sequence.isIlluminating) sequence.skip();
+      }}
     />
   );
 }
@@ -81,30 +74,28 @@ function PlayScreenWithLevel({
   readonly onExit: () => void;
 }): ReactNode {
   const loop = useAdventurePlayLoop(level);
-
-  const handleArenaUnlockClose = () => {
-    loop.handleCloseArenaUnlock();
-    onExit();
-  };
+  const sequence = useResultSequence();
+  const illumination = getBoardIllumination(
+    sequence.isIlluminating,
+    loop.playResult,
+    sequence.illuminateProgress,
+  );
 
   return (
     <Container maxWidth="xs" disableGutters sx={playContainerSx}>
-      <ActiveGameBoard
-        key={loop.attemptId}
+      <ActiveGameBoardContainer
+        loop={loop}
         level={level}
-        attemptId={loop.attemptId}
-        attemptCount={loop.attemptCount}
-        defenseMalus={loop.defenseMalus}
-        onGameOver={loop.handleGameOver}
-        onBack={loop.requestBack}
-        onAbandonConfirm={loop.confirmAbandon}
-        showAbandonDialog={loop.showAbandonDialog}
-        onCancelAbandon={loop.cancelAbandon}
+        sequence={sequence}
+        illumination={illumination}
       />
-      <PlayResultDialog loop={loop} level={level} onExit={onExit} />
+      <PlayResultDialog loop={loop} level={level} sequence={sequence} onExit={onExit} />
       <ArenaUnlockDialog
         open={loop.showArenaUnlock && loop.isResultDismissed}
-        onClose={handleArenaUnlockClose}
+        onClose={() => {
+          loop.handleCloseArenaUnlock();
+          onExit();
+        }}
       />
     </Container>
   );

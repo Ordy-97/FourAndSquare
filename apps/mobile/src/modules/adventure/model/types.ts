@@ -7,6 +7,8 @@ import type {
   tutorialStepSchema,
 } from './schema.js';
 
+export * from './sequenceTypes.js';
+
 export type TutorialStep = z.infer<typeof tutorialStepSchema>;
 export type AdventureLevel = z.infer<typeof adventureLevelSchema>;
 export type Chapter = z.infer<typeof chapterSchema>;

@@ -37,6 +37,7 @@ test.describe('Adventure Loop E2E', () => {
     await page.addInitScript(setupLocalStorage(), {});
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
+    await page.waitForTimeout(500);
 
     const points = [
       { r: 1, c: 1 },

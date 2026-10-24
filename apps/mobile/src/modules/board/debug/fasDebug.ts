@@ -21,6 +21,13 @@ let activeSource: DebugStateSource = {
 };
 
 let activeGameOverHandler: ((isVictory: boolean, reason?: string) => void) | null = null;
+let activeEntranceController: { restart(): void; isAnimating(): boolean } | null = null;
+
+export function registerEntranceController(
+  ctrl: { restart(): void; isAnimating(): boolean } | null,
+): void {
+  activeEntranceController = ctrl;
+}
 
 export function registerDebugGameOverHandler(
   handler: ((isVictory: boolean, reason?: string) => void) | null,
@@ -84,6 +91,12 @@ if (typeof window !== 'undefined' && import.meta.env.DEV) {
     },
     triggerGameOver(isVictory: boolean, reason?: string): void {
       activeGameOverHandler?.(isVictory, reason);
+    },
+    restartEntrance(): void {
+      activeEntranceController?.restart();
+    },
+    get isEntranceAnimating(): boolean {
+      return activeEntranceController?.isAnimating() ?? false;
     },
   };
 }

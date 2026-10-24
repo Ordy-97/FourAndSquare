@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setupLocalStorage } from './testStorage.js';
 
 interface FasDebugWindow {
   readonly audioContextState: string;
@@ -93,5 +94,31 @@ test.describe('Audio Pipeline E2E - Playback', () => {
         (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.playedSounds.length,
     );
     expect(countAfter).toBe(countBefore);
+  });
+
+  test('(g) on fresh app launch, the very first click on Level 1 triggers levelClick immediately', async ({
+    page,
+  }) => {
+    await page.addInitScript(setupLocalStorage, {});
+    await page.goto('/#/');
+    await page.waitForSelector('[data-testid="level-node-1"]');
+
+    // Perform a single click on level 1
+    await page.getByTestId('level-node-1').click();
+
+    // Verify audio context immediately running on click 1
+    const audioState = await page.evaluate(
+      () =>
+        (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.audioContextState,
+    );
+    expect(audioState).toBe('running');
+
+    // Verify levelClick was recorded in playedSounds on click 1
+    const playedSounds = await page.evaluate(
+      () => (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.playedSounds,
+    );
+    const soundKeys = playedSounds.map((s) => s.key);
+    expect(soundKeys).toContain('levelClick');
+    expect(soundKeys).toContain('dialogOpen');
   });
 });

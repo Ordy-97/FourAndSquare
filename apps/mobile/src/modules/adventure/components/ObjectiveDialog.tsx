@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from 'react-i18next';
+import { getBoardAudio } from '../../board/index.js';
+import { useSettingsStore } from '../../settings/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { describeObjective } from '../services/objective.js';
 import { StarCriteriaList } from './StarCriteriaList.js';
@@ -76,6 +78,13 @@ function ObjectivePill({ level }: { readonly level: AdventureLevel }): ReactNode
 
 export function ObjectiveDialog(props: ObjectiveDialogProps): ReactNode {
   const { level, open, lives, countdown, onClose, onStart } = props;
+
+  useEffect(() => {
+    if (open && useSettingsStore.getState().soundEnabled) {
+      getBoardAudio().play('dialogOpen');
+    }
+  }, [open]);
+
   if (!level) return null;
 
   return (
@@ -84,7 +93,6 @@ export function ObjectiveDialog(props: ObjectiveDialogProps): ReactNode {
       onClose={onClose}
       maxWidth="xs"
       fullWidth
-      transitionDuration={150}
       data-testid="objective-dialog"
       PaperProps={{
         'data-testid': 'objective-dialog-paper',

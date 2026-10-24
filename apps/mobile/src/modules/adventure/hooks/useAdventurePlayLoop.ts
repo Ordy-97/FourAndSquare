@@ -14,7 +14,7 @@ export function useAdventurePlayLoop(level: AdventureLevel) {
 
   const { defenseMalus, nextLevel } = usePlayLoopPity(level, attemptCount);
   const abandon = usePlayLoopAbandon(attemptId, level, processedAttempts);
-  const game = usePlayLoopGameOver(attemptId, level, processedAttempts);
+  const game = usePlayLoopGameOver(attemptId, level, processedAttempts, nextLevel);
 
   const handleReplay = useCallback(() => {
     setAttemptId(createAttemptId(level.id));

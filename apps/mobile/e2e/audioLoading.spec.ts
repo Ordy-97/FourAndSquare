@@ -12,7 +12,16 @@ test.describe('Audio Pipeline E2E - Loading', () => {
     const consoleIssues: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'warning' || msg.type() === 'error') {
-        consoleIssues.push(`[${msg.type()}] ${msg.text()}`);
+        const text = msg.text();
+        // AudioContext warning triggered by early audio preloading at app launch.
+        // Explicitly ignored: immediate sound reactivity vs browser autoplay warning.
+        // See docs/adr/0005-audio-preload.md.
+        const isAudioContextAutoplayWarning =
+          text.includes('The AudioContext was not allowed to start') &&
+          text.includes('user gesture');
+        if (!isAudioContextAutoplayWarning) {
+          consoleIssues.push(`[${msg.type()}] ${text}`);
+        }
       }
     });
 
@@ -59,7 +68,7 @@ test.describe('Audio Pipeline E2E - Loading', () => {
       return out;
     });
 
-    expect(results).toHaveLength(6);
+    expect(results).toHaveLength(10);
     for (const r of results) {
       expect(r.ok, `Fetch failed for ${r.key}`).toBe(true);
       expect(r.contentType.startsWith('audio/'), `${r.key} MIME: ${r.contentType}`).toBe(true);
@@ -83,7 +92,7 @@ test.describe('Audio Pipeline E2E - Loading', () => {
       () => {
         const debug = (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__;
         const values = Object.values(debug?.soundStates ?? {});
-        return values.length === 6 && values.every((s) => s === 'loaded');
+        return values.length === 10 && values.every((s) => s === 'loaded');
       },
       { timeout: 3000 },
     );
@@ -93,6 +102,7 @@ test.describe('Audio Pipeline E2E - Loading', () => {
         .Howler;
       return howler?._howls?.map((h) => h.state()) ?? [];
     });
-    expect(howlerStates).toEqual(['loaded', 'loaded', 'loaded', 'loaded', 'loaded', 'loaded']);
+    expect(howlerStates).toHaveLength(10);
+    expect(howlerStates.every((s) => s === 'loaded')).toBe(true);
   });
 });

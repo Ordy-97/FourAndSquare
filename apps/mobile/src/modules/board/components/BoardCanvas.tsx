@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import type { GameState, Point } from '@fourandsquare/game-core';
-import type { BoardAnimation } from '../animations/index.js';
+import type { BoardAnimation, BoardEntranceAnimation } from '../animations/index.js';
+import type { BoardIllumination } from '../draw/index.js';
 import type { BoardLayout } from '../geometry/index.js';
 import { useBoardCanvasController } from './useBoardCanvasController.js';
+import styles from './BoardEntrance.module.scss';
 
 export interface BoardCanvasProps {
   readonly state: GameState;
@@ -15,6 +17,8 @@ export interface BoardCanvasProps {
   readonly isBonusTurn?: boolean;
   readonly lastAiMove?: Point | null;
   readonly hintPoint?: Point | null;
+  readonly illumination?: BoardIllumination | null;
+  readonly entranceAnimation?: BoardEntranceAnimation;
 }
 
 const CONTAINER_SX = {
@@ -30,18 +34,23 @@ const CONTAINER_SX = {
   userSelect: 'none',
 } as const;
 
+function resolveBorderColor(isBonusTurn?: boolean, activePlayer?: string): string {
+  if (!isBonusTurn) return 'transparent';
+  return activePlayer === 'player1' ? 'primary.main' : 'secondary.main';
+}
+
 export function BoardCanvas(props: BoardCanvasProps): ReactNode {
   const { containerRef, canvasRef, layout, pointer } = useBoardCanvasController(props);
-  const borderColor = props.isBonusTurn
-    ? props.state.activePlayer === 'player1'
-      ? 'primary.main'
-      : 'secondary.main'
-    : 'transparent';
+  const borderColor = resolveBorderColor(props.isBonusTurn, props.state.activePlayer);
+  const entrance = props.entranceAnimation;
+  const entranceClass = entrance ? styles[entrance] : undefined;
 
   return (
     <Box ref={containerRef} sx={CONTAINER_SX}>
       <Box
         data-testid="board-wrapper"
+        data-entrance-animation={entrance}
+        className={entranceClass}
         sx={{ border: '2px solid', borderColor, borderRadius: 1, p: 0.25, display: 'inline-flex' }}
       >
         <canvas

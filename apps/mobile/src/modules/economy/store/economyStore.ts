@@ -119,6 +119,8 @@ function createActions(ctx: StoreContext) {
       const nextXp = ctx.get().xp >= ONLINE_UNLOCK_XP ? 0 : ONLINE_UNLOCK_XP;
       await executeSetXp(ctx, nextXp);
     },
+    setDisplayOverrides: (overrides: { readonly coins?: number; readonly stars?: number } | null) =>
+      ctx.set({ displayOverrides: overrides }),
     reset: () => executeReset(ctx.set),
   };
 }
@@ -137,6 +139,7 @@ export const useEconomyStore = create<EconomyState>((set, get) => {
     isArenaUnlocked: false,
     requiredArenaXp: ONLINE_UNLOCK_XP,
     isLoaded: false,
+    displayOverrides: null,
     ...createActions(ctx),
   };
 });

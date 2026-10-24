@@ -1,4 +1,5 @@
 import type { Components } from '@mui/material/styles';
+import Fade from '@mui/material/Fade';
 
 export const components: Components = {
   MuiAppBar: {
@@ -95,6 +96,17 @@ export const components: Components = {
       },
       bar: {
         borderRadius: 6,
+      },
+    },
+  },
+  MuiDialog: {
+    defaultProps: {
+      TransitionComponent: Fade,
+      transitionDuration: { enter: 220, exit: 180 },
+    },
+    styleOverrides: {
+      paper: {
+        borderRadius: 16,
       },
     },
   },

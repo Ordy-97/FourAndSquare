@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { GameState, Point, VisualAid } from '@fourandsquare/game-core';
 import type { BoardAnimation } from '../animations/index.js';
 import { isReducedMotionPreferred } from '../animations/index.js';
-import type { BoardPalette } from '../draw/index.js';
+import type { BoardIllumination, BoardPalette } from '../draw/index.js';
 import { renderBoard } from '../draw/index.js';
 import type { BoardLayout } from '../geometry/index.js';
 
@@ -17,6 +17,7 @@ export interface BoardSchedulerParams {
   readonly animations?: readonly BoardAnimation[];
   readonly lastAiMove?: Point | null;
   readonly hintPoint?: Point | null;
+  readonly illumination?: BoardIllumination | null;
 }
 
 function hasPendingAnimations(animations?: readonly BoardAnimation[]): boolean {
@@ -54,6 +55,7 @@ function performRender(
     animations,
     lastAiMove,
     hintPoint,
+    illumination: params.illumination,
   });
   const shouldLoop =
     (Boolean(hintPoint) || hasPendingAnimations(animations)) && !isReducedMotionPreferred();
@@ -79,7 +81,14 @@ export function useBoardScheduler(params: BoardSchedulerParams): () => void {
     return () => {
       if (animFrameRef.current !== null) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [scheduleRender, params.state, params.layout, params.hintPoint, params.animations]);
+  }, [
+    scheduleRender,
+    params.state,
+    params.layout,
+    params.hintPoint,
+    params.animations,
+    params.illumination,
+  ]);
 
   return scheduleRender;
 }

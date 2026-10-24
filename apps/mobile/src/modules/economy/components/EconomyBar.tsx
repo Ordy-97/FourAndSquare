@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import { useEconomy, useLives } from '../hooks/index.js';
+import { useEconomyStore } from '../store/index.js';
 import {
   CoinsIndicator,
   LivesIndicator,
@@ -8,9 +9,18 @@ import {
   XpIndicator,
 } from './EconomyIndicators.js';
 
-export function EconomyBar(): ReactNode {
+export interface EconomyBarProps {
+  readonly overrideCoins?: number;
+  readonly overrideStars?: number;
+}
+
+export function EconomyBar({ overrideCoins, overrideStars }: EconomyBarProps = {}): ReactNode {
   const { xp, coins, totalStars } = useEconomy();
   const { lives, maxLives, formattedCountdown } = useLives();
+  const overrides = useEconomyStore((s) => s.displayOverrides);
+
+  const displayCoins = overrideCoins ?? overrides?.coins ?? coins;
+  const displayStars = overrideStars ?? overrides?.stars ?? totalStars;
 
   return (
     <Box
@@ -33,8 +43,8 @@ export function EconomyBar(): ReactNode {
         }}
       >
         <LivesIndicator lives={lives} maxLives={maxLives} countdown={formattedCountdown} />
-        <StarsIndicator stars={totalStars} />
-        <CoinsIndicator coins={coins} />
+        <StarsIndicator stars={displayStars} />
+        <CoinsIndicator coins={displayCoins} />
       </Box>
     </Box>
   );

@@ -65,7 +65,7 @@ const TEST_MANIFEST: Partial<AudioManifest> = {
 };
 
 describe('HowlerAudioAdapter Unit Tests', () => {
-  it('calls unlock only once and preloads manifest', () => {
+  it('preloads manifest immediately in constructor and does not re-create on unlock', () => {
     const created: MockHowl[] = [];
     const adapter = new HowlerAudioAdapter(TEST_MANIFEST, {
       autoUnlockOnGesture: false,
@@ -76,14 +76,12 @@ describe('HowlerAudioAdapter Unit Tests', () => {
       },
     });
 
-    expect(created).toHaveLength(0);
-    adapter.unlock();
     expect(created).toHaveLength(2);
     adapter.unlock();
     expect(created).toHaveLength(2);
   });
 
-  it('queues play calls before unlock and executes them on unlock', () => {
+  it('plays sounds on first user call without extra clicks', () => {
     let placeHowl: MockHowl | null = null;
     const adapter = new HowlerAudioAdapter(TEST_MANIFEST, {
       autoUnlockOnGesture: false,
@@ -96,9 +94,6 @@ describe('HowlerAudioAdapter Unit Tests', () => {
 
     adapter.play('place', { volume: 0.75, rate: 1.2 });
     expect(adapter.getPlayedSounds()).toEqual([{ key: 'place', volume: 0.75 }]);
-    expect(placeHowl).toBeNull();
-
-    adapter.unlock();
     const target = placeHowl as MockHowl | null;
     expect(target?.playCalls).toBe(1);
     expect(target?.currentVolume).toBe(0.75);

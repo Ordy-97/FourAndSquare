@@ -6,37 +6,72 @@ import StarIcon from '@mui/icons-material/Star';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
 import { useTranslation } from 'react-i18next';
 import type { AdventureDefeatReason } from '../services/applyLevelResultTypes.js';
 
 export function ResultStars({ stars }: { readonly stars: number }): ReactNode {
   return (
-    <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', my: 1.5 }}>
-      {[1, 2, 3].map((index) => (
-        <StarIcon
-          key={index}
-          sx={{
-            fontSize: 40,
-            color: index <= stars ? 'warning.main' : 'action.disabled',
-          }}
-        />
-      ))}
+    <Box
+      data-testid="result-stars-row"
+      sx={{ display: 'flex', gap: 1, justifyContent: 'center', my: 1.5 }}
+    >
+      {[1, 2, 3].map((index) => {
+        const isFilled = index <= stars;
+        return (
+          <StarIcon
+            key={index}
+            data-testid={isFilled ? 'star-filled' : 'star-empty'}
+            sx={{
+              fontSize: 40,
+              color: isFilled ? 'warning.main' : 'action.disabled',
+              transform: isFilled ? 'scale(1)' : 'scale(0.8)',
+              transition: 'transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+            }}
+          />
+        );
+      })}
     </Box>
+  );
+}
+
+function StreakChip({ winStreak }: { readonly winStreak: number }): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Chip
+      data-testid="result-streak-chip"
+      icon={<LocalFireDepartmentIcon />}
+      label={t('adventure.result.winStreak', { count: winStreak })}
+      color="secondary"
+      variant="outlined"
+      sx={{
+        fontWeight: 700,
+        animation: 'streakPulse 0.5s ease-in-out',
+        '@keyframes streakPulse': {
+          '0%': { transform: 'scale(0.92)' },
+          '50%': { transform: 'scale(1.15)' },
+          '100%': { transform: 'scale(1)' },
+        },
+      }}
+    />
   );
 }
 
 export function VictoryBody({
   xp,
   coins,
+  winStreak,
 }: {
   readonly xp: number;
   readonly coins: number;
+  readonly winStreak?: number;
 }): ReactNode {
   const { t } = useTranslation();
   return (
     <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap', mt: 1 }}>
       {xp > 0 ? (
         <Chip
+          data-testid="result-xp-chip"
           icon={<WorkspacePremiumIcon />}
           label={t('adventure.result.xpGain', { xp })}
           color="primary"
@@ -45,12 +80,14 @@ export function VictoryBody({
       ) : null}
       {coins > 0 ? (
         <Chip
+          data-testid="result-coins-pill"
           icon={<MonetizationOnIcon />}
           label={t('adventure.result.coinsGain', { coins })}
           color="warning"
           variant="filled"
         />
       ) : null}
+      {winStreak && winStreak > 0 ? <StreakChip winStreak={winStreak} /> : null}
     </Box>
   );
 }

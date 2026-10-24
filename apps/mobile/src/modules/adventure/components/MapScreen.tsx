@@ -4,6 +4,8 @@ import CircularProgress from '@mui/material/CircularProgress';
 import { useNavigate } from 'react-router';
 import { useAdventure } from '../hooks/useAdventure.js';
 import { useMapScrollPersistence } from '../hooks/useMapScrollPersistence.js';
+import { usePawnAnimation } from '../hooks/usePawnAnimation.js';
+import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 import type { AdventureLevel, Chapter } from '../model/types.js';
 import { buildChapterGradient, estimateChapterBandHeight } from '../services/chapterGradient.js';
 import { loadTutorialData, markFirstLaunchDone } from '../storage/tutorialStorage.js';
@@ -105,6 +107,8 @@ function useStartLevelHandler(adventure: ReturnType<typeof useAdventure>) {
 }
 
 export function MapScreen(): ReactNode {
+  usePawnAnimation();
+  const sequence = useResultSequenceStore();
   const adventure = useAdventure();
   const backgroundGradient = useChapterGradientStyle(adventure.chapters);
   const firstLaunchChecked = useFirstLaunchRedirect(adventure.isLoaded, adventure.completedLevels);
@@ -116,7 +120,13 @@ export function MapScreen(): ReactNode {
   if (!isReady) return <MapLoading />;
 
   return (
-    <Box data-testid="adventure-map" sx={{ ...MAP_BOX_SX, background: backgroundGradient }}>
+    <Box
+      data-testid="adventure-map"
+      sx={{ ...MAP_BOX_SX, background: backgroundGradient }}
+      onClick={() => {
+        if (sequence.phase === 'pawn') sequence.skip();
+      }}
+    >
       <MapSidebar />
       <MapChaptersList adventure={adventure} />
       <MapAnchorFab visible={scroll.isFarFromActive} onClick={scroll.scrollToActiveLevel} />

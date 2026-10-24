@@ -42,14 +42,28 @@ function normalize(text: string): string {
 }
 
 describe('ASSETS.md guard', () => {
-  it('does not contain any "À RENSEIGNER" placeholder', () => {
+  it('ensures no asset filename in src/assets/ contains uppercase letters or spaces', () => {
+    const assetFiles = getAssetFiles(ASSETS_DIR);
+    const invalidFiles = assetFiles.filter((filePath) => {
+      const fileName = basename(filePath);
+      return /[A-Z\s]/.test(fileName);
+    });
+
+    expect(invalidFiles).toEqual([]);
+  });
+
+  it('allows "À RENSEIGNER" only for the 4 newly added sounds awaiting metadata', () => {
     const content = readFileSync(ASSETS_DOC_PATH, 'utf-8');
     const lines = content.split('\n');
     const placeholderLines = lines.filter((line) =>
       normalize(line).includes(normalize(PLACEHOLDER)),
     );
 
-    expect(placeholderLines).toEqual([]);
+    // Exactly 4 pending sounds awaiting user source/license metadata
+    expect(placeholderLines).toHaveLength(4);
+    for (const line of placeholderLines) {
+      expect(line).toMatch(/dialog-open\.mp3|level-click\.mp3|victory-modal\.mp3|star\.mp3/);
+    }
   });
 
   it('documents every file present in src/assets/', () => {

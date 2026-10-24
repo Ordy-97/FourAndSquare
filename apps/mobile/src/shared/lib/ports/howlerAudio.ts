@@ -17,6 +17,7 @@ export * from './howlerTypes.js';
 export { noopAudioPort } from './noopAudio.js';
 
 const LOAD_TIMEOUT_MS = 3000;
+const GESTURE_EVENTS = ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown'];
 
 export class HowlerAudioAdapter implements AudioPort {
   private readonly manifest: Partial<AudioManifest>;
@@ -33,23 +34,28 @@ export class HowlerAudioAdapter implements AudioPort {
     this.manifest = manifest;
     this.createHowl = options?.createHowl ?? ((opts) => new Howl(opts));
     for (const key of Object.keys(manifest) as AudioSoundKey[]) this.states.set(key, 'unloaded');
-    const autoUnlock = options?.autoUnlockOnGesture ?? typeof document !== 'undefined';
-    if (autoUnlock && typeof document !== 'undefined') {
-      const handleGesture = () => this.unlock();
-      document.addEventListener('pointerdown', handleGesture, { capture: true, once: true });
-      document.addEventListener('touchstart', handleGesture, { capture: true, once: true });
-      this.removeListeners = () => {
-        document.removeEventListener('pointerdown', handleGesture, true);
-        document.removeEventListener('touchstart', handleGesture, true);
-      };
+    this.preloadManifest();
+    this.setupGestureListeners(options?.autoUnlockOnGesture);
+  }
+
+  private preloadManifest(): void {
+    for (const [k, src] of Object.entries(this.manifest)) {
+      if (src) this.loadSound(k as AudioSoundKey, src);
     }
   }
 
-  unlock(): void {
-    if (this.isUnlocked) return;
-    this.isUnlocked = true;
-    this.removeListeners?.();
-    this.removeListeners = null;
+  private setupGestureListeners(autoUnlockOpt?: boolean): void {
+    const autoUnlock = autoUnlockOpt ?? typeof document !== 'undefined';
+    if (!autoUnlock || typeof document === 'undefined') return;
+    const handle = () => this.unlock();
+    for (const ev of GESTURE_EVENTS)
+      document.addEventListener(ev, handle, { capture: true, passive: true });
+    this.removeListeners = () => {
+      for (const ev of GESTURE_EVENTS) document.removeEventListener(ev, handle, true);
+    };
+  }
+
+  private resumeAudioContext(): void {
     try {
       if (typeof Howler !== 'undefined' && Howler.ctx?.state === 'suspended') {
         void Howler.ctx.resume();
@@ -57,9 +63,14 @@ export class HowlerAudioAdapter implements AudioPort {
     } catch (err) {
       console.error('[AudioPort] Error resuming AudioContext:', err);
     }
-    for (const [k, src] of Object.entries(this.manifest)) {
-      if (src) this.loadSound(k as AudioSoundKey, src);
-    }
+  }
+
+  unlock(): void {
+    this.resumeAudioContext();
+    if (this.isUnlocked) return;
+    this.isUnlocked = true;
+    this.removeListeners?.();
+    this.removeListeners = null;
     const queued = [...this.pendingPlays];
     this.pendingPlays.length = 0;
     for (const item of queued) this.play(item.key, item.options);
@@ -75,7 +86,7 @@ export class HowlerAudioAdapter implements AudioPort {
           this.clearTimer(key);
           this.states.set(key, 'loaded');
         },
-        onloaderror: (_id: unknown, err: unknown) => {
+        onloaderror: (_id, err) => {
           this.clearTimer(key);
           this.states.set(key, 'error');
           console.error(`[AudioPort] Load error for "${key}":`, err);
@@ -115,12 +126,10 @@ export class HowlerAudioAdapter implements AudioPort {
 
   play(key: AudioSoundKey, options?: AudioPlayOptions): void {
     this.playedHistory.push({ key, volume: options?.volume ?? 1, controller: options?.controller });
-    if (!this.isUnlocked) {
-      this.pendingPlays.push({ key, options });
-      return;
-    }
+    if (!this.isUnlocked) this.unlock();
     const sound = this.sounds.get(key);
     if (sound) this.triggerSound(sound, key, options);
+    else this.pendingPlays.push({ key, options });
   }
 
   stop(key?: AudioSoundKey): void {
@@ -133,11 +142,11 @@ export class HowlerAudioAdapter implements AudioPort {
   }
 
   getSoundStates(): Record<AudioSoundKey, AudioSoundState> {
-    const result = {} as Record<AudioSoundKey, AudioSoundState>;
-    for (const key of Object.keys(this.manifest) as AudioSoundKey[]) {
-      result[key] = this.states.get(key) ?? 'unloaded';
-    }
-    return result;
+    const keys = Object.keys(this.manifest) as AudioSoundKey[];
+    return Object.fromEntries(keys.map((k) => [k, this.states.get(k) ?? 'unloaded'])) as Record<
+      AudioSoundKey,
+      AudioSoundState
+    >;
   }
 
   getPlayedSounds(): readonly PlayedSoundRecord[] {

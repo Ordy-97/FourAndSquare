@@ -1,0 +1,93 @@
+import type { SequenceContext, SequenceEvent, SequenceState } from '../model/sequenceTypes.js';
+import {
+  createDefeatStartState,
+  createReducedStartState,
+  createVictoryStartState,
+  handleCelebrateEvents,
+  handleContinue,
+  handleSkip,
+} from './sequenceTransitions.js';
+
+export const INITIAL_SEQUENCE_STATE: SequenceState = {
+  phase: 'idle',
+  context: null,
+  displayedStars: 0,
+  displayedXp: 0,
+  displayedCoins: 0,
+  displayedWinStreak: 0,
+  topBarCoins: 0,
+  topBarStars: 0,
+  isIlluminating: false,
+  isFlightActive: false,
+  isPawnMoving: false,
+};
+
+function handleStart(ctx: SequenceContext, reduced: boolean): SequenceState {
+  if (reduced) return createReducedStartState(ctx);
+  if (!ctx.isVictory) return createDefeatStartState(ctx);
+  return createVictoryStartState(ctx);
+}
+
+function handleFlightAndPawn(
+  state: SequenceState,
+  event: SequenceEvent,
+  ctx: SequenceContext,
+): SequenceState {
+  if (event.type === 'TOKENS_LANDED' && state.phase === 'flight') {
+    return {
+      ...state,
+      topBarCoins: ctx.previousCoins + ctx.coinsGained,
+      topBarStars: ctx.previousStars + ctx.starsEarned,
+    };
+  }
+  if (event.type === 'FINISH_FLIGHT' && state.phase === 'flight') {
+    return {
+      ...state,
+      phase: ctx.toLevelNumber ? 'pawn' : 'done',
+      isFlightActive: false,
+      isPawnMoving: Boolean(ctx.toLevelNumber),
+    };
+  }
+  if (event.type === 'FINISH_PAWN' && state.phase === 'pawn') {
+    return { ...state, phase: 'done', isPawnMoving: false };
+  }
+  return state;
+}
+
+function handleLifecycleEvent(
+  state: SequenceState,
+  event: SequenceEvent,
+  reduced: boolean,
+): SequenceState | null {
+  if (event.type === 'START') return handleStart(event.context, reduced);
+  if (event.type === 'RESET') return INITIAL_SEQUENCE_STATE;
+  if (event.type === 'SKIP') return handleSkip(state);
+  if (event.type === 'CONTINUE_CLICKED') return handleContinue(state, reduced);
+  return null;
+}
+
+function handlePhaseEvent(
+  state: SequenceState,
+  event: SequenceEvent,
+  ctx: SequenceContext,
+): SequenceState {
+  if (event.type === 'FINISH_ILLUMINATE' && state.phase === 'illuminate') {
+    return { ...state, phase: ctx.isVictory ? 'celebrate' : 'ready', isIlluminating: false };
+  }
+  if (state.phase === 'celebrate') return handleCelebrateEvents(state, event, ctx);
+  return handleFlightAndPawn(state, event, ctx);
+}
+
+export function transitionSequence(
+  state: SequenceState,
+  event: SequenceEvent,
+  options?: { readonly prefersReducedMotion?: boolean },
+): SequenceState {
+  const reduced = Boolean(options?.prefersReducedMotion);
+  const lifecycle = handleLifecycleEvent(state, event, reduced);
+  if (lifecycle) return lifecycle;
+
+  const ctx = state.context;
+  if (!ctx) return state;
+  return handlePhaseEvent(state, event, ctx);
+}

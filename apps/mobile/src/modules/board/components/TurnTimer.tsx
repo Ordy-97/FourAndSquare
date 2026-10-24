@@ -9,29 +9,30 @@ export interface TurnTimerProps {
   readonly movesCount: number;
   readonly isChrono: boolean;
   readonly isGameOver: boolean;
+  readonly isPaused?: boolean;
 }
 
 const TICK_INTERVAL_MS = 100;
 const ALERT_THRESHOLD_MS = 3000;
 
 export function useTurnCountdown(props: TurnTimerProps) {
-  const { activePlayer, turnDurationMs, movesCount, isChrono, isGameOver } = props;
+  const { activePlayer, turnDurationMs, movesCount, isChrono, isGameOver, isPaused } = props;
   const [remainingMs, setRemainingMs] = useState(turnDurationMs);
   const startTimeRef = useRef(Date.now());
 
   useEffect(() => {
     startTimeRef.current = Date.now();
     setRemainingMs(turnDurationMs);
-  }, [movesCount, activePlayer, turnDurationMs]);
+  }, [movesCount, activePlayer, turnDurationMs, isPaused]);
 
   useEffect(() => {
-    if (!isChrono || isGameOver) return;
+    if (!isChrono || isGameOver || isPaused) return;
     const interval = setInterval(() => {
       const elapsed = Date.now() - startTimeRef.current;
       setRemainingMs(Math.max(0, turnDurationMs - elapsed));
     }, TICK_INTERVAL_MS);
     return () => clearInterval(interval);
-  }, [isChrono, isGameOver, turnDurationMs]);
+  }, [isChrono, isGameOver, isPaused, turnDurationMs]);
 
   const seconds = Math.ceil(remainingMs / 1000);
   const percent = Math.max(0, Math.min(100, (remainingMs / turnDurationMs) * 100));

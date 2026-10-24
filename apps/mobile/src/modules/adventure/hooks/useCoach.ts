@@ -28,6 +28,7 @@ export interface UseCoachParams {
   readonly onTriggerAnimation?: (anim: BoardAnimation) => void;
   readonly isGameOver: boolean;
   readonly initialShowRing?: boolean;
+  readonly enabled?: boolean;
 }
 
 function useCoachStorage(
@@ -56,14 +57,18 @@ function useCoachStorage(
   }, [level, dispatch, initialShowRing]);
 }
 
-function useCoachTicker(isGameOver: boolean, dispatch: Dispatch<CoachMachineEvent>): void {
+function useCoachTicker(
+  isGameOver: boolean,
+  dispatch: Dispatch<CoachMachineEvent>,
+  enabled = true,
+): void {
   useEffect(() => {
-    if (isGameOver) return;
+    if (isGameOver || !enabled) return;
     const interval = setInterval(() => {
       dispatch({ type: 'TICK', deltaMs: 200 });
     }, 200);
     return () => clearInterval(interval);
-  }, [isGameOver, dispatch]);
+  }, [isGameOver, enabled, dispatch]);
 
   useEffect(() => {
     const handleVis = () => dispatch({ type: document.hidden ? 'PAUSE' : 'RESUME' });
@@ -121,7 +126,7 @@ export function useCoach(params: UseCoachParams) {
   );
 
   useCoachStorage(level, dispatch, initialShowRing);
-  useCoachTicker(isGameOver, dispatch);
+  useCoachTicker(isGameOver, dispatch, params.enabled ?? true);
   const handleMovePlayed = useCoachMoveHandler(state, dispatch, onTriggerAnimation);
 
   const step = getCurrentStep(state);

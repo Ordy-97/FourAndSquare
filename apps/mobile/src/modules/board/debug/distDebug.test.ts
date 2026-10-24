@@ -4,7 +4,17 @@ import { execSync } from 'node:child_process';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const DIST_DIR = resolve(__dirname, '../../../../dist');
-const AUDIO_KEYS = ['place', 'square', 'combo', 'win', 'lose', 'tap'] as const;
+const AUDIO_KEYS = [
+  'place',
+  'square',
+  'combo',
+  'victory-modal',
+  'lose',
+  'tap',
+  'level-click',
+  'dialog-open',
+  'star',
+] as const;
 
 function ensureDistBuilt(): void {
   const indexHtml = resolve(DIST_DIR, 'index.html');
@@ -46,7 +56,7 @@ describe('Production Build Artifacts Verification', () => {
     expect(matches).toEqual([]);
   });
 
-  it('ensures dist/assets contains all 6 hashed audio files', () => {
+  it('ensures dist/assets contains all hashed audio files', () => {
     const assetsDir = resolve(DIST_DIR, 'assets');
     expect(existsSync(assetsDir)).toBe(true);
     const files = readdirSync(assetsDir);

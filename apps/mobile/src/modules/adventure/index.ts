@@ -19,6 +19,10 @@ export type {
   LevelNodePosition,
   ObjectiveArchetype,
   ObjectiveDescription,
+  SequencePhase,
+  SequenceContext,
+  SequenceState,
+  SequenceEvent,
 } from './model/index.js';
 
 export {
@@ -35,12 +39,21 @@ export {
   buildChapterGradientStops,
   applyLevelResult,
   resolveDefeatReason,
+  transitionSequence,
+  INITIAL_SEQUENCE_STATE,
+  interpolateCounter,
+  computeFlightPlan,
+  computePawnPath,
+  interpolatePawnPosition,
 } from './services/index.js';
 export type {
   LevelRepository,
   AdventureDefeatReason,
   ApplyLevelResultInput,
   ApplyLevelResultOutput,
+  PawnPath,
+  PawnWaypoint,
+  FlightPlan,
 } from './services/index.js';
 
 export {
@@ -60,7 +73,16 @@ export {
   setPityStoragePort,
 } from './storage/index.js';
 
-export { useAdventure, useCoach, useAdventurePlayLoop } from './hooks/index.js';
+export {
+  useAdventure,
+  useCoach,
+  useAdventurePlayLoop,
+  useResultSequence,
+  useResultSequenceDebug,
+  useIlluminatePhase,
+  useCelebratePhase,
+} from './hooks/index.js';
+export { useResultSequenceStore } from './store/index.js';
 
 export {
   MapScreen,

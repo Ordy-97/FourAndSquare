@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import type { useGameSession } from '../../board/index.js';
-import { BoardCanvas, TurnTimer } from '../../board/index.js';
+import type {
+  useGameSession,
+  BoardIllumination,
+  BoardEntranceAnimation,
+} from '../../board/index.js';
+import { BoardCanvas } from '../../board/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { AbandonDialog } from './AbandonDialog.js';
-import { CoachStrip } from './CoachStrip.js';
-import { PlayConstraintBar } from './PlayConstraintBar.js';
-import { PlayHeader } from './PlayHeader.js';
+import { PlayHeaderArea } from './PlayHeaderArea.js';
 import { useActiveGameBoard } from './useActiveGameBoard.js';
+import { useBoardEntrance } from './useBoardEntrance.js';
 
 export interface ActiveGameBoardProps {
   readonly level: AdventureLevel;
@@ -19,74 +22,74 @@ export interface ActiveGameBoardProps {
   readonly onAbandonConfirm: (state: ReturnType<typeof useGameSession>['state']) => void;
   readonly showAbandonDialog: boolean;
   readonly onCancelAbandon: () => void;
+  readonly illumination?: BoardIllumination | null;
+  readonly onTap?: () => void;
 }
 
-function PlayHeaderArea({
-  props,
-  session,
-  coach,
-}: {
-  readonly props: ActiveGameBoardProps;
-  readonly session: ReturnType<typeof useActiveGameBoard>['session'];
-  readonly coach: ReturnType<typeof useActiveGameBoard>['coach'];
-}): ReactNode {
-  const { level, onBack, onGameOver } = props;
-  const isOver = session.state.endResult.isGameOver;
+interface CanvasAreaProps {
+  readonly game: ReturnType<typeof useActiveGameBoard>;
+  readonly level: AdventureLevel;
+  readonly isEntranceAnimating: boolean;
+  readonly entranceAnimation?: BoardEntranceAnimation;
+  readonly illumination?: BoardIllumination | null;
+}
+
+function CanvasArea({
+  game,
+  level,
+  isEntranceAnimating,
+  entranceAnimation,
+  illumination,
+}: CanvasAreaProps): ReactNode {
+  const { session, coach, animations, handlePlay } = game;
+  const disabled = session.aiThinking || session.status !== 'playing' || isEntranceAnimating;
 
   return (
-    <>
-      <PlayHeader
-        level={level}
-        onBack={() => onBack(isOver)}
-        activePlayer={session.state.activePlayer}
+    <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
+      <BoardCanvas
+        state={session.state}
+        onPlay={handlePlay}
+        showAids={level.showAids}
+        disabled={disabled}
+        isBonusTurn={session.isBonusTurn}
+        lastAiMove={session.lastAiMove}
+        hintPoint={coach.hintPoint}
+        animations={animations}
+        illumination={illumination}
+        entranceAnimation={entranceAnimation}
       />
-      <PlayConstraintBar
-        config={level.config}
-        movesCount={session.state.movesCount}
-        isGameOver={isOver}
-        onTimeUp={() => {
-          onGameOver({
-            ...session.state,
-            endResult: { isGameOver: true, isVictory: false, reason: 'timeExhausted' },
-          });
-        }}
-      />
-      <TurnTimer
-        activePlayer={session.state.activePlayer}
-        turnDurationMs={10000}
-        movesCount={session.state.movesCount}
-        isChrono={level.config.mode === 'chronoTurn'}
-        isGameOver={isOver}
-      />
-      <CoachStrip messageKey={coach.bubbleKey} completedRecently={coach.completedRecently} />
-    </>
+    </Box>
   );
 }
 
 export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
-  const { level } = props;
-  const { session, coach, animations, handlePlay } = useActiveGameBoard(props);
+  const { level, attemptId } = props;
+  const { entranceAnimation, isEntranceAnimating } = useBoardEntrance(level.id, attemptId);
+  const game = useActiveGameBoard({ ...props, isEntranceAnimating });
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, width: '100%' }}>
-      <PlayHeaderArea props={props} session={session} coach={coach} />
-      <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
-        <BoardCanvas
-          state={session.state}
-          onPlay={handlePlay}
-          showAids={level.showAids}
-          disabled={session.aiThinking || session.status !== 'playing'}
-          isBonusTurn={session.isBonusTurn}
-          lastAiMove={session.lastAiMove}
-          hintPoint={coach.hintPoint}
-          animations={animations}
-        />
-      </Box>
+    <Box
+      onClick={props.onTap}
+      sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, width: '100%' }}
+    >
+      <PlayHeaderArea
+        props={props}
+        session={game.session}
+        coach={game.coach}
+        isEntranceAnimating={isEntranceAnimating}
+      />
+      <CanvasArea
+        game={game}
+        level={level}
+        isEntranceAnimating={isEntranceAnimating}
+        entranceAnimation={entranceAnimation}
+        illumination={props.illumination}
+      />
       <AbandonDialog
         open={props.showAbandonDialog}
         consumesLife={level.consumesLife}
         onCancel={props.onCancelAbandon}
-        onConfirm={() => props.onAbandonConfirm(session.state)}
+        onConfirm={() => props.onAbandonConfirm(game.session.state)}
       />
     </Box>
   );

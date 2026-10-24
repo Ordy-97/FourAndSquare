@@ -11,6 +11,7 @@ export { PortalImprovableLevels } from './PortalImprovableLevels.js';
 export { AbandonDialog } from './AbandonDialog.js';
 export { ArenaUnlockDialog } from './ArenaUnlockDialog.js';
 export { ResultDialog } from './ResultDialog.js';
+export { PlayResultDialog } from './PlayResultDialog.js';
 export { ActiveGameBoard } from './ActiveGameBoard.js';
 export { AdventurePlayScreen } from './AdventurePlayScreen.js';
 export { CoachStrip } from './CoachStrip.js';

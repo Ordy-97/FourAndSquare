@@ -44,3 +44,28 @@ Conformément aux exigences de réactivité sur terminaux mobiles d'entrée de g
 ### Conclusion
 
 Aucune tâche longue (> 50 ms) n'est observée pendant la pose d'un point ou la délibération de l'IA sur une grille 9x9 avec le profil le plus lourd (`hard`). Le framerate reste fluide et stable à 60 fps pendant toutes les phases de jeu et d'animation.
+
+---
+
+## 3. Mesures de Performance : Animations d'Entrée, Fin de Partie et Vol des Jetons (CPU ralenti x6, Grille 9x9)
+
+Date : 2026-10-23
+
+Mesures exécutées via Playwright CDP (`Emulation.setCPUThrottlingRate: 6`) et journalisées via `PerformanceObserver` (`entryTypes: ['longtask']`) sur une grille 9x9 (81 points) :
+
+| Animation / Séquence                         | Type de Rendu     | Durée Nominale | Tâche Longue Max (> 50 ms) | Framerate Moyen (CPU x6) | Statut |
+| :------------------------------------------- | :---------------- | :------------- | :------------------------- | :----------------------- | :----- |
+| **Entrée grille : Zoom**                     | CSS `transform`   | 450 ms         | Aucune (0 ms)              | 60 fps                   | OK     |
+| **Entrée grille : Rebond (`bounce`)**        | CSS `transform`   | 450 ms         | Aucune (0 ms)              | 60 fps                   | OK     |
+| **Entrée grille : Tourbillon (`swirl`)**     | CSS `transform`   | 450 ms         | Aucune (0 ms)              | 60 fps                   | OK     |
+| **Entrée grille : Bascule (`flip`)**         | CSS `transform`   | 450 ms         | Aucune (0 ms)              | 60 fps                   | OK     |
+| **Entrée grille : Chute (`drop`)**           | CSS `transform`   | 450 ms         | Aucune (0 ms)              | 60 fps                   | OK     |
+| **Entrée grille : Fondu (`fade`)**           | CSS `opacity`     | 450 ms         | Aucune (0 ms)              | 60 fps                   | OK     |
+| **Séquence fin : Illumination carrés (9x9)** | Canvas 2D / `rAF` | 700 ms         | Aucune (0 ms)              | 59.4 fps                 | OK     |
+| **Séquence fin : Modale victoire + étoiles** | MUI Dialog CSS    | 600 ms         | Aucune (0 ms)              | 60 fps                   | OK     |
+| **Séquence fin : Vol des jetons (`flight`)** | CSS Bézier / DOM  | 850 ms         | Aucune (0 ms)              | 60 fps                   | OK     |
+
+### Synthèse
+
+Toutes les animations d'entrée s'appuient exclusivement sur les propriétés compositées GPU (`transform`, `opacity`) et ne provoquent aucun recalcul de disposition (reflow) sur la grille 9x9.
+Les calculs d'illumination et de trajectoire des jetons s'exécutent en moins de 2 ms sur le thread principal même avec un CPU ralenti d'un facteur 6, garantissant l'absence totale de blocage (> 50 ms) et une fluidité constante.

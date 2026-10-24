@@ -1,6 +1,7 @@
 export const POINT_APPEAR_DURATION_MS = 120;
 export const SQUARE_FORMED_DURATION_MS = 250;
 export const BONUS_BANNER_DURATION_MS = 800;
+export const ENTRANCE_MAX_DURATION_MS = 450;
 export const AI_THINKING_MIN_DELAY_MS = 600;
 export const AI_THINKING_MAX_DELAY_MS = 1200;
 export const AI_BONUS_DELAY_MS = 500;

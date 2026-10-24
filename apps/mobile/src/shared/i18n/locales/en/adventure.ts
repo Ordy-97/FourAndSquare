@@ -93,6 +93,7 @@ export const enAdventure = {
     coinsGain: '+{{coins}} coins',
     firstWinBonus: 'First win bonus!',
     lifeLost: '-1 life',
+    winStreak: 'Streak: {{count}} wins',
     reasons: {
       opponentWon: 'Opponent won the match.',
       movesExceeded: 'Turn limit exceeded.',

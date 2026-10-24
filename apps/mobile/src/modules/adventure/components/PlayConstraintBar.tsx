@@ -10,10 +10,16 @@ export interface PlayConstraintBarProps {
   readonly config: LevelConfig;
   readonly movesCount: number;
   readonly isGameOver: boolean;
+  readonly paused?: boolean;
   readonly onTimeUp?: () => void;
 }
 
-function useTotalTimeCountdown(totalTime: number, isGameOver: boolean, onTimeUp?: () => void) {
+function useTotalTimeCountdown(
+  totalTime: number,
+  isGameOver: boolean,
+  paused = false,
+  onTimeUp?: () => void,
+) {
   const [remainingSec, setRemainingSec] = useState(totalTime);
   const startTimeRef = useRef(Date.now());
   const hasEndedRef = useRef(false);
@@ -22,10 +28,10 @@ function useTotalTimeCountdown(totalTime: number, isGameOver: boolean, onTimeUp?
     startTimeRef.current = Date.now();
     hasEndedRef.current = false;
     setRemainingSec(totalTime);
-  }, [totalTime]);
+  }, [totalTime, paused]);
 
   useEffect(() => {
-    if (totalTime <= 0 || isGameOver) return;
+    if (totalTime <= 0 || isGameOver || paused) return;
     const interval = setInterval(() => {
       const elapsedSec = Math.floor((Date.now() - startTimeRef.current) / 1000);
       const remaining = Math.max(0, totalTime - elapsedSec);
@@ -36,7 +42,7 @@ function useTotalTimeCountdown(totalTime: number, isGameOver: boolean, onTimeUp?
       }
     }, 250);
     return () => clearInterval(interval);
-  }, [totalTime, isGameOver, onTimeUp]);
+  }, [totalTime, isGameOver, paused, onTimeUp]);
 
   return remainingSec;
 }
@@ -86,7 +92,7 @@ export function PlayConstraintBar(props: PlayConstraintBarProps): ReactNode {
   const { config, movesCount, isGameOver, onTimeUp } = props;
   const maxCoups = config.coups ?? 0;
   const totalTime = config.totalTime ?? 0;
-  const remainingSec = useTotalTimeCountdown(totalTime, isGameOver, onTimeUp);
+  const remainingSec = useTotalTimeCountdown(totalTime, isGameOver, props.paused, onTimeUp);
 
   if (maxCoups <= 0 && totalTime <= 0) return null;
 

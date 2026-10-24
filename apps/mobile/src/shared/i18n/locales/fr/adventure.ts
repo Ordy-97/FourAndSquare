@@ -93,6 +93,7 @@ export const frAdventure = {
     coinsGain: '+{{coins}} pièces',
     firstWinBonus: 'Bonus 1ère réussite !',
     lifeLost: '-1 vie',
+    winStreak: 'Série : {{count}} victoires',
     reasons: {
       opponentWon: "L'adversaire a remporté la partie.",
       movesExceeded: 'Nombre de coups maximum dépassé.',

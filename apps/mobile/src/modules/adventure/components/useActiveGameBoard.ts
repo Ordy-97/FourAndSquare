@@ -19,6 +19,7 @@ interface UseActiveGameBoardProps {
   readonly attemptCount: number;
   readonly defenseMalus: number;
   readonly onGameOver: (state: ReturnType<typeof useGameSession>['state']) => void;
+  readonly isEntranceAnimating?: boolean;
 }
 
 function useBoardEffects(addAnimation: (anim: BoardAnimation) => void) {
@@ -115,6 +116,7 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
     onTriggerAnimation: addAnimation,
     isGameOver: session.state.endResult.isGameOver,
     initialShowRing: attemptCount > 1 && level.number === 4,
+    enabled: !props.isEntranceAnimating,
   });
 
   useGameOverEffect(session.state, onGameOver);

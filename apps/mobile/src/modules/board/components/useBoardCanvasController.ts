@@ -69,6 +69,7 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
     animations: props.animations,
     lastAiMove: props.lastAiMove,
     hintPoint: props.hintPoint,
+    illumination: props.illumination,
   });
 
   const pointer = useBoardPointer({

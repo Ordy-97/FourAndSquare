@@ -16,6 +16,7 @@ export {
   renderBoard,
 } from './draw/index.js';
 export type {
+  BoardIllumination,
   BoardPalette,
   DrawLastAiMoveOptions,
   DrawHintRingOptions,
@@ -46,9 +47,15 @@ export {
   easeOutQuad,
   isReducedMotionPreferred,
   useAnimationEngine,
+  BOARD_ENTRANCE_ANIMATIONS,
+  selectRandomEntrance,
+  pickEntrance,
+  defaultRandomPort,
 } from './animations/index.js';
+export { ENTRANCE_MAX_DURATION_MS } from './config/index.js';
 export type {
   BoardAnimation,
+  BoardEntranceAnimation,
   PointAnimation,
   PointShakeAnimation,
   SquareAnimation,
@@ -56,6 +63,10 @@ export type {
 
 export { AUDIO_MANIFEST, getBoardAudio } from './audio/index.js';
 
-export { setDebugSource, registerDebugGameOverHandler } from './debug/index.js';
+export {
+  setDebugSource,
+  registerDebugGameOverHandler,
+  registerEntranceController,
+} from './debug/index.js';
 
 export { BoardPlaygroundScreen } from './dev/index.js';

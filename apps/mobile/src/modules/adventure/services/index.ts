@@ -5,3 +5,8 @@ export * from './objective.js';
 export * from './chapterGradient.js';
 export * from './applyLevelResult.js';
 export * from './applyLevelResultTypes.js';
+export * from './resultSequenceMachine.js';
+export * from './counterInterpolation.js';
+export * from './flightPlan.js';
+export * from './flyingTokens.js';
+export * from './computePawnPath.js';

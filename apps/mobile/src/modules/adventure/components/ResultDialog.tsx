@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -18,6 +18,11 @@ export interface ResultDialogProps {
   readonly consumesLife: boolean;
   readonly isTutorial?: boolean;
   readonly hasNextLevel?: boolean;
+  readonly animatedStars?: number;
+  readonly animatedXp?: number;
+  readonly animatedCoins?: number;
+  readonly winStreak?: number;
+  readonly onSkip?: () => void;
   readonly onContinue: () => void;
   readonly onReplay: () => void;
   readonly onNextLevel?: () => void;
@@ -25,26 +30,12 @@ export interface ResultDialogProps {
 
 const paperSx = { borderRadius: 3, p: 2, textAlign: 'center' as const };
 
-function useResultDialogReady(open: boolean): boolean {
-  const [isReady, setIsReady] = useState(false);
-
-  useEffect(() => {
-    if (!open) {
-      setIsReady(false);
-      return;
-    }
-    const timer = setTimeout(() => setIsReady(true), 350);
-    return () => clearTimeout(timer);
-  }, [open]);
-
-  return isReady;
-}
-
 function ResultContent({
   isVictory,
   stars,
   xp,
   coins,
+  winStreak,
   reason,
   showLifeLoss,
 }: {
@@ -52,6 +43,7 @@ function ResultContent({
   readonly stars: number;
   readonly xp: number;
   readonly coins: number;
+  readonly winStreak?: number;
   readonly reason?: AdventureDefeatReason;
   readonly showLifeLoss: boolean;
 }): ReactNode {
@@ -59,22 +51,24 @@ function ResultContent({
     return (
       <>
         <ResultStars stars={stars} />
-        <VictoryBody xp={xp} coins={coins} />
+        <VictoryBody xp={xp} coins={coins} winStreak={winStreak} />
       </>
     );
   }
   return <DefeatBody reason={reason} showLifeLoss={showLifeLoss} />;
 }
 
-function ResultActions({
-  props,
-  isReady,
-}: {
-  readonly props: ResultDialogProps;
-  readonly isReady: boolean;
-}): ReactNode {
+function getDisplayValues(props: ResultDialogProps) {
+  return {
+    stars: props.animatedStars ?? props.starsEarned,
+    xp: props.animatedXp ?? props.xpGained,
+    coins: props.animatedCoins ?? props.coinsGained,
+  };
+}
+
+function ResultDialogActionsView(props: ResultDialogProps): ReactNode {
   return (
-    <DialogActions sx={{ pb: 1, pt: 1, pointerEvents: isReady ? 'auto' : 'none' }}>
+    <DialogActions sx={{ pb: 1, pt: 1 }}>
       {props.isVictory ? (
         <VictoryActions {...props} />
       ) : (
@@ -85,19 +79,10 @@ function ResultActions({
 }
 
 export function ResultDialog(props: ResultDialogProps): ReactNode {
-  const {
-    open,
-    isVictory,
-    starsEarned,
-    xpGained,
-    coinsGained,
-    defeatReason,
-    consumesLife,
-    isTutorial,
-  } = props;
+  const { open, isVictory, defeatReason, consumesLife, isTutorial, onSkip } = props;
   const { t } = useTranslation();
   const showLifeLoss = Boolean(consumesLife && !isTutorial);
-  const isReady = useResultDialogReady(open);
+  const { stars, xp, coins } = getDisplayValues(props);
 
   return (
     <Dialog
@@ -105,7 +90,7 @@ export function ResultDialog(props: ResultDialogProps): ReactNode {
       maxWidth="xs"
       fullWidth
       data-testid="result-dialog"
-      PaperProps={{ sx: paperSx }}
+      PaperProps={{ sx: paperSx, onClick: onSkip }}
     >
       <DialogTitle sx={{ fontWeight: 800, fontSize: '1.5rem', pb: 0 }}>
         {isVictory ? t('adventure.result.victoryTitle') : t('adventure.result.defeatTitle')}
@@ -113,14 +98,15 @@ export function ResultDialog(props: ResultDialogProps): ReactNode {
       <DialogContent sx={{ py: 1 }}>
         <ResultContent
           isVictory={isVictory}
-          stars={starsEarned}
-          xp={xpGained}
-          coins={coinsGained}
+          stars={stars}
+          xp={xp}
+          coins={coins}
+          winStreak={props.winStreak}
           reason={defeatReason}
           showLifeLoss={showLifeLoss}
         />
       </DialogContent>
-      <ResultActions props={props} isReady={isReady} />
+      <ResultDialogActionsView {...props} />
     </Dialog>
   );
 }

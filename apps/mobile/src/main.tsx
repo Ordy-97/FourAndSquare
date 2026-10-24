@@ -9,7 +9,12 @@ import '@fontsource/inter/latin-ext-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-ext-500.css';
 import './shared/i18n/index.js';
+import { getBoardAudio } from './modules/board/index.js';
 import { App } from './App.js';
+
+if (typeof window !== 'undefined') {
+  getBoardAudio();
+}
 
 const rootElement = document.getElementById('root');
 if (rootElement) {
