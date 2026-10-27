@@ -73,7 +73,13 @@ export {
   recordLevelFailure,
   recordLevelVictory,
   setPityStoragePort,
+  getAdventureStats,
+  getLevelStats,
+  loadAdventureStats,
+  recordLevelResult,
+  setAdventureStatsStoragePort,
 } from './storage/index.js';
+export type { AdventureStats, LevelStats, RecordResultInput } from './storage/index.js';
 
 export {
   useAdventure,
@@ -104,4 +110,5 @@ export {
   ActiveGameBoard,
   MapSidebar,
   ObjectiveReminderLine,
+  DevStatsScreen,
 } from './components/index.js';

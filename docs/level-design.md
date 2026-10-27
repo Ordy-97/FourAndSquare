@@ -119,24 +119,122 @@ La difficulté d'un niveau contre l'IA est mesurée par le script de simulation 
 pnpm --filter game-core levels:report
 ```
 
-Le script simule 300 parties contre deux joueurs de test automatisés :
+Le script simule des parties contre trois profils automatisés de référence :
 
-- **Joueur de référence** (niveau moyen / standard) : taux de victoire visé **70% à 90%**.
-- **Joueur faible de référence** (débutant / enfant) : taux de victoire visé **40% à 70%**.
+- **Profil « novice »** (`beginner-easy` joué comme joueur) : taux de victoire mesuré dans `calibrationBand.novice: [min, max]`.
+- **Profil « occasionnel »** (`easy-moyen` joué comme joueur) : taux de victoire mesuré dans `calibrationBand.casual: [min, max]`.
+- **Profil « expert »** (`moyen` joué comme joueur) : taux de victoire mesuré dans `calibrationBand.expert: [min, max]`.
 
-Tout niveau dont les taux sortent de ces bandes est signalé `[HORS BANDE]` et nécessite un réajustement (taille de grille, style d'IA, niveau d'IA ou budget de coups).
+### Bandes visées par archétype de rythme (Novice / Occasionnel / Expert)
+
+| Rythme (`pacing`) | Novice | Occasionnel | Expert |
+| :---------------- | :----- | :---------- | :----- |
+| **`rest`**        | 75–90% | 90%+        | 95%+   |
+| **`rise`**        | 60–75% | 80–92%      | 90%+   |
+| **`peak`**        | 45–60% | 70–85%      | 85–95% |
+| **`boss`**        | 25–40% | 55–70%      | 80–90% |
+
+Le niveau 6 (mini-boss du chapitre 1, débloquant l'Arène) reste accessible en 2 ou 3 tentatives pour un novice grâce à sa bande 45–60% et sa régulation précoce (`adaptiveStart: 1`).
 
 ---
 
-## 7. Procédure pour Ajouter ou Modifier un Niveau
+## 7. Pacing et Détection d'Anomalies de Courbe
 
-1. **Définir la fiche de niveau** dans le fichier JSON du chapitre (`apps/mobile/src/modules/adventure/data/chapter-X.json`).
+Chaque niveau d'un chapitre est étiqueté par une balise `pacing` :
+
+- `'rise'` : montée en tension standard.
+- `'peak'` : sommet de difficulté ou niveau d'épreuve tactique.
+- `'rest'` : niveau de respiration ou de récompense (plus accessible).
+- `'boss'` : duel de fin de chapitre.
+- `'puzzle'` : niveau puzzle / défi sous contrainte stricte.
+
+Tags de rythme assignés pour les chapitres 1 et 2 (niveaux 1 à 12) :
+`1 rest, 2 rise, 3 rise, 4 puzzle, 5 rise, 6 peak, 7 rest, 8 rise, 9 peak, 10 puzzle, 11 rise, 12 boss`.
+
+Le rapport de calibration affiche la courbe visuelle de difficulté du chapitre et détecte automatiquement trois anomalies de rythme :
+
+1. **Deux pics consécutifs** : deux niveaux consécutifs avec `pacing === 'peak'`.
+2. **Pic précoce** : un niveau `'peak'` avant le niveau 6.
+3. **Respiration non respectée** : un niveau `'rest'` moins facile ou égal au niveau précédent (`casualRate <= previous.casualRate`).
+
+---
+
+## 8. Régulation Adaptative & Enseignement Tactique
+
+### Régulation Adaptative (`computeAdaptiveTuning`)
+
+Lorsqu'un joueur subit des échecs consécutifs sur un niveau, le système ajuste silencieusement les compétences de l'IA sans casser l'immersion :
+
+- **Régulation standard (`adaptiveStart = 2`)** : démarre au 2e échec consécutif.
+- **Régulation précoce (`adaptiveStart = 1`)** : fixée sur les niveaux clés 6 et 9 (l'échelle démarre dès le 1er échec).
+
+| Échecs (standard / précoce) | Malus Attaque | Malus Défense | Indice d'inactivité (6 s) |
+| :-------------------------- | :------------ | :------------ | :------------------------ |
+| **0 / —**                   | Aucun         | Aucun         | Aucun                     |
+| **1 / —**                   | Aucun         | Aucun         | Aucun                     |
+| **2 / 1**                   | -3 points     | -5 points     | Aucun                     |
+| **3 / 2**                   | -5 points     | -10 points    | Aucun                     |
+| **4 / 3**                   | -8 points     | -15 points    | Actif (anneau tactique)   |
+| **5+ / 4+**                 | -10 points    | -20 points    | Actif (anneau tactique)   |
+
+- **Plancher de sécurité** : les taux effectifs d'attaque et de défense de l'IA ne peuvent jamais descendre sous ceux du palier d'IA immédiatement inférieur (et jamais sous 0 au palier le plus bas).
+- **Remise à zéro** : le compteur d'échecs est remis à 0 dès la victoire.
+- **Portée** : duels contre l'IA (boss inclus). Exclus : tutoriels et puzzles solo.
+- **Indice silencieux** : réutilise l'anneau du coach (`intent: 'best'`) sans message textuel ni alerte intrusive.
+
+### Enseignement de la Fourchette (`fork`)
+
+- La menace double (créer deux opportunités de carré en un seul coup) est formalisée comme l'intent `'fork'` dans le moteur d'indices.
+- Le niveau 14 initie explicitement le joueur à cette mécanique : après 10 secondes d'inactivité, un anneau cible le coup de fourchette et affiche une bulle pédagogique concise : _« Deux menaces à la fois »_ (_"Two threats at once"_).
+
+### Calibrations des Chapitres 1 & 2
+
+#### Chapitre 1
+
+- **Niveau 1** : `rest` (solo, tutoriel construction).
+- **Niveau 2** : `rise` (5x5, IA 0 `balanced`, cible 1 carré) — 3★ à $\le$ 5 coups (obtenu dans ~16.7% des victoires novice).
+- **Niveau 3** : `rise` (5x5, IA 0 `balanced`, cible 2 carrés) — 3★ à $\le$ 8 coups (obtenu dans ~17.8% des victoires novice).
+- **Niveau 4** : `puzzle` (3x3, 1 coup, puzzle de blocage).
+- **Niveau 5** : `rise` (5x5, IA 2 `balanced`, cible 2 carrés) — 3★ à $\le$ 8 coups (obtenu dans ~11.3% des victoires novice).
+- **Niveau 6 (Mini-Boss)** : `peak` (6x6, IA 2 `blocker`, mode fat, 12 coups, adaptiveStart 1) — Novice 48.8% (passable en 2–3 essais), Occasionnel 82.6%, Expert 92.4%.
+
+#### Chapitre 2
+
+- **Niveau 7** : `rest` (8x8, IA 4 `balanced`, maxSquares, 25 coups).
+- **Niveau 8** : `rise` (8x8, IA 4 `blocker`, cible 1 carré).
+- **Niveau 9** : `peak` (5x5, IA 2 `blocker`, cible 2 carrés, 10 coups, adaptiveStart 1) — Novice 46.2%, Occasionnel 79.4%, Expert 89.2%.
+- **Niveau 10** : `puzzle` (5x5 solo pré-posé, 5 coups).
+- **Niveau 11** : `rise` (6x6, IA 5 `balanced`, maxSquares, chronoTurn 10 s).
+- **Niveau 12 (Boss)** : `boss` (5x5, IA 3 `balanced`, cible 3 carrés, 9 coups) — Novice 32.2%, Occasionnel 69.2%, Expert 84.8%. _Note d'ajustement : palier prévu par le CDC à IA 4, ajusté à IA 3 (`easy-beginner`) pour tenir la bande stricte 25–40% novice / 55–70% occasionnel / 80–90% expert._
+
+### Calibration & Pacing du Chapitre 3 (Table Finale)
+
+Recalibrage appliqué suite aux tests réels pour assurer un équilibre précis et progressif :
+
+| Niveau | Rythme | Palier (`iaLevel`) | Style      | Avance IA (`preList`) | Contraintes clés                               | Bande Expert | Bande Occasionnel | Seuil 2★ | Seuil 3★ |
+| :----- | :----- | :----------------- | :--------- | :-------------------- | :--------------------------------------------- | :----------- | :---------------- | :------- | :------- |
+| **13** | `rest` | 4 (`easy`)         | `blocker`  | —                     | 6x6, cible 3 carrés                            | 80–90%       | 55–70%            | 12 coups | 10 coups |
+| **14** | `rise` | 5 (`easy-moyen`)   | `blocker`  | —                     | 7x7, cible 4 carrés, tuto fourchette           | 65–80%       | 40–55%            | 16 coups | 13 coups |
+| **15** | `rest` | — (solo)           | —          | —                     | 6x6, cible 2 carrés, 8 coups, point doré (2,2) | —            | —                 | 7 coups  | 6 coups  |
+| **16** | `peak` | 5 (`easy-moyen`)   | `blocker`  | —                     | 6x6, cible 4 carrés, chrono 75 s               | 60–75%       | 35–50%            | 40 s     | 33 s     |
+| **17** | `rest` | — (solo)           | —          | —                     | 5x5, cible 3 carrés, 5 coups, obstacle (3,0)   | —            | —                 | 4 coups  | 3 coups  |
+| **18** | `peak` | 5 (`easy-moyen`)   | `racer`    | 2 pts : (1,1), (6,6)  | 8x8, maxSquares                                | 55–70%       | 30–45%            | +25 éct  | +36 éct  |
+| **19** | `peak` | 6 (`moyen`)        | `balanced` | —                     | 8x8, maxSquares, chronoTurn 8 s, 4 inactifs    | 50–65%       | 25–40%            | +10 éct  | +19 éct  |
+| **20** | `rest` | 5 (`easy-moyen`)   | `racer`    | —                     | 7x7, cible 3 carrés, 18 coups                  | 80–90%       | 55–70%            | 13 coups | 10 coups |
+| **21** | `peak` | — (solo)           | —          | —                     | 6x6, cible 2 carrés, 4 coups, pré-posé         | —            | —                 | 3 coups  | 2 coups  |
+| **22** | `boss` | 6 (`moyen`)        | `racer`    | 1 pt : (0,1)          | 9x9, maxSquares                                | 40–55%       | 15–30%            | +50 éct  | +62 éct  |
+
+---
+
+## 9. Procédure pour Ajouter ou Modifier un Niveau
+
+1. **Définir la fiche de niveau** dans le fichier JSON du chapitre (`apps/mobile/src/modules/adventure/data/chapter-X.json`), incluant `pacing` et éventuellement `calibrationBand`.
 2. **Choisir l'archétype et la métrique d'étoiles** (`moves`, `seconds` ou `margin`).
 3. **Si le niveau est un puzzle** :
    - Écrire un test de validation avec `validatePuzzle` dans `packages/game-core/src/tools/solver/solvePuzzle.test.ts`.
    - Vérifier que `optimum < greedyMoves` et `optimalCount <= 6`.
 4. **Vérifier les garde-fous automatiques** :
    - Lancer `pnpm check`. Le test de validation `adventureLevelValidation.test.ts` doit passer sans erreur.
-5. **Évaluer la calibration** (si duel contre l'IA) :
-   - Lancer `pnpm --filter game-core levels:report` et vérifier les taux de victoire.
+5. **Évaluer la calibration et le pacing** (si duel contre l'IA) :
+   - Lancer `pnpm --filter game-core levels:report` et vérifier les courbes et anomalies.
 6. **Tester manuellement sur simulateur/navigateur** et mettre à jour `docs/session.md`.

@@ -22,6 +22,7 @@ describe('drawLastAiMove', () => {
     gridLine: '#ccc',
     dotEmpty: '#eee',
     dotInactive: '#999',
+    dotToHit: '#EAB308',
     dotPressed: '#aaa',
     player1: '#0055ff',
     player2: '#ff5500',

@@ -77,6 +77,7 @@ export {
   AI_PROFILE_MOYEN,
   AI_PROFILE_MOYEN_HARD,
   AI_PROFILE_HARD,
+  computeAdaptiveTuning,
 } from './ai/index.js';
 export type {
   AiInstance,
@@ -84,6 +85,7 @@ export type {
   AiProfileKey,
   ChooseMoveOptions,
   ConstructionStrategy,
+  AdaptiveTuning,
 } from './ai/index.js';
 
 export { getHint } from './hint/index.js';
@@ -103,6 +105,9 @@ export type {
   LevelValidationResult,
   ValidationRule,
 } from './tools/validator/index.js';
+
+export { searchPerceptionPuzzle } from './tools/puzzleSearch/index.js';
+export type { PerceptionPuzzleResult } from './tools/puzzleSearch/index.js';
 
 export type { RandomPort, ClockPort } from './types.js';
 

@@ -14,7 +14,7 @@ function buildPuzzleGrid(config: LevelConfig): {
 } {
   const grid = createGrid(config.nbRow, config.nbCol, config.inactiveDots, config.preList);
   const initialSquares: Square[] = [];
-  for (const pre of config.preList) {
+  for (const pre of config.preList ?? []) {
     if (pre.player === 'player1') {
       const newly = detectNewSquares(grid, pre.point, 'player1', {
         existingSquares: initialSquares,

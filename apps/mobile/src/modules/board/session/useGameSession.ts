@@ -29,6 +29,8 @@ function useSessionContext(config: LevelConfig | LevelConfigInput, options: Game
     vsAi = false,
     aiLevel = 'beginner',
     defenseMalus,
+    attackDelta,
+    defenseDelta,
     onEvent,
     chronoSeconds = CHRONO_DEFAULT_SECONDS,
   } = options;
@@ -43,22 +45,31 @@ function useSessionContext(config: LevelConfig | LevelConfigInput, options: Game
     }),
     [options.controllers, vsAi],
   );
-  return { vsAi, aiLevel, defenseMalus, controllers, onEvent, ports, turnDurationMs, s, refs };
+  return {
+    vsAi,
+    aiLevel,
+    defenseMalus,
+    attackDelta,
+    defenseDelta,
+    controllers,
+    onEvent,
+    ports,
+    turnDurationMs,
+    s,
+    refs,
+  };
 }
 
 function useSessionHandlers(
   ctx: ReturnType<typeof useSessionContext>,
   config: LevelConfig | LevelConfigInput,
 ) {
-  const { s, refs, ports, turnDurationMs, vsAi, aiLevel, defenseMalus, controllers, onEvent } = ctx;
+  const { s, refs, ports, turnDurationMs, vsAi, controllers, onEvent } = ctx;
   const moveCtx = { ...refs, ...s, turnDurationMs, ports, controllers, onEvent };
   const { handleMove, handleSkip } = useSessionMoveHandler(moveCtx);
   const scheduleAi = useSessionAi({
-    vsAi,
-    aiLevel,
-    defenseMalus,
+    ...ctx,
     ...refs,
-    ports,
     handleMove,
     setAiThinking: s.setAiThinking,
   });

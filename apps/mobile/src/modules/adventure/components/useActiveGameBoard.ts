@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { GameEndReason, Point } from '@fourandsquare/game-core';
+import type { AdaptiveTuning, GameEndReason, Point } from '@fourandsquare/game-core';
 import { applyMove } from '@fourandsquare/game-core';
 import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
 import {
@@ -11,6 +11,7 @@ import {
   type BoardAnimation,
 } from '../../board/index.js';
 import { useSettingsStore } from '../../settings/index.js';
+import { useAdaptiveSilentHint } from '../hooks/useAdaptiveSilentHint.js';
 import { useCoach } from '../hooks/useCoach.js';
 import type { AdventureLevel } from '../model/types.js';
 
@@ -18,6 +19,7 @@ interface UseActiveGameBoardProps {
   readonly level: AdventureLevel;
   readonly attemptCount: number;
   readonly defenseMalus: number;
+  readonly adaptiveTuning?: AdaptiveTuning;
   readonly onGameOver: (state: ReturnType<typeof useGameSession>['state']) => void;
   readonly isEntranceAnimating?: boolean;
 }
@@ -78,10 +80,12 @@ function useGameOverEffect(
 function useBoardPlayHandler(
   session: ReturnType<typeof useGameSession>,
   coach: ReturnType<typeof useCoach>,
+  silentHint: ReturnType<typeof useAdaptiveSilentHint>,
 ) {
   return useCallback(
     (point: Point) => {
       coach.onUserInteraction();
+      silentHint.onUserInteraction();
       const stateBefore = session.state;
       const res = applyMove(stateBefore, point);
       coach.handleMovePlayed({
@@ -92,12 +96,12 @@ function useBoardPlayHandler(
       });
       session.play(point);
     },
-    [coach, session],
+    [coach, silentHint, session],
   );
 }
 
 export function useActiveGameBoard(props: UseActiveGameBoardProps) {
-  const { level, attemptCount, defenseMalus, onGameOver } = props;
+  const { level, attemptCount, defenseMalus, adaptiveTuning, onGameOver } = props;
   const [, setFrameTick] = useState(0);
   const triggerRender = useCallback(() => setFrameTick((t) => t + 1), []);
   const { animations, addAnimation } = useAnimationEngine(triggerRender);
@@ -107,6 +111,8 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
     vsAi: !level.config.only,
     controllers: { player1: 'human', player2: level.config.only ? 'human' : 'ai' },
     defenseMalus,
+    attackDelta: adaptiveTuning?.attackDelta,
+    defenseDelta: adaptiveTuning?.defenseDelta,
     onEvent: effectsHandler,
   });
 
@@ -119,9 +125,20 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
     enabled: !props.isEntranceAnimating,
   });
 
+  const silentHint = useAdaptiveSilentHint({
+    gameState: session.state,
+    hintAfterMs: adaptiveTuning?.hintAfterMs ?? null,
+    isEntranceAnimating: props.isEntranceAnimating,
+  });
+
   useGameOverEffect(session.state, onGameOver);
   useDebugGameOver(session.state, onGameOver);
-  const handlePlay = useBoardPlayHandler(session, coach);
+  const handlePlay = useBoardPlayHandler(session, coach, silentHint);
 
-  return { session, coach, animations, handlePlay };
+  const effectiveCoach = useMemo(
+    () => ({ ...coach, hintPoint: coach.hintPoint ?? silentHint.silentHintPoint }),
+    [coach, silentHint.silentHintPoint],
+  );
+
+  return { session, coach: effectiveCoach, animations, handlePlay };
 }

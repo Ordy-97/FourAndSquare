@@ -88,6 +88,22 @@ describe('computeStars', () => {
     it('awards 1 star when margin < two', () => {
       expect(computeStars(victoryResult, config, { margin: 2 })).toBe(1);
       expect(computeStars(victoryResult, config, { margin: 0 })).toBe(1);
+      expect(computeStars(victoryResult, config, {})).toBe(1);
     });
+  });
+
+  it('handles empty context for moves and seconds defaults', () => {
+    const movesCfg: LevelConfig = parseLevelConfig({
+      nbRow: 5,
+      nbCol: 5,
+      stars: { metric: 'moves', two: 5, three: 2 },
+    });
+    const secCfg: LevelConfig = parseLevelConfig({
+      nbRow: 5,
+      nbCol: 5,
+      stars: { metric: 'seconds', two: 30, three: 15 },
+    });
+    expect(computeStars(victoryResult, movesCfg, {})).toBe(3);
+    expect(computeStars(victoryResult, secCfg, {})).toBe(3);
   });
 });

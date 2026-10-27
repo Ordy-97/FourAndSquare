@@ -41,6 +41,13 @@ function findBestGreedyStep(
     }
   }
 
+  if (bestCount === 0 && pointToHit) {
+    const hitIdx = remaining.findIndex((p) => p.row === pointToHit.row && p.col === pointToHit.col);
+    if (hitIdx >= 0) {
+      return { bestIdx: hitIdx, bestNewSquares: [] };
+    }
+  }
+
   return { bestIdx, bestNewSquares };
 }
 

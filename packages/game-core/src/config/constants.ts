@@ -1,6 +1,6 @@
 export const FAT_SQUARES_TO_WIN = 3;
 
-export const MAX_IA_LEVEL = 5;
+export const MAX_IA_LEVEL = 8;
 export const MIN_IA_LEVEL = 0;
 
 export const MIN_SQUARE_SIZE = 1;

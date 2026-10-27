@@ -84,6 +84,23 @@ describe('getHint', () => {
     expect(hint?.reason).toBe('best');
   });
 
+  it('fork intent returns a move that creates two threats at once', () => {
+    const config = parseLevelConfig({ nbRow: 4, nbCol: 4, only: true });
+    let game = createGame(config);
+    // Square 1 has (0,0) and (0,1). Square 2 has (2,0) and (2,1).
+    // Both squares share empty corners at (1,0) and (1,1).
+    game = applyMove(game, createPoint(0, 0), 0).state;
+    game = applyMove(game, createPoint(0, 1), 0).state;
+    game = applyMove(game, createPoint(2, 0), 0).state;
+    game = applyMove(game, createPoint(2, 1), 0).state;
+
+    const hint = getHint(game, 'player1', 'fork');
+    expect(hint).not.toBeNull();
+    expect(hint?.reason).toBe('fork');
+    expect(hint?.point.row).toBe(1);
+    expect([0, 1]).toContain(hint?.point.col);
+  });
+
   it('returns null when game is over', () => {
     const config = parseLevelConfig({ nbRow: 3, nbCol: 3, totalPoint: 1, only: true });
     let game = createGame(config);

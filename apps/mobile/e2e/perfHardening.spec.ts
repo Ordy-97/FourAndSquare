@@ -14,9 +14,9 @@ test.describe('Performance Benchmark (CPU x6, Grille 9x9)', () => {
     await page.goto('/#/dev/board');
     await page.waitForSelector('canvas');
 
-    // Switch to 9x9 grid
+    // Switch to 9x9 grid and let it settle
     await page.getByRole('button', { name: '9x9' }).click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(500);
 
     // Setup PerformanceObserver for long tasks
     await page.evaluate(() => {
@@ -32,6 +32,13 @@ test.describe('Performance Benchmark (CPU x6, Grille 9x9)', () => {
       } catch {
         // longtask may not be supported in all contexts
       }
+    });
+
+    // Ensure board is settled and observer list is clean before measuring animations
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      const win = window as unknown as PerfWindow;
+      win.__longTasks__ = [];
     });
 
     // 1. Measure all 6 entrance animations on 9x9 board

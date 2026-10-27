@@ -1,0 +1,314 @@
+{
+  "id": "chapter-3",
+  "number": 3,
+  "titleKey": "adventure.chapters.3.title",
+  "colorKey": "chapter-3",
+  "unlockRequirement": {
+    "starsRequired": 20,
+    "coinsPrice": 800
+  },
+  "levels": [
+    {
+      "id": "level-13",
+      "number": 13,
+      "chapterId": "chapter-3",
+      "nameKey": "adventure.levels.13.name",
+      "pacing": "rest",
+      "showAids": false,
+      "consumesLife": true,
+      "calibrationBand": {
+        "expert": [80, 90],
+        "casual": [55, 70]
+      },
+      "config": {
+        "nbRow": 6,
+        "nbCol": 6,
+        "only": false,
+        "iaLevel": 4,
+        "aiStyle": "blocker",
+        "totalPoint": 3,
+        "victoryCondition": "targetScore",
+        "stars": {
+          "metric": "moves",
+          "two": 12,
+          "three": 10
+        }
+      }
+    },
+    {
+      "id": "level-14",
+      "number": 14,
+      "chapterId": "chapter-3",
+      "nameKey": "adventure.levels.14.name",
+      "pacing": "rise",
+      "showAids": false,
+      "consumesLife": true,
+      "introBubbleKey": "adventure.tutorial.level14",
+      "calibrationBand": {
+        "expert": [65, 80],
+        "casual": [40, 55]
+      },
+      "tutorial": [
+        {
+          "id": "lvl14-fork",
+          "intent": "fork",
+          "idleMs": 10000,
+          "bubbleMs": 12000,
+          "bubbleKey": "adventure.tutorial.level14Fork",
+          "completeWhen": "pointPlaced"
+        }
+      ],
+      "config": {
+        "nbRow": 7,
+        "nbCol": 7,
+        "only": false,
+        "iaLevel": 5,
+        "aiStyle": "blocker",
+        "totalPoint": 4,
+        "victoryCondition": "targetScore",
+        "stars": {
+          "metric": "moves",
+          "two": 16,
+          "three": 13
+        }
+      }
+    },
+    {
+      "id": "level-15",
+      "number": 15,
+      "chapterId": "chapter-3",
+      "nameKey": "adventure.levels.15.name",
+      "pacing": "rest",
+      "showAids": false,
+      "consumesLife": true,
+      "introBubbleKey": "adventure.tutorial.level15",
+      "config": {
+        "nbRow": 6,
+        "nbCol": 6,
+        "only": true,
+        "totalPoint": 2,
+        "coups": 8,
+        "pointToHit": { "row": 2, "col": 2 },
+        "victoryCondition": "targetScore",
+        "stars": {
+          "metric": "moves",
+          "two": 7,
+          "three": 6
+        }
+      }
+    },
+    {
+      "id": "level-16",
+      "number": 16,
+      "chapterId": "chapter-3",
+      "nameKey": "adventure.levels.16.name",
+      "pacing": "peak",
+      "showAids": false,
+      "consumesLife": true,
+      "calibrationBand": {
+        "expert": [60, 75],
+        "casual": [35, 50]
+      },
+      "config": {
+        "nbRow": 6,
+        "nbCol": 6,
+        "only": false,
+        "iaLevel": 5,
+        "aiStyle": "blocker",
+        "totalPoint": 4,
+        "totalTime": 75,
+        "victoryCondition": "targetScore",
+        "stars": {
+          "metric": "seconds",
+          "two": 40,
+          "three": 33
+        }
+      }
+    },
+    {
+      "id": "level-17",
+      "number": 17,
+      "chapterId": "chapter-3",
+      "nameKey": "adventure.levels.17.name",
+      "pacing": "rest",
+      "showAids": false,
+      "consumesLife": true,
+      "config": {
+        "nbRow": 5,
+        "nbCol": 5,
+        "only": true,
+        "totalPoint": 3,
+        "coups": 5,
+        "victoryCondition": "targetScore",
+        "inactiveDots": [{ "row": 3, "col": 0 }],
+        "stars": {
+          "metric": "moves",
+          "two": 4,
+          "three": 3
+        },
+        "preList": [
+          { "point": { "row": 1, "col": 1 }, "player": "player1" },
+          { "point": { "row": 1, "col": 2 }, "player": "player1" },
+          { "point": { "row": 2, "col": 0 }, "player": "player1" },
+          { "point": { "row": 3, "col": 1 }, "player": "player1" },
+          { "point": { "row": 3, "col": 2 }, "player": "player1" },
+          { "point": { "row": 4, "col": 0 }, "player": "player1" },
+          { "point": { "row": 4, "col": 4 }, "player": "player1" }
+        ]
+      }
+    },
+    {
+      "id": "level-18",
+      "number": 18,
+      "chapterId": "chapter-3",
+      "nameKey": "adventure.levels.18.name",
+      "pacing": "peak",
+      "showAids": false,
+      "consumesLife": true,
+      "calibrationBand": {
+        "expert": [55, 70],
+        "casual": [30, 45]
+      },
+      "config": {
+        "nbRow": 8,
+        "nbCol": 8,
+        "only": false,
+        "iaLevel": 5,
+        "aiStyle": "racer",
+        "victoryCondition": "maxSquares",
+        "preList": [
+          { "point": { "row": 1, "col": 1 }, "player": "player2" },
+          { "point": { "row": 6, "col": 6 }, "player": "player2" }
+        ],
+        "stars": {
+          "metric": "margin",
+          "two": 25,
+          "three": 37
+        }
+      }
+    },
+    {
+      "id": "level-19",
+      "number": 19,
+      "chapterId": "chapter-3",
+      "nameKey": "adventure.levels.19.name",
+      "pacing": "peak",
+      "showAids": false,
+      "consumesLife": true,
+      "calibrationBand": {
+        "expert": [50, 65],
+        "casual": [25, 40]
+      },
+      "config": {
+        "nbRow": 8,
+        "nbCol": 8,
+        "only": false,
+        "iaLevel": 6,
+        "aiStyle": "balanced",
+        "mode": "chronoTurn",
+        "turnTimer": 8,
+        "victoryCondition": "maxSquares",
+        "inactiveDots": [
+          { "row": 2, "col": 2 },
+          { "row": 2, "col": 5 },
+          { "row": 5, "col": 2 },
+          { "row": 5, "col": 5 }
+        ],
+        "stars": {
+          "metric": "margin",
+          "two": 10,
+          "three": 19
+        }
+      }
+    },
+    {
+      "id": "level-20",
+      "number": 20,
+      "chapterId": "chapter-3",
+      "nameKey": "adventure.levels.20.name",
+      "pacing": "rest",
+      "showAids": false,
+      "consumesLife": true,
+      "calibrationBand": {
+        "expert": [80, 90],
+        "casual": [55, 70]
+      },
+      "config": {
+        "nbRow": 7,
+        "nbCol": 7,
+        "only": false,
+        "iaLevel": 5,
+        "aiStyle": "racer",
+        "totalPoint": 3,
+        "coups": 18,
+        "victoryCondition": "targetScore",
+        "stars": {
+          "metric": "moves",
+          "two": 13,
+          "three": 10
+        }
+      }
+    },
+    {
+      "id": "level-21",
+      "number": 21,
+      "chapterId": "chapter-3",
+      "nameKey": "adventure.levels.21.name",
+      "pacing": "peak",
+      "showAids": false,
+      "consumesLife": true,
+      "config": {
+        "nbRow": 6,
+        "nbCol": 6,
+        "only": true,
+        "totalPoint": 2,
+        "coups": 4,
+        "victoryCondition": "targetScore",
+        "stars": {
+          "metric": "moves",
+          "two": 3,
+          "three": 2
+        },
+        "preList": [
+          { "point": { "row": 0, "col": 0 }, "player": "player1" },
+          { "point": { "row": 0, "col": 3 }, "player": "player1" },
+          { "point": { "row": 3, "col": 0 }, "player": "player1" },
+          { "point": { "row": 2, "col": 4 }, "player": "player1" },
+          { "point": { "row": 2, "col": 5 }, "player": "player1" },
+          { "point": { "row": 3, "col": 4 }, "player": "player1" },
+          { "point": { "row": 5, "col": 3 }, "player": "player1" },
+          { "point": { "row": 1, "col": 3 }, "player": "player1" },
+          { "point": { "row": 2, "col": 0 }, "player": "player1" },
+          { "point": { "row": 5, "col": 5 }, "player": "player1" }
+        ]
+      }
+    },
+    {
+      "id": "level-22",
+      "number": 22,
+      "chapterId": "chapter-3",
+      "nameKey": "adventure.levels.22.name",
+      "pacing": "boss",
+      "showAids": false,
+      "consumesLife": true,
+      "calibrationBand": {
+        "expert": [40, 55],
+        "casual": [15, 30]
+      },
+      "config": {
+        "nbRow": 9,
+        "nbCol": 9,
+        "only": false,
+        "iaLevel": 6,
+        "aiStyle": "racer",
+        "victoryCondition": "maxSquares",
+        "preList": [{ "point": { "row": 0, "col": 1 }, "player": "player2" }],
+        "stars": {
+          "metric": "margin",
+          "two": 50,
+          "three": 62
+        }
+      }
+    }
+  ]
+}

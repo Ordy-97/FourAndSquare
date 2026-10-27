@@ -4,7 +4,7 @@ import type { GameState } from '@fourandsquare/game-core';
 import { toEconomyData, useEconomyStore } from '../../economy/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { applyLevelResult } from '../services/applyLevelResult.js';
-import { recordLevelFailure } from '../storage/pityStorage.js';
+import { recordLevelResult } from '../storage/index.js';
 
 function executeSurrender(
   attemptId: string,
@@ -27,7 +27,11 @@ function executeSurrender(
   if (!res.isDuplicate) {
     processedAttempts.add(attemptId);
     void useEconomyStore.getState().applyEconomyData(res.nextEconomy);
-    void recordLevelFailure(level.id);
+    void recordLevelResult(level.id, {
+      isVictory: false,
+      movesCount: gameState.movesCount,
+      durationMs: gameState.elapsedMs ?? 0,
+    });
   }
 }
 

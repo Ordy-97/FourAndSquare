@@ -98,5 +98,28 @@ if (typeof window !== 'undefined' && import.meta.env.DEV) {
     get isEntranceAnimating(): boolean {
       return activeEntranceController?.isAnimating() ?? false;
     },
+    openLevel(levelNumber: number): void {
+      const completed: Record<string, { stars: number; firstWinBonusAwarded: boolean }> = {};
+      for (let i = 1; i < levelNumber; i += 1) {
+        completed[String(i)] = { stars: 3, firstWinBonusAwarded: true };
+      }
+      const eco = {
+        version: 1,
+        data: {
+          xp: 1000,
+          coins: 2000,
+          lives: 5,
+          lastLifeLostTimestamp: null,
+          completedLevels: completed,
+          winStreak: 3,
+          arenaUnlockSeen: true,
+        },
+      };
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('fourandsquare_economy_v1', JSON.stringify(eco));
+        localStorage.setItem('CapacitorStorage.fourandsquare_economy_v1', JSON.stringify(eco));
+        window.location.hash = `#/adventure/play/${levelNumber}`;
+      }
+    },
   };
 }

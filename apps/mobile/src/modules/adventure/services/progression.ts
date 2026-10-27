@@ -2,15 +2,28 @@ import type { LevelRecord } from '../../economy/index.js';
 import { CHAPTER_2_REQUIRED_STARS } from '../config/index.js';
 import type { AdventureLevel } from '../model/types.js';
 
+export interface ChapterUnlockParams {
+  readonly starsTotal: number;
+  readonly price: number;
+  readonly isBought: boolean;
+  readonly starsRequired?: number;
+}
+
 export function isChapterUnlocked(
-  starsTotal: number,
-  _coins: number,
-  price: number,
-  isBought: boolean,
+  paramsOrStars: ChapterUnlockParams | number,
+  _coins?: number,
+  price?: number,
+  isBought?: boolean,
 ): boolean {
+  if (typeof paramsOrStars === 'object') {
+    if (paramsOrStars.isBought) return true;
+    if (paramsOrStars.price <= 0) return true;
+    const req = paramsOrStars.starsRequired ?? CHAPTER_2_REQUIRED_STARS;
+    return paramsOrStars.starsTotal >= req;
+  }
   if (isBought) return true;
-  if (price <= 0) return true;
-  return starsTotal >= CHAPTER_2_REQUIRED_STARS;
+  if ((price ?? 0) <= 0) return true;
+  return paramsOrStars >= CHAPTER_2_REQUIRED_STARS;
 }
 
 export function isLevelUnlocked(

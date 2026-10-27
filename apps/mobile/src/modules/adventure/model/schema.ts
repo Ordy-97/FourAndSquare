@@ -3,14 +3,20 @@ import { parseLevelConfig, type LevelConfig } from '@fourandsquare/game-core';
 
 export const tutorialStepSchema = z.object({
   id: z.string().min(1),
-  intent: z.enum(['build', 'complete', 'block', 'chain', 'best']),
+  intent: z.enum(['build', 'complete', 'block', 'chain', 'best', 'fork']),
   idleMs: z.number().int().nonnegative().default(4000),
   bubbleMs: z.number().int().nonnegative().default(8000),
   bubbleKey: z.string().min(1),
   completeWhen: z.enum(['pointPlaced', 'squareFormed', 'blocked', 'chained']),
 });
 
-export const TEMPORARY_EXCLUDED_CHAPTERS: readonly string[] = ['chapter-2']; // TODO(spec): redesign chapter 2
+export const calibrationBandSchema = z.object({
+  expert: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]).optional(),
+  casual: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]).optional(),
+  novice: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]).optional(),
+});
+
+export const TEMPORARY_EXCLUDED_CHAPTERS: readonly string[] = [];
 
 function tryNormalizeInvertedStars(val: unknown): Record<string, unknown> | null {
   if (!val || typeof val !== 'object') return null;
@@ -78,6 +84,9 @@ export const adventureLevelSchema = z
     nameKey: z.string().min(1),
     showAids: z.boolean().default(false),
     consumesLife: z.boolean().default(true),
+    pacing: z.enum(['rise', 'peak', 'rest', 'boss', 'puzzle']).default('rise'),
+    calibrationBand: calibrationBandSchema.optional(),
+    adaptiveStart: z.number().int().min(1).default(2),
     tutorial: z.array(tutorialStepSchema).default([]),
     introBubbleKey: z.string().optional(),
     config: z.unknown().transform(parseConfigWithFallback),

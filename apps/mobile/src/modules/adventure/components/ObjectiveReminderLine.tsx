@@ -35,12 +35,11 @@ function renderTimedProgress(
 }
 
 function renderCoupsProgress(p1: number, config: AdventureLevel['config'], moves: number): string {
-  const remaining = Math.max(0, (config.coups ?? 0) - moves);
-  const text = `${remaining} coups restants`;
-  if (config.victoryCondition === 'maxSquares') {
-    return `Plus de carrés que l'IA · ${text}`;
-  }
-  return `${p1}/${config.totalPoint} carrés · ${text}`;
+  const rem = Math.max(0, (config.coups ?? 0) - moves);
+  const text = `${rem} coups restants`;
+  if (config.victoryCondition === 'maxSquares') return `Plus de carrés que l'IA · ${text}`;
+  const prefix = config.pointToHit ? 'Point doré · ' : '';
+  return `${prefix}${p1}/${config.totalPoint} carrés · ${text}`;
 }
 
 function renderDefaultProgress(
@@ -55,9 +54,11 @@ function renderDefaultProgress(
   if (config.victoryCondition === 'noConcede') {
     return `Sans concéder de point (${p1}/${config.totalPoint})`;
   }
-  if (config.totalPoint > 0) {
-    return `${p1}/${config.totalPoint} carrés`;
+  if (config.pointToHit) return `Point doré · ${p1}/${config.totalPoint} carrés`;
+  if (config.inactiveDots && config.inactiveDots.length > 0) {
+    return `Points bloqués · ${p1}/${config.totalPoint} carrés`;
   }
+  if (config.totalPoint > 0) return `${p1}/${config.totalPoint} carrés`;
   return describeObjectiveShort(config).text;
 }
 

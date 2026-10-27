@@ -36,6 +36,10 @@ export const palette: PaletteOptions = {
     color: { main: '#F2594B' },
     name: 'secondary',
   }),
+  warning: basePalette.augmentColor({
+    color: { main: '#EAB308' },
+    name: 'warning',
+  }),
   chapters: CHAPTER_COLORS,
   background: {
     default: '#FDFDF8',

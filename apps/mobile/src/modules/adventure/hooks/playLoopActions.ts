@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type MutableRefObject } from 'react';
-import type { GameState } from '@fourandsquare/game-core';
+import type { AdaptiveTuning, GameState } from '@fourandsquare/game-core';
+import { computeAdaptiveTuning, resolveAiProfile } from '@fourandsquare/game-core';
 import {
   ONLINE_UNLOCK_XP,
   calculateTotalStars,
@@ -10,59 +11,76 @@ import {
 import type { AdventureLevel } from '../model/types.js';
 import { applyLevelResult, type ApplyLevelResultOutput } from '../services/applyLevelResult.js';
 import { getLevelRepository } from '../services/levelRepository.js';
-import {
-  getPityDefenseMalus,
-  loadPityData,
-  recordLevelFailure,
-  recordLevelVictory,
-} from '../storage/pityStorage.js';
+import { getLevelStats, loadAdventureStats, recordLevelResult } from '../storage/index.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 
+export { usePlayLoopAbandon } from './usePlayLoopAbandon.js';
+
 export function usePlayLoopPity(level: AdventureLevel, attemptCount: number) {
-  const [defenseMalus, setDefenseMalus] = useState(0);
+  const [adaptiveTuning, setAdaptiveTuning] = useState<AdaptiveTuning>({
+    attackDelta: 0,
+    defenseDelta: 0,
+    hintAfterMs: null,
+  });
   const [nextLevel, setNextLevel] = useState<AdventureLevel | null>(null);
 
   useEffect(() => {
     let mounted = true;
-    void loadPityData().then(() => {
-      if (mounted) setDefenseMalus(getPityDefenseMalus(level.id, !level.config.only));
+    void loadAdventureStats().then(() => {
+      if (!mounted) return;
+      if (level.config.only || level.tutorial.length > 0) {
+        setAdaptiveTuning({ attackDelta: 0, defenseDelta: 0, hintAfterMs: null });
+        return;
+      }
+      const failStreak = getLevelStats(level.id).consecutiveFailures;
+      const aiProfile = resolveAiProfile(level.config.iaLevel ?? 0);
+      setAdaptiveTuning(computeAdaptiveTuning(aiProfile, failStreak, level.adaptiveStart));
     });
     void getLevelRepository()
       .getAllLevels()
       .then((all) => {
-        if (mounted) {
-          const next = all.find((l) => l.number === level.number + 1) ?? null;
-          setNextLevel(next);
-        }
+        if (mounted) setNextLevel(all.find((l) => l.number === level.number + 1) ?? null);
       });
     return () => {
       mounted = false;
     };
-  }, [level.id, level.number, level.config.only, attemptCount]);
+  }, [
+    level.id,
+    level.number,
+    level.config.only,
+    level.config.iaLevel,
+    level.tutorial.length,
+    level.adaptiveStart,
+    attemptCount,
+  ]);
 
-  return { defenseMalus, nextLevel };
+  return { adaptiveTuning, defenseMalus: -adaptiveTuning.defenseDelta, nextLevel };
 }
 
-export { usePlayLoopAbandon } from './usePlayLoopAbandon.js';
+interface CommitParams {
+  readonly level: AdventureLevel;
+  readonly res: ApplyLevelResultOutput;
+  readonly prevXp: number;
+  readonly seen: boolean;
+  readonly state: GameState;
+}
 
-function commitGameOverResult(
-  level: AdventureLevel,
-  res: ApplyLevelResultOutput,
-  previousXp: number,
-  arenaUnlockSeen: boolean,
-): boolean {
+function commitResult(params: CommitParams): boolean {
+  const { level, res, prevXp, seen, state } = params;
   void useEconomyStore.getState().applyEconomyData(res.nextEconomy);
-  if (res.isVictory) void recordLevelVictory(level.id);
-  else void recordLevelFailure(level.id);
-  return (
-    previousXp < ONLINE_UNLOCK_XP && res.nextEconomy.xp >= ONLINE_UNLOCK_XP && !arenaUnlockSeen
-  );
+  void recordLevelResult(level.id, {
+    isVictory: res.isVictory,
+    movesCount: state.movesCount,
+    durationMs: state.elapsedMs ?? 0,
+    starsEarned: res.starsEarned,
+  });
+  return prevXp < ONLINE_UNLOCK_XP && res.nextEconomy.xp >= ONLINE_UNLOCK_XP && !seen;
 }
 
 function buildResult(
   attemptId: string,
   level: AdventureLevel,
-  gameState: GameState,
+  state: GameState,
   attempts: Set<string>,
 ) {
   const prev = toEconomyData(useEconomyStore.getState());
@@ -71,24 +89,24 @@ function buildResult(
     levelNumber: level.number,
     levelConfig: level.config,
     consumesLife: level.consumesLife,
-    movesCount: gameState.movesCount,
-    playerSquares: gameState.scores.player1,
-    playerSeconds: Math.floor((gameState.elapsedMs ?? 0) / 1000),
-    margin: gameState.scores.player1 - gameState.scores.player2,
-    isVictory: gameState.endResult?.isVictory ?? false,
-    endResult: gameState.endResult,
+    movesCount: state.movesCount,
+    playerSquares: state.scores.player1,
+    playerSeconds: Math.floor((state.elapsedMs ?? 0) / 1000),
+    margin: state.scores.player1 - state.scores.player2,
+    isVictory: state.endResult?.isVictory ?? false,
+    endResult: state.endResult,
     previousEconomy: prev,
     processedAttempts: attempts,
   });
   return { prev, res };
 }
 
-function startResultSequence(
+function startSeq(
   res: ApplyLevelResultOutput,
   prev: EconomyData,
-  level: AdventureLevel,
-  nextLevel?: AdventureLevel | null,
-): void {
+  lvl: AdventureLevel,
+  next?: AdventureLevel | null,
+) {
   useResultSequenceStore.getState().startSequence({
     isVictory: res.isVictory,
     starsEarned: res.starsEarned,
@@ -99,8 +117,8 @@ function startResultSequence(
     previousWinStreak: prev.winStreak ?? 0,
     nextWinStreak: res.nextEconomy.winStreak ?? 0,
     defeatReason: res.defeatReason,
-    fromLevelNumber: level.number,
-    toLevelNumber: nextLevel?.number ?? null,
+    fromLevelNumber: lvl.number,
+    toLevelNumber: next?.number ?? null,
     chapterUnlocked: false,
   });
 }
@@ -121,8 +139,14 @@ export function usePlayLoopGameOver(
       const { prev, res } = buildResult(attemptId, level, gameState, processedAttempts.current);
       if (res.isDuplicate) return;
       processedAttempts.current.add(attemptId);
-      const unlocked = commitGameOverResult(level, res, prev.xp, prev.arenaUnlockSeen ?? false);
-      startResultSequence(res, prev, level, nextLevel);
+      const unlocked = commitResult({
+        level,
+        res,
+        prevXp: prev.xp,
+        seen: prev.arenaUnlockSeen ?? false,
+        state: gameState,
+      });
+      startSeq(res, prev, level, nextLevel);
       setPlayResult(res);
       if (unlocked) setShowArenaUnlock(true);
     },

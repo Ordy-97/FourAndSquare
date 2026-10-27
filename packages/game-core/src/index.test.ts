@@ -6,6 +6,7 @@ import {
   createPoint,
   getResult,
   legalMoves,
+  searchPerceptionPuzzle,
   skipTurn,
 } from './index.js';
 
@@ -64,5 +65,11 @@ describe('game-core public API', () => {
     expect(timeoutResult).not.toBeNull();
     expect(timeoutResult?.isGameOver).toBe(true);
     expect(timeoutResult?.reason).toBe('timeExhausted');
+  });
+
+  it('exposes searchPerceptionPuzzle and generates perception puzzle', () => {
+    const puzzle = searchPerceptionPuzzle(3);
+    expect(puzzle.seed).toBe(3);
+    expect(puzzle.completionPoints).toHaveLength(2);
   });
 });

@@ -23,7 +23,13 @@ export function useAdventureProgression(params: AdventureProgressionParams) {
     (chapter: Chapter): boolean => {
       const isBought = boughtChapters.includes(chapter.id);
       const req = chapter.unlockRequirement;
-      return checkChapterUnlocked(totalStars, coins, req?.coinsPrice ?? 0, isBought);
+      const starsReq = req?.starsRequired ?? undefined;
+      return checkChapterUnlocked({
+        starsTotal: totalStars,
+        price: req?.coinsPrice ?? 0,
+        isBought,
+        starsRequired: starsReq,
+      });
     },
     [boughtChapters, totalStars, coins],
   );

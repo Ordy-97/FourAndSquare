@@ -10,6 +10,7 @@
       "number": 1,
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.1.name",
+      "pacing": "rest",
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -41,6 +42,7 @@
       "number": 2,
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.2.name",
+      "pacing": "rise",
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -61,8 +63,8 @@
         "totalPoint": 1,
         "stars": {
           "metric": "moves",
-          "two": 8,
-          "three": 6
+          "two": 7,
+          "three": 5
         },
         "victoryCondition": "targetScore",
         "mode": "normal"
@@ -73,6 +75,7 @@
       "number": 3,
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.3.name",
+      "pacing": "rise",
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -101,8 +104,8 @@
         "totalPoint": 2,
         "stars": {
           "metric": "moves",
-          "two": 8,
-          "three": 6
+          "two": 10,
+          "three": 8
         },
         "victoryCondition": "targetScore",
         "mode": "normal"
@@ -113,6 +116,7 @@
       "number": 4,
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.4.name",
+      "pacing": "puzzle",
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -151,6 +155,7 @@
       "number": 5,
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.5.name",
+      "pacing": "rise",
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -192,8 +197,15 @@
       "number": 6,
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.6.name",
+      "pacing": "peak",
       "showAids": false,
       "consumesLife": true,
+      "adaptiveStart": 1,
+      "calibrationBand": {
+        "novice": [45, 60],
+        "casual": [70, 85],
+        "expert": [85, 95]
+      },
       "introBubbleKey": "adventure.tutorial.level6",
       "tutorial": [],
       "config": {
@@ -201,11 +213,13 @@
         "nbCol": 6,
         "only": false,
         "iaLevel": 2,
+        "aiStyle": "blocker",
         "totalPoint": 3,
+        "coups": 12,
         "stars": {
           "metric": "moves",
           "two": 12,
-          "three": 8
+          "three": 9
         },
         "victoryCondition": "fat",
         "mode": "fat"

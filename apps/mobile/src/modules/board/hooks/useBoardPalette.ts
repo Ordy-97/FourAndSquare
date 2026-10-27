@@ -10,6 +10,7 @@ export function buildBoardPalette(theme: Theme): BoardPalette {
     gridLine: theme.palette.divider,
     dotEmpty: alpha(theme.palette.text.primary, 0.22),
     dotInactive: theme.palette.action.disabled,
+    dotToHit: theme.palette.warning.main,
     dotPressed: alpha(p1, 0.2),
     player1: p1,
     player2: p2,

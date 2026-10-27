@@ -15,7 +15,10 @@ Without specific balancing rules, probabilistic AI can produce jarring player ex
 
 We formalized the following balancing mechanics in `packages/game-core/src/ai/`:
 
-### 1. Pity Timer (`defenseMalus: 0.15`)
+### 1. Pity Timer (`defenseMalus: 0.15`) — _Superseded by [ADR 0006](0006-adaptive-difficulty.md)_
+
+> [!NOTE]
+> Replaced in October 2026 by the graduated adaptive difficulty regulation engine (`computeAdaptiveTuning` in ADR 0006).
 
 - When a human player fails a level 3 consecutive times, the caller supplies `defenseMalus: 0.15` on the 4th attempt.
 - The malus is an **absolute reduction of 15 percentage points** from the AI's base defense rate:

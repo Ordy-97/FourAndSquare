@@ -15,6 +15,7 @@ export {
 } from './profiles.js';
 
 export { AI_PROFILE_KEYS } from './types.js';
+export { computeAdaptiveTuning, type AdaptiveTuning } from './adaptive.js';
 export type {
   AiInstance,
   AiProfile,

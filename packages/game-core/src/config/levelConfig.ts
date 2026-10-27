@@ -64,6 +64,7 @@ export const levelConfigSchema = z.object({
   iaLevel: z.number().int().min(MIN_IA_LEVEL).max(MAX_IA_LEVEL).default(0),
   aiStyle: aiStyleSchema.default('balanced').optional(),
   totalTime: z.number().nonnegative().default(0),
+  turnTimer: z.number().int().positive().optional(),
   coups: z.number().int('coups must be an integer').min(1, 'coups must be at least 1').optional(),
   totalPoint: z.number().int().nonnegative().default(0),
   inactiveDots: z.array(pointSchema).default([]),

@@ -2,12 +2,13 @@ import type { LevelConfig } from '@fourandsquare/game-core';
 import type { ObjectiveDescription } from '../model/types.js';
 
 function describePuzzleObjective(config: LevelConfig): ObjectiveDescription | null {
+  if (!config.only && config.victoryCondition !== 'noConcede') return null;
   if (!config.preList || config.preList.length === 0) return null;
   const isBlock = config.victoryCondition === 'noConcede';
-  const params: Record<string, string | number> = { totalPoint: config.totalPoint };
-  if (config.coups !== undefined) {
-    params.coups = config.coups;
-  }
+  const params: Record<string, string | number> = {
+    totalPoint: config.totalPoint,
+    coups: config.coups ?? 0,
+  };
   return {
     archetype: 'puzzle',
     translationKey: isBlock
@@ -26,10 +27,11 @@ function describeTimedObjective(config: LevelConfig): ObjectiveDescription | nul
     };
   }
   if (config.mode === 'chronoTurn') {
+    const turnTimer = config.turnTimer ?? 10;
     return {
       archetype: 'precision',
       translationKey: 'adventure.objectives.chronoTurn',
-      params: { totalPoint: config.totalPoint },
+      params: { totalPoint: config.totalPoint, turnTimer },
     };
   }
   return null;
@@ -64,26 +66,49 @@ function describeConstraintObjective(config: LevelConfig): ObjectiveDescription 
       params: { totalPoint: config.totalPoint },
     };
   }
+  if (config.victoryCondition === 'maxSquares') {
+    return {
+      archetype: 'duel',
+      translationKey: 'adventure.objectives.maxSquares',
+      params: {},
+    };
+  }
   return null;
 }
 
-export function describeObjective(config: LevelConfig): ObjectiveDescription {
-  if (config.only) {
-    const hasCoups = config.coups !== undefined && config.coups > 0;
-    const params: Record<string, string | number> = { totalPoint: config.totalPoint };
-    if (config.coups !== undefined) {
-      params.coups = config.coups;
-    }
-    return {
-      archetype: 'solo',
-      translationKey: hasCoups ? 'adventure.objectives.solo' : 'adventure.objectives.soloFree',
-      params,
-    };
-  }
+function describePointToHitObjective(config: LevelConfig): ObjectiveDescription | null {
+  if (!config.pointToHit) return null;
+  const hasCoups = config.coups !== undefined && config.coups > 0;
+  return {
+    archetype: 'constraints',
+    translationKey: hasCoups
+      ? 'adventure.objectives.pointToHitCoups'
+      : 'adventure.objectives.pointToHit',
+    params: {
+      totalPoint: config.totalPoint,
+      ...(hasCoups ? { coups: config.coups } : {}),
+    },
+  };
+}
 
+function describeSoloObjective(config: LevelConfig): ObjectiveDescription | null {
+  if (!config.only) return null;
+  const hasCoups = config.coups !== undefined && config.coups > 0;
+  const params: Record<string, string | number> = { totalPoint: config.totalPoint };
+  if (config.coups !== undefined) params.coups = config.coups;
+  return {
+    archetype: 'solo',
+    translationKey: hasCoups ? 'adventure.objectives.solo' : 'adventure.objectives.soloFree',
+    params,
+  };
+}
+
+export function describeObjective(config: LevelConfig): ObjectiveDescription {
   return (
     describePuzzleObjective(config) ??
+    describePointToHitObjective(config) ??
     describeTimedObjective(config) ??
+    describeSoloObjective(config) ??
     describeConstraintObjective(config) ?? {
       archetype: 'duel',
       translationKey: 'adventure.objectives.duel',

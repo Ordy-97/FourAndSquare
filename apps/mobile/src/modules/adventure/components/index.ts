@@ -18,6 +18,7 @@ export { CoachStrip } from './CoachStrip.js';
 export { PlayConstraintBar } from './PlayConstraintBar.js';
 export { MapAnchorFab } from './MapAnchorFab.js';
 export { ObjectiveReminderLine } from './ObjectiveReminderLine.js';
+export { DevStatsScreen } from './DevStatsScreen.js';
 
 export type { ObjectiveReminderLineProps } from './ObjectiveReminderLine.js';
 export type { LevelNodeProps } from './LevelNode.js';

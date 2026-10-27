@@ -53,6 +53,7 @@ function ActiveGameBoardContainer({
       attemptId={loop.attemptId}
       attemptCount={loop.attemptCount}
       defenseMalus={loop.defenseMalus}
+      adaptiveTuning={loop.adaptiveTuning}
       onGameOver={loop.handleGameOver}
       onBack={loop.requestBack}
       onAbandonConfirm={loop.confirmAbandon}

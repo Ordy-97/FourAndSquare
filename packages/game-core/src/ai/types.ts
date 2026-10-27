@@ -33,6 +33,8 @@ export interface AiProfile {
 
 export interface ChooseMoveOptions {
   readonly defenseMalus?: number;
+  readonly attackDelta?: number;
+  readonly defenseDelta?: number;
   readonly isExtraTurn?: boolean;
 }
 

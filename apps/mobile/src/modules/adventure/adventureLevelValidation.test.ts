@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import i18n from 'i18next';
 import type { LevelConfig } from '@fourandsquare/game-core';
 import { validateLevel } from '@fourandsquare/game-core';
-import { adventureLevelSchema, TEMPORARY_EXCLUDED_CHAPTERS } from './model/schema.js';
+import { adventureLevelSchema } from './model/schema.js';
 import chapter1Data from './data/chapter-1.json';
 import chapter2Data from './data/chapter-2.json';
+import chapter3Data from './data/chapter-3.json';
 import { describeObjective } from './services/objective.js';
 import '../../shared/i18n/index.js';
 
@@ -50,11 +51,10 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
     expect(() => adventureLevelSchema.parse(marginInverted)).toThrow();
   });
 
-  it('runs LevelValidator on all chapter JSONs and passes for non-excluded chapters', () => {
-    const chapters = [chapter1Data, chapter2Data];
+  it('runs LevelValidator on all chapter JSONs and passes with zero defects', () => {
+    const chapters = [chapter1Data, chapter2Data, chapter3Data];
 
     for (const chapter of chapters) {
-      const isExcluded = TEMPORARY_EXCLUDED_CHAPTERS.includes(chapter.id);
       const allIssues = chapter.levels.flatMap((lvl) => {
         const res = validateLevel(lvl.config as unknown as LevelConfig, {
           id: lvl.id,
@@ -64,22 +64,7 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
         return res.issues;
       });
 
-      if (!isExcluded) {
-        expect(allIssues).toHaveLength(0);
-      } else {
-        expect(allIssues.length).toBeGreaterThan(0);
-        // Log chapter defects to prove them as requested by spec
-        console.log(`\n=== Level Validator Defects Output for ${chapter.id} ===`);
-        for (const issue of allIssues) {
-          console.log(
-            `  - [Rule ${issue.rule}] Level ${issue.levelNumber} (${issue.levelId}): ${issue.message}`,
-          );
-        }
-        expect(allIssues.some((i) => i.rule === 'minPoints')).toBe(true);
-        expect(allIssues.some((i) => i.rule === 'movesCeiling')).toBe(true);
-        expect(allIssues.some((i) => i.rule === 'iaLevel')).toBe(true);
-        expect(allIssues.some((i) => i.rule === 'secondsCoherence')).toBe(true);
-      }
+      expect(allIssues).toHaveLength(0);
     }
   });
 
@@ -104,7 +89,7 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
 
   it('describeObjective uses "en N coups maximum" and contains no "moins de"', async () => {
     await i18n.changeLanguage('fr');
-    for (const chapter of [chapter1Data, chapter2Data]) {
+    for (const chapter of [chapter1Data, chapter2Data, chapter3Data]) {
       for (const level of chapter.levels) {
         const desc = describeObjective(level.config as unknown as LevelConfig);
         const translated = i18n.t(desc.translationKey, desc.params);

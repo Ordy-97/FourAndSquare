@@ -22,6 +22,7 @@ const mockPalette: BoardPalette = {
   gridLine: '#ddd',
   dotEmpty: '#ccc',
   dotInactive: '#999',
+  dotToHit: '#EAB308',
   dotPressed: '#444',
   player1: '#2E3192',
   player2: '#F2594B',

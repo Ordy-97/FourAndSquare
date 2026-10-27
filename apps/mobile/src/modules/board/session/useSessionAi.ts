@@ -8,6 +8,8 @@ interface SessionAiParams {
   readonly vsAi: boolean;
   readonly aiLevel: AiProfileKey;
   readonly defenseMalus?: number;
+  readonly attackDelta?: number;
+  readonly defenseDelta?: number;
   readonly stateRef: MutableRefObject<GameState>;
   readonly statusRef: MutableRefObject<SessionStatus>;
   readonly timerRefs: TimerRefs;
@@ -18,13 +20,27 @@ interface SessionAiParams {
 }
 
 function runAiMove(params: SessionAiParams): void {
-  const { aiLevel, defenseMalus, ports, stateRef, statusRef, handleMove, setAiThinking } = params;
+  const {
+    aiLevel,
+    defenseMalus,
+    attackDelta,
+    defenseDelta,
+    ports,
+    stateRef,
+    statusRef,
+    handleMove,
+    setAiThinking,
+  } = params;
   if (statusRef.current !== 'playing' || stateRef.current.activePlayer !== 'player2') {
     setAiThinking(false);
     return;
   }
   const ai = createAi(aiLevel, ports.random);
-  const move = ai.chooseMove(stateRef.current, defenseMalus ? { defenseMalus } : undefined);
+  const options =
+    attackDelta !== undefined || defenseDelta !== undefined || defenseMalus !== undefined
+      ? { attackDelta, defenseDelta, defenseMalus }
+      : undefined;
+  const move = ai.chooseMove(stateRef.current, options);
   setAiThinking(false);
   if (move) handleMove(move);
 }

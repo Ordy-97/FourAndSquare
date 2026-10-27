@@ -18,7 +18,7 @@ export function initCoachMachine(params: {
     initialShowRing = false,
   } = params;
   const remaining = steps.filter((s) => !completedStepIds.includes(s.id));
-  const showIntro = remaining.length === 0 && Boolean(introBubbleKey) && !isIntroSeen;
+  const showIntro = Boolean(introBubbleKey) && !isIntroSeen;
 
   return {
     steps: remaining,
@@ -98,7 +98,7 @@ function handleInitialize(
   event: Extract<CoachMachineEvent, { type: 'INITIALIZE' }>,
 ): CoachMachineState {
   const remaining = state.steps.filter((s) => !event.completedStepIds.includes(s.id));
-  const showIntro = remaining.length === 0 && Boolean(state.introBubbleKey) && !event.isIntroSeen;
+  const showIntro = Boolean(state.introBubbleKey) && !event.isIntroSeen;
   return {
     ...state,
     steps: remaining,

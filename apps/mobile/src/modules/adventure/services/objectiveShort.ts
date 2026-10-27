@@ -16,11 +16,25 @@ function makeDesc(
   };
 }
 
+function describeShortPointToHit(config: LevelConfig): ObjectiveShortDescription | null {
+  if (!config.pointToHit) return null;
+  const p = { totalPoint: config.totalPoint };
+  return makeDesc(
+    'constraints',
+    'adventure.objectivesShort.pointToHit',
+    p,
+    `Point doré · ${config.totalPoint} carrés`,
+  );
+}
+
 function describeShortPuzzle(config: LevelConfig): ObjectiveShortDescription | null {
+  if (!config.only && config.victoryCondition !== 'noConcede') return null;
   if (!config.preList || config.preList.length === 0) return null;
   const isBlock = config.victoryCondition === 'noConcede';
-  const params: Record<string, string | number> = { totalPoint: config.totalPoint };
-  if (config.coups !== undefined) params.coups = config.coups;
+  const params: Record<string, string | number> = {
+    totalPoint: config.totalPoint,
+    coups: config.coups ?? 0,
+  };
   const key = isBlock
     ? 'adventure.objectivesShort.puzzleBlock'
     : 'adventure.objectivesShort.puzzleEfficiency';
@@ -37,8 +51,9 @@ function describeShortTimed(config: LevelConfig): ObjectiveShortDescription | nu
     return makeDesc('sprint', 'adventure.objectivesShort.sprint', params, fallback);
   }
   if (config.mode === 'chronoTurn') {
-    const params = { totalPoint: config.totalPoint };
-    const fallback = `${config.totalPoint} carrés · 10 s/tour`;
+    const timer = config.turnTimer ?? 10;
+    const params = { totalPoint: config.totalPoint, turnTimer: timer };
+    const fallback = `${config.totalPoint} carrés · ${timer} s/tour`;
     return makeDesc('precision', 'adventure.objectivesShort.chronoTurn', params, fallback);
   }
   return null;
@@ -59,7 +74,7 @@ function describeShortConstraint(config: LevelConfig): ObjectiveShortDescription
       'constraints',
       'adventure.objectivesShort.obstacles',
       p,
-      `Points inactifs · ${config.totalPoint} carrés`,
+      `Points bloqués · ${config.totalPoint} carrés`,
     );
   }
   if (config.victoryCondition === 'maxSquares') {
@@ -93,9 +108,12 @@ function describeShortSolo(config: LevelConfig): ObjectiveShortDescription {
 }
 
 export function describeObjectiveShort(config: LevelConfig): ObjectiveShortDescription {
-  if (config.only) return describeShortSolo(config);
   const result =
-    describeShortPuzzle(config) ?? describeShortTimed(config) ?? describeShortConstraint(config);
+    describeShortPuzzle(config) ??
+    describeShortPointToHit(config) ??
+    describeShortTimed(config) ??
+    (config.only ? describeShortSolo(config) : null) ??
+    describeShortConstraint(config);
   if (result) return result;
 
   const params = { totalPoint: config.totalPoint };

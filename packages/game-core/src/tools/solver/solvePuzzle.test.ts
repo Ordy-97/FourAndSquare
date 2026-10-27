@@ -102,4 +102,29 @@ describe('Puzzle Solver and Validator', () => {
     expect(val.optimalCount).toBeGreaterThan(6);
     expect(val.reasons.some((r) => r.includes('Too many optimal solutions'))).toBe(true);
   });
+
+  it('solves Level 17 with inactiveDots, optimum 3 and exactly 2 optimal solutions', () => {
+    const lvl17 = parseLevelConfig({
+      nbRow: 5,
+      nbCol: 5,
+      only: true,
+      totalPoint: 3,
+      coups: 5,
+      inactiveDots: [{ row: 3, col: 0 }],
+      preList: [
+        { point: { row: 1, col: 1 }, player: 'player1' },
+        { point: { row: 1, col: 2 }, player: 'player1' },
+        { point: { row: 2, col: 0 }, player: 'player1' },
+        { point: { row: 3, col: 1 }, player: 'player1' },
+        { point: { row: 3, col: 2 }, player: 'player1' },
+        { point: { row: 4, col: 0 }, player: 'player1' },
+        { point: { row: 4, col: 4 }, player: 'player1' },
+      ],
+      stars: { metric: 'moves', two: 4, three: 3 },
+    });
+    const res = solvePuzzle(lvl17);
+    expect(res.optimum).toBe(3);
+    expect(res.optimalCount).toBe(2);
+    expect(res.greedyMoves).toBe(5);
+  });
 });

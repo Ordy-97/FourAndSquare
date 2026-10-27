@@ -1,3 +1,5 @@
+import { frAdventureLevels } from './adventureLevels.js';
+
 export const frAdventure = {
   chapterBadge: 'Chapitre {{number}}',
   levelTitle: 'Niveau {{number}}',
@@ -7,21 +9,9 @@ export const frAdventure = {
   chapters: {
     1: { title: "L'Éveil des Carrés" },
     2: { title: "L'Épreuve du Stratège" },
+    3: { title: 'La Traversée des Éléments' },
   },
-  levels: {
-    1: { name: 'Premier Carré' },
-    2: { name: 'Premier Duel' },
-    3: { name: 'Combos en Série' },
-    4: { name: 'Blocage Décisif' },
-    5: { name: "Zone d'Obstacles" },
-    6: { name: 'Mode FAT' },
-    7: { name: 'Endurance 25 Coups' },
-    8: { name: 'Face aux Rouges' },
-    9: { name: 'Course Contre la Montre' },
-    10: { name: 'Précision Éclair' },
-    11: { name: 'Duel sous Pression' },
-    12: { name: 'Victoire Parfaite' },
-  },
+  levels: frAdventureLevels,
   objectives: {
     solo: 'Formez {{totalPoint}} carré en {{coups}} coups maximum.',
     soloFree: 'Formez {{totalPoint}} carré pour terminer le niveau.',
@@ -30,21 +20,25 @@ export const frAdventure = {
     puzzleEfficiency:
       'Complétez le puzzle en formant {{totalPoint}} carrés en {{coups}} coups max.',
     sprint: 'Formez {{totalPoint}} carrés avant la fin du chrono de {{totalTime}} s !',
-    chronoTurn: 'Duel chrono (10 s par tour) : formez {{totalPoint}} carrés.',
+    chronoTurn: 'Duel chrono ({{turnTimer}} s par tour) : formez {{totalPoint}} carrés.',
     fat: 'Mode FAT : soyez le premier à former {{totalPoint}} carrés !',
-    obstacles: 'Contournez les points inactifs et formez {{totalPoint}} carrés.',
+    obstacles: 'Contournez les points bloqués et formez {{totalPoint}} carrés.',
     endurance: 'Formez un maximum de carrés dans la limite des {{coups}} coups alloués.',
     noConcede: "Gagnez la partie sans concéder aucun carré à l'adversaire !",
+    pointToHit: 'Formez {{totalPoint}} carrés contenant le point doré.',
+    pointToHitCoups: 'Formez {{totalPoint}} carrés contenant le point doré en {{coups}} coups max.',
+    maxSquares: "Faites plus de carrés que l'adversaire.",
   },
   objectivesShort: {
     sprint: '{{totalPoint}} carrés · {{totalTime}} s',
     maxSquares: "Plus de carrés que l'IA",
     noConcede: 'Sans concéder de point',
-    chronoTurn: '{{totalPoint}} carrés · 10 s/tour',
+    chronoTurn: '{{totalPoint}} carrés · {{turnTimer}} s/tour',
     puzzleBlock: 'Sans concéder de point',
     puzzleEfficiency: '{{totalPoint}} carrés · {{coups}} coups',
     fat: 'Mode FAT · {{totalPoint}} carrés',
-    obstacles: 'Points inactifs · {{totalPoint}} carrés',
+    obstacles: 'Points bloqués · {{totalPoint}} carrés',
+    pointToHit: 'Point doré · {{totalPoint}} carrés',
     solo: '{{totalPoint}} carrés · {{coups}} coups',
     soloFree: '{{totalPoint}} carrés',
     duel: 'Premier à {{totalPoint}} carrés',
@@ -137,5 +131,8 @@ export const frAdventure = {
     level4: 'Bloque son carré !',
     level5: 'Carré fermé : tu rejoues',
     level6: "Plus d'aide : à toi !",
+    level14: 'Les points gris sont bloqués',
+    level14Fork: 'Deux menaces à la fois',
+    level15: 'Utilise le point doré',
   },
 } as const;

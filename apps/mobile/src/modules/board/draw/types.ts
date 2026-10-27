@@ -2,6 +2,7 @@ export interface BoardPalette {
   readonly gridLine: string;
   readonly dotEmpty: string;
   readonly dotInactive: string;
+  readonly dotToHit: string;
   readonly dotPressed: string;
   readonly player1: string;
   readonly player2: string;
@@ -12,4 +13,11 @@ export interface BoardPalette {
   readonly visualAids1: string;
   readonly visualAids2: string;
   readonly hintRing: string;
+}
+
+export interface DotRenderContext {
+  readonly ctx: CanvasRenderingContext2D;
+  readonly playerRadius: number;
+  readonly emptyRadius: number;
+  readonly palette: BoardPalette;
 }

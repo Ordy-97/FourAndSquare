@@ -3,6 +3,7 @@ import { legalMoves } from '../turn/index.js';
 import {
   findComboMoves,
   findDefenseThreats,
+  findForkMoves,
   findWinningMoves,
   scanGridSquares,
   type ScannedSquare,
@@ -76,32 +77,34 @@ function findBestMoveHint(state: GameState, player: PlayerId): Point | null {
   return chooseMove(tempState, AI_PROFILE_HARD, { next: () => 0 });
 }
 
+function findTacticalHint(intent: HintIntent, scanned: readonly ScannedSquare[]): Point | null {
+  if (intent === 'complete') return findWinningMoves(scanned)[0] ?? null;
+  if (intent === 'block') return findDefenseThreats(scanned, false)[0] ?? null;
+  if (intent === 'fork') return findForkMoves(scanned, false)[0] ?? null;
+  return null;
+}
+
 function resolveIntentPoint(
   state: GameState,
   player: PlayerId,
   intent: HintIntent,
   scanned: readonly ScannedSquare[],
 ): Point | null {
-  switch (intent) {
-    case 'complete':
-      return findWinningMoves(scanned)[0] ?? null;
-    case 'block':
-      return findDefenseThreats(scanned, false)[0] ?? null;
-    case 'chain': {
-      const target = {
-        grid: state.grid,
-        player,
-        completedSquares: state.completedSquares,
-        pointToHit: state.config.pointToHit,
-      };
-      return findComboMoves(target, scanned)[0] ?? null;
-    }
-    case 'best':
-      return findBestMoveHint(state, player);
-    case 'build':
-    default:
-      return findBuildHint(state, scanned);
+  if (intent === 'complete' || intent === 'block' || intent === 'fork') {
+    return findTacticalHint(intent, scanned);
   }
+  if (intent === 'chain') {
+    const target = {
+      grid: state.grid,
+      player,
+      completedSquares: state.completedSquares,
+      pointToHit: state.config.pointToHit,
+    };
+    return findComboMoves(target, scanned)[0] ?? null;
+  }
+  if (intent === 'best') return findBestMoveHint(state, player);
+  if (intent === 'build') return findBuildHint(state, scanned);
+  return null;
 }
 
 export function getHint(state: GameState, player: PlayerId, intent: HintIntent): HintResult | null {

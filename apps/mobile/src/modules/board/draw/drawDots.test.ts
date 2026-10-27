@@ -9,6 +9,7 @@ describe('drawDots', () => {
     gridLine: '#ccc',
     dotEmpty: '#eee',
     dotInactive: '#999',
+    dotToHit: '#eab308',
     dotPressed: '#aaa',
     player1: '#0055ff',
     player2: '#ff5500',
@@ -80,5 +81,30 @@ describe('drawDots', () => {
     const firstArc9 = ctx9.arcCalls[0];
     if (!firstArc4 || !firstArc9) throw new Error('Expected arc calls for both grids');
     expect(firstArc4.r).toBe(firstArc9.r);
+  });
+
+  it('draws inactive dot as grey dot with crossed lines', () => {
+    const grid = createGrid(3, 3, [createPoint(1, 1)]);
+    const layout = calculateLayout(360, 360, 3, 3);
+    const ctx = createMockCtx();
+    drawDots(ctx, grid, layout, { palette: dummyPalette });
+
+    expect(ctx.stroke).toHaveBeenCalled();
+    expect(ctx.moveTo).toHaveBeenCalled();
+    expect(ctx.lineTo).toHaveBeenCalled();
+  });
+
+  it('draws pointToHit with golden accent ring when empty and occupied', () => {
+    let grid = createGrid(3, 3);
+    const pth = createPoint(1, 1);
+    const layout = calculateLayout(360, 360, 3, 3);
+    const ctxEmpty = createMockCtx();
+    drawDots(ctxEmpty, grid, layout, { palette: dummyPalette, pointToHit: pth });
+    expect(ctxEmpty.stroke).toHaveBeenCalled();
+
+    grid = setCell(grid, pth, 'player1');
+    const ctxOccupied = createMockCtx();
+    drawDots(ctxOccupied, grid, layout, { palette: dummyPalette, pointToHit: pth });
+    expect(ctxOccupied.stroke).toHaveBeenCalled();
   });
 });

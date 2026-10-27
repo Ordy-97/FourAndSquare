@@ -13,6 +13,13 @@ import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useEconomy } from '../../modules/economy/index.js';
 
+interface TabConfig {
+  readonly value: string;
+  readonly labelKey: string;
+  readonly icon: ReactNode;
+  readonly testId: string;
+}
+
 function getActiveTab(pathname: string): string {
   if (pathname.startsWith('/arena')) return '/arena';
   if (pathname.startsWith('/lounge')) return '/lounge';
@@ -21,41 +28,43 @@ function getActiveTab(pathname: string): string {
   return '/';
 }
 
-function ArenaNavAction({ isUnlocked }: { readonly isUnlocked: boolean }): ReactNode {
-  const { t } = useTranslation();
-  const icon = !isUnlocked ? (
+function buildArenaIcon(isUnlocked: boolean): ReactNode {
+  if (isUnlocked) return <ShieldOutlinedIcon />;
+  return (
     <Badge badgeContent={<LockOutlinedIcon sx={{ fontSize: 12 }} />} color="warning">
       <ShieldOutlinedIcon />
     </Badge>
-  ) : (
-    <ShieldOutlinedIcon />
   );
-  return <BottomNavigationAction value="/arena" label={t('nav.arena')} icon={icon} />;
 }
 
-function NavigationActions({ isArenaUnlocked }: { readonly isArenaUnlocked: boolean }): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <>
-      <BottomNavigationAction value="/" label={t('nav.map')} icon={<MapOutlinedIcon />} />
-      <ArenaNavAction isUnlocked={isArenaUnlocked} />
-      <BottomNavigationAction
-        value="/lounge"
-        label={t('nav.lounge')}
-        icon={<GroupsOutlinedIcon />}
-      />
-      <BottomNavigationAction
-        value="/season"
-        label={t('nav.season')}
-        icon={<WorkspacePremiumOutlinedIcon />}
-      />
-      <BottomNavigationAction
-        value="/shop"
-        label={t('nav.shop')}
-        icon={<StorefrontOutlinedIcon />}
-      />
-    </>
-  );
+function buildTabs(isArenaUnlocked: boolean): readonly TabConfig[] {
+  return [
+    { value: '/', labelKey: 'nav.map', icon: <MapOutlinedIcon />, testId: 'bottom-nav-map' },
+    {
+      value: '/arena',
+      labelKey: 'nav.arena',
+      icon: buildArenaIcon(isArenaUnlocked),
+      testId: 'bottom-nav-arena',
+    },
+    {
+      value: '/lounge',
+      labelKey: 'nav.lounge',
+      icon: <GroupsOutlinedIcon />,
+      testId: 'bottom-nav-lounge',
+    },
+    {
+      value: '/season',
+      labelKey: 'nav.season',
+      icon: <WorkspacePremiumOutlinedIcon />,
+      testId: 'bottom-nav-season',
+    },
+    {
+      value: '/shop',
+      labelKey: 'nav.shop',
+      icon: <StorefrontOutlinedIcon />,
+      testId: 'bottom-nav-shop',
+    },
+  ];
 }
 
 const paperSx = {
@@ -73,10 +82,12 @@ export function BottomNavBar(): ReactNode {
   const location = useLocation();
   const navigate = useNavigate();
   const { isArenaUnlocked } = useEconomy();
+
   if (location.pathname.startsWith('/adventure/play')) {
     return null;
   }
   const activeTab = getActiveTab(location.pathname);
+  const tabs = buildTabs(isArenaUnlocked);
 
   return (
     <Paper elevation={4} component="nav" aria-label={t('nav.ariaNavLabel')} sx={paperSx}>
@@ -87,7 +98,15 @@ export function BottomNavBar(): ReactNode {
           void navigate(val);
         }}
       >
-        <NavigationActions isArenaUnlocked={isArenaUnlocked} />
+        {tabs.map((tab) => (
+          <BottomNavigationAction
+            key={tab.value}
+            data-testid={tab.testId}
+            value={tab.value}
+            label={t(tab.labelKey)}
+            icon={tab.icon}
+          />
+        ))}
       </BottomNavigation>
     </Paper>
   );

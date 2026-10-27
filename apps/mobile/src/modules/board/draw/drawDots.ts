@@ -1,39 +1,29 @@
 import type { Grid, Point } from '@fourandsquare/game-core';
 import { createPoint, getCell } from '@fourandsquare/game-core';
-import {
-  computeProgress,
-  easeOutCubic,
-  isReducedMotionPreferred,
-  type PointAnimation,
-  type PointShakeAnimation,
-} from '../animations/index.js';
+import type { PointAnimation, PointShakeAnimation } from '../animations/index.js';
 import { getEmptyDotRadius, getPlayerDotRadius } from '../config/index.js';
 import type { BoardLayout, PixelPoint } from '../geometry/index.js';
 import { pointToPixel } from '../geometry/index.js';
-import type { BoardPalette } from './types.js';
+import { resolvePointOffset, resolvePointScale } from './dotAnimations.js';
+import { drawInactive, drawPointToHitEmpty, drawPointToHitRing } from './dotSpecialDraw.js';
+import type { BoardPalette, DotRenderContext } from './types.js';
 
 export interface DrawDotsOptions {
   readonly palette: BoardPalette;
   readonly pressedPoint?: Point | null;
+  readonly pointToHit?: Point | null;
   readonly animations?: readonly (PointAnimation | PointShakeAnimation)[];
-}
-
-interface DotRenderContext {
-  readonly ctx: CanvasRenderingContext2D;
-  readonly playerRadius: number;
-  readonly emptyRadius: number;
-  readonly palette: BoardPalette;
 }
 
 function drawPlayerDot(
   ctx: CanvasRenderingContext2D,
   pix: PixelPoint,
-  radius: number,
+  r: number,
   color: string,
 ): void {
   ctx.fillStyle = color;
   ctx.beginPath();
-  ctx.arc(pix.x, pix.y, radius, 0, Math.PI * 2);
+  ctx.arc(pix.x, pix.y, r, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -45,27 +35,29 @@ function drawEmpty(renderCtx: DotRenderContext, pix: PixelPoint): void {
   ctx.fill();
 }
 
-function drawInactive(renderCtx: DotRenderContext, pix: PixelPoint): void {
-  const { ctx, playerRadius, palette } = renderCtx;
-  ctx.strokeStyle = palette.dotInactive;
-  ctx.lineWidth = Math.max(2, playerRadius * 0.2);
-  const d = playerRadius * 0.6;
-  ctx.beginPath();
-  ctx.moveTo(pix.x - d, pix.y - d);
-  ctx.lineTo(pix.x + d, pix.y + d);
-  ctx.moveTo(pix.x + d, pix.y - d);
-  ctx.lineTo(pix.x - d, pix.y + d);
-  ctx.stroke();
-}
-
-function drawCell(renderCtx: DotRenderContext, pix: PixelPoint, cell: string, scale: number): void {
+function drawCell(
+  renderCtx: DotRenderContext,
+  target: {
+    readonly pix: PixelPoint;
+    readonly cell: string;
+    readonly scale: number;
+    readonly isTargetHit: boolean;
+  },
+): void {
+  const { pix, cell, scale, isTargetHit } = target;
   const radius = renderCtx.playerRadius * scale;
   if (cell === 'player1') {
     drawPlayerDot(renderCtx.ctx, pix, radius, renderCtx.palette.player1);
+    if (isTargetHit) drawPointToHitRing(renderCtx, pix);
   } else if (cell === 'player2') {
     drawPlayerDot(renderCtx.ctx, pix, radius, renderCtx.palette.player2);
+    if (isTargetHit) drawPointToHitRing(renderCtx, pix);
   } else if (cell === 'empty') {
-    drawEmpty(renderCtx, pix);
+    if (isTargetHit) {
+      drawPointToHitEmpty(renderCtx, pix);
+    } else {
+      drawEmpty(renderCtx, pix);
+    }
   } else {
     drawInactive(renderCtx, pix);
   }
@@ -83,33 +75,6 @@ function drawCandidateHalo(
   ctx.arc(pix.x, pix.y, r * 1.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
-}
-
-function resolvePointScale(
-  pt: Point,
-  animations?: readonly (PointAnimation | PointShakeAnimation)[],
-): number {
-  if (!animations || animations.length === 0 || isReducedMotionPreferred()) return 1;
-  const anim = animations.find(
-    (a): a is PointAnimation =>
-      a.type === 'point_placed' && a.point.row === pt.row && a.point.col === pt.col,
-  );
-  if (!anim) return 1;
-  return easeOutCubic(computeProgress(anim.startMs, Date.now(), anim.durationMs));
-}
-
-function resolvePointOffset(
-  pt: Point,
-  animations?: readonly (PointAnimation | PointShakeAnimation)[],
-): PixelPoint {
-  if (!animations || animations.length === 0 || isReducedMotionPreferred()) return { x: 0, y: 0 };
-  const shake = animations.find(
-    (a): a is PointShakeAnimation =>
-      a.type === 'point_shake' && a.point.row === pt.row && a.point.col === pt.col,
-  );
-  if (!shake) return { x: 0, y: 0 };
-  const p = computeProgress(shake.startMs, Date.now(), shake.durationMs);
-  return { x: Math.sin(p * Math.PI * 8) * (1 - p) * 3.5, y: 0 };
 }
 
 export function drawDots(
@@ -142,7 +107,12 @@ export function drawDots(
       const offset = resolvePointOffset(pt, options.animations);
       const pix = { x: basePix.x + offset.x, y: basePix.y + offset.y };
       const scale = resolvePointScale(pt, options.animations);
-      drawCell(renderCtx, pix, cell, scale);
+      const isTargetHit = Boolean(
+        options.pointToHit &&
+        pt.row === options.pointToHit.row &&
+        pt.col === options.pointToHit.col,
+      );
+      drawCell(renderCtx, { pix, cell, scale, isTargetHit });
     }
   }
 

@@ -125,11 +125,14 @@ export const AI_PROFILES: Readonly<Record<AiProfileKey, AiProfile>> = Object.fre
 
 const NUMERIC_LEVEL_MAP: readonly AiProfile[] = Object.freeze([
   AI_PROFILE_BEGINNER, // 0
-  AI_PROFILE_EASY, // 1
-  AI_PROFILE_EASY_MOYEN, // 2
-  AI_PROFILE_MOYEN, // 3
-  AI_PROFILE_MOYEN_HARD, // 4
-  AI_PROFILE_HARD, // 5
+  AI_PROFILE_BEGINNER, // 1
+  AI_PROFILE_BEGINNER_EASY, // 2
+  AI_PROFILE_EASY_BEGINNER, // 3
+  AI_PROFILE_EASY, // 4
+  AI_PROFILE_EASY_MOYEN, // 5
+  AI_PROFILE_MOYEN, // 6
+  AI_PROFILE_MOYEN_HARD, // 7
+  AI_PROFILE_HARD, // 8
 ]);
 
 export function resolveAiProfile(input: AiProfile | AiProfileKey | number): AiProfile {

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import type { AdaptiveTuning } from '@fourandsquare/game-core';
 import type {
   useGameSession,
   BoardIllumination,
@@ -17,6 +18,7 @@ export interface ActiveGameBoardProps {
   readonly attemptId: string;
   readonly attemptCount: number;
   readonly defenseMalus: number;
+  readonly adaptiveTuning?: AdaptiveTuning;
   readonly onGameOver: (state: ReturnType<typeof useGameSession>['state']) => void;
   readonly onBack: (isGameOver: boolean) => void;
   readonly onAbandonConfirm: (state: ReturnType<typeof useGameSession>['state']) => void;

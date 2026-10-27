@@ -78,7 +78,12 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
     });
   }
   if (showAids) drawAids(ctx, { aids, activePlayer: state.activePlayer, layout, palette });
-  drawDots(ctx, state.grid, layout, { palette, pressedPoint, animations: pointAnims });
+  drawDots(ctx, state.grid, layout, {
+    palette,
+    pressedPoint,
+    pointToHit: state.config.pointToHit,
+    animations: pointAnims,
+  });
   drawLastAiMove(ctx, layout, { lastAiMove: params.lastAiMove, palette });
   drawHintRing(ctx, layout, { hintPoint: params.hintPoint, palette });
 

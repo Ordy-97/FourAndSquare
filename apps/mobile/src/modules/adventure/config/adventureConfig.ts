@@ -1,6 +1,8 @@
-// TODO(spec): Provisional unlock thresholds for Chapter 2 portal
+// TODO(spec): Provisional unlock thresholds for Chapter 2 and 3 portals
 export const CHAPTER_2_REQUIRED_STARS = 9;
 export const CHAPTER_2_COINS_PRICE = 500;
+export const CHAPTER_3_REQUIRED_STARS = 20;
+export const CHAPTER_3_COINS_PRICE = 800;
 
 export const MAP_NODE_STEP_Y = 88;
 export const MAP_AMPLITUDE_PERCENT = 26;

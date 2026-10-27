@@ -50,4 +50,15 @@ describe('applyAiStyle', () => {
     const resBlocker = applyAiStyle(lowProfile, 'blocker');
     expect(resBlocker.attackRate).toBe(0.0);
   });
+
+  it('resolves AI profiles from object, numeric levels and string keys', async () => {
+    const { resolveAiProfile } = await import('./profiles.js');
+    expect(resolveAiProfile(mockProfile)).toBe(mockProfile);
+    expect(resolveAiProfile('easy').id).toBe('easy');
+    expect(resolveAiProfile(4).id).toBe('easy');
+    expect(resolveAiProfile(0).id).toBe('beginner');
+    expect(resolveAiProfile(99).id).toBe('hard');
+    expect(resolveAiProfile(-5).id).toBe('beginner');
+    expect(resolveAiProfile('nonexistent' as unknown as 'easy').id).toBe('beginner');
+  });
 });

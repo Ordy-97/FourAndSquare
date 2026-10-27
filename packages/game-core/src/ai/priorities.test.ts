@@ -117,4 +117,9 @@ describe('AI priorities on hand-crafted boards', () => {
     });
     expect(moveWithMalus).not.toEqual(createPoint(1, 1));
   });
+
+  it('Priority 7: pickRandomMove returns null for empty moves list', async () => {
+    const { pickRandomMove } = await import('./priorities/random.js');
+    expect(pickRandomMove([], createConstRandom(0))).toBeNull();
+  });
 });

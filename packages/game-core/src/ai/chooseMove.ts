@@ -33,8 +33,12 @@ function selectCandidate(candidates: readonly Point[], ctx: MoveContext): Point 
 function tryAttack(ctx: MoveContext): Point | null {
   const winningMoves = findWinningMoves(ctx.scanned);
   if (winningMoves.length === 0) return null;
+  const baseRate = Math.max(
+    0,
+    Math.min(1, ctx.profile.attackRate + (ctx.options?.attackDelta ?? 0)),
+  );
   const isAnti = ctx.options?.isExtraTurn && ctx.profile.isAntiFrustrationActive;
-  const rate = isAnti ? ctx.profile.attackRate / 2 : ctx.profile.attackRate;
+  const rate = isAnti ? baseRate / 2 : baseRate;
   if (ctx.random.next() >= rate) return null;
   if (ctx.profile.allowCombos) {
     const combos = findComboMoves(
@@ -54,8 +58,8 @@ function tryAttack(ctx: MoveContext): Point | null {
 function tryDefense(ctx: MoveContext): Point | null {
   const threats = findDefenseThreats(ctx.scanned, ctx.profile.hasPerceptionBias);
   if (threats.length === 0) return null;
-  const malus = ctx.options?.defenseMalus ?? 0;
-  const effectiveDefense = Math.max(0, ctx.profile.defenseRate - malus);
+  const delta = ctx.options?.defenseDelta ?? -(ctx.options?.defenseMalus ?? 0);
+  const effectiveDefense = Math.max(0, Math.min(1, ctx.profile.defenseRate + delta));
   if (ctx.random.next() >= effectiveDefense) return null;
   return threats[0] ?? null;
 }

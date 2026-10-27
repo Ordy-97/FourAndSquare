@@ -47,8 +47,8 @@ describe('Adventure Map Components', () => {
     expect(level2).toHaveProperty('disabled', true);
 
     // Chapter 2 portal should be locked with 9 required stars
-    const portal = screen.getByTestId('chapter-portal-locked');
-    expect(portal.textContent).toContain('9');
+    const portals = screen.getAllByTestId('chapter-portal-locked');
+    expect(portals[0]?.textContent).toContain('9');
   });
 
   it('shows stars on completed level and opens objective drawer on node tap', async () => {
