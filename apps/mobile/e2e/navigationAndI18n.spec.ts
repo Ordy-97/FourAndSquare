@@ -24,7 +24,7 @@ test.describe('Bottom Navigation and i18n Verification', () => {
     const loungeTab = page.getByTestId('bottom-nav-lounge');
     await loungeTab.click();
     await expect(page).toHaveURL(/.*#\/lounge/);
-    await expect(page.getByRole('heading', { name: /Salon/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Local|Salon/i })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('{{');
 
     // 4. Click Season tab

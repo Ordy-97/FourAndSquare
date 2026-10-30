@@ -15,7 +15,7 @@ const ArenaScreen = lazy(() =>
   import('../../modules/arena/index.js').then((m) => ({ default: m.ArenaScreen })),
 );
 const LoungeScreen = lazy(() =>
-  import('../../modules/lounge/index.js').then((m) => ({ default: m.LoungeScreen })),
+  import('../../modules/salon/index.js').then((m) => ({ default: m.SalonScreen })),
 );
 const SeasonScreen = lazy(() =>
   import('../../modules/season/index.js').then((m) => ({ default: m.SeasonScreen })),
@@ -45,6 +45,7 @@ export function AppRouter(): ReactNode {
           <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
           <Route path="/arena" element={<ArenaScreen />} />
           <Route path="/lounge" element={<LoungeScreen />} />
+          <Route path="/salon" element={<Navigate to="/lounge" replace />} />
           <Route path="/season" element={<SeasonScreen />} />
           <Route path="/shop" element={<ShopScreen />} />
           <Route path="/theme" element={<ThemeDevScreen />} />
