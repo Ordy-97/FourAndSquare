@@ -1,4 +1,5 @@
-import type { GameState, Point, VisualAid } from '@fourandsquare/game-core';
+import type { CellOwnershipGrid, GameState, Point, VisualAid } from '@fourandsquare/game-core';
+import { computeCellOwnership } from '@fourandsquare/game-core';
 import type {
   BoardAnimation,
   ComboAnimation,
@@ -8,6 +9,7 @@ import type {
 } from '../animations/index.js';
 import type { BoardLayout } from '../geometry/index.js';
 import { drawAids } from './drawAids.js';
+import { drawCellFills } from './drawCellFills.js';
 import { drawComboIndicator } from './drawComboIndicator.js';
 import { drawDots } from './drawDots.js';
 import { drawGrid } from './drawGrid.js';
@@ -28,6 +30,7 @@ export interface RenderBoardParams {
   readonly state: GameState;
   readonly layout: BoardLayout;
   readonly palette: BoardPalette;
+  readonly cellOwnership?: CellOwnershipGrid;
   readonly showAids?: boolean;
   readonly aids?: readonly VisualAid[];
   readonly pressedPoint?: Point | null;
@@ -65,8 +68,17 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
       a.type === 'point_placed' || a.type === 'point_shake',
   );
 
+  const ownership = params.cellOwnership ?? computeCellOwnership(state);
+
+  // 1. Quadrillage
   drawGrid(ctx, layout, palette);
+
+  // 2. Remplissage des cases (propriété unitaire non-cumulée)
+  drawCellFills(ctx, ownership, layout, palette);
+
+  // 3. Contours des carrés
   drawSquares(ctx, state.completedSquares, layout, { palette, animations: squareAnims });
+
   if (params.illumination) {
     drawWinnerIllumination(ctx, {
       squares: state.completedSquares,
@@ -78,12 +90,16 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
     });
   }
   if (showAids) drawAids(ctx, { aids, activePlayer: state.activePlayer, layout, palette });
+
+  // 4 & 5. Points libres puis points des joueurs (au-dessus de tout remplissage)
   drawDots(ctx, state.grid, layout, {
     palette,
     pressedPoint,
     pointToHit: state.config.pointToHit,
     animations: pointAnims,
   });
+
+  // 6. Indicateur du dernier coup, hint ring, combo
   drawLastAiMove(ctx, layout, { lastAiMove: params.lastAiMove, palette });
   drawHintRing(ctx, layout, { hintPoint: params.hintPoint, palette });
 

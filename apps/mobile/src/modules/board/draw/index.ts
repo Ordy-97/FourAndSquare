@@ -1,5 +1,6 @@
 export type { BoardPalette } from './types.js';
 export { drawGrid } from './drawGrid.js';
+export { drawCellFills } from './drawCellFills.js';
 export { drawSquares } from './drawSquares.js';
 export { drawAids } from './drawAids.js';
 export { drawDots } from './drawDots.js';

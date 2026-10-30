@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getActiveLevel, isChapterUnlocked, isLevelUnlocked } from './services/progression.js';
+import {
+  getActiveLevel,
+  isChapterUnlocked,
+  isLevelUnlocked,
+  resolveNextActiveLevel,
+} from './services/progression.js';
 import { LocalLevelRepository } from './services/levelRepository.js';
 
 describe('Adventure Progression Logic', () => {
@@ -60,5 +65,27 @@ describe('Adventure Progression Logic', () => {
       (chapterId) => chapterId === 'chapter-1',
     );
     expect(activeChap1Done?.number).toBe(6);
+  });
+
+  it('resolveNextActiveLevel returns furthest incomplete level on replay', async () => {
+    const repo = new LocalLevelRepository();
+    const levels = await repo.getAllLevels();
+
+    // Player reached level 12 (1..11 completed) and replays level 6
+    const comp1To11: Record<string, { stars: number }> = {};
+    for (let i = 1; i <= 11; i++) comp1To11[String(i)] = { stars: 3 };
+
+    const targetOnReplay = resolveNextActiveLevel(levels, comp1To11);
+    expect(targetOnReplay?.number).toBe(12);
+
+    // Player completes level 12
+    comp1To11['12'] = { stars: 2 };
+    const targetAfter12 = resolveNextActiveLevel(levels, comp1To11);
+    expect(targetAfter12?.number).toBe(13);
+
+    // All levels completed
+    const compAll: Record<string, { stars: number }> = {};
+    for (let i = 1; i <= 22; i++) compAll[String(i)] = { stars: 3 };
+    expect(resolveNextActiveLevel(levels, compAll)).toBeNull();
   });
 });

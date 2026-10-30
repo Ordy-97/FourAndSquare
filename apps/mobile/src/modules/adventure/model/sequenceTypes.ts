@@ -1,7 +1,8 @@
 export type SequencePhase =
-  'idle' | 'illuminate' | 'celebrate' | 'ready' | 'flight' | 'pawn' | 'done';
+  'idle' | 'illuminate' | 'celebrate' | 'ready' | 'flight' | 'pawn' | 'objective' | 'done';
 
 export interface SequenceContext {
+  readonly sequenceId?: string;
   readonly isVictory: boolean;
   readonly starsEarned: number;
   readonly xpGained: number;
@@ -14,6 +15,8 @@ export interface SequenceContext {
   readonly fromLevelNumber: number;
   readonly toLevelNumber: number | null;
   readonly chapterUnlocked: boolean;
+  readonly autoOpenNext?: boolean;
+  readonly advancePawn?: boolean;
 }
 
 export interface SequenceState {
@@ -37,8 +40,10 @@ export type SequenceEvent =
   | { readonly type: 'FINISH_ILLUMINATE' }
   | { readonly type: 'FINISH_CELEBRATE' }
   | { readonly type: 'CONTINUE_CLICKED' }
+  | { readonly type: 'NEXT_LEVEL_CLICKED' }
   | { readonly type: 'TOKENS_LANDED' }
   | { readonly type: 'FINISH_FLIGHT' }
   | { readonly type: 'FINISH_PAWN' }
+  | { readonly type: 'OBJECTIVE_OPENED' }
   | { readonly type: 'SKIP' }
   | { readonly type: 'RESET' };

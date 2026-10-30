@@ -1,5 +1,4 @@
 import { useEffect, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
 import type { useAdventurePlayLoop } from '../hooks/useAdventurePlayLoop.js';
 import type { useResultSequence } from '../hooks/useResultSequence.js';
 import type { AdventureLevel } from '../model/types.js';
@@ -39,7 +38,9 @@ function shouldShowDialog(playResult: unknown, isDismissed: boolean, phase: stri
     !isDismissed &&
     phase !== 'illuminate' &&
     phase !== 'idle' &&
+    phase !== 'flight' &&
     phase !== 'pawn' &&
+    phase !== 'objective' &&
     phase !== 'done'
   );
 }
@@ -49,16 +50,10 @@ function usePlayResultDialogHandlers(
   sequence: ReturnType<typeof useResultSequence>,
   onExit: () => void,
 ) {
-  const navigate = useNavigate();
-
-  const handleContinue = () => {
-    if (sequence.phase === 'celebrate' || sequence.phase === 'ready') {
-      sequence.handleContinue();
-    } else if (loop.showArenaUnlock) {
-      loop.dismissResultDialog();
-    } else {
-      onExit();
-    }
+  const handleNext = () => {
+    sequence.handleContinue();
+    if (loop.showArenaUnlock) loop.dismissResultDialog();
+    else onExit();
   };
 
   const handleReplay = () => {
@@ -66,19 +61,29 @@ function usePlayResultDialogHandlers(
     loop.handleReplay();
   };
 
-  const handleNext = () => {
+  const handleClose = () => {
     sequence.reset();
-    if (loop.nextLevel) void navigate(`/adventure/play/${loop.nextLevel.id}`);
+    onExit();
+  };
+
+  const handleBackToMap = () => {
+    sequence.reset();
+    onExit();
   };
 
   useEffect(() => {
-    if ((sequence.phase === 'pawn' || sequence.phase === 'done') && loop.playResult) {
+    const isPostResultPhase =
+      sequence.phase === 'flight' ||
+      sequence.phase === 'pawn' ||
+      sequence.phase === 'objective' ||
+      sequence.phase === 'done';
+    if (isPostResultPhase && loop.playResult) {
       if (loop.showArenaUnlock) loop.dismissResultDialog();
       else onExit();
     }
   }, [sequence.phase, loop.playResult, loop.showArenaUnlock, loop, onExit]);
 
-  return { handleContinue, handleReplay, handleNext };
+  return { handleContinue: handleNext, handleReplay, handleNext, handleClose, handleBackToMap };
 }
 
 export function PlayResultDialog({
@@ -89,11 +94,8 @@ export function PlayResultDialog({
 }: PlayResultDialogProps): ReactNode {
   const stats = extractResultStats(loop.playResult);
   const isDialogOpen = shouldShowDialog(loop.playResult, loop.isResultDismissed, sequence.phase);
-  const { handleContinue, handleReplay, handleNext } = usePlayResultDialogHandlers(
-    loop,
-    sequence,
-    onExit,
-  );
+  const { handleContinue, handleReplay, handleNext, handleClose, handleBackToMap } =
+    usePlayResultDialogHandlers(loop, sequence, onExit);
   useEffect(() => {
     if (isDialogOpen && !stats.isVictory && useSettingsStore.getState().soundEnabled) {
       getBoardAudio().play('lose');
@@ -111,10 +113,12 @@ export function PlayResultDialog({
       onSkip={sequence.skip}
       consumesLife={level.consumesLife}
       isTutorial={!level.consumesLife}
-      hasNextLevel={Boolean(loop.nextLevel)}
+      hasNextLevel={Boolean(loop.nextLevel ?? level.number < 22)}
       onContinue={handleContinue}
       onReplay={handleReplay}
       onNextLevel={handleNext}
+      onBackToMap={handleBackToMap}
+      onClose={handleClose}
     />
   );
 }

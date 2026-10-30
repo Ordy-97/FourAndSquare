@@ -25,9 +25,10 @@ function useResolvedPorts(ports?: Partial<GameSessionPorts>): GameSessionPorts {
 }
 
 function useSessionContext(config: LevelConfig | LevelConfigInput, options: GameSessionOptions) {
+  const vsAi = options.vsAi ?? (config.only === false ? true : false);
+  const aiLevel = options.aiLevel ?? config.iaLevel ?? 'beginner';
+  const aiStyle = options.aiStyle ?? config.aiStyle ?? 'balanced';
   const {
-    vsAi = false,
-    aiLevel = 'beginner',
     defenseMalus,
     attackDelta,
     defenseDelta,
@@ -48,6 +49,7 @@ function useSessionContext(config: LevelConfig | LevelConfigInput, options: Game
   return {
     vsAi,
     aiLevel,
+    aiStyle,
     defenseMalus,
     attackDelta,
     defenseDelta,

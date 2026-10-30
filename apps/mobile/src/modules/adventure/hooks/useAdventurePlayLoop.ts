@@ -12,9 +12,12 @@ export function useAdventurePlayLoop(level: AdventureLevel) {
   const [attemptCount, setAttemptCount] = useState(1);
   const processedAttempts = useRef(new Set<string>());
 
-  const { adaptiveTuning, defenseMalus, nextLevel } = usePlayLoopPity(level, attemptCount);
+  const { adaptiveTuning, defenseMalus, nextLevel, allLevels } = usePlayLoopPity(
+    level,
+    attemptCount,
+  );
   const abandon = usePlayLoopAbandon(attemptId, level, processedAttempts);
-  const game = usePlayLoopGameOver(attemptId, level, processedAttempts, nextLevel);
+  const game = usePlayLoopGameOver({ attemptId, level, processedAttempts, nextLevel, allLevels });
 
   const handleReplay = useCallback(() => {
     setAttemptId(createAttemptId(level.id));
@@ -38,7 +41,7 @@ export function useAdventurePlayLoop(level: AdventureLevel) {
     isResultDismissed: game.isResultDismissed,
     dismissResultDialog: game.dismissResultDialog,
     showAbandonDialog: abandon.showAbandonDialog,
-    nextLevel,
+    nextLevel: game.nextLevel ?? nextLevel,
     handleGameOver: game.handleGameOver,
     requestBack: abandon.requestBack,
     confirmAbandon: abandon.confirmAbandon,

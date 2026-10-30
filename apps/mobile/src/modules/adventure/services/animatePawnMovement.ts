@@ -45,10 +45,13 @@ function runPawnAnimation(
   const finishOnce = () => {
     if (done) return;
     done = true;
+    clearTimeout(timer);
     onFinish();
   };
+  const timer = setTimeout(finishOnce, SEQUENCE_DURATIONS.pawnStepMs + 50);
   anim.onfinish = finishOnce;
   return () => {
+    clearTimeout(timer);
     if (!done) {
       anim.cancel();
       finishOnce();
@@ -66,7 +69,8 @@ export function animatePawnMovement(options: AnimatePawnOptions): () => void {
   const src = document.querySelector(`[data-testid="level-node-${fromLevel}"]`);
   const tgt = document.querySelector(`[data-testid="level-node-${toLevel}"]`);
 
-  if (!pawn || !src || !tgt) {
+  const isPawnAtSrc = Boolean(pawn && src?.parentElement?.contains(pawn));
+  if (!pawn || !src || !tgt || !isPawnAtSrc) {
     triggerNodeBounce(tgt);
     onComplete();
     return () => {};

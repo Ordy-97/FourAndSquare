@@ -21,6 +21,8 @@ export const enAdventure = {
       'Complete the puzzle by forming {{totalPoint}} squares in {{coups}} turns max.',
     sprint: 'Form {{totalPoint}} squares before the {{totalTime}}s timer expires!',
     chronoTurn: 'Turn timer duel ({{turnTimer}}s per turn): form {{totalPoint}} squares.',
+    chronoTurnMaxSquares:
+      'Turn timer duel ({{turnTimer}}s per turn): make more squares than your opponent.',
     fat: 'FAT Mode: be the first to form {{totalPoint}} squares!',
     obstacles: 'Navigate around blocked dots and form {{totalPoint}} squares.',
     endurance: 'Form as many squares as possible within the {{coups}} turn limit.',
@@ -35,6 +37,7 @@ export const enAdventure = {
     maxSquares: 'More squares than the AI',
     noConcede: 'Without conceding any point',
     chronoTurn: '{{totalPoint}} squares · {{turnTimer}} s/turn',
+    chronoTurnMaxSquares: 'More squares · {{turnTimer}} s/turn',
     puzzleBlock: 'Without conceding any point',
     puzzleEfficiency: '{{totalPoint}} squares · {{coups}} moves',
     fat: 'FAT Mode · {{totalPoint}} squares',
@@ -116,6 +119,9 @@ export const enAdventure = {
     replayButton: 'Replay',
     retryButton: 'Retry',
     nextLevelButton: 'Next Level',
+    backToMapButton: 'Back to Map',
+    newLevelsSoon: 'New levels coming soon',
+    close: 'Close',
   },
   arenaUnlock: {
     title: 'Arena Unlocked!',

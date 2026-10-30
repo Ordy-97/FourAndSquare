@@ -20,6 +20,14 @@ const playContainerSx = {
   flexDirection: 'column',
   p: 1,
   overflow: 'hidden',
+  animation: 'playScreenFadeUp 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both',
+  '@keyframes playScreenFadeUp': {
+    '0%': { opacity: 0, transform: 'translateY(16px)' },
+    '100%': { opacity: 1, transform: 'translateY(0)' },
+  },
+  '@media (prefers-reduced-motion: reduce)': {
+    animation: 'none',
+  },
 } as const;
 
 function getBoardIllumination(

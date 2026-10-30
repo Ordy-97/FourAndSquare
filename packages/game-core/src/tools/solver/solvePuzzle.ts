@@ -1,6 +1,6 @@
 import type { LevelConfig } from '../../config/index.js';
 import type { Grid, Point } from '../../grid/index.js';
-import { createGrid, createPoint, isCellFree } from '../../grid/index.js';
+import { createGrid, createPoint, isCellFree, setCell } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
 import { detectNewSquares } from '../../squares/index.js';
 import type { PuzzleSolverResult, PuzzleValidationResult } from './types.js';
@@ -37,10 +37,42 @@ function buildPuzzleGrid(config: LevelConfig): {
   return { grid, freeCells, initialSquares };
 }
 
-export function solvePuzzle(config: LevelConfig): PuzzleSolverResult {
-  const target = config.totalPoint;
-  const { grid, freeCells, initialSquares } = buildPuzzleGrid(config);
+function solveBlockingPuzzle(grid: Grid, freeCells: Point[]): PuzzleSolverResult {
+  const solutions: Point[][] = [];
+  for (const humanMove of freeCells) {
+    const gridAfterHuman = setCell(grid, humanMove, 'player1');
+    let oppCanComplete = false;
+    for (const oppMove of freeCells) {
+      if (oppMove.row === humanMove.row && oppMove.col === humanMove.col) continue;
+      const gridAfterOpp = setCell(gridAfterHuman, oppMove, 'player2');
+      const newly = detectNewSquares(gridAfterOpp, oppMove, 'player2');
+      if (newly.length > 0) {
+        oppCanComplete = true;
+        break;
+      }
+    }
+    if (!oppCanComplete) {
+      solutions.push([humanMove]);
+    }
+  }
 
+  const isPlayable = solutions.length > 0;
+  return {
+    isPlayable,
+    optimum: isPlayable ? 1 : 0,
+    optimalCount: solutions.length,
+    optimalSolutions: solutions,
+    greedyMoves: solutions.length === 1 && freeCells.length > 1 ? 2 : 1,
+  };
+}
+
+export function solvePuzzle(config: LevelConfig): PuzzleSolverResult {
+  const { grid, freeCells, initialSquares } = buildPuzzleGrid(config);
+  if (config.victoryCondition === 'noConcede') {
+    return solveBlockingPuzzle(grid, freeCells);
+  }
+
+  const target = config.totalPoint;
   const { optimum, solutions } = findOptimalSolutions({
     startGrid: grid,
     freeCells,

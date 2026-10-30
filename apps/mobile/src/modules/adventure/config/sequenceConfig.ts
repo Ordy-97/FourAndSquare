@@ -8,6 +8,8 @@ export const SEQUENCE_DURATIONS = {
   counterIncrementMs: 400,
   mapReturnTotalMs: 1200,
   pawnStepMs: 700,
+  objectiveDelayMs: 750,
+  pawnSettleDelayMs: 600,
 } as const;
 
 export const SEQUENCE_EASING = {

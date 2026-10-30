@@ -28,6 +28,13 @@ function describeTimedObjective(config: LevelConfig): ObjectiveDescription | nul
   }
   if (config.mode === 'chronoTurn') {
     const turnTimer = config.turnTimer ?? 10;
+    if (config.totalPoint <= 0) {
+      return {
+        archetype: 'precision',
+        translationKey: 'adventure.objectives.chronoTurnMaxSquares',
+        params: { turnTimer },
+      };
+    }
     return {
       archetype: 'precision',
       translationKey: 'adventure.objectives.chronoTurn',

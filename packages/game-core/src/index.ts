@@ -45,8 +45,9 @@ export {
   squareContainsCorner,
   detectNewSquares,
   getVisualAids,
+  computeCellOwnership,
 } from './squares/index.js';
-export type { Square, VisualAid } from './squares/index.js';
+export type { Square, VisualAid, CellOwner, CellOwnershipGrid } from './squares/index.js';
 
 export {
   hasPotentialSquares,

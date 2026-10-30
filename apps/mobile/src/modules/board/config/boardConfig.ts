@@ -21,6 +21,17 @@ export const REFERENCE_GRID_INTERVALS = 8;
 export const DEFAULT_MARGIN_RATIO = 0.35;
 export const MARGIN_CLEARANCE_PX = 4;
 
+export const MAX_CELL_FILL_OPACITY = 0.14;
+export const CELL_FILL_OPACITY = 0.12;
+export const CELL_FILL_OPACITY_PLAYER2 = 0.08;
+
+export const SQUARE_OUTLINE_WIDTH = 1.5;
+export const SQUARE_OUTLINE_BASE_OPACITY = 0.55;
+export const SQUARE_OUTLINE_DENSE_OPACITY = 0.35;
+export const DENSE_SQUARES_THRESHOLD = 8;
+
+export const PLAYER2_INNER_DOT_RADIUS_RATIO = 0.28;
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }

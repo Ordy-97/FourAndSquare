@@ -51,12 +51,11 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number) {
       typeof options === 'number'
         ? { upToLevel: options, stars: 3 }
         : (options ?? { upToLevel: 7, stars: 3 });
-    const upTo = opts.upToLevel ?? 7;
-    const starCount = opts.stars ?? 3;
     const completed: Record<string, { stars: number; firstWinBonusAwarded: boolean }> = {};
-    for (let i = 1; i < upTo; i += 1)
-      completed[String(i)] = { stars: starCount, firstWinBonusAwarded: true };
-    const eco = {
+    for (let i = 1; i < (opts.upToLevel ?? 7); i += 1) {
+      completed[String(i)] = { stars: opts.stars ?? 3, firstWinBonusAwarded: true };
+    }
+    const eco = JSON.stringify({
       version: 1,
       data: {
         xp: 1000,
@@ -67,33 +66,28 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number) {
         winStreak: 0,
         arenaUnlockSeen: true,
       },
-    };
-    const tut = {
+    });
+    const tutKeys = [
+      'level1',
+      'level2',
+      'level3',
+      'level4',
+      'level5',
+      'level6',
+      'level14',
+      'level15',
+      'adventure.tutorial.level6',
+      'adventure.tutorial.level14',
+      'adventure.tutorial.level15',
+    ];
+    const tut = JSON.stringify({
       version: 1,
-      data: {
-        completedStepIds: [],
-        seenIntroKeys: [
-          'level1',
-          'level2',
-          'level3',
-          'level4',
-          'level5',
-          'level6',
-          'level14',
-          'level15',
-          'adventure.tutorial.level6',
-          'adventure.tutorial.level14',
-          'adventure.tutorial.level15',
-        ],
-        firstLaunchDone: true,
-      },
-    };
-    const ecoStr = JSON.stringify(eco);
-    const tutStr = JSON.stringify(tut);
-    localStorage.setItem('CapacitorStorage.fourandsquare_economy_v1', ecoStr);
-    localStorage.setItem('fourandsquare_economy_v1', ecoStr);
-    localStorage.setItem('CapacitorStorage.fas_tutorial_v1', tutStr);
-    localStorage.setItem('fas_tutorial_v1', tutStr);
+      data: { completedStepIds: [], seenIntroKeys: tutKeys, firstLaunchDone: true },
+    });
+    localStorage.setItem('CapacitorStorage.fourandsquare_economy_v1', eco);
+    localStorage.setItem('fourandsquare_economy_v1', eco);
+    localStorage.setItem('CapacitorStorage.fas_tutorial_v1', tut);
+    localStorage.setItem('fas_tutorial_v1', tut);
   } catch (err) {
     console.error('setupUnlockedLevels error', err);
   }

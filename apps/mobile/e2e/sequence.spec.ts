@@ -53,8 +53,8 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
     await page.clock.runFor(750);
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Victoire !')).toBeVisible();
-    const continueBtn = page.getByTestId('result-continue-button');
-    await expect(continueBtn).toBeEnabled();
+    const nextBtn = page.getByTestId('result-next-level-button');
+    await expect(nextBtn).toBeEnabled();
 
     // Star 1 revealed at starInitialDelayMs (1500ms)
     await page.clock.runFor(1550);
@@ -77,8 +77,8 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
     expect(debug?.displayedXp).toBe(10);
     expect(debug?.displayedCoins).toBe(100);
 
-    // Continue -> flight -> return to map
-    await continueBtn.click();
+    // Next Level -> return to map -> pawn moves -> objective opens
+    await nextBtn.click();
     await page.clock.runFor(1500);
 
     await expect(page).toHaveURL(/.*#\//);
@@ -87,6 +87,10 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
     await expect(page.getByTestId('economy-stars-indicator')).toContainText('3');
     await expect(page.getByTestId('player-pawn')).toBeVisible();
     await expect(page.getByTestId('level-node-2')).toBeVisible();
+
+    await page.clock.runFor(500);
+    await expect(page.getByTestId('objective-dialog')).toBeVisible();
+    await expect(page.getByTestId('objective-dialog').getByText('Niveau 2')).toBeVisible();
   });
 
   test('2. reducedMotion: "reduce" makes all transitions immediate', async ({ page }) => {
@@ -104,9 +108,10 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
     await expect(page.getByTestId('result-xp-chip')).toContainText('+10 XP');
     await expect(page.getByTestId('result-coins-pill')).toContainText('+100');
 
-    await page.getByTestId('result-continue-button').click();
+    await page.getByTestId('result-next-level-button').click();
     await expect(page).toHaveURL(/.*#\//);
     await expect(page.getByTestId('economy-xp-indicator')).toContainText('10 XP');
+    await expect(page.getByTestId('objective-dialog')).toBeVisible();
   });
 
   test('3. Defeat displays sober dialog and plays only "lose" sound', async ({ page }) => {

@@ -59,3 +59,16 @@ export function getActiveLevel(
 
   return firstIncomplete ?? unlockedLevels[unlockedLevels.length - 1] ?? null;
 }
+
+export function resolveNextActiveLevel(
+  levels: readonly AdventureLevel[],
+  completedLevels: Record<string, LevelRecord>,
+): AdventureLevel | null {
+  if (levels.length === 0) return null;
+  const sorted = [...levels].sort((a, b) => a.number - b.number);
+  const firstIncomplete = sorted.find((lvl) => {
+    const record = completedLevels[String(lvl.number)];
+    return !record || record.stars <= 0;
+  });
+  return firstIncomplete ?? null;
+}

@@ -35,6 +35,7 @@ export {
   isChapterUnlocked,
   isLevelUnlocked,
   getActiveLevel,
+  resolveNextActiveLevel,
   describeObjective,
   describeObjectiveShort,
   buildChapterGradient,
@@ -111,4 +112,5 @@ export {
   MapSidebar,
   ObjectiveReminderLine,
   DevStatsScreen,
+  FirstLaunchSplashScreen,
 } from './components/index.js';

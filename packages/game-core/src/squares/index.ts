@@ -10,3 +10,5 @@ export {
 
 export { detectNewSquares } from './detection.js';
 export { getVisualAids } from './visualAids.js';
+export { computeCellOwnership } from './ownership.js';
+export type { CellOwner, CellOwnershipGrid, CellOwnershipInput } from './ownership.js';

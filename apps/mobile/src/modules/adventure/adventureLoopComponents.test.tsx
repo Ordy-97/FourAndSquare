@@ -36,8 +36,12 @@ describe('Adventure ResultDialog Component', () => {
     fireEvent.click(nextBtn);
     expect(onNextLevel).toHaveBeenCalledTimes(1);
 
-    const contBtn = screen.getByTestId('result-continue-button');
-    fireEvent.click(contBtn);
+    const replayBtn = screen.getByTestId('result-replay-button');
+    fireEvent.click(replayBtn);
+    expect(onReplay).toHaveBeenCalledTimes(1);
+
+    const closeBtn = screen.getByTestId('result-close-button');
+    fireEvent.click(closeBtn);
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
 

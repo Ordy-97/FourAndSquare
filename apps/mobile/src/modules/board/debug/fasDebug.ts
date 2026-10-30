@@ -73,6 +73,9 @@ if (typeof window !== 'undefined' && import.meta.env.DEV) {
     get boardState(): GameState | null {
       return activeSource.getBoardState();
     },
+    get layout(): BoardLayout | null {
+      return activeSource.getLayout();
+    },
     get lastAiMove(): Point | null {
       return activeSource.getLastAiMove?.() ?? null;
     },

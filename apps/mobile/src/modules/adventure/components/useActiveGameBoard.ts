@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { AdaptiveTuning, GameEndReason, Point } from '@fourandsquare/game-core';
+import { useCallback, useMemo, useState } from 'react';
+import type { AdaptiveTuning, Point } from '@fourandsquare/game-core';
 import { applyMove } from '@fourandsquare/game-core';
 import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
 import {
   createEffectsHandler,
   getBoardAudio,
-  registerDebugGameOverHandler,
   useAnimationEngine,
   useGameSession,
   type BoardAnimation,
@@ -14,6 +13,7 @@ import { useSettingsStore } from '../../settings/index.js';
 import { useAdaptiveSilentHint } from '../hooks/useAdaptiveSilentHint.js';
 import { useCoach } from '../hooks/useCoach.js';
 import type { AdventureLevel } from '../model/types.js';
+import { useDebugGameOver, useGameOverEffect } from './useActiveGameBoardGameOver.js';
 
 interface UseActiveGameBoardProps {
   readonly level: AdventureLevel;
@@ -37,44 +37,6 @@ function useBoardEffects(addAnimation: (anim: BoardAnimation) => void) {
       }),
     [audio, addAnimation],
   );
-}
-
-function useDebugGameOver(
-  state: ReturnType<typeof useGameSession>['state'],
-  onGameOver: (state: ReturnType<typeof useGameSession>['state']) => void,
-) {
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    registerDebugGameOverHandler((isVictory, reason) => {
-      onGameOver({
-        ...state,
-        endResult: {
-          isGameOver: true,
-          isVictory,
-          reason:
-            (reason as GameEndReason | undefined) ??
-            (isVictory ? 'targetScoreReached' : 'opponentScored'),
-        },
-      });
-    });
-    return () => registerDebugGameOverHandler(null);
-  }, [state, onGameOver]);
-}
-
-function useGameOverEffect(
-  state: ReturnType<typeof useGameSession>['state'],
-  onGameOver: (state: ReturnType<typeof useGameSession>['state']) => void,
-): void {
-  const gameOverTriggeredRef = useRef(false);
-  useEffect(() => {
-    if (!state.endResult.isGameOver) {
-      gameOverTriggeredRef.current = false;
-      return;
-    }
-    if (gameOverTriggeredRef.current) return;
-    gameOverTriggeredRef.current = true;
-    onGameOver(state);
-  }, [state.endResult.isGameOver, state, onGameOver]);
 }
 
 function useBoardPlayHandler(
@@ -109,6 +71,8 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
 
   const session = useGameSession(level.config, {
     vsAi: !level.config.only,
+    aiLevel: level.config.iaLevel,
+    aiStyle: level.config.aiStyle,
     controllers: { player1: 'human', player2: level.config.only ? 'human' : 'ai' },
     defenseMalus,
     attackDelta: adaptiveTuning?.attackDelta,

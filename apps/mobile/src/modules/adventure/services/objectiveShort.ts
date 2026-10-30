@@ -52,6 +52,14 @@ function describeShortTimed(config: LevelConfig): ObjectiveShortDescription | nu
   }
   if (config.mode === 'chronoTurn') {
     const timer = config.turnTimer ?? 10;
+    if (config.totalPoint <= 0) {
+      return makeDesc(
+        'precision',
+        'adventure.objectivesShort.chronoTurnMaxSquares',
+        { turnTimer: timer },
+        `Plus de carrés · ${timer} s/tour`,
+      );
+    }
     const params = { totalPoint: config.totalPoint, turnTimer: timer };
     const fallback = `${config.totalPoint} carrés · ${timer} s/tour`;
     return makeDesc('precision', 'adventure.objectivesShort.chronoTurn', params, fallback);

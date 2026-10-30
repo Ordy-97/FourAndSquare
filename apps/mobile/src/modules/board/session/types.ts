@@ -1,5 +1,6 @@
 import type {
   AiProfileKey,
+  AiStyle,
   GameEndResult,
   GameState,
   PlayerId,
@@ -46,7 +47,8 @@ export interface GameSessionPorts {
 
 export interface GameSessionOptions {
   readonly vsAi?: boolean;
-  readonly aiLevel?: AiProfileKey;
+  readonly aiLevel?: AiProfileKey | number;
+  readonly aiStyle?: AiStyle;
   readonly defenseMalus?: number;
   readonly attackDelta?: number;
   readonly defenseDelta?: number;

@@ -9,7 +9,7 @@ import { setEconomyStoragePort, useEconomyStore } from '../economy/index.js';
 import { AdventurePlayScreen } from './components/AdventurePlayScreen.js';
 import { MapScreen } from './components/MapScreen.js';
 import { setAdventureStoragePort } from './storage/adventureStorage.js';
-import { setTutorialStoragePort } from './storage/tutorialStorage.js';
+import { markFirstLaunchDone, setTutorialStoragePort } from './storage/tutorialStorage.js';
 
 describe('Adventure Map Components', () => {
   beforeEach(async () => {
@@ -17,6 +17,7 @@ describe('Adventure Map Components', () => {
     setAdventureStoragePort(createMemoryStorage());
     setTutorialStoragePort(createMemoryStorage());
     await useEconomyStore.getState().reset();
+    await markFirstLaunchDone();
   });
 
   function renderMap() {

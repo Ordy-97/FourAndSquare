@@ -70,8 +70,11 @@ Le validateur (`packages/game-core/src/tools/validator/levelValidator.ts`) est e
      - Solo : `coups < nbTotalPoints - pointsInactifs - pointsPreposes`
      - Duel : `coups < ceil((nbTotalPoints - pointsInactifs - pointsPreposes) / 2)`
    - Un plafond supérieur ou égal n'impose aucune contrainte et est **rejeté**.
-3. **Spécification de l'IA (`iaLevel`)** :
-   - Tout niveau avec `only: false` (duel contre l'IA) doit obligatoirement définir un `iaLevel` explicite (de 0 à 7).
+3. **Spécification et règles de l'IA (`iaLevel` & `aiStyle`)** :
+   - Tout niveau avec `only: false` (duel contre l'IA) doit obligatoirement définir un `iaLevel` explicite.
+   - **Plancher universel Mode Aventure** : le niveau le plus bas utilisé en Aventure est désormais `iaLevel: 3` (`easy-beginner`). Les paliers 0, 1 et 2 (`beginner`, `beginner-easy`) ne sont plus jamais utilisés en Aventure.
+   - **Chapitre 2** : les niveaux varient de `iaLevel: 3` (`easy-beginner`) à `iaLevel: 6` (`moyen`), en alternant les styles de jeu (`balanced`, `blocker`, `racer`).
+   - **Chapitre 3** : les niveaux varient de `iaLevel: 4` (`easy`) à `iaLevel: 7` (`moyen-hard`), en alternant les styles de jeu (`balanced`, `blocker`, `racer`). Le boss final (Niveau 22) culmine à `iaLevel: 7`.
 4. **Cohérence des chronos (`secondsCoherence`)** :
    - Si `totalTime` est présent, la métrique d'étoiles doit être `'seconds'` (et non `'moves'`).
    - Les seuils `stars.two` et `stars.three` doivent être $\le$ `totalTime`.
@@ -187,25 +190,34 @@ Lorsqu'un joueur subit des échecs consécutifs sur un niveau, le système ajust
 - La menace double (créer deux opportunités de carré en un seul coup) est formalisée comme l'intent `'fork'` dans le moteur d'indices.
 - Le niveau 14 initie explicitement le joueur à cette mécanique : après 10 secondes d'inactivité, un anneau cible le coup de fourchette et affiche une bulle pédagogique concise : _« Deux menaces à la fois »_ (_"Two threats at once"_).
 
+### Métriques Statistiques Locales (`statsSchema`)
+
+- **`attempts`** : nombre total de parties lancées ayant abouti (victoire, défaite ou abandon).
+- **`victories`** : nombre total de victoires remportées.
+- **`totalMoves`** : cumul de tous les points posés par le joueur sur l'ensemble des tentatives.
+- **`averageMoves`** : nombre moyen de coups **par tentative terminée** (`totalMoves / attempts`), reflétant l'effort global engagé par tentative.
+- **`totalDurationMs`** : cumul du temps de réflexion et de jeu joueur (en ms) sur l'ensemble des tentatives.
+- **`averageDurationMs`** : durée moyenne **par tentative terminée** (`totalDurationMs / attempts`), en millisecondes.
+
 ### Calibrations des Chapitres 1 & 2
 
 #### Chapitre 1
 
 - **Niveau 1** : `rest` (solo, tutoriel construction).
-- **Niveau 2** : `rise` (5x5, IA 0 `balanced`, cible 1 carré) — 3★ à $\le$ 5 coups (obtenu dans ~16.7% des victoires novice).
-- **Niveau 3** : `rise` (5x5, IA 0 `balanced`, cible 2 carrés) — 3★ à $\le$ 8 coups (obtenu dans ~17.8% des victoires novice).
-- **Niveau 4** : `puzzle` (3x3, 1 coup, puzzle de blocage).
-- **Niveau 5** : `rise` (5x5, IA 2 `balanced`, cible 2 carrés) — 3★ à $\le$ 8 coups (obtenu dans ~11.3% des victoires novice).
-- **Niveau 6 (Mini-Boss)** : `peak` (6x6, IA 2 `blocker`, mode fat, 12 coups, adaptiveStart 1) — Novice 48.8% (passable en 2–3 essais), Occasionnel 82.6%, Expert 92.4%.
+- **Niveau 2** : `rise` (5x5, IA 3 `balanced`, cible 1 carré, pré-posé joueur 2 pts) — 3★ à $\le$ 5 coups.
+- **Niveau 3** : `rise` (5x5, IA 3 `balanced`, cible 2 carrés) — 3★ à $\le$ 8 coups.
+- **Niveau 4** : `puzzle` (3x3, 1 coup, puzzle de blocage, IA 3).
+- **Niveau 5** : `rise` (5x5, IA 3 `balanced`, cible 2 carrés) — 3★ à $\le$ 8 coups.
+- **Niveau 6 (Mini-Boss)** : `peak` (6x6, IA 3 `blocker`, mode fat, 12 coups, adaptiveStart 1) — Novice ~33%, Occasionnel ~70%, Expert ~88%.
 
 #### Chapitre 2
 
-- **Niveau 7** : `rest` (8x8, IA 4 `balanced`, maxSquares, 25 coups).
+- **Niveau 7** : `rest` (8x8, IA 3 `balanced`, maxSquares, 25 coups, pré-posé joueur 2 pts).
 - **Niveau 8** : `rise` (8x8, IA 4 `blocker`, cible 1 carré).
-- **Niveau 9** : `peak` (5x5, IA 2 `blocker`, cible 2 carrés, 10 coups, adaptiveStart 1) — Novice 46.2%, Occasionnel 79.4%, Expert 89.2%.
+- **Niveau 9** : `peak` (5x5, IA 5 `racer`, cible 2 carrés, 10 coups, adaptiveStart 1).
 - **Niveau 10** : `puzzle` (5x5 solo pré-posé, 5 coups).
 - **Niveau 11** : `rise` (6x6, IA 5 `balanced`, maxSquares, chronoTurn 10 s).
-- **Niveau 12 (Boss)** : `boss` (5x5, IA 3 `balanced`, cible 3 carrés, 9 coups) — Novice 32.2%, Occasionnel 69.2%, Expert 84.8%. _Note d'ajustement : palier prévu par le CDC à IA 4, ajusté à IA 3 (`easy-beginner`) pour tenir la bande stricte 25–40% novice / 55–70% occasionnel / 80–90% expert._
+- **Niveau 12 (Boss)** : `boss` (5x5, IA 6 `balanced`, cible 3 carrés, 11 coups) — Novice ~12%, Occasionnel ~29%, Expert ~53%.
 
 ### Calibration & Pacing du Chapitre 3 (Table Finale)
 
@@ -213,16 +225,16 @@ Recalibrage appliqué suite aux tests réels pour assurer un équilibre précis 
 
 | Niveau | Rythme | Palier (`iaLevel`) | Style      | Avance IA (`preList`) | Contraintes clés                               | Bande Expert | Bande Occasionnel | Seuil 2★ | Seuil 3★ |
 | :----- | :----- | :----------------- | :--------- | :-------------------- | :--------------------------------------------- | :----------- | :---------------- | :------- | :------- |
-| **13** | `rest` | 4 (`easy`)         | `blocker`  | —                     | 6x6, cible 3 carrés                            | 80–90%       | 55–70%            | 12 coups | 10 coups |
+| **13** | `rest` | 4 (`easy`)         | `balanced` | —                     | 6x6, cible 3 carrés                            | 85–100%      | 75–90%            | 12 coups | 10 coups |
 | **14** | `rise` | 5 (`easy-moyen`)   | `blocker`  | —                     | 7x7, cible 4 carrés, tuto fourchette           | 65–80%       | 40–55%            | 16 coups | 13 coups |
 | **15** | `rest` | — (solo)           | —          | —                     | 6x6, cible 2 carrés, 8 coups, point doré (2,2) | —            | —                 | 7 coups  | 6 coups  |
-| **16** | `peak` | 5 (`easy-moyen`)   | `blocker`  | —                     | 6x6, cible 4 carrés, chrono 75 s               | 60–75%       | 35–50%            | 40 s     | 33 s     |
+| **16** | `peak` | 5 (`easy-moyen`)   | `blocker`  | —                     | 6x6, cible 4 carrés, chrono 75 s               | 55–75%       | 35–50%            | 40 s     | 33 s     |
 | **17** | `rest` | — (solo)           | —          | —                     | 5x5, cible 3 carrés, 5 coups, obstacle (3,0)   | —            | —                 | 4 coups  | 3 coups  |
-| **18** | `peak` | 5 (`easy-moyen`)   | `racer`    | 2 pts : (1,1), (6,6)  | 8x8, maxSquares                                | 55–70%       | 30–45%            | +25 éct  | +36 éct  |
+| **18** | `rise` | 5 (`easy-moyen`)   | `racer`    | 2 pts : (1,1), (6,6)  | 8x8, maxSquares                                | 55–75%       | 25–45%            | +25 éct  | +36 éct  |
 | **19** | `peak` | 6 (`moyen`)        | `balanced` | —                     | 8x8, maxSquares, chronoTurn 8 s, 4 inactifs    | 50–65%       | 25–40%            | +10 éct  | +19 éct  |
-| **20** | `rest` | 5 (`easy-moyen`)   | `racer`    | —                     | 7x7, cible 3 carrés, 18 coups                  | 80–90%       | 55–70%            | 13 coups | 10 coups |
+| **20** | `rest` | 5 (`easy-moyen`)   | `balanced` | —                     | 7x7, cible 3 carrés, 18 coups                  | 70–90%       | 45–65%            | 13 coups | 10 coups |
 | **21** | `peak` | — (solo)           | —          | —                     | 6x6, cible 2 carrés, 4 coups, pré-posé         | —            | —                 | 3 coups  | 2 coups  |
-| **22** | `boss` | 6 (`moyen`)        | `racer`    | 1 pt : (0,1)          | 9x9, maxSquares                                | 40–55%       | 15–30%            | +50 éct  | +62 éct  |
+| **22** | `boss` | 7 (`moyen-hard`)   | `racer`    | —                     | 9x9, maxSquares                                | 25–45%       | 5–20%             | +50 éct  | +62 éct  |
 
 ---
 

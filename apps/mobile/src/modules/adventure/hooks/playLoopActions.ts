@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState, type MutableRefObject } from 'react';
-import type { AdaptiveTuning, GameState } from '@fourandsquare/game-core';
-import { computeAdaptiveTuning, resolveAiProfile } from '@fourandsquare/game-core';
+import { useCallback, useState, type MutableRefObject } from 'react';
+import type { GameState } from '@fourandsquare/game-core';
 import {
   ONLINE_UNLOCK_XP,
   calculateTotalStars,
@@ -10,51 +9,19 @@ import {
 } from '../../economy/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { applyLevelResult, type ApplyLevelResultOutput } from '../services/applyLevelResult.js';
-import { getLevelRepository } from '../services/levelRepository.js';
-import { getLevelStats, loadAdventureStats, recordLevelResult } from '../storage/index.js';
+import { resolveNextActiveLevel } from '../services/progression.js';
+import { recordLevelResult } from '../storage/index.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 
 export { usePlayLoopAbandon } from './usePlayLoopAbandon.js';
+export { usePlayLoopPity } from './usePlayLoopPity.js';
 
-export function usePlayLoopPity(level: AdventureLevel, attemptCount: number) {
-  const [adaptiveTuning, setAdaptiveTuning] = useState<AdaptiveTuning>({
-    attackDelta: 0,
-    defenseDelta: 0,
-    hintAfterMs: null,
-  });
-  const [nextLevel, setNextLevel] = useState<AdventureLevel | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    void loadAdventureStats().then(() => {
-      if (!mounted) return;
-      if (level.config.only || level.tutorial.length > 0) {
-        setAdaptiveTuning({ attackDelta: 0, defenseDelta: 0, hintAfterMs: null });
-        return;
-      }
-      const failStreak = getLevelStats(level.id).consecutiveFailures;
-      const aiProfile = resolveAiProfile(level.config.iaLevel ?? 0);
-      setAdaptiveTuning(computeAdaptiveTuning(aiProfile, failStreak, level.adaptiveStart));
-    });
-    void getLevelRepository()
-      .getAllLevels()
-      .then((all) => {
-        if (mounted) setNextLevel(all.find((l) => l.number === level.number + 1) ?? null);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, [
-    level.id,
-    level.number,
-    level.config.only,
-    level.config.iaLevel,
-    level.tutorial.length,
-    level.adaptiveStart,
-    attemptCount,
-  ]);
-
-  return { adaptiveTuning, defenseMalus: -adaptiveTuning.defenseDelta, nextLevel };
+export interface PlayLoopGameOverParams {
+  readonly attemptId: string;
+  readonly level: AdventureLevel;
+  readonly processedAttempts: MutableRefObject<Set<string>>;
+  readonly nextLevel?: AdventureLevel | null;
+  readonly allLevels?: readonly AdventureLevel[];
 }
 
 interface CommitParams {
@@ -107,7 +74,10 @@ function startSeq(
   lvl: AdventureLevel,
   next?: AdventureLevel | null,
 ) {
+  const nextLevelNumber =
+    lvl.number >= 22 ? null : (next?.number ?? (lvl.number < 22 ? lvl.number + 1 : null));
   useResultSequenceStore.getState().startSequence({
+    sequenceId: `seq_${lvl.id}_${Date.now()}`,
     isVictory: res.isVictory,
     starsEarned: res.starsEarned,
     xpGained: res.xpGained,
@@ -118,39 +88,56 @@ function startSeq(
     nextWinStreak: res.nextEconomy.winStreak ?? 0,
     defeatReason: res.defeatReason,
     fromLevelNumber: lvl.number,
-    toLevelNumber: next?.number ?? null,
-    chapterUnlocked: false,
+    toLevelNumber: nextLevelNumber,
+    chapterUnlocked: true,
+    autoOpenNext: false,
+    advancePawn: res.isFirstWin,
   });
 }
 
-export function usePlayLoopGameOver(
-  attemptId: string,
-  level: AdventureLevel,
-  processedAttempts: MutableRefObject<Set<string>>,
-  nextLevel?: AdventureLevel | null,
-) {
+function processGameOverCommit(
+  params: PlayLoopGameOverParams,
+  gameState: GameState,
+): { res: ApplyLevelResultOutput; resolved: AdventureLevel | null; unlocked: boolean } | null {
+  const { attemptId, level, processedAttempts, nextLevel, allLevels } = params;
+  if (processedAttempts.current.has(attemptId)) return null;
+  const { prev, res } = buildResult(attemptId, level, gameState, processedAttempts.current);
+  if (res.isDuplicate) return null;
+  processedAttempts.current.add(attemptId);
+  const unlocked = commitResult({
+    level,
+    res,
+    prevXp: prev.xp,
+    seen: prev.arenaUnlockSeen ?? false,
+    state: gameState,
+  });
+  const resolved =
+    level.number >= 22
+      ? null
+      : allLevels
+        ? resolveNextActiveLevel(allLevels, res.nextEconomy.completedLevels)
+        : (nextLevel ?? null);
+  startSeq(res, prev, level, resolved);
+  return { res, resolved, unlocked };
+}
+
+export function usePlayLoopGameOver(params: PlayLoopGameOverParams) {
   const [playResult, setPlayResult] = useState<ApplyLevelResultOutput | null>(null);
   const [showArenaUnlock, setShowArenaUnlock] = useState(false);
   const [isResultDismissed, setIsResultDismissed] = useState(false);
+  const [targetNextLevel, setTargetNextLevel] = useState<AdventureLevel | null>(
+    params.nextLevel ?? null,
+  );
 
   const handleGameOver = useCallback(
     (gameState: GameState) => {
-      if (processedAttempts.current.has(attemptId)) return;
-      const { prev, res } = buildResult(attemptId, level, gameState, processedAttempts.current);
-      if (res.isDuplicate) return;
-      processedAttempts.current.add(attemptId);
-      const unlocked = commitResult({
-        level,
-        res,
-        prevXp: prev.xp,
-        seen: prev.arenaUnlockSeen ?? false,
-        state: gameState,
-      });
-      startSeq(res, prev, level, nextLevel);
-      setPlayResult(res);
-      if (unlocked) setShowArenaUnlock(true);
+      const outcome = processGameOverCommit(params, gameState);
+      if (!outcome) return;
+      setTargetNextLevel(outcome.resolved);
+      setPlayResult(outcome.res);
+      if (outcome.unlocked) setShowArenaUnlock(true);
     },
-    [attemptId, level, processedAttempts, nextLevel],
+    [params],
   );
 
   return {
@@ -159,6 +146,7 @@ export function usePlayLoopGameOver(
     showArenaUnlock,
     setShowArenaUnlock,
     isResultDismissed,
+    nextLevel: targetNextLevel ?? params.nextLevel,
     dismissResultDialog: () => setIsResultDismissed(true),
     resetResultDismissed: () => setIsResultDismissed(false),
     handleGameOver,

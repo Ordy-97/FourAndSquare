@@ -72,10 +72,10 @@ describe('ResultSequence Celebration Component with Fake Timers', () => {
 
     render(<TestCelebrationRunner isVictory />);
 
-    // Continuer button is active right from the start
-    const continueBtn = screen.getByTestId('result-continue-button');
-    expect(continueBtn).not.toBeNull();
-    expect((continueBtn as HTMLButtonElement).disabled).toBe(false);
+    // Action buttons are active right from the start
+    const replayBtn = screen.getByTestId('result-replay-button');
+    expect(replayBtn).not.toBeNull();
+    expect((replayBtn as HTMLButtonElement).disabled).toBe(false);
 
     // Initial celebrate: 0 filled stars
     expect(screen.queryAllByTestId('star-filled').length).toBe(0);

@@ -63,7 +63,7 @@ test.describe('Adventure Loop E2E', () => {
     await expect(page.getByText('+10 XP')).toBeVisible();
     await expect(page.getByText('+100 pièces')).toBeVisible();
 
-    await page.getByTestId('result-continue-button').click();
+    await page.getByTestId('result-close-button').click();
     await expect(page).toHaveURL(/.*#\//);
 
     await expect(page.getByTestId('economy-xp-indicator')).toContainText('10 XP');
@@ -87,7 +87,7 @@ test.describe('Adventure Loop E2E', () => {
     await expect(page.getByText('Défaite')).toBeVisible();
     await expect(page.getByText('-1 vie')).toBeVisible();
 
-    await page.getByTestId('result-continue-button').click();
+    await page.getByTestId('result-back-to-map-button').click();
     await expect(page).toHaveURL(/.*#\//);
     await expect(page.getByTestId('economy-lives-indicator')).toContainText('4/5');
   });
@@ -109,7 +109,7 @@ test.describe('Adventure Loop E2E', () => {
     await expect(page.getByText('-1 vie')).not.toBeVisible();
     await expect(page.getByTestId('result-retry-button')).toBeVisible();
 
-    await page.getByTestId('result-continue-button').click();
+    await page.getByTestId('result-back-to-map-button').click();
     await expect(page).toHaveURL(/.*#\//);
     await expect(page.getByTestId('economy-lives-indicator')).toContainText('5/5');
   });
@@ -124,7 +124,7 @@ test.describe('Adventure Loop E2E', () => {
     });
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
-    await page.getByTestId('result-continue-button').click();
+    await page.getByTestId('result-next-level-button').click();
 
     await expect(page.getByTestId('arena-unlock-dialog')).toBeVisible();
     await expect(page.getByText('Arène débloquée !')).toBeVisible();

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AdventureLevel } from '../model/types.js';
 
-export const MAP_SCROLL_STORAGE_KEY = 'fas_map_scroll_y';
+import { MAP_SCROLL_STORAGE_KEY } from '../services/mapScrollUtils.js';
+
+export { MAP_SCROLL_STORAGE_KEY };
 const SCROLL_THRESHOLD_PX = 300;
 
 function getActiveNodeY(activeLevel: AdventureLevel | null): number | null {
@@ -9,13 +11,14 @@ function getActiveNodeY(activeLevel: AdventureLevel | null): number | null {
   const node = document.querySelector(`[data-testid="level-node-${activeLevel.number}"]`);
   if (!node) return null;
   const rect = node.getBoundingClientRect();
-  const target = rect.top + window.scrollY - window.innerHeight / 2;
+  const target = rect.top + rect.height / 2 + window.scrollY - window.innerHeight / 2;
   return Math.max(0, target);
 }
 
 function useRestoreScroll(
   isLoaded: boolean,
   activeLevel: AdventureLevel | null,
+  isSequenceActive: boolean,
   onPosition: (y: number) => void,
 ) {
   const isRestoredRef = useRef(false);
@@ -32,6 +35,7 @@ function useRestoreScroll(
         return;
       }
     }
+    if (isSequenceActive) return;
     const timer = setTimeout(() => {
       const targetY = getActiveNodeY(activeLevel);
       if (targetY !== null) {
@@ -40,7 +44,7 @@ function useRestoreScroll(
       }
     }, 100);
     return () => clearTimeout(timer);
-  }, [isLoaded, activeLevel, onPosition]);
+  }, [isLoaded, activeLevel, isSequenceActive, onPosition]);
 }
 
 function useTrackScroll(onScrollY: (y: number) => void) {
@@ -62,7 +66,11 @@ function useTrackScroll(onScrollY: (y: number) => void) {
   }, [onScrollY]);
 }
 
-export function useMapScrollPersistence(isLoaded: boolean, activeLevel: AdventureLevel | null) {
+export function useMapScrollPersistence(
+  isLoaded: boolean,
+  activeLevel: AdventureLevel | null,
+  isSequenceActive = false,
+) {
   const [scrollY, setScrollY] = useState(0);
   const [activeLevelY, setActiveLevelY] = useState<number | null>(null);
 
@@ -71,7 +79,7 @@ export function useMapScrollPersistence(isLoaded: boolean, activeLevel: Adventur
     setActiveLevelY(y);
   }, []);
 
-  useRestoreScroll(isLoaded, activeLevel, handleRestored);
+  useRestoreScroll(isLoaded, activeLevel, isSequenceActive, handleRestored);
   useTrackScroll(setScrollY);
 
   const scrollToActiveLevel = useCallback(() => {

@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import { useNavigate } from 'react-router';
 import { useAdventure } from '../hooks/useAdventure.js';
 import { useMapScrollPersistence } from '../hooks/useMapScrollPersistence.js';
-import { usePawnAnimation } from '../hooks/usePawnAnimation.js';
+import { useMapSequenceCoordinator } from '../hooks/useMapSequenceCoordinator.js';
+import { useFirstLaunchRedirect } from '../hooks/useFirstLaunchRedirect.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 import type { AdventureLevel, Chapter } from '../model/types.js';
 import { buildChapterGradient, estimateChapterBandHeight } from '../services/chapterGradient.js';
-import { loadTutorialData, markFirstLaunchDone } from '../storage/tutorialStorage.js';
 import { ChapterSection } from './ChapterSection.js';
 import { FloatingPlayButton } from './FloatingPlayButton.js';
 import { MapAnchorFab } from './MapAnchorFab.js';
@@ -27,29 +27,6 @@ function useChapterGradientStyle(chapters: readonly Chapter[]): string {
   );
 
   return useMemo(() => buildChapterGradient(chapters, bandHeights), [chapters, bandHeights]);
-}
-
-function useFirstLaunchRedirect(
-  isLoaded: boolean,
-  completedLevels: Record<string, unknown>,
-): boolean {
-  const navigate = useNavigate();
-  const [checked, setChecked] = useState(false);
-
-  useEffect(() => {
-    if (!isLoaded) return;
-    void loadTutorialData().then((tutorialData) => {
-      const hasNoProgression = Object.keys(completedLevels).length === 0;
-      if (!tutorialData.firstLaunchDone && hasNoProgression) {
-        void markFirstLaunchDone();
-        void navigate('/adventure/play/level-1', { replace: true });
-      } else {
-        setChecked(true);
-      }
-    });
-  }, [isLoaded, completedLevels, navigate]);
-
-  return checked;
 }
 
 function MapChaptersList({ adventure }: { readonly adventure: AdventureHookResult }): ReactNode {
@@ -106,16 +83,35 @@ function useStartLevelHandler(adventure: ReturnType<typeof useAdventure>) {
   };
 }
 
-export function MapScreen(): ReactNode {
-  usePawnAnimation();
-  const sequence = useResultSequenceStore();
-  const adventure = useAdventure();
-  const backgroundGradient = useChapterGradientStyle(adventure.chapters);
-  const firstLaunchChecked = useFirstLaunchRedirect(adventure.isLoaded, adventure.completedLevels);
-  const handleStartLevel = useStartLevelHandler(adventure);
+function useMapCoordinator(adventure: AdventureHookResult, isReady: boolean) {
+  const coordinatorParams = useMemo(
+    () => ({
+      chapters: adventure.chapters,
+      allLevels: adventure.allLevels,
+      isChapterUnlocked: adventure.isChapterUnlocked,
+      openObjective: adventure.openObjective,
+      isReady,
+    }),
+    [
+      adventure.chapters,
+      adventure.allLevels,
+      adventure.isChapterUnlocked,
+      adventure.openObjective,
+      isReady,
+    ],
+  );
+  return useMapSequenceCoordinator(coordinatorParams);
+}
 
+export function MapScreen(): ReactNode {
+  const adventure = useAdventure();
+  const firstLaunchChecked = useFirstLaunchRedirect(adventure.isLoaded, adventure.completedLevels);
   const isReady = adventure.isLoaded && firstLaunchChecked;
-  const scroll = useMapScrollPersistence(isReady, adventure.activeLevel);
+  const { handleMapClick } = useMapCoordinator(adventure, isReady);
+  const backgroundGradient = useChapterGradientStyle(adventure.chapters);
+  const handleStartLevel = useStartLevelHandler(adventure);
+  const isSequenceActive = useResultSequenceStore((s) => s.phase !== 'idle' && s.phase !== 'done');
+  const scroll = useMapScrollPersistence(isReady, adventure.activeLevel, isSequenceActive);
 
   if (!isReady) return <MapLoading />;
 
@@ -123,9 +119,7 @@ export function MapScreen(): ReactNode {
     <Box
       data-testid="adventure-map"
       sx={{ ...MAP_BOX_SX, background: backgroundGradient }}
-      onClick={() => {
-        if (sequence.phase === 'pawn') sequence.skip();
-      }}
+      onClick={handleMapClick}
     >
       <MapSidebar />
       <MapChaptersList adventure={adventure} />
@@ -139,6 +133,7 @@ export function MapScreen(): ReactNode {
       <ObjectiveDialog
         level={adventure.selectedLevel}
         open={adventure.isObjectiveOpen}
+        lives={adventure.lives}
         onClose={() => adventure.setIsObjectiveOpen(false)}
         onStart={handleStartLevel}
       />

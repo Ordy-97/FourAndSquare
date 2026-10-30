@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import type { GameState, Point, VisualAid } from '@fourandsquare/game-core';
-import { getVisualAids } from '@fourandsquare/game-core';
+import { computeCellOwnership, getVisualAids } from '@fourandsquare/game-core';
 import { setDebugSource } from '../debug/index.js';
 import { calculateLayout, type BoardLayout } from '../geometry/index.js';
 import { useBoardPalette } from '../hooks/index.js';
@@ -57,12 +57,17 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
   const palette = useBoardPalette();
   const layout = useBoardLayout(containerRef, props.state, props.onLayoutChange);
   const aids = useVisualAids(props.state, props.showAids ?? false);
+  const cellOwnership = useMemo(
+    () => computeCellOwnership(props.state),
+    [props.state.completedSquares, props.state.grid.nbRow, props.state.grid.nbCol],
+  );
 
   const scheduleRender = useBoardScheduler({
     canvasRef,
     state: props.state,
     layout,
     palette,
+    cellOwnership,
     showAids: props.showAids ?? false,
     aids,
     pressedRef,

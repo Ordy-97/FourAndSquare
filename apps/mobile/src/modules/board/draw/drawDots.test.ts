@@ -8,13 +8,17 @@ describe('drawDots', () => {
   const dummyPalette: BoardPalette = {
     gridLine: '#ccc',
     dotEmpty: '#eee',
+    dotEmptyBorder: '#fff',
     dotInactive: '#999',
     dotToHit: '#eab308',
     dotPressed: '#aaa',
     player1: '#0055ff',
     player2: '#ff5500',
-    squareFill1: '#0055ff22',
-    squareFill2: '#ff550022',
+    player2InnerDot: '#fff',
+    cellFill1: '#0055ff1e',
+    cellFill2: '#ff55001e',
+    squareFill1: '#0055ff1e',
+    squareFill2: '#ff55001e',
     squareBorder1: '#0055ff',
     squareBorder2: '#ff5500',
     visualAids1: '#0055ffaa',
@@ -46,7 +50,7 @@ describe('drawDots', () => {
     };
   }
 
-  it('draws player 1 and player 2 as solid filled circles with equal radii', () => {
+  it('draws player 1 and player 2 as solid filled circles with equal outer radii', () => {
     let grid = createGrid(4, 4);
     grid = setCell(grid, createPoint(0, 0), 'player1');
     grid = setCell(grid, createPoint(0, 1), 'player2');
@@ -57,11 +61,13 @@ describe('drawDots', () => {
     drawDots(ctx, grid, layout, { palette: dummyPalette });
 
     expect(ctx.fill).toHaveBeenCalled();
-    const p1Arc = ctx.arcCalls[0];
-    const p2Arc = ctx.arcCalls[1];
-    if (!p1Arc || !p2Arc) throw new Error('Expected arc calls for p1 and p2');
+    // In two-phase drawing, player dots are drawn in the player layer (larger radius)
+    const playerArcs = ctx.arcCalls.filter((a) => a.r > 5);
+    const p1Arc = playerArcs[0];
+    const p2OuterArc = playerArcs[1];
+    if (!p1Arc || !p2OuterArc) throw new Error('Expected player arc calls for p1 and p2');
     expect(p1Arc.r).toBeGreaterThan(0);
-    expect(p2Arc.r).toBe(p1Arc.r);
+    expect(p2OuterArc.r).toBe(p1Arc.r);
   });
 
   it('draws dots with identical radius on 4x4 and 9x9 grids on the same container', () => {

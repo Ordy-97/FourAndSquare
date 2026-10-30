@@ -17,18 +17,28 @@
       "showAids": false,
       "consumesLife": true,
       "config": {
-        "nbRow": 8,
-        "nbCol": 8,
+        "nbRow": 5,
+        "nbCol": 5,
         "only": false,
-        "iaLevel": 4,
-        "aiStyle": "balanced",
-        "coups": 25,
-        "victoryCondition": "maxSquares",
+        "iaLevel": 3,
+        "totalPoint": 1,
+        "coups": 10,
+        "victoryCondition": "targetScore",
+        "mode": "normal",
+        "preList": [
+          { "point": { "row": 2, "col": 1 }, "player": "player1" },
+          { "point": { "row": 2, "col": 2 }, "player": "player1" }
+        ],
         "stars": {
-          "metric": "margin",
-          "two": 6,
-          "three": 10
+          "metric": "moves",
+          "two": 4,
+          "three": 2
         }
+      },
+      "calibrationBand": {
+        "novice": [75, 90],
+        "casual": [90, 100],
+        "expert": [95, 100]
       }
     },
     {
@@ -40,17 +50,17 @@
       "showAids": false,
       "consumesLife": true,
       "config": {
-        "nbRow": 8,
-        "nbCol": 8,
+        "nbRow": 7,
+        "nbCol": 7,
         "only": false,
         "iaLevel": 4,
         "aiStyle": "blocker",
-        "totalPoint": 4,
+        "totalPoint": 3,
         "victoryCondition": "targetScore",
         "stars": {
           "metric": "moves",
-          "two": 20,
-          "three": 16
+          "two": 16,
+          "three": 13
         }
       }
     },
@@ -64,24 +74,24 @@
       "consumesLife": true,
       "adaptiveStart": 1,
       "calibrationBand": {
-        "novice": [45, 60],
-        "casual": [70, 85],
-        "expert": [85, 95]
+        "novice": [10, 25],
+        "casual": [45, 60],
+        "expert": [70, 85]
       },
       "config": {
         "nbRow": 5,
         "nbCol": 5,
         "only": false,
-        "iaLevel": 2,
-        "aiStyle": "blocker",
+        "iaLevel": 5,
+        "aiStyle": "racer",
         "totalPoint": 2,
         "totalTime": 60,
         "coups": 11,
         "victoryCondition": "targetScore",
         "stars": {
-          "metric": "moves",
-          "two": 8,
-          "three": 6
+          "metric": "seconds",
+          "two": 24,
+          "three": 15
         }
       }
     },
@@ -151,22 +161,22 @@
       "showAids": false,
       "consumesLife": true,
       "calibrationBand": {
-        "novice": [25, 40],
-        "casual": [55, 70],
-        "expert": [80, 90]
+        "novice": [5, 20],
+        "casual": [25, 45],
+        "expert": [45, 65]
       },
       "config": {
         "nbRow": 5,
         "nbCol": 5,
         "only": false,
-        "iaLevel": 3,
-        "aiStyle": "balanced",
+        "iaLevel": 5,
+        "aiStyle": "blocker",
         "totalPoint": 3,
         "victoryCondition": "targetScore",
-        "coups": 9,
+        "coups": 10,
         "stars": {
           "metric": "moves",
-          "two": 9,
+          "two": 10,
           "three": 8
         }
       }

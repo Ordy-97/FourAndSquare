@@ -27,6 +27,11 @@ describe('Board Palette', () => {
     // Secondary = 242, 89, 75 (#F2594B)
     expect(palette.squareFill2).toContain('242, 89, 75');
     expect(palette.visualAids2).toContain('242, 89, 75');
+    expect(palette.cellFill1).toBe(palette.squareFill1);
+    expect(palette.cellFill2).toBe(palette.squareFill2);
+    expect(palette.dotEmpty).toBe(theme.palette.text.secondary);
+    expect(palette.dotEmptyBorder).toBe(theme.palette.background.default);
+    expect(palette.player2InnerDot).toBe(theme.palette.background.default);
   });
 
   it('contains zero default MUI blue (#1976d2)', () => {

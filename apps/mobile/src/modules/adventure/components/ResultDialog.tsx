@@ -3,6 +3,8 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from 'react-i18next';
 import type { AdventureDefeatReason } from '../services/applyLevelResultTypes.js';
 import { DefeatActions, VictoryActions } from './ResultDialogActions.js';
@@ -26,6 +28,8 @@ export interface ResultDialogProps {
   readonly onContinue: () => void;
   readonly onReplay: () => void;
   readonly onNextLevel?: () => void;
+  readonly onBackToMap?: () => void;
+  readonly onClose?: () => void;
 }
 
 const paperSx = { borderRadius: 3, p: 2, textAlign: 'center' as const };
@@ -72,9 +76,31 @@ function ResultDialogActionsView(props: ResultDialogProps): ReactNode {
       {props.isVictory ? (
         <VictoryActions {...props} />
       ) : (
-        <DefeatActions onContinue={props.onContinue} onReplay={props.onReplay} />
+        <DefeatActions
+          onContinue={props.onContinue}
+          onReplay={props.onReplay}
+          onBackToMap={props.onBackToMap ?? props.onContinue}
+        />
       )}
     </DialogActions>
+  );
+}
+
+function ResultCloseButton({ onClose }: { readonly onClose: () => void }): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <IconButton
+      aria-label={t('adventure.result.close')}
+      data-testid="result-close-button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+      size="small"
+      sx={{ position: 'absolute', right: 12, top: 12, color: 'text.secondary' }}
+    >
+      <CloseIcon fontSize="small" />
+    </IconButton>
   );
 }
 
@@ -83,6 +109,7 @@ export function ResultDialog(props: ResultDialogProps): ReactNode {
   const { t } = useTranslation();
   const showLifeLoss = Boolean(consumesLife && !isTutorial);
   const { stars, xp, coins } = getDisplayValues(props);
+  const handleClose = props.onClose ?? props.onContinue;
 
   return (
     <Dialog
@@ -92,6 +119,7 @@ export function ResultDialog(props: ResultDialogProps): ReactNode {
       data-testid="result-dialog"
       PaperProps={{ sx: paperSx, onClick: onSkip }}
     >
+      <ResultCloseButton onClose={handleClose} />
       <DialogTitle sx={{ fontWeight: 800, fontSize: '1.5rem', pb: 0 }}>
         {isVictory ? t('adventure.result.victoryTitle') : t('adventure.result.defeatTitle')}
       </DialogTitle>

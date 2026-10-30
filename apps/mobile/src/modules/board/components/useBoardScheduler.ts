@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import type { GameState, Point, VisualAid } from '@fourandsquare/game-core';
+import type { CellOwnershipGrid, GameState, Point, VisualAid } from '@fourandsquare/game-core';
 import type { BoardAnimation } from '../animations/index.js';
 import { isReducedMotionPreferred } from '../animations/index.js';
 import type { BoardIllumination, BoardPalette } from '../draw/index.js';
@@ -11,6 +11,7 @@ export interface BoardSchedulerParams {
   readonly state: GameState;
   readonly layout: BoardLayout;
   readonly palette: BoardPalette;
+  readonly cellOwnership?: CellOwnershipGrid;
   readonly showAids: boolean;
   readonly aids: readonly VisualAid[];
   readonly pressedRef: React.MutableRefObject<Point | null>;
@@ -36,6 +37,7 @@ function performRender(
     state,
     layout,
     palette,
+    cellOwnership,
     showAids,
     aids,
     pressedRef,
@@ -49,6 +51,7 @@ function performRender(
     state,
     layout,
     palette,
+    cellOwnership,
     showAids,
     aids,
     pressedPoint: pressedRef.current,
@@ -85,6 +88,7 @@ export function useBoardScheduler(params: BoardSchedulerParams): () => void {
     scheduleRender,
     params.state,
     params.layout,
+    params.cellOwnership,
     params.hintPoint,
     params.animations,
     params.illumination,

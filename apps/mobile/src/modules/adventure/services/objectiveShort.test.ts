@@ -94,6 +94,19 @@ describe('describeObjectiveShort - Archetypes and Compact Text', () => {
     expect(desc.text).toBe('4 carrés · 10 s/tour');
   });
 
+  it('generates expected short text for precision archetype with maxSquares: "Plus de carrés · 10 s/tour"', () => {
+    const config = parseLevelConfig({
+      nbRow: 6,
+      nbCol: 6,
+      victoryCondition: 'maxSquares',
+      mode: 'chronoTurn',
+      turnTimer: 10,
+    });
+    const desc = describeObjectiveShort(config);
+    expect(desc.archetype).toBe('precision');
+    expect(desc.text).toBe('Plus de carrés · 10 s/tour');
+  });
+
   it('generates expected short text for solo archetype', () => {
     const config = parseLevelConfig({
       nbRow: 4,

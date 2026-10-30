@@ -36,6 +36,6 @@ android/
 ios/
 
 
-#Doc files
 FourAndSquare/
-playtests/
+/playtests/
+!docs/playtests/

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
 export interface ResultActionProps {
@@ -8,10 +9,11 @@ export interface ResultActionProps {
   readonly onContinue: () => void;
   readonly onReplay: () => void;
   readonly onNextLevel?: () => void;
+  readonly onBackToMap?: () => void;
 }
 
 export function VictoryActions(props: ResultActionProps): ReactNode {
-  const { hasNextLevel, onContinue, onReplay, onNextLevel } = props;
+  const { hasNextLevel, onReplay, onNextLevel } = props;
   const { t } = useTranslation();
 
   return (
@@ -27,23 +29,22 @@ export function VictoryActions(props: ResultActionProps): ReactNode {
         >
           {t('adventure.result.nextLevelButton')}
         </Button>
-      ) : null}
+      ) : (
+        <Typography
+          variant="body2"
+          data-testid="result-new-levels-soon"
+          sx={{ fontWeight: 700, color: 'text.secondary', my: 0.5, textAlign: 'center' }}
+        >
+          {t('adventure.result.newLevelsSoon')}
+        </Typography>
+      )}
       <Button
         variant={hasNextLevel ? 'outlined' : 'contained'}
         color="primary"
-        onClick={onContinue}
-        data-testid="result-continue-button"
-        fullWidth
-        sx={{ fontWeight: 800 }}
-      >
-        {t('adventure.result.continueButton')}
-      </Button>
-      <Button
-        variant="text"
-        color="inherit"
         onClick={onReplay}
         data-testid="result-replay-button"
         fullWidth
+        sx={{ fontWeight: 700 }}
       >
         {t('adventure.result.replayButton')}
       </Button>
@@ -52,11 +53,12 @@ export function VictoryActions(props: ResultActionProps): ReactNode {
 }
 
 export function DefeatActions({
-  onContinue,
   onReplay,
+  onBackToMap,
 }: {
-  readonly onContinue: () => void;
+  readonly onContinue?: () => void;
   readonly onReplay: () => void;
+  readonly onBackToMap?: () => void;
 }): ReactNode {
   const { t } = useTranslation();
   return (
@@ -74,12 +76,12 @@ export function DefeatActions({
       <Button
         variant="outlined"
         color="inherit"
-        onClick={onContinue}
-        data-testid="result-continue-button"
+        onClick={onBackToMap}
+        data-testid="result-back-to-map-button"
         fullWidth
         sx={{ fontWeight: 700 }}
       >
-        {t('adventure.result.continueButton')}
+        {t('adventure.result.backToMapButton')}
       </Button>
     </Box>
   );

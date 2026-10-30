@@ -41,7 +41,7 @@ describe('i18n Audit - Levels and Objectives', () => {
     }
   });
 
-  it('all describeObjective descriptions resolve without {{...}}', () => {
+  it('all describeObjective descriptions resolve without {{...}} or 0 carrés', () => {
     for (const lvl of allLevels) {
       const obj = describeObjective(lvl.config);
       const frText = i18n.t(obj.translationKey, { ...obj.params, lng: 'fr' });
@@ -52,16 +52,19 @@ describe('i18n Audit - Levels and Objectives', () => {
       expect(enText, `Level ${lvl.number} en objective ${obj.translationKey}`).not.toMatch(
         /\{\{.*\}\}/,
       );
+      expect(frText, `Level ${lvl.number} fr objective text`).not.toMatch(/\b0 carrés?\b/);
+      expect(enText, `Level ${lvl.number} en objective text`).not.toMatch(/\b0 squares?\b/);
     }
   });
 
-  it('all describeObjectiveShort descriptions resolve without {{...}}', () => {
+  it('all describeObjectiveShort descriptions resolve without {{...}} or 0 carrés', () => {
     for (const lvl of allLevels) {
       const short = describeObjectiveShort(lvl.config);
       expect(
         short.text,
         `Level ${lvl.number} short objective text (${short.translationKey})`,
       ).not.toMatch(/\{\{.*\}\}/);
+      expect(short.text, `Level ${lvl.number} short objective text`).not.toMatch(/\b0 carrés?\b/);
     }
   });
 

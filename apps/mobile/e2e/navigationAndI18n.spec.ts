@@ -24,21 +24,21 @@ test.describe('Bottom Navigation and i18n Verification', () => {
     const loungeTab = page.getByTestId('bottom-nav-lounge');
     await loungeTab.click();
     await expect(page).toHaveURL(/.*#\/lounge/);
-    await expect(page.getByText('Salon')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Salon/i })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('{{');
 
     // 4. Click Season tab
     const seasonTab = page.getByTestId('bottom-nav-season');
     await seasonTab.click();
     await expect(page).toHaveURL(/.*#\/season/);
-    await expect(page.getByText('Saison')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Passe de Saison' })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('{{');
 
     // 5. Click Shop tab
     const shopTab = page.getByTestId('bottom-nav-shop');
     await shopTab.click();
     await expect(page).toHaveURL(/.*#\/shop/);
-    await expect(page.getByText('Boutique')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Boutique/i })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('{{');
 
     // 6. Return to Map tab
@@ -64,6 +64,22 @@ test.describe('Bottom Navigation and i18n Verification', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Niveau 1')).toBeVisible();
     await expect(dialog.getByText('Premier Carré')).toBeVisible();
+    await expect(dialog).not.toContainText('{{');
+    await page.getByTestId('close-dialog-button').click();
+    await expect(dialog).not.toBeVisible();
+
+    // Open Level 11 (chronoTurn maxSquares duel) objective dialog
+    const level11Node = page.getByTestId('level-node-11');
+    await level11Node.scrollIntoViewIfNeeded();
+    await level11Node.click();
+
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Niveau 11')).toBeVisible();
+    await expect(dialog.getByText('Duel sous Pression')).toBeVisible();
+    await expect(
+      dialog.getByText("Duel chrono (10 s par tour) : faites plus de carrés que l'adversaire."),
+    ).toBeVisible();
+    await expect(dialog).not.toContainText('0 carré');
     await expect(dialog).not.toContainText('{{');
     await page.getByTestId('close-dialog-button').click();
     await expect(dialog).not.toBeVisible();

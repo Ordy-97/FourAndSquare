@@ -28,19 +28,19 @@ function handleStart(ctx: SequenceContext, reduced: boolean): SequenceState {
   return createVictoryStartState(ctx);
 }
 
-function handleFlightAndPawn(
+function handleFlightEvents(
   state: SequenceState,
   event: SequenceEvent,
   ctx: SequenceContext,
 ): SequenceState {
-  if (event.type === 'TOKENS_LANDED' && state.phase === 'flight') {
+  if (event.type === 'TOKENS_LANDED') {
     return {
       ...state,
       topBarCoins: ctx.previousCoins + ctx.coinsGained,
       topBarStars: ctx.previousStars + ctx.starsEarned,
     };
   }
-  if (event.type === 'FINISH_FLIGHT' && state.phase === 'flight') {
+  if (event.type === 'FINISH_FLIGHT') {
     return {
       ...state,
       phase: ctx.toLevelNumber ? 'pawn' : 'done',
@@ -48,8 +48,20 @@ function handleFlightAndPawn(
       isPawnMoving: Boolean(ctx.toLevelNumber),
     };
   }
+  return state;
+}
+
+function handlePawnAndObjectiveEvents(
+  state: SequenceState,
+  event: SequenceEvent,
+  ctx: SequenceContext,
+): SequenceState {
   if (event.type === 'FINISH_PAWN' && state.phase === 'pawn') {
-    return { ...state, phase: 'done', isPawnMoving: false };
+    const canOpen = Boolean(ctx.toLevelNumber && ctx.autoOpenNext && ctx.chapterUnlocked);
+    return { ...state, phase: canOpen ? 'objective' : 'done', isPawnMoving: false };
+  }
+  if (event.type === 'OBJECTIVE_OPENED' && state.phase === 'objective') {
+    return { ...state, phase: 'done' };
   }
   return state;
 }
@@ -62,7 +74,9 @@ function handleLifecycleEvent(
   if (event.type === 'START') return handleStart(event.context, reduced);
   if (event.type === 'RESET') return INITIAL_SEQUENCE_STATE;
   if (event.type === 'SKIP') return handleSkip(state);
-  if (event.type === 'CONTINUE_CLICKED') return handleContinue(state, reduced);
+  if (event.type === 'CONTINUE_CLICKED' || event.type === 'NEXT_LEVEL_CLICKED') {
+    return handleContinue(state, reduced);
+  }
   return null;
 }
 
@@ -75,7 +89,8 @@ function handlePhaseEvent(
     return { ...state, phase: ctx.isVictory ? 'celebrate' : 'ready', isIlluminating: false };
   }
   if (state.phase === 'celebrate') return handleCelebrateEvents(state, event, ctx);
-  return handleFlightAndPawn(state, event, ctx);
+  if (state.phase === 'flight') return handleFlightEvents(state, event, ctx);
+  return handlePawnAndObjectiveEvents(state, event, ctx);
 }
 
 export function transitionSequence(

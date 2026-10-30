@@ -3,8 +3,9 @@ import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
 import { Outlet, useLocation } from 'react-router';
-import { TopStatusBar, OfflineChip } from '../../shared/ui/index.js';
 import { EconomyBar } from '../../modules/economy/index.js';
+import { OfflineChip } from '../../shared/ui/OfflineChip.js';
+import { TopStatusBar } from '../../shared/ui/TopStatusBar.js';
 import { BottomNavBar } from './BottomNavBar.js';
 
 function ScreenFallback(): ReactNode {
@@ -14,7 +15,7 @@ function ScreenFallback(): ReactNode {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        minHeight: '40vh',
+        minHeight: '60vh',
       }}
     >
       <CircularProgress size={32} />
@@ -25,19 +26,14 @@ function ScreenFallback(): ReactNode {
 function StickyTopBar(): ReactNode {
   return (
     <Container
-      maxWidth="xs"
+      maxWidth="md"
       disableGutters
       sx={{
-        width: '100%',
-        maxWidth: { xs: '100%', sm: 440 },
-        minWidth: 360,
-        mx: 'auto',
         position: 'sticky',
         top: 0,
-        zIndex: (theme) => theme.zIndex.appBar,
-        bgcolor: 'background.default',
-        borderBottom: 1,
-        borderColor: 'divider',
+        zIndex: 1100,
+        px: { xs: 1, sm: 2 },
+        pt: { xs: 0.5, sm: 1 },
       }}
     >
       <TopStatusBar>
@@ -45,8 +41,8 @@ function StickyTopBar(): ReactNode {
           sx={{
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'space-between',
             width: '100%',
-            minWidth: 0,
             gap: { xs: 0.5, sm: 0.75 },
           }}
         >
@@ -57,6 +53,22 @@ function StickyTopBar(): ReactNode {
     </Container>
   );
 }
+
+const getOutletSx = (isPlayScreen: boolean) => ({
+  flex: 1,
+  minHeight: 0,
+  display: 'flex',
+  flexDirection: 'column' as const,
+  overflow: isPlayScreen ? 'hidden' : 'visible',
+  animation: 'screenFadeIn 240ms cubic-bezier(0.2, 0.9, 0.3, 1) both',
+  '@keyframes screenFadeIn': {
+    '0%': { opacity: 0, transform: 'translateY(6px)' },
+    '100%': { opacity: 1, transform: 'translateY(0)' },
+  },
+  '@media (prefers-reduced-motion: reduce)': {
+    animation: 'none',
+  },
+});
 
 export function AppLayout(): ReactNode {
   const location = useLocation();
@@ -75,15 +87,7 @@ export function AppLayout(): ReactNode {
       }}
     >
       <StickyTopBar />
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: isPlayScreen ? 'hidden' : 'visible',
-        }}
-      >
+      <Box key={location.pathname} sx={getOutletSx(isPlayScreen)}>
         <Suspense fallback={<ScreenFallback />}>
           <Outlet />
         </Suspense>

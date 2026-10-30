@@ -1,0 +1,82 @@
+import { useCallback, useEffect, useRef, type ReactNode } from 'react';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import { useNavigate } from 'react-router';
+import { Logo } from '../../../shared/ui/index.js';
+import { loadTutorialData, markFirstLaunchDone } from '../storage/tutorialStorage.js';
+
+const SPLASH_DURATION_MS = 2500;
+
+const CONTAINER_SX = {
+  width: '100%',
+  minHeight: '100dvh',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  bgcolor: 'background.default',
+  cursor: 'pointer',
+  userSelect: 'none',
+  p: 2,
+  animation: 'splashFadeIn 600ms cubic-bezier(0.2, 0.9, 0.3, 1) both',
+  '@keyframes splashFadeIn': {
+    '0%': { opacity: 0, transform: 'scale(0.92)' },
+    '100%': { opacity: 1, transform: 'scale(1)' },
+  },
+  '@media (prefers-reduced-motion: reduce)': {
+    animation: 'none',
+  },
+} as const;
+
+const TITLE_SX = {
+  fontWeight: 900,
+  fontFamily: 'Outfit, sans-serif',
+  color: 'primary.main',
+  letterSpacing: '-0.5px',
+  textAlign: 'center',
+} as const;
+
+function useSplashTimer(onAdvance: () => void) {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let mounted = true;
+    void loadTutorialData().then((data) => {
+      if (!mounted) return;
+      if (data.firstLaunchDone) {
+        void navigate('/', { replace: true });
+      }
+    });
+
+    const timer = setTimeout(onAdvance, SPLASH_DURATION_MS);
+    return () => {
+      mounted = false;
+      clearTimeout(timer);
+    };
+  }, [onAdvance, navigate]);
+}
+
+export function FirstLaunchSplashScreen(): ReactNode {
+  const navigate = useNavigate();
+  const advancedRef = useRef(false);
+
+  const advanceToLevel1 = useCallback(() => {
+    if (advancedRef.current) return;
+    advancedRef.current = true;
+    void markFirstLaunchDone();
+    void navigate('/adventure/play/level-1', { replace: true });
+  }, [navigate]);
+
+  useSplashTimer(advanceToLevel1);
+
+  return (
+    <Box data-testid="first-launch-splash" sx={CONTAINER_SX} onClick={advanceToLevel1}>
+      <Box sx={{ mb: 2, display: 'flex', justifyContent: 'center' }}>
+        <Logo size={104} />
+      </Box>
+      <Typography variant="h3" component="h1" sx={TITLE_SX}>
+        FourAndSquare
+      </Typography>
+    </Box>
+  );
+}

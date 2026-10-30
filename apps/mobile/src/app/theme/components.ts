@@ -1,5 +1,5 @@
 import type { Components } from '@mui/material/styles';
-import Fade from '@mui/material/Fade';
+import Grow from '@mui/material/Grow';
 
 export const components: Components = {
   MuiAppBar: {
@@ -101,8 +101,8 @@ export const components: Components = {
   },
   MuiDialog: {
     defaultProps: {
-      TransitionComponent: Fade,
-      transitionDuration: { enter: 220, exit: 180 },
+      TransitionComponent: Grow,
+      transitionDuration: { enter: 260, exit: 200 },
     },
     styleOverrides: {
       paper: {

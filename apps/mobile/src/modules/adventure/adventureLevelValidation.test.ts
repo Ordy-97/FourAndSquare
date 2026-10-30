@@ -100,4 +100,30 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
       }
     }
   });
+
+  it('enforces min iaLevel 3, iaLevel 6 only for level 22, and [3, 5] for levels 1-21', () => {
+    const allLevels = [...chapter1Data.levels, ...chapter2Data.levels, ...chapter3Data.levels];
+    for (const lvl of allLevels) {
+      if (!lvl.config.only) {
+        expect(lvl.config.iaLevel).toBeGreaterThanOrEqual(3);
+        const maxAllowed = lvl.number === 22 ? 6 : 5;
+        expect(lvl.config.iaLevel).toBeLessThanOrEqual(maxAllowed);
+        if (lvl.number === 22) expect(lvl.config.iaLevel).toBe(6);
+      }
+    }
+  });
+
+  it('enforces AI styles variety in chapters 2 and 3', () => {
+    const ch2Styles = new Set(
+      chapter2Data.levels.filter((l) => !l.config.only).map((l) => l.config.aiStyle ?? 'balanced'),
+    );
+    expect(ch2Styles.has('balanced') && ch2Styles.has('blocker')).toBe(true);
+    expect(ch2Styles.has('racer')).toBe(true);
+
+    const ch3Styles = new Set(
+      chapter3Data.levels.filter((l) => !l.config.only).map((l) => l.config.aiStyle ?? 'balanced'),
+    );
+    expect(ch3Styles.has('balanced') && ch3Styles.has('blocker')).toBe(true);
+    expect(ch3Styles.has('racer')).toBe(true);
+  });
 });

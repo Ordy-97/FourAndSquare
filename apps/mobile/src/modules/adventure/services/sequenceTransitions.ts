@@ -1,4 +1,9 @@
-import type { SequenceContext, SequenceEvent, SequenceState } from '../model/sequenceTypes.js';
+import type {
+  SequenceContext,
+  SequenceEvent,
+  SequencePhase,
+  SequenceState,
+} from '../model/sequenceTypes.js';
 
 export function createReducedStartState(ctx: SequenceContext): SequenceState {
   return {
@@ -16,14 +21,14 @@ export function createReducedStartState(ctx: SequenceContext): SequenceState {
   };
 }
 
-export function createDefeatStartState(ctx: SequenceContext): SequenceState {
+function createInitialState(ctx: SequenceContext, winStreak: number): SequenceState {
   return {
     phase: 'illuminate',
     context: ctx,
     displayedStars: 0,
     displayedXp: 0,
     displayedCoins: 0,
-    displayedWinStreak: 0,
+    displayedWinStreak: winStreak,
     topBarCoins: ctx.previousCoins,
     topBarStars: ctx.previousStars,
     isIlluminating: true,
@@ -32,45 +37,56 @@ export function createDefeatStartState(ctx: SequenceContext): SequenceState {
   };
 }
 
+export function createDefeatStartState(ctx: SequenceContext): SequenceState {
+  return createInitialState(ctx, 0);
+}
+
 export function createVictoryStartState(ctx: SequenceContext): SequenceState {
-  return {
-    phase: 'illuminate',
-    context: ctx,
-    displayedStars: 0,
-    displayedXp: 0,
-    displayedCoins: 0,
-    displayedWinStreak: ctx.previousWinStreak,
-    topBarCoins: ctx.previousCoins,
-    topBarStars: ctx.previousStars,
-    isIlluminating: true,
-    isFlightActive: false,
-    isPawnMoving: false,
-  };
+  return createInitialState(ctx, ctx.previousWinStreak);
+}
+
+function determineNextPhase(reduced: boolean, ctx: SequenceContext): SequencePhase {
+  if (reduced) return ctx.toLevelNumber && ctx.chapterUnlocked ? 'objective' : 'done';
+  return ctx.toLevelNumber ? 'pawn' : 'done';
 }
 
 export function handleContinue(state: SequenceState, reduced: boolean): SequenceState {
   const ctx = state.context;
   if (!ctx) return state;
+  const targetContext = { ...ctx, autoOpenNext: true };
   const noGains = ctx.coinsGained === 0 && ctx.starsEarned === 0;
+
   if (reduced || !ctx.isVictory || noGains) {
-    const nextPhase = ctx.toLevelNumber ? 'pawn' : 'done';
     return {
       ...state,
-      phase: reduced ? 'done' : nextPhase,
+      context: targetContext,
+      phase: determineNextPhase(reduced, ctx),
       topBarCoins: ctx.previousCoins + ctx.coinsGained,
       topBarStars: ctx.previousStars + ctx.starsEarned,
       isFlightActive: false,
-      isPawnMoving: !reduced && Boolean(ctx.toLevelNumber),
+      isPawnMoving: !reduced && Boolean(ctx.toLevelNumber) && ctx.advancePawn !== false,
     };
   }
   return {
     ...state,
+    context: targetContext,
     phase: 'flight',
     displayedStars: ctx.starsEarned,
     displayedXp: ctx.xpGained,
     displayedCoins: ctx.coinsGained,
     displayedWinStreak: ctx.nextWinStreak,
     isFlightActive: true,
+  };
+}
+
+function skipFlight(state: SequenceState, ctx: SequenceContext): SequenceState {
+  return {
+    ...state,
+    phase: ctx.toLevelNumber ? 'pawn' : 'done',
+    topBarCoins: ctx.previousCoins + ctx.coinsGained,
+    topBarStars: ctx.previousStars + ctx.starsEarned,
+    isFlightActive: false,
+    isPawnMoving: Boolean(ctx.toLevelNumber) && ctx.advancePawn !== false,
   };
 }
 
@@ -90,17 +106,11 @@ export function handleSkip(state: SequenceState): SequenceState {
       displayedWinStreak: ctx.nextWinStreak,
     };
   }
-  if (state.phase === 'flight') {
-    return {
-      ...state,
-      phase: ctx.toLevelNumber ? 'pawn' : 'done',
-      topBarCoins: ctx.previousCoins + ctx.coinsGained,
-      topBarStars: ctx.previousStars + ctx.starsEarned,
-      isFlightActive: false,
-      isPawnMoving: Boolean(ctx.toLevelNumber),
-    };
+  if (state.phase === 'flight') return skipFlight(state, ctx);
+  if (state.phase === 'pawn') {
+    const canOpen = Boolean(ctx.toLevelNumber && ctx.autoOpenNext && ctx.chapterUnlocked);
+    return { ...state, phase: canOpen ? 'objective' : 'done', isPawnMoving: false };
   }
-  if (state.phase === 'pawn') return { ...state, phase: 'done', isPawnMoving: false };
   return state;
 }
 

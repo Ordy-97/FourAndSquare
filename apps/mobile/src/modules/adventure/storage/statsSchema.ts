@@ -10,8 +10,10 @@ export const levelStatsSchema = z.object({
   consecutiveFailures: z.number().int().nonnegative().default(0),
   bestStars: z.number().int().min(0).max(3).default(0),
   totalMoves: z.number().int().nonnegative().default(0),
+  /** Nombre moyen de coups par tentative terminée (totalMoves / attempts). */
   averageMoves: z.number().nonnegative().default(0),
   totalDurationMs: z.number().int().nonnegative().default(0),
+  /** Durée moyenne en ms par tentative terminée (totalDurationMs / attempts). */
   averageDurationMs: z.number().nonnegative().default(0),
 });
 

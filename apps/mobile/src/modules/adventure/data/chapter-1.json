@@ -59,15 +59,36 @@
         "nbRow": 5,
         "nbCol": 5,
         "only": false,
-        "iaLevel": 0,
+        "iaLevel": 3,
         "totalPoint": 1,
+        "preList": [
+          {
+            "point": {
+              "row": 2,
+              "col": 2
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 3
+            },
+            "player": "player1"
+          }
+        ],
         "stars": {
           "metric": "moves",
-          "two": 7,
-          "three": 5
+          "two": 6,
+          "three": 4
         },
         "victoryCondition": "targetScore",
         "mode": "normal"
+      },
+      "calibrationBand": {
+        "novice": [60, 85],
+        "casual": [90, 100],
+        "expert": [95, 100]
       }
     },
     {
@@ -100,15 +121,36 @@
         "nbRow": 5,
         "nbCol": 5,
         "only": false,
-        "iaLevel": 0,
+        "iaLevel": 3,
         "totalPoint": 2,
+        "preList": [
+          {
+            "point": {
+              "row": 0,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 1
+            },
+            "player": "player1"
+          }
+        ],
         "stars": {
           "metric": "moves",
-          "two": 10,
-          "three": 8
+          "two": 8,
+          "three": 6
         },
         "victoryCondition": "targetScore",
         "mode": "normal"
+      },
+      "calibrationBand": {
+        "novice": [60, 75],
+        "casual": [85, 95],
+        "expert": [95, 100]
       }
     },
     {
@@ -130,10 +172,10 @@
         }
       ],
       "config": {
-        "nbRow": 3,
-        "nbCol": 3,
+        "nbRow": 4,
+        "nbCol": 4,
         "only": false,
-        "iaLevel": 0,
+        "iaLevel": 3,
         "coups": 1,
         "stars": {
           "metric": "moves",
@@ -142,11 +184,74 @@
         },
         "victoryCondition": "noConcede",
         "mode": "normal",
-        "pointToHit": { "row": 1, "col": 1 },
+        "pointToHit": {
+          "row": 1,
+          "col": 1
+        },
         "preList": [
-          { "point": { "row": 0, "col": 0 }, "player": "player2" },
-          { "point": { "row": 0, "col": 1 }, "player": "player2" },
-          { "point": { "row": 1, "col": 0 }, "player": "player2" }
+          {
+            "point": {
+              "row": 0,
+              "col": 0
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 1
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 0
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 3
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 2
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 2
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 1
+            },
+            "player": "player1"
+          }
         ]
       }
     },
@@ -180,16 +285,42 @@
         "nbRow": 5,
         "nbCol": 5,
         "only": false,
-        "iaLevel": 2,
+        "iaLevel": 3,
         "totalPoint": 2,
+        "preList": [
+          {
+            "point": {
+              "row": 1,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 2
+            },
+            "player": "player1"
+          }
+        ],
         "stars": {
           "metric": "moves",
-          "two": 10,
-          "three": 8
+          "two": 7,
+          "three": 5
         },
-        "inactiveDots": [{ "row": 2, "col": 2 }],
+        "inactiveDots": [
+          {
+            "row": 2,
+            "col": 2
+          }
+        ],
         "victoryCondition": "targetScore",
         "mode": "normal"
+      },
+      "calibrationBand": {
+        "novice": [60, 75],
+        "casual": [85, 95],
+        "expert": [95, 100]
       }
     },
     {
@@ -202,9 +333,9 @@
       "consumesLife": true,
       "adaptiveStart": 1,
       "calibrationBand": {
-        "novice": [45, 60],
-        "casual": [70, 85],
-        "expert": [85, 95]
+        "novice": [25, 45],
+        "casual": [65, 80],
+        "expert": [80, 95]
       },
       "introBubbleKey": "adventure.tutorial.level6",
       "tutorial": [],
@@ -212,14 +343,14 @@
         "nbRow": 6,
         "nbCol": 6,
         "only": false,
-        "iaLevel": 2,
+        "iaLevel": 3,
         "aiStyle": "blocker",
         "totalPoint": 3,
         "coups": 12,
         "stars": {
           "metric": "moves",
           "two": 12,
-          "three": 9
+          "three": 10
         },
         "victoryCondition": "fat",
         "mode": "fat"

@@ -21,6 +21,8 @@ export const frAdventure = {
       'Complétez le puzzle en formant {{totalPoint}} carrés en {{coups}} coups max.',
     sprint: 'Formez {{totalPoint}} carrés avant la fin du chrono de {{totalTime}} s !',
     chronoTurn: 'Duel chrono ({{turnTimer}} s par tour) : formez {{totalPoint}} carrés.',
+    chronoTurnMaxSquares:
+      "Duel chrono ({{turnTimer}} s par tour) : faites plus de carrés que l'adversaire.",
     fat: 'Mode FAT : soyez le premier à former {{totalPoint}} carrés !',
     obstacles: 'Contournez les points bloqués et formez {{totalPoint}} carrés.',
     endurance: 'Formez un maximum de carrés dans la limite des {{coups}} coups alloués.',
@@ -34,6 +36,7 @@ export const frAdventure = {
     maxSquares: "Plus de carrés que l'IA",
     noConcede: 'Sans concéder de point',
     chronoTurn: '{{totalPoint}} carrés · {{turnTimer}} s/tour',
+    chronoTurnMaxSquares: 'Plus de carrés · {{turnTimer}} s/tour',
     puzzleBlock: 'Sans concéder de point',
     puzzleEfficiency: '{{totalPoint}} carrés · {{coups}} coups',
     fat: 'Mode FAT · {{totalPoint}} carrés',
@@ -115,6 +118,9 @@ export const frAdventure = {
     replayButton: 'Rejouer',
     retryButton: 'Réessayer',
     nextLevelButton: 'Niveau suivant',
+    backToMapButton: 'Retour à la carte',
+    newLevelsSoon: 'Nouveaux niveaux bientôt',
+    close: 'Fermer',
   },
   arenaUnlock: {
     title: 'Arène débloquée !',

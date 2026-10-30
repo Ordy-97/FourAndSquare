@@ -9,7 +9,7 @@ Tous les niveaux utilisent exclusivement les attributs suivants :
 - `nbCol` (nombre de colonnes, obligatoire)
 - `nbRow` (nombre de lignes, obligatoire)
 - `only` (booléen, mode solo sans alternance)
-- `iaLevel` (niveau IA de 0 à 5)
+- `iaLevel` (niveau IA de 0 à 7, minimum 3 en mode aventure)
 - `mode` (`'normal' | 'chronoTurn' | 'fat' | 'targetScore'`)
 - `victoryCondition` (`'targetScore' | 'maxSquares' | 'fat' | 'noConcede'`)
 - `coups` (budget maximal de coups pour le joueur humain p1)

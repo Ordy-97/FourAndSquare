@@ -29,38 +29,17 @@ function drawPlayerDot(
 
 function drawEmpty(renderCtx: DotRenderContext, pix: PixelPoint): void {
   const { ctx, emptyRadius, palette } = renderCtx;
+  ctx.save();
+  ctx.fillStyle = palette.dotEmptyBorder;
+  ctx.beginPath();
+  ctx.arc(pix.x, pix.y, emptyRadius + 1, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.fillStyle = palette.dotEmpty;
   ctx.beginPath();
   ctx.arc(pix.x, pix.y, emptyRadius, 0, Math.PI * 2);
   ctx.fill();
-}
-
-function drawCell(
-  renderCtx: DotRenderContext,
-  target: {
-    readonly pix: PixelPoint;
-    readonly cell: string;
-    readonly scale: number;
-    readonly isTargetHit: boolean;
-  },
-): void {
-  const { pix, cell, scale, isTargetHit } = target;
-  const radius = renderCtx.playerRadius * scale;
-  if (cell === 'player1') {
-    drawPlayerDot(renderCtx.ctx, pix, radius, renderCtx.palette.player1);
-    if (isTargetHit) drawPointToHitRing(renderCtx, pix);
-  } else if (cell === 'player2') {
-    drawPlayerDot(renderCtx.ctx, pix, radius, renderCtx.palette.player2);
-    if (isTargetHit) drawPointToHitRing(renderCtx, pix);
-  } else if (cell === 'empty') {
-    if (isTargetHit) {
-      drawPointToHitEmpty(renderCtx, pix);
-    } else {
-      drawEmpty(renderCtx, pix);
-    }
-  } else {
-    drawInactive(renderCtx, pix);
-  }
+  ctx.restore();
 }
 
 function drawCandidateHalo(
@@ -77,6 +56,66 @@ function drawCandidateHalo(
   ctx.restore();
 }
 
+function drawFreeDotsLayer(
+  renderCtx: DotRenderContext,
+  grid: Grid,
+  layout: BoardLayout,
+  options: DrawDotsOptions,
+): void {
+  for (let row = 0; row < layout.nbRow; row += 1) {
+    for (let col = 0; col < layout.nbCol; col += 1) {
+      const pt = createPoint(row, col);
+      const cell = getCell(grid, pt);
+      if (cell !== 'empty' && cell !== 'inactive') continue;
+      const basePix = pointToPixel(pt, layout);
+      const offset = resolvePointOffset(pt, options.animations);
+      const pix = { x: basePix.x + offset.x, y: basePix.y + offset.y };
+      const isTarget = Boolean(
+        options.pointToHit &&
+        pt.row === options.pointToHit.row &&
+        pt.col === options.pointToHit.col,
+      );
+      if (cell === 'empty') {
+        if (isTarget) drawPointToHitEmpty(renderCtx, pix);
+        else drawEmpty(renderCtx, pix);
+      } else {
+        drawInactive(renderCtx, pix);
+      }
+    }
+  }
+}
+
+function drawPlayerDotsLayer(
+  renderCtx: DotRenderContext,
+  grid: Grid,
+  layout: BoardLayout,
+  options: DrawDotsOptions,
+): void {
+  for (let row = 0; row < layout.nbRow; row += 1) {
+    for (let col = 0; col < layout.nbCol; col += 1) {
+      const pt = createPoint(row, col);
+      const cell = getCell(grid, pt);
+      if (cell !== 'player1' && cell !== 'player2') continue;
+      const basePix = pointToPixel(pt, layout);
+      const offset = resolvePointOffset(pt, options.animations);
+      const pix = { x: basePix.x + offset.x, y: basePix.y + offset.y };
+      const scale = resolvePointScale(pt, options.animations);
+      const radius = renderCtx.playerRadius * scale;
+      const isTarget = Boolean(
+        options.pointToHit &&
+        pt.row === options.pointToHit.row &&
+        pt.col === options.pointToHit.col,
+      );
+      if (cell === 'player1') {
+        drawPlayerDot(renderCtx.ctx, pix, radius, renderCtx.palette.player1);
+      } else {
+        drawPlayerDot(renderCtx.ctx, pix, radius, renderCtx.palette.player2);
+      }
+      if (isTarget) drawPointToHitRing(renderCtx, pix);
+    }
+  }
+}
+
 export function drawDots(
   ctx: CanvasRenderingContext2D,
   grid: Grid,
@@ -87,34 +126,15 @@ export function drawDots(
   const dotStep = layout.dotCellSize ?? layout.cellSize;
   const playerRadius = getPlayerDotRadius(dotStep);
   const emptyRadius = getEmptyDotRadius(dotStep);
-  const renderCtx: DotRenderContext = {
-    ctx,
-    playerRadius,
-    emptyRadius,
-    palette: options.palette,
-  };
+  const renderCtx: DotRenderContext = { ctx, playerRadius, emptyRadius, palette: options.palette };
 
   if (options.pressedPoint) {
     const pPix = pointToPixel(options.pressedPoint, layout);
     drawCandidateHalo(ctx, pPix, playerRadius, options.palette.dotPressed);
   }
 
-  for (let row = 0; row < layout.nbRow; row += 1) {
-    for (let col = 0; col < layout.nbCol; col += 1) {
-      const pt = createPoint(row, col);
-      const cell = getCell(grid, pt);
-      const basePix = pointToPixel(pt, layout);
-      const offset = resolvePointOffset(pt, options.animations);
-      const pix = { x: basePix.x + offset.x, y: basePix.y + offset.y };
-      const scale = resolvePointScale(pt, options.animations);
-      const isTargetHit = Boolean(
-        options.pointToHit &&
-        pt.row === options.pointToHit.row &&
-        pt.col === options.pointToHit.col,
-      );
-      drawCell(renderCtx, { pix, cell, scale, isTargetHit });
-    }
-  }
-
+  // Two-phase drawing: free dots first, then player dots always on top
+  drawFreeDotsLayer(renderCtx, grid, layout, options);
+  drawPlayerDotsLayer(renderCtx, grid, layout, options);
   ctx.restore();
 }

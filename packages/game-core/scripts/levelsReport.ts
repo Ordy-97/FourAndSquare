@@ -3,26 +3,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { RawChapter, RawLevel } from './levelsReportSim.js';
 import { parseLevelCfg, simulateBatch } from './levelsReportSim.js';
+import type { LevelEval } from './levelsReportZuma.js';
+import { checkZumaCycle } from './levelsReportZuma.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-interface LevelEval {
-  readonly lvl: RawLevel;
-  readonly expertRate: number;
-  readonly casualRate: number;
-  readonly noviceRate: number;
-  readonly status: string;
-}
-
-function checkRate(rate: number, min: number, max: number) {
-  const ok = rate >= min && rate <= max;
-  return { ok, str: `${rate.toFixed(1)}% ${ok ? '✓' : '✗'}` };
-}
-
 function checkBand(rate: number, bandTuple?: [number, number]) {
   if (!bandTuple) return { ok: true, str: `${rate.toFixed(1)}%` };
-  return checkRate(rate, bandTuple[0], bandTuple[1]);
+  const ok = rate >= bandTuple[0] && rate <= bandTuple[1];
+  return { ok, str: `${rate.toFixed(1)}% ${ok ? '✓' : '✗'}` };
 }
 
 function printLevelRow(
@@ -59,68 +49,29 @@ function evalLevel(lvl: RawLevel): LevelEval | null {
   return { lvl, expertRate, casualRate, noviceRate, status };
 }
 
-function printDifficultyCurve(results: readonly LevelEval[]): void {
-  console.log('\n--- Courbe de difficulté (Taux de victoire occasionnel) ---');
-  for (const r of results) {
-    const bars = Math.round(r.casualRate / 4);
-    const visual = '='.repeat(bars).padEnd(25, ' ');
-    const p = (r.lvl.pacing ?? 'rise').padEnd(5);
-    console.log(
-      `Lvl ${r.lvl.number.toString().padStart(2)} [${p}] : ${r.casualRate.toFixed(1).padStart(5)}% [${visual}] (Novice: ${r.noviceRate.toFixed(1)}%)`,
-    );
-  }
-}
-
-function checkPeakAnomaly(cur: LevelEval, prev?: LevelEval): void {
-  if (cur.lvl.pacing !== 'peak') return;
-  if (cur.lvl.number < 6) {
-    console.warn(`[ANOMALIE PACING] Pic avant le niveau 6 : Lvl ${cur.lvl.number}`);
-  }
-  if (prev?.lvl.pacing === 'peak' && cur.lvl.number === prev.lvl.number + 1) {
-    console.warn(
-      `[ANOMALIE PACING] Deux pics consécutifs : Lvl ${prev.lvl.number} et Lvl ${cur.lvl.number}`,
-    );
-  }
-}
-
-function checkRestAnomaly(cur: LevelEval, prev?: LevelEval): void {
-  if (cur.lvl.pacing !== 'rest' || !prev) return;
-  if (cur.casualRate <= prev.casualRate) {
-    console.warn(
-      `[ANOMALIE PACING] Niveau rest (Lvl ${cur.lvl.number}) pas plus facile que le précédent (Lvl ${prev.lvl.number}) : ${cur.casualRate.toFixed(1)}% <= ${prev.casualRate.toFixed(1)}%`,
-    );
-  }
-}
-
-function checkPacingAnomalies(results: readonly LevelEval[]): void {
-  for (let i = 0; i < results.length; i++) {
-    const cur = results[i];
-    if (!cur) continue;
-    const prev = i > 0 ? results[i - 1] : undefined;
-    checkPeakAnomaly(cur, prev);
-    checkRestAnomaly(cur, prev);
-  }
-}
-
-function processChapter(file: string, dataDir: string): void {
-  const filePath = path.join(dataDir, file);
-  if (!fs.existsSync(filePath)) return;
-  const chapter = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as RawChapter;
-
-  console.log(`\n=== CHAPITRE ${chapter.number} ===`);
+function printUnified22Curve(
+  allLevels: readonly RawLevel[],
+  evalMap: Map<number, LevelEval>,
+): void {
   console.log(
-    'Niveau   Pacing  Grille IA                Novice           Occasionnel      Expert           Statut',
+    '\n--- Courbe de difficulté complète des 22 niveaux (Taux de victoire occasionnel) ---',
   );
-  console.log('-'.repeat(101));
+  for (const lvl of allLevels) {
+    const ev = evalMap.get(lvl.number);
+    const p = (lvl.pacing ?? 'rise').padEnd(6);
+    const num = lvl.number.toString().padStart(2);
 
-  const results: LevelEval[] = [];
-  for (const lvl of chapter.levels) {
-    const res = evalLevel(lvl);
-    if (res) results.push(res);
+    if (ev) {
+      const bars = Math.round(ev.casualRate / 4);
+      const visual = '='.repeat(bars).padEnd(25, ' ');
+      console.log(
+        `Lvl ${num} [${p}] : ${ev.casualRate.toFixed(1).padStart(5)}% [${visual}] (Novice: ${ev.noviceRate.toFixed(1).padStart(5)}%)`,
+      );
+    } else {
+      const label = lvl.pacing === 'puzzle' ? 'Puzzle' : 'Solo / Tuto';
+      console.log(`Lvl ${num} [${p}] :   ---  [${label.padEnd(25, ' ')}] (Novice:   ---)`);
+    }
   }
-
-  printDifficultyCurve(results);
-  checkPacingAnomalies(results);
 }
 
 function runReport(): void {
@@ -130,9 +81,37 @@ function runReport(): void {
   console.log('='.repeat(101));
 
   const dataDir = path.resolve(__dirname, '../../../apps/mobile/src/modules/adventure/data');
+  const allLevels: RawLevel[] = [];
+  const allEvaluations: (LevelEval | null)[] = [];
+  const chapterEvals: LevelEval[][] = [];
+  const evalMap = new Map<number, LevelEval>();
+
   for (const file of ['chapter-1.json', 'chapter-2.json', 'chapter-3.json']) {
-    processChapter(file, dataDir);
+    const filePath = path.join(dataDir, file);
+    if (!fs.existsSync(filePath)) continue;
+    const chapter = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as RawChapter;
+
+    console.log(`\n=== CHAPITRE ${chapter.number} ===`);
+    console.log(
+      'Niveau   Pacing  Grille IA                Novice           Occasionnel      Expert           Statut',
+    );
+    console.log('-'.repeat(101));
+
+    const currentChapterEvals: LevelEval[] = [];
+    for (const lvl of chapter.levels) {
+      allLevels.push(lvl);
+      const res = evalLevel(lvl);
+      allEvaluations.push(res);
+      if (res) {
+        currentChapterEvals.push(res);
+        evalMap.set(lvl.number, res);
+      }
+    }
+    chapterEvals.push(currentChapterEvals);
   }
+
+  printUnified22Curve(allLevels, evalMap);
+  checkZumaCycle(chapterEvals, allEvaluations);
   console.log('\n' + '='.repeat(101));
 }
 

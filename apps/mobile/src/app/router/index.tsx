@@ -8,6 +8,9 @@ const MapScreen = lazy(() =>
 const AdventurePlayScreen = lazy(() =>
   import('../../modules/adventure/index.js').then((m) => ({ default: m.AdventurePlayScreen })),
 );
+const FirstLaunchSplashScreen = lazy(() =>
+  import('../../modules/adventure/index.js').then((m) => ({ default: m.FirstLaunchSplashScreen })),
+);
 const ArenaScreen = lazy(() =>
   import('../../modules/arena/index.js').then((m) => ({ default: m.ArenaScreen })),
 );
@@ -34,6 +37,7 @@ export function AppRouter(): ReactNode {
   return (
     <HashRouter>
       <Routes>
+        <Route path="/first-launch" element={<FirstLaunchSplashScreen />} />
         <Route element={<AppLayout />}>
           <Route path="/" element={<MapScreen />} />
           <Route path="/map" element={<Navigate to="/" replace />} />

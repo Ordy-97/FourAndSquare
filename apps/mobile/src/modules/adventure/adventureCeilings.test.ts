@@ -11,28 +11,27 @@ import chapter2Data from './data/chapter-2.json';
 import { adventureLevelSchema } from './model/schema.js';
 
 describe('Adventure Ceilings & Limits (Levels 7, 9, 10)', () => {
-  it('Level 7: exceeding 25 coups causes defeat (movesExhausted)', () => {
+  it('Level 7: exceeding 10 coups causes defeat (movesExhausted)', () => {
     const rawLevel7 = chapter2Data.levels.find((l) => l.number === 7);
     if (!rawLevel7) throw new Error('Missing level 7');
     const level7 = adventureLevelSchema.parse(rawLevel7);
 
-    expect(level7.config.coups).toBe(25);
+    expect(level7.config.coups).toBe(10);
 
-    // Human plays the 25th move when opponent is in the lead (0 vs 1)
+    // Human plays the 10th move without reaching targetScore (0 vs 0)
     const baseGame = createGame(level7.config);
-    const gameAt24 = {
+    const gameAt9 = {
       ...baseGame,
-      movesCount: 24,
-      scores: { player1: 0, player2: 1 },
+      movesCount: 9,
+      scores: { player1: 0, player2: 0 },
       activePlayer: 'player1' as const,
     };
 
-    const res = applyMove(gameAt24, { row: 3, col: 3 });
+    const res = applyMove(gameAt9, { row: 4, col: 4 });
 
-    expect(res.state.movesCount).toBe(25);
+    expect(res.state.movesCount).toBe(10);
     expect(res.state.endResult.isGameOver).toBe(true);
     expect(res.state.endResult.reason).toBe('movesExhausted');
-    expect(res.state.endResult.winner).toBe('player2');
     expect(res.state.endResult.isVictory).toBe(false);
   });
 

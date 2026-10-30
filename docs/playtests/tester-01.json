@@ -1,0 +1,164 @@
+{
+  "levels": {
+    "level-1": {
+      "attempts": 2,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 4,
+      "averageMoves": 2,
+      "totalDurationMs": 17955,
+      "averageDurationMs": 8978
+    },
+    "level-2": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 4,
+      "averageMoves": 4,
+      "totalDurationMs": 9134,
+      "averageDurationMs": 9134
+    },
+    "level-3": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 8,
+      "averageMoves": 8,
+      "totalDurationMs": 24553,
+      "averageDurationMs": 24553
+    },
+    "level-4": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 1,
+      "averageMoves": 1,
+      "totalDurationMs": 1696,
+      "averageDurationMs": 1696
+    },
+    "level-5": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 6,
+      "averageMoves": 6,
+      "totalDurationMs": 27504,
+      "averageDurationMs": 27504
+    },
+    "level-6": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 8,
+      "averageMoves": 8,
+      "totalDurationMs": 17940,
+      "averageDurationMs": 17940
+    },
+    "level-7": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 25,
+      "averageMoves": 25,
+      "totalDurationMs": 62795,
+      "averageDurationMs": 62795
+    },
+    "level-8": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 11,
+      "averageMoves": 11,
+      "totalDurationMs": 21486,
+      "averageDurationMs": 21486
+    },
+    "level-9": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 6,
+      "averageMoves": 6,
+      "totalDurationMs": 9246,
+      "averageDurationMs": 9246
+    },
+    "level-10": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 3,
+      "averageMoves": 3,
+      "totalDurationMs": 20732,
+      "averageDurationMs": 20732
+    },
+    "level-11": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 24,
+      "averageMoves": 24,
+      "totalDurationMs": 57098,
+      "averageDurationMs": 57098
+    },
+    "level-12": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 8,
+      "averageMoves": 8,
+      "totalDurationMs": 24553,
+      "averageDurationMs": 24553
+    },
+    "level-13": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 8,
+      "averageMoves": 8,
+      "totalDurationMs": 19459,
+      "averageDurationMs": 19459
+    },
+    "level-14": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 10,
+      "averageMoves": 10,
+      "totalDurationMs": 25155,
+      "averageDurationMs": 25155
+    },
+    "level-15": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 6,
+      "averageMoves": 6,
+      "totalDurationMs": 39841,
+      "averageDurationMs": 39841
+    },
+    "level-16": {
+      "attempts": 1,
+      "victories": 1,
+      "consecutiveFailures": 0,
+      "bestStars": 3,
+      "totalMoves": 9,
+      "averageMoves": 9,
+      "totalDurationMs": 13585,
+      "averageDurationMs": 13585
+    }
+  }
+}

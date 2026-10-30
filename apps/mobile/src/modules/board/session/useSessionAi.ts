@@ -1,12 +1,13 @@
 import { useCallback, useRef, type MutableRefObject } from 'react';
-import type { AiProfileKey, GameState, Point } from '@fourandsquare/game-core';
+import type { AiProfileKey, AiStyle, GameState, Point } from '@fourandsquare/game-core';
 import { createAi } from '@fourandsquare/game-core';
 import type { GameSessionPorts, SessionStatus } from './types.js';
 import { computeAiDelay, type TimerRefs } from './sessionTimers.js';
 
 interface SessionAiParams {
   readonly vsAi: boolean;
-  readonly aiLevel: AiProfileKey;
+  readonly aiLevel: AiProfileKey | number;
+  readonly aiStyle?: AiStyle;
   readonly defenseMalus?: number;
   readonly attackDelta?: number;
   readonly defenseDelta?: number;
@@ -22,6 +23,7 @@ interface SessionAiParams {
 function runAiMove(params: SessionAiParams): void {
   const {
     aiLevel,
+    aiStyle = 'balanced',
     defenseMalus,
     attackDelta,
     defenseDelta,
@@ -35,7 +37,7 @@ function runAiMove(params: SessionAiParams): void {
     setAiThinking(false);
     return;
   }
-  const ai = createAi(aiLevel, ports.random);
+  const ai = createAi(aiLevel, ports.random, aiStyle);
   const options =
     attackDelta !== undefined || defenseDelta !== undefined || defenseMalus !== undefined
       ? { attackDelta, defenseDelta, defenseMalus }

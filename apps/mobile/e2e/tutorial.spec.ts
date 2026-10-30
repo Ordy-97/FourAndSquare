@@ -58,7 +58,7 @@ test.describe('Tutorial Gamifié E2E', () => {
     }
 
     // Step completion checkmark appears and ring disappears
-    await expect(page.getByTestId('coach-checkmark')).toBeVisible();
+    await expect(page.getByTestId('coach-checkmark')).toBeVisible({ timeout: 10000 });
     await expect(canvas).not.toHaveAttribute('data-hint-ring', 'true');
   });
 
