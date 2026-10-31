@@ -30,12 +30,29 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
       'adventure.tutorial.level15',
     ];
     const tut = { completedStepIds: [], seenIntroKeys: tutKeys, firstLaunchDone: true };
+    const tour = (ecoOverrides.tour as object) ?? {
+      completedTourIds: [
+        'level1-onboarding-v1',
+        'level1-reminder-v1',
+        'level1-aids-v1',
+        'level1-hint-v1',
+      ],
+      skippedTourIds: [],
+      completedStepIds: [
+        'level1-onboarding-v1:step-1',
+        'level1-onboarding-v1:step-2',
+        'level1-onboarding-v1:step-3',
+      ],
+    };
     const e = JSON.stringify({ version: 1, data: eco });
     const t = JSON.stringify({ version: 1, data: tut });
+    const tourJson = JSON.stringify({ version: 1, data: tour });
     localStorage.setItem('fourandsquare_economy_v1', e);
     localStorage.setItem('CapacitorStorage.fourandsquare_economy_v1', e);
     localStorage.setItem('fas_tutorial_v1', t);
     localStorage.setItem('CapacitorStorage.fas_tutorial_v1', t);
+    localStorage.setItem('fourandsquare:tour:v1', tourJson);
+    localStorage.setItem('CapacitorStorage.fourandsquare:tour:v1', tourJson);
   } catch (err) {
     console.error('setupLocalStorage error', err);
   }
@@ -48,9 +65,7 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): vo
     const max = isNum ? options : (options?.upToLevel ?? 7);
     const stars = isNum ? 3 : (options?.stars ?? 3);
     const completed: Record<string, { stars: number; firstWinBonusAwarded: boolean }> = {};
-    for (let i = 1; i < max; i += 1) {
-      completed[String(i)] = { stars, firstWinBonusAwarded: true };
-    }
+    for (let i = 1; i < max; i += 1) completed[String(i)] = { stars, firstWinBonusAwarded: true };
     const eco = {
       xp: 1000,
       coins: 1000,
@@ -74,12 +89,29 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): vo
       'adventure.tutorial.level15',
     ];
     const tut = { completedStepIds: [], seenIntroKeys: tutKeys, firstLaunchDone: true };
+    const tour = {
+      completedTourIds: [
+        'level1-onboarding-v1',
+        'level1-reminder-v1',
+        'level1-aids-v1',
+        'level1-hint-v1',
+      ],
+      skippedTourIds: [],
+      completedStepIds: [
+        'level1-onboarding-v1:step-1',
+        'level1-onboarding-v1:step-2',
+        'level1-onboarding-v1:step-3',
+      ],
+    };
     const e = JSON.stringify({ version: 1, data: eco });
     const t = JSON.stringify({ version: 1, data: tut });
+    const tourJson = JSON.stringify({ version: 1, data: tour });
     localStorage.setItem('fourandsquare_economy_v1', e);
     localStorage.setItem('CapacitorStorage.fourandsquare_economy_v1', e);
     localStorage.setItem('fas_tutorial_v1', t);
     localStorage.setItem('CapacitorStorage.fas_tutorial_v1', t);
+    localStorage.setItem('fourandsquare:tour:v1', tourJson);
+    localStorage.setItem('CapacitorStorage.fourandsquare:tour:v1', tourJson);
   } catch (err) {
     console.error('setupUnlockedLevels error', err);
   }

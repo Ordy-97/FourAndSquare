@@ -8,6 +8,19 @@ test.describe('Tutorial Gamifié E2E', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.clear();
+      const tour = {
+        completedTourIds: [
+          'level1-onboarding-v1',
+          'level1-reminder-v1',
+          'level1-aids-v1',
+          'level1-hint-v1',
+        ],
+        skippedTourIds: [],
+        completedStepIds: [],
+      };
+      const tourJson = JSON.stringify({ version: 1, data: tour });
+      localStorage.setItem('fourandsquare:tour:v1', tourJson);
+      localStorage.setItem('CapacitorStorage.fourandsquare:tour:v1', tourJson);
     });
   });
 
@@ -36,6 +49,11 @@ test.describe('Tutorial Gamifié E2E', () => {
     const coachStrip = page.getByTestId('coach-strip');
     await expect(coachStrip).toHaveAttribute('data-coach-message', 'adventure.tutorial.level1');
     await expect(page.getByText('Relie 4 points en carré')).toBeVisible();
+
+    const tourCloseBtn = page.locator('.driver-popover-close-btn');
+    if (await tourCloseBtn.isVisible()) {
+      await tourCloseBtn.click();
+    }
 
     // Play points to complete square (Level 1 is 4x4, build intent suggests square near center)
     const pointsToComplete = [

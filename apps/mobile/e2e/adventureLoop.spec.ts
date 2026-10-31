@@ -1,40 +1,14 @@
 import { expect, test } from '@playwright/test';
+import { setupLocalStorage } from './testStorage.js';
 
 interface FasDebugWindow {
   pointToClient(col: number, row: number): { x: number; y: number } | null;
   triggerGameOver(isVictory: boolean, reason?: string): void;
 }
 
-function setupLocalStorage() {
-  return (ecoOverrides: Record<string, unknown>) => {
-    localStorage.clear();
-    const eco = {
-      version: 1,
-      data: {
-        xp: 0,
-        coins: 0,
-        lives: 5,
-        lastLifeLostTimestamp: null,
-        completedLevels: {},
-        winStreak: 0,
-        arenaUnlockSeen: false,
-        ...ecoOverrides,
-      },
-    };
-    const tut = {
-      version: 1,
-      data: { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true },
-    };
-    localStorage.setItem('CapacitorStorage.fourandsquare_economy_v1', JSON.stringify(eco));
-    localStorage.setItem('fourandsquare_economy_v1', JSON.stringify(eco));
-    localStorage.setItem('CapacitorStorage.fas_tutorial_v1', JSON.stringify(tut));
-    localStorage.setItem('fas_tutorial_v1', JSON.stringify(tut));
-  };
-}
-
 test.describe('Adventure Loop E2E', () => {
   test('1. Winning level 1 updates XP, coins, and stars in top bar', async ({ page }) => {
-    await page.addInitScript(setupLocalStorage(), {});
+    await page.addInitScript(setupLocalStorage, {});
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
     await page.waitForTimeout(500);
@@ -72,7 +46,7 @@ test.describe('Adventure Loop E2E', () => {
   });
 
   test('2. Defeat at level 6 loses a life', async ({ page }) => {
-    await page.addInitScript(setupLocalStorage(), { lives: 5 });
+    await page.addInitScript(setupLocalStorage, { lives: 5 });
     await page.goto('/#/adventure/play/level-6');
     await page.waitForSelector('canvas');
 
@@ -93,7 +67,7 @@ test.describe('Adventure Loop E2E', () => {
   });
 
   test('3. Defeat at level 3 does not lose a life', async ({ page }) => {
-    await page.addInitScript(setupLocalStorage(), { lives: 5 });
+    await page.addInitScript(setupLocalStorage, { lives: 5 });
     await page.goto('/#/adventure/play/level-3');
     await page.waitForSelector('canvas');
 
@@ -115,7 +89,7 @@ test.describe('Adventure Loop E2E', () => {
   });
 
   test('4. With 200 XP, completing level 6 displays "Arène débloquée" once', async ({ page }) => {
-    await page.addInitScript(setupLocalStorage(), { xp: 200, lives: 5, arenaUnlockSeen: false });
+    await page.addInitScript(setupLocalStorage, { xp: 200, lives: 5, arenaUnlockSeen: false });
     await page.goto('/#/adventure/play/level-6');
     await page.waitForSelector('canvas');
 
@@ -133,13 +107,12 @@ test.describe('Adventure Loop E2E', () => {
     await expect(page.getByTestId('arena-unlock-dialog')).not.toBeVisible();
     await expect(page).toHaveURL(/.*#\//);
 
-    // Lock on Arena tab is gone
     const arenaTab = page.locator('button[value="/arena"]');
     await expect(arenaTab.locator('svg[data-testid="LockOutlinedIcon"]')).not.toBeVisible();
   });
 
   test('5. Surrendering at level 6 requires confirmation', async ({ page }) => {
-    await page.addInitScript(setupLocalStorage(), { lives: 5 });
+    await page.addInitScript(setupLocalStorage, { lives: 5 });
     await page.goto('/#/adventure/play/level-6');
     await page.waitForSelector('canvas');
 

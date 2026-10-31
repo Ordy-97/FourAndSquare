@@ -4,6 +4,7 @@ import type { GameState, Point } from '@fourandsquare/game-core';
 import type { BoardAnimation, BoardEntranceAnimation } from '../animations/index.js';
 import type { BoardIllumination } from '../draw/index.js';
 import type { BoardLayout } from '../geometry/index.js';
+import { BoardTourAnchors } from './BoardTourAnchors.js';
 import { useBoardCanvasController } from './useBoardCanvasController.js';
 import styles from './BoardEntrance.module.scss';
 
@@ -49,20 +50,42 @@ function getActiveComboText(animations?: readonly BoardAnimation[]): string | un
   return combo ? `Combo x${combo.count}` : undefined;
 }
 
+interface BoardWrapperProps {
+  readonly entranceAnimation?: BoardEntranceAnimation;
+  readonly borderColor: string;
+  readonly children: ReactNode;
+}
+
+function BoardWrapper({ entranceAnimation, borderColor, children }: BoardWrapperProps): ReactNode {
+  const entranceClass = entranceAnimation ? styles[entranceAnimation] : undefined;
+  return (
+    <Box
+      data-testid="board-wrapper"
+      data-entrance-animation={entranceAnimation}
+      className={entranceClass}
+      sx={{
+        border: '2px solid',
+        borderColor,
+        borderRadius: 1,
+        p: 0.25,
+        display: 'inline-flex',
+        position: 'relative',
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
+
 export function BoardCanvas(props: BoardCanvasProps): ReactNode {
-  const { containerRef, canvasRef, layout, pointer } = useBoardCanvasController(props);
+  const { containerRef, canvasRef, layout, pointer, aids } = useBoardCanvasController(props);
   const borderColor = resolveBorderColor(props.isBonusTurn, props.state.activePlayer);
-  const entranceClass = props.entranceAnimation ? styles[props.entranceAnimation] : undefined;
   const comboText = getActiveComboText(props.animations);
+  const hintCoord = props.hintPoint ? `${props.hintPoint.row},${props.hintPoint.col}` : undefined;
 
   return (
     <Box ref={containerRef} sx={CONTAINER_SX}>
-      <Box
-        data-testid="board-wrapper"
-        data-entrance-animation={props.entranceAnimation}
-        className={entranceClass}
-        sx={{ border: '2px solid', borderColor, borderRadius: 1, p: 0.25, display: 'inline-flex' }}
-      >
+      <BoardWrapper entranceAnimation={props.entranceAnimation} borderColor={borderColor}>
         <canvas
           ref={canvasRef}
           role="application"
@@ -71,9 +94,7 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
           data-combo-indicator={comboText}
           data-show-aids={props.showAids ? 'true' : 'false'}
           data-hint-ring={props.hintPoint ? 'true' : undefined}
-          data-hint-point={
-            props.hintPoint ? `${props.hintPoint.row},${props.hintPoint.col}` : undefined
-          }
+          data-hint-point={hintCoord}
           style={{
             width: `${layout.width}px`,
             height: `${layout.height}px`,
@@ -85,7 +106,8 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
           onPointerUp={pointer.onUp}
           onPointerCancel={pointer.onCancel}
         />
-      </Box>
+        <BoardTourAnchors aids={aids} hintPoint={props.hintPoint} layout={layout} />
+      </BoardWrapper>
     </Box>
   );
 }

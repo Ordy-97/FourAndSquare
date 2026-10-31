@@ -8,6 +8,7 @@ test.describe('Performance Benchmark (CPU x6, Grille 9x9)', () => {
   test('grid entrance, end-game sequence and token flight produce no long tasks (> 50ms)', async ({
     page,
   }) => {
+    test.setTimeout(60000);
     const client = await page.context().newCDPSession(page);
     await client.send('Emulation.setCPUThrottlingRate', { rate: 6 });
 

@@ -113,7 +113,7 @@ export function ObjectiveReminderLine({
   isTutorialActive = false,
 }: ObjectiveReminderLineProps): ReactNode {
   const [dialogOpen, setDialogOpen] = useState(false);
-  if (level.number < 6 && isTutorialActive) return null;
+  if (level.number < 6 && isTutorialActive && level.number !== 1) return null;
 
   return (
     <>
@@ -122,6 +122,7 @@ export function ObjectiveReminderLine({
         type="button"
         onClick={() => setDialogOpen(true)}
         data-testid="objective-reminder-line"
+        data-tour="step-1"
         aria-label="Voir l'objectif du niveau"
         sx={BUTTON_SX}
       >

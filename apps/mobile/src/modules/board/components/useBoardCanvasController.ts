@@ -88,5 +88,5 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
   });
 
   useBoardDebugRegistration(props.state, layout, canvasRef, props.lastAiMove);
-  return { containerRef, canvasRef, layout, pointer };
+  return { containerRef, canvasRef, layout, pointer, aids };
 }

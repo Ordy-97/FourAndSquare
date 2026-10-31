@@ -24,36 +24,25 @@ interface MatchParams {
 
 function simulateMatch(params: MatchParams): boolean {
   const { configInput, playerProfile, aiProfileKey, failStreak, seed } = params;
-  const config = parseLevelConfig(configInput);
-  let game = createGame(config);
-  const prngPlayer = createPrng(seed * 2 + 1);
-  const prngAi = createPrng(seed * 2 + 2);
-
-  const playerAi = createAi(playerProfile, prngPlayer);
-  const ai = createAi(aiProfileKey, prngAi);
+  let game = createGame(parseLevelConfig(configInput));
+  const playerAi = createAi(playerProfile, createPrng(seed * 2 + 1));
+  const ai = createAi(aiProfileKey, createPrng(seed * 2 + 2));
   const tuning = computeAdaptiveTuning(ai.profile, failStreak);
 
   let turns = 0;
   while (!game.endResult.isGameOver && turns < 200) {
     turns++;
-    const active = game.activePlayer;
     const move =
-      active === 'player1'
+      game.activePlayer === 'player1'
         ? playerAi.chooseMove(game)
         : ai.chooseMove(game, {
             attackDelta: tuning.attackDelta,
             defenseDelta: tuning.defenseDelta,
           });
-    if (!move) {
-      const legal = legalMoves(game);
-      if (legal.length === 0) break;
-      const fallback = legal[0];
-      if (fallback) game = applyMove(game, fallback, 0).state;
-    } else {
-      game = applyMove(game, move, 0).state;
-    }
+    const target = move ?? legalMoves(game)[0];
+    if (!target) break;
+    game = applyMove(game, target, 0).state;
   }
-
   return game.endResult.winner === 'player1';
 }
 
@@ -70,28 +59,11 @@ function runBenchmark(params: BenchmarkParams): { rate0: number; rate5: number; 
   let wins0 = 0;
   let wins5 = 0;
   for (let i = 0; i < games; i++) {
-    if (
-      simulateMatch({
-        configInput: config,
-        playerProfile,
-        aiProfileKey,
-        failStreak: 0,
-        seed: i * 17 + 1,
-      })
-    ) {
+    const seed = i * 17 + 1;
+    if (simulateMatch({ configInput: config, playerProfile, aiProfileKey, failStreak: 0, seed }))
       wins0++;
-    }
-    if (
-      simulateMatch({
-        configInput: config,
-        playerProfile,
-        aiProfileKey,
-        failStreak: 5,
-        seed: i * 17 + 1,
-      })
-    ) {
+    if (simulateMatch({ configInput: config, playerProfile, aiProfileKey, failStreak: 5, seed }))
       wins5++;
-    }
   }
   const rate0 = (wins0 / games) * 100;
   const rate5 = (wins5 / games) * 100;
@@ -102,49 +74,27 @@ function runBenchmark(params: BenchmarkParams): { rate0: number; rate5: number; 
   return { rate0, rate5, delta };
 }
 
+const mkCfg = (size: number, iaLevel: number, totalPoint: number) => ({
+  nbRow: size,
+  nbCol: size,
+  only: false,
+  iaLevel,
+  victoryCondition: 'targetScore',
+  totalPoint,
+});
+
 const REF_LEVELS = [
-  {
-    name: 'Niveau 11 (6x6 easy, target 3)',
-    config: {
-      nbRow: 6,
-      nbCol: 6,
-      only: false,
-      iaLevel: 4,
-      victoryCondition: 'targetScore',
-      totalPoint: 3,
-    },
-    ai: 'easy' as const,
-  },
-  {
-    name: 'Niveau 13 (6x6 easy, target 3)',
-    config: {
-      nbRow: 6,
-      nbCol: 6,
-      only: false,
-      iaLevel: 4,
-      victoryCondition: 'targetScore',
-      totalPoint: 3,
-    },
-    ai: 'easy' as const,
-  },
+  { name: 'Niveau 11 (6x6 easy, target 3)', config: mkCfg(6, 4, 3), ai: 'easy' as const },
+  { name: 'Niveau 13 (6x6 easy, target 3)', config: mkCfg(6, 4, 3), ai: 'easy' as const },
   {
     name: 'Niveau 18 (7x7 easy-moyen, target 4)',
-    config: {
-      nbRow: 7,
-      nbCol: 7,
-      only: false,
-      iaLevel: 5,
-      victoryCondition: 'targetScore',
-      totalPoint: 4,
-    },
+    config: mkCfg(7, 5, 4),
     ai: 'easy-moyen' as const,
   },
 ];
 
 export function main(): void {
   console.log('--- Simulation de Régulation Adaptative (3 niveaux de référence) ---');
-  console.log('Joueur de référence : casual (easy-moyen)\n');
-
   let allValid = true;
   for (const lvl of REF_LEVELS) {
     const res = runBenchmark({
@@ -162,13 +112,8 @@ export function main(): void {
       allValid = false;
     }
   }
-
-  if (!allValid) {
-    process.exit(1);
-  }
-  console.log(
-    "\n[PASS] Tous les niveaux de référence augmentent d'au moins 8 points sans dépasser 90%.",
-  );
+  if (!allValid) process.exit(1);
+  console.log("\n[PASS] Tous les niveaux augmentent d'au moins 8 points sans dépasser 90%.");
 }
 
 main();

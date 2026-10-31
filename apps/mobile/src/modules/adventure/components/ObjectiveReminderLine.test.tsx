@@ -98,7 +98,9 @@ describe('ObjectiveReminderLine component', () => {
         <ObjectiveReminderLine level={mockLevel6} gameState={state} isGameOver={false} />
       </ThemeProvider>,
     );
-    fireEvent.click(screen.getByTestId('objective-reminder-line'));
+    const line = screen.getByTestId('objective-reminder-line');
+    expect(line.getAttribute('data-tour')).toBe('step-1');
+    fireEvent.click(line);
     expect(screen.getByTestId('objective-dialog')).toBeTruthy();
     expect(screen.getByTestId('close-readonly-dialog-button')).toBeTruthy();
     expect(screen.queryByTestId('start-level-button')).toBeNull();

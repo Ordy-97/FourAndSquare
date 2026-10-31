@@ -23,6 +23,7 @@
     "@fourandsquare/game-core": "workspace:*",
     "@mui/icons-material": "^6.4.5",
     "@mui/material": "^6.4.5",
+    "driver.js": "^1.10.2",
     "howler": "^2.2.4",
     "i18next": "^24.2.2",
     "lottie-web": "^5.13.0",

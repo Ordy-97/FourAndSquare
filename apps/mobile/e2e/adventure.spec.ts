@@ -11,6 +11,26 @@ test.describe('Mode Aventure E2E', () => {
           data: { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true },
         }),
       );
+
+      const tour = {
+        version: 1,
+        data: {
+          completedTourIds: [
+            'level1-onboarding-v1',
+            'level1-reminder-v1',
+            'level1-aids-v1',
+            'level1-hint-v1',
+          ],
+          skippedTourIds: [],
+          completedStepIds: [
+            'level1-onboarding-v1:step-1',
+            'level1-onboarding-v1:step-2',
+            'level1-onboarding-v1:step-3',
+          ],
+        },
+      };
+      localStorage.setItem('CapacitorStorage.fourandsquare:tour:v1', JSON.stringify(tour));
+      localStorage.setItem('fourandsquare:tour:v1', JSON.stringify(tour));
       localStorage.setItem(
         'fas_tutorial_v1',
         JSON.stringify({

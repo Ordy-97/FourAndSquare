@@ -7,6 +7,7 @@ import type {
   BoardEntranceAnimation,
 } from '../../board/index.js';
 import { BoardCanvas } from '../../board/index.js';
+import { useAdventureTour } from '../hooks/useAdventureTour.js';
 import type { AdventureLevel } from '../model/types.js';
 import { AbandonDialog } from './AbandonDialog.js';
 import { PlayHeaderArea } from './PlayHeaderArea.js';
@@ -68,6 +69,13 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
   const { level, attemptId } = props;
   const { entranceAnimation, isEntranceAnimating } = useBoardEntrance(level.id, attemptId);
   const game = useActiveGameBoard({ ...props, isEntranceAnimating });
+
+  useAdventureTour({
+    level,
+    gameState: game.session.state,
+    hintPoint: game.coach.hintPoint,
+    isEntranceAnimating,
+  });
 
   return (
     <Box
