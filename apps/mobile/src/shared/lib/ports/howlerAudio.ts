@@ -1,4 +1,11 @@
 import { Howl, Howler, type HowlOptions } from 'howler';
+import {
+  isHowlerMutedGlobally,
+  preventHowlerUnload,
+  setupGlobalGestureUnlock,
+  syncHowlerState,
+  unlockWebAudioHardware,
+} from './howlerContextSync.js';
 import type {
   AudioManifest,
   HowlLike,
@@ -17,7 +24,6 @@ export * from './howlerTypes.js';
 export { noopAudioPort } from './noopAudio.js';
 
 const LOAD_TIMEOUT_MS = 3000;
-const GESTURE_EVENTS = ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown'];
 
 export class HowlerAudioAdapter implements AudioPort {
   private readonly manifest: Partial<AudioManifest>;
@@ -28,14 +34,20 @@ export class HowlerAudioAdapter implements AudioPort {
   private readonly pendingPlays: QueuedAudioPlay[] = [];
   private readonly loadTimers = new Map<AudioSoundKey, ReturnType<typeof setTimeout>>();
   private isUnlocked = false;
-  private removeListeners: (() => void) | null = null;
+  private isMutedState = false;
 
   constructor(manifest: Partial<AudioManifest> = {}, options?: HowlerAdapterOptions) {
+    preventHowlerUnload();
     this.manifest = manifest;
     this.createHowl = options?.createHowl ?? ((opts) => new Howl(opts));
     for (const key of Object.keys(manifest) as AudioSoundKey[]) this.states.set(key, 'unloaded');
     this.preloadManifest();
-    this.setupGestureListeners(options?.autoUnlockOnGesture);
+    const autoUnlock = options?.autoUnlockOnGesture ?? typeof document !== 'undefined';
+    if (autoUnlock) {
+      setupGlobalGestureUnlock(() => {
+        if (!this.isUnlocked) this.unlock();
+      });
+    }
   }
 
   private preloadManifest(): void {
@@ -44,36 +56,21 @@ export class HowlerAudioAdapter implements AudioPort {
     }
   }
 
-  private setupGestureListeners(autoUnlockOpt?: boolean): void {
-    const autoUnlock = autoUnlockOpt ?? typeof document !== 'undefined';
-    if (!autoUnlock || typeof document === 'undefined') return;
-    const handle = () => this.unlock();
-    for (const ev of GESTURE_EVENTS)
-      document.addEventListener(ev, handle, { capture: true, passive: true });
-    this.removeListeners = () => {
-      for (const ev of GESTURE_EVENTS) document.removeEventListener(ev, handle, true);
-    };
-  }
-
-  private resumeAudioContext(): void {
-    try {
-      if (typeof Howler !== 'undefined' && Howler.ctx?.state === 'suspended') {
-        void Howler.ctx.resume();
-      }
-    } catch (err) {
-      console.error('[AudioPort] Error resuming AudioContext:', err);
-    }
-  }
-
   unlock(): void {
-    this.resumeAudioContext();
-    if (this.isUnlocked) return;
+    unlockWebAudioHardware();
     this.isUnlocked = true;
-    this.removeListeners?.();
-    this.removeListeners = null;
     const queued = [...this.pendingPlays];
     this.pendingPlays.length = 0;
     for (const item of queued) this.play(item.key, item.options);
+  }
+
+  setMuted(muted: boolean): void {
+    this.isMutedState = muted;
+    if (typeof Howler !== 'undefined') Howler.mute(muted);
+  }
+
+  isMuted(): boolean {
+    return this.isMutedState || isHowlerMutedGlobally();
   }
 
   private loadSound(key: AudioSoundKey, src: string): void {
@@ -114,21 +111,25 @@ export class HowlerAudioAdapter implements AudioPort {
     }
   }
 
-  private triggerSound(sound: HowlLike, key: AudioSoundKey, options?: AudioPlayOptions): void {
+  private triggerSound(sound: HowlLike, options?: AudioPlayOptions): void {
     try {
+      unlockWebAudioHardware();
+      if (sound.state?.() === 'unloaded') sound.load?.();
       if (options?.rate !== undefined) sound.rate(options.rate);
       if (options?.volume !== undefined) sound.volume(options.volume);
       sound.play();
-    } catch (err) {
-      console.error(`[AudioPort] Failed playing "${key}":`, err);
+    } catch {
+      // Audio playback best effort
     }
   }
 
   play(key: AudioSoundKey, options?: AudioPlayOptions): void {
     this.playedHistory.push({ key, volume: options?.volume ?? 1, controller: options?.controller });
+    syncHowlerState();
+    if (this.isMuted()) return;
     if (!this.isUnlocked) this.unlock();
     const sound = this.sounds.get(key);
-    if (sound) this.triggerSound(sound, key, options);
+    if (sound) this.triggerSound(sound, options);
     else this.pendingPlays.push({ key, options });
   }
 
@@ -142,11 +143,11 @@ export class HowlerAudioAdapter implements AudioPort {
   }
 
   getSoundStates(): Record<AudioSoundKey, AudioSoundState> {
-    const keys = Object.keys(this.manifest) as AudioSoundKey[];
-    return Object.fromEntries(keys.map((k) => [k, this.states.get(k) ?? 'unloaded'])) as Record<
-      AudioSoundKey,
-      AudioSoundState
-    >;
+    const res = {} as Record<AudioSoundKey, AudioSoundState>;
+    for (const k of Object.keys(this.manifest) as AudioSoundKey[]) {
+      res[k] = this.states.get(k) ?? 'unloaded';
+    }
+    return res;
   }
 
   getPlayedSounds(): readonly PlayedSoundRecord[] {

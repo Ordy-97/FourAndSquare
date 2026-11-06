@@ -121,4 +121,38 @@ test.describe('Audio Pipeline E2E - Playback', () => {
     expect(soundKeys).toContain('levelClick');
     expect(soundKeys).toContain('dialogOpen');
   });
+
+  test('(h) placed stone triggers real unpaused web audio playback on Howl node', async ({
+    page,
+  }) => {
+    await page.goto('/#/dev/board');
+    await page.waitForSelector('canvas');
+
+    const pt = await page.evaluate(() =>
+      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(0, 0),
+    );
+    if (pt) await page.mouse.click(pt.x, pt.y);
+
+    await expect
+      .poll(async () => {
+        return page.evaluate(() => {
+          const H = (
+            window as unknown as {
+              Howler: {
+                state: string;
+                _howls: Array<{ _src: string; _sounds: Array<{ _paused: boolean }> }>;
+              };
+            }
+          ).Howler;
+          const placeHowl = H?._howls?.find((h) =>
+            typeof h._src === 'string'
+              ? h._src.includes('place')
+              : (h._src as string[] | undefined)?.[0]?.includes('place'),
+          );
+          const sound = placeHowl?._sounds?.[placeHowl._sounds.length - 1];
+          return H?.state === 'running' && sound !== undefined && sound._paused === false;
+        });
+      })
+      .toBe(true);
+  });
 });

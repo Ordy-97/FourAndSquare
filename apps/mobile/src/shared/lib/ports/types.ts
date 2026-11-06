@@ -23,6 +23,8 @@ export interface HapticsRecord {
 export interface HapticsPort {
   impact(style?: HapticsStyle, options?: HapticsOptions): Promise<void>;
   vibrate(durationMs?: number, options?: HapticsOptions): Promise<void>;
+  setEnabled?(enabled: boolean): void;
+  isEnabled?(): boolean;
   getVibrations?(): readonly HapticsRecord[];
   clearVibrations?(): void;
 }
@@ -57,6 +59,8 @@ export interface AudioPort {
   play(key: AudioSoundKey, options?: AudioPlayOptions): void;
   stop?(key?: AudioSoundKey): void;
   unlock?(): void;
+  setMuted?(muted: boolean): void;
+  isMuted?(): boolean;
   getSoundState?(key: AudioSoundKey): AudioSoundState;
   getSoundStates?(): Record<AudioSoundKey, AudioSoundState>;
   getPlayedSounds?(): readonly PlayedSoundRecord[];

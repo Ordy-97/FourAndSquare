@@ -10,6 +10,7 @@ export interface HowlLike {
   rate(rate?: number): number | this | void;
   volume(vol?: number, id?: number): number | this | void;
   on(event: string, fn: (...args: unknown[]) => void): this | void;
+  load?(): this | void;
 }
 
 export interface HowlerAdapterOptions {
