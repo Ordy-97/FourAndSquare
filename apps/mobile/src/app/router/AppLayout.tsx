@@ -7,6 +7,7 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { EconomyBar } from '../../modules/economy/index.js';
+import { Logo } from '../../shared/ui/index.js';
 import { OfflineChip } from '../../shared/ui/OfflineChip.js';
 import { TopStatusBar } from '../../shared/ui/TopStatusBar.js';
 import { BottomNavBar } from './BottomNavBar.js';
@@ -46,6 +47,23 @@ function TopBarActions({ isSettings, onOpenSettings, label }: TopBarActionsProps
   );
 }
 
+function TopBarBrand({ onNavigateHome }: { readonly onNavigateHome: () => void }): ReactNode {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flex: 1, minWidth: 0 }}>
+      <IconButton
+        size="small"
+        onClick={onNavigateHome}
+        aria-label="FourAndSquare"
+        data-testid="app-global-logo"
+        sx={{ p: 0.25, minWidth: 32, minHeight: 32, flexShrink: 0 }}
+      >
+        <Logo size={28} />
+      </IconButton>
+      <EconomyBar />
+    </Box>
+  );
+}
+
 function StickyTopBar(): ReactNode {
   const navigate = useNavigate();
   const location = useLocation();
@@ -74,7 +92,7 @@ function StickyTopBar(): ReactNode {
             gap: 0.5,
           }}
         >
-          <EconomyBar />
+          <TopBarBrand onNavigateHome={() => void navigate('/')} />
           <TopBarActions
             isSettings={isSettings}
             onOpenSettings={() => void navigate('/settings')}

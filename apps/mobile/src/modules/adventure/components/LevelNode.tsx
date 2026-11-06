@@ -123,6 +123,7 @@ export function LevelNode(props: LevelNodeProps): ReactNode {
         disabled={!isUnlocked}
         onClick={() => onSelect(level)}
         className={buttonClasses}
+        sx={{ borderRadius: '50% !important' }}
         data-testid={`level-node-${level.number}`}
         aria-label={`Niveau ${level.number}`}
       >

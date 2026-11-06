@@ -30,15 +30,17 @@ function LockedProgressExtra({ xp, requiredXp, onToggleDev }: ArenaViewProps): R
           {t('arena.progressLabel', { currentXp: xp, requiredXp })}
         </Typography>
       </Box>
-      <Button
-        variant="outlined"
-        color="secondary"
-        size="small"
-        startIcon={<TuneIcon />}
-        onClick={onToggleDev}
-      >
-        {t('arena.toggleDevXp')}
-      </Button>
+      {Boolean(import.meta.env.DEV) && (
+        <Button
+          variant="outlined"
+          color="secondary"
+          size="small"
+          startIcon={<TuneIcon />}
+          onClick={onToggleDev}
+        >
+          {t('arena.toggleDevXp')}
+        </Button>
+      )}
     </Box>
   );
 }
@@ -56,15 +58,17 @@ function UnlockedActionsExtra({ onToggleDev }: { readonly onToggleDev: () => voi
       >
         {t('arena.findMatch')}
       </Button>
-      <Button
-        variant="text"
-        color="inherit"
-        size="small"
-        startIcon={<TuneIcon />}
-        onClick={onToggleDev}
-      >
-        {t('arena.toggleDevXp')}
-      </Button>
+      {Boolean(import.meta.env.DEV) && (
+        <Button
+          variant="text"
+          color="inherit"
+          size="small"
+          startIcon={<TuneIcon />}
+          onClick={onToggleDev}
+        >
+          {t('arena.toggleDevXp')}
+        </Button>
+      )}
     </Box>
   );
 }
