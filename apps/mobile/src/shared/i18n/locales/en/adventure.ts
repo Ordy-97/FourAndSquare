@@ -1,4 +1,5 @@
 import { enAdventureLevels } from './adventureLevels.js';
+import { enAdventureObjectives, enAdventureObjectivesShort } from './adventureObjectives.js';
 
 export const enAdventure = {
   chapterBadge: 'Chapter {{number}}',
@@ -12,41 +13,8 @@ export const enAdventure = {
     3: { title: 'The Elements Crossing' },
   },
   levels: enAdventureLevels,
-  objectives: {
-    solo: 'Form {{totalPoint}} square in {{coups}} turns maximum.',
-    soloFree: 'Form {{totalPoint}} square to complete the level.',
-    duel: 'Form {{totalPoint}} squares before your opponent.',
-    puzzleBlock: 'Block the opponent and win without conceding a square!',
-    puzzleEfficiency:
-      'Complete the puzzle by forming {{totalPoint}} squares in {{coups}} turns max.',
-    sprint: 'Form {{totalPoint}} squares before the {{totalTime}}s timer expires!',
-    chronoTurn: 'Turn timer duel ({{turnTimer}}s per turn): form {{totalPoint}} squares.',
-    chronoTurnMaxSquares:
-      'Turn timer duel ({{turnTimer}}s per turn): make more squares than your opponent.',
-    fat: 'FAT Mode: be the first to form {{totalPoint}} squares!',
-    obstacles: 'Navigate around blocked dots and form {{totalPoint}} squares.',
-    endurance: 'Form as many squares as possible within the {{coups}} turn limit.',
-    noConcede: 'Win the match without conceding any square to the opponent!',
-    pointToHit: 'Form {{totalPoint}} squares containing the golden point.',
-    pointToHitCoups:
-      'Form {{totalPoint}} squares containing the golden point in {{coups}} turns max.',
-    maxSquares: 'Make more squares than your opponent.',
-  },
-  objectivesShort: {
-    sprint: '{{totalPoint}} squares · {{totalTime}} s',
-    maxSquares: 'More squares than the AI',
-    noConcede: 'Without conceding any point',
-    chronoTurn: '{{totalPoint}} squares · {{turnTimer}} s/turn',
-    chronoTurnMaxSquares: 'More squares · {{turnTimer}} s/turn',
-    puzzleBlock: 'Without conceding any point',
-    puzzleEfficiency: '{{totalPoint}} squares · {{coups}} moves',
-    fat: 'FAT Mode · {{totalPoint}} squares',
-    obstacles: 'Blocked dots · {{totalPoint}} squares',
-    pointToHit: 'Golden dot · {{totalPoint}} squares',
-    solo: '{{totalPoint}} squares · {{coups}} moves',
-    soloFree: '{{totalPoint}} squares',
-    duel: 'First to {{totalPoint}} squares',
-  },
+  objectives: enAdventureObjectives,
+  objectivesShort: enAdventureObjectivesShort,
   criteria: {
     star1: '1 star: Win the game',
     star2Moves: '2 stars: Win in ≤ {{coups}} turns',
@@ -95,8 +63,24 @@ export const enAdventure = {
     movesCount: 'Turns: {{count}} / {{max}}',
     totalTime: 'Time remaining: {{time}}',
   },
+  reminder: {
+    viewObjectiveAria: 'View level objective',
+    timedSquares: '{{p1}}/{{total}} squares · ',
+    movesRemaining: '{{count}} moves remaining',
+    moreSquaresThanAi: 'More squares than the AI',
+    moreSquaresThanAiScore: 'More squares than the AI ({{p1}} - {{p2}})',
+    moreSquaresWithMoves: 'More squares than the AI · {{moves}}',
+    squaresWithMoves: '{{p1}}/{{total}} squares · {{moves}}',
+    pointToHitWithMoves: 'Golden dot · {{p1}}/{{total}} squares · {{moves}}',
+    noConcedeScore: 'Without conceding any point ({{p1}}/{{total}})',
+    pointToHitSquares: 'Golden dot · {{p1}}/{{total}} squares',
+    obstaclesSquares: 'Blocked dots · {{p1}}/{{total}} squares',
+    squaresProgress: '{{p1}}/{{total}} squares',
+  },
   anchor: {
     backToCurrent: 'Back to current level',
+    scrollUp: 'Scroll up to current level',
+    scrollDown: 'Scroll down to current level',
   },
   result: {
     victoryTitle: 'Victory!',

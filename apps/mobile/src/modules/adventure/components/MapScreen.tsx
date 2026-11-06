@@ -8,7 +8,12 @@ import { useMapSequenceCoordinator } from '../hooks/useMapSequenceCoordinator.js
 import { useFirstLaunchRedirect } from '../hooks/useFirstLaunchRedirect.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 import type { AdventureLevel, Chapter } from '../model/types.js';
-import { buildChapterGradient, estimateChapterBandHeight } from '../services/chapterGradient.js';
+import {
+  buildChapterGradient,
+  DEFAULT_TRANSITION_ZONE_PX,
+  estimateChapterBandHeight,
+  estimateLastLevelOffsetY,
+} from '../services/chapterGradient.js';
 import { ChapterSection } from './ChapterSection.js';
 import { FloatingPlayButton } from './FloatingPlayButton.js';
 import { MapAnchorFab } from './MapAnchorFab.js';
@@ -18,15 +23,15 @@ import { ObjectiveDialog } from './ObjectiveDialog.js';
 type AdventureHookResult = ReturnType<typeof useAdventure>;
 
 function useChapterGradientStyle(chapters: readonly Chapter[]): string {
-  const bandHeights = useMemo(
-    () =>
-      chapters.map((ch, idx) =>
-        estimateChapterBandHeight(ch.levels.length, idx > 0 || ch.unlockRequirement !== null),
-      ),
-    [chapters],
-  );
-
-  return useMemo(() => buildChapterGradient(chapters, bandHeights), [chapters, bandHeights]);
+  return useMemo(() => {
+    const bandHeights = chapters.map((ch, idx) =>
+      estimateChapterBandHeight(ch.levels.length, idx > 0 || ch.unlockRequirement !== null),
+    );
+    const lastOffsets = chapters.map((ch, idx) =>
+      estimateLastLevelOffsetY(ch.levels.length, idx > 0 || ch.unlockRequirement !== null),
+    );
+    return buildChapterGradient(chapters, bandHeights, DEFAULT_TRANSITION_ZONE_PX, lastOffsets);
+  }, [chapters]);
 }
 
 function MapChaptersList({ adventure }: { readonly adventure: AdventureHookResult }): ReactNode {
@@ -123,7 +128,11 @@ export function MapScreen(): ReactNode {
     >
       <MapSidebar />
       <MapChaptersList adventure={adventure} />
-      <MapAnchorFab visible={scroll.isFarFromActive} onClick={scroll.scrollToActiveLevel} />
+      <MapAnchorFab
+        visible={scroll.isFarFromActive}
+        direction={scroll.direction}
+        onClick={scroll.scrollToActiveLevel}
+      />
       <FloatingPlayButton
         level={adventure.activeLevel}
         onClick={() => {

@@ -2,8 +2,21 @@ import { describe, expect, it } from 'vitest';
 import {
   buildChapterGradient,
   buildChapterGradientStops,
+  estimateLastLevelOffsetY,
   getChapterColorVar,
 } from './chapterGradient.js';
+
+describe('estimateLastLevelOffsetY', () => {
+  it('computes offset for chapter without portal', () => {
+    // 6 levels, no portal: 88 (header) + 0 (portal) + 5 * 88 = 528
+    expect(estimateLastLevelOffsetY(6, false)).toBe(528);
+  });
+
+  it('computes offset for chapter with portal', () => {
+    // 6 levels, portal: 88 + 132 + 5 * 88 = 660
+    expect(estimateLastLevelOffsetY(6, true)).toBe(660);
+  });
+});
 
 describe('buildChapterGradient', () => {
   it('returns a fallback transparent gradient for empty chapters', () => {
@@ -26,6 +39,24 @@ describe('buildChapterGradient', () => {
     expect(gradient).toBe(
       'linear-gradient(180deg, var(--mui-palette-chapters-chapter-1-bg) 0px, var(--mui-palette-chapters-chapter-1-bg) 500px)',
     );
+  });
+
+  it('builds gradient starting directly on last level of chapter N-1', () => {
+    const chapters = [{ colorKey: 'chapter-1' }, { colorKey: 'chapter-2' }];
+    const bandHeights = [688, 776];
+    const lastOffsets = [528, 660];
+
+    const stops = buildChapterGradientStops(chapters, bandHeights, 120, lastOffsets);
+    expect(stops).toEqual([
+      { color: getChapterColorVar('chapter-1'), positionPx: 0 },
+      { color: getChapterColorVar('chapter-1'), positionPx: 528 },
+      { color: getChapterColorVar('chapter-2'), positionPx: 648 },
+      { color: getChapterColorVar('chapter-2'), positionPx: 1464 },
+    ]);
+
+    const gradient = buildChapterGradient(chapters, bandHeights, 120, lastOffsets);
+    expect(gradient).toContain('var(--mui-palette-chapters-chapter-1-bg) 528px');
+    expect(gradient).toContain('var(--mui-palette-chapters-chapter-2-bg) 648px');
   });
 
   it('builds a smooth 120px transition for two chapters', () => {
@@ -58,9 +89,6 @@ describe('buildChapterGradient', () => {
     ];
     const bandHeights = [400, 500, 450];
 
-    // Boundary 1: 400px -> stops at 400 - 60 = 340px, 400 + 60 = 460px
-    // Boundary 2: 400 + 500 = 900px -> stops at 900 - 60 = 840px, 900 + 60 = 960px
-    // Total: 400 + 500 + 450 = 1350px
     const stops = buildChapterGradientStops(chapters, bandHeights, 120);
     expect(stops).toEqual([
       { color: getChapterColorVar('chapter-1'), positionPx: 0 },

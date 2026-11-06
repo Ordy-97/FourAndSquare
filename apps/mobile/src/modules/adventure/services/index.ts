@@ -12,3 +12,4 @@ export * from './flyingTokens.js';
 export * from './computePawnPath.js';
 export * from './objectiveShort.js';
 export * from './mapScrollUtils.js';
+export * from './decorSlotsConfig.js';

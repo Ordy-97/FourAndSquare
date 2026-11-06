@@ -44,7 +44,7 @@ function ChapterNodesTrack(props: ChapterSectionProps): ReactNode {
 
   return (
     <Box sx={{ position: 'relative', height: containerHeight, mx: 'auto', maxWidth: 360 }}>
-      <ChapterDecor chapter={chapter} positions={positions} />
+      <ChapterDecor chapter={chapter} positions={positions} isLevelUnlocked={isLevelUnlocked} />
       {chapter.levels.map((lvl, index) => (
         <LevelNode
           key={lvl.id}

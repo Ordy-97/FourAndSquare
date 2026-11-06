@@ -1,4 +1,5 @@
 import { frAdventureLevels } from './adventureLevels.js';
+import { frAdventureObjectives, frAdventureObjectivesShort } from './adventureObjectives.js';
 
 export const frAdventure = {
   chapterBadge: 'Chapitre {{number}}',
@@ -12,40 +13,8 @@ export const frAdventure = {
     3: { title: 'La Traversée des Éléments' },
   },
   levels: frAdventureLevels,
-  objectives: {
-    solo: 'Formez {{totalPoint}} carré en {{coups}} coups maximum.',
-    soloFree: 'Formez {{totalPoint}} carré pour terminer le niveau.',
-    duel: 'Formez {{totalPoint}} carrés avant votre adversaire.',
-    puzzleBlock: "Bloquez l'adversaire et gagnez sans concéder de carré !",
-    puzzleEfficiency:
-      'Complétez le puzzle en formant {{totalPoint}} carrés en {{coups}} coups max.',
-    sprint: 'Formez {{totalPoint}} carrés avant la fin du chrono de {{totalTime}} s !',
-    chronoTurn: 'Duel chrono ({{turnTimer}} s par tour) : formez {{totalPoint}} carrés.',
-    chronoTurnMaxSquares:
-      "Duel chrono ({{turnTimer}} s par tour) : faites plus de carrés que l'adversaire.",
-    fat: 'Mode FAT : soyez le premier à former {{totalPoint}} carrés !',
-    obstacles: 'Contournez les points bloqués et formez {{totalPoint}} carrés.',
-    endurance: 'Formez un maximum de carrés dans la limite des {{coups}} coups alloués.',
-    noConcede: "Gagnez la partie sans concéder aucun carré à l'adversaire !",
-    pointToHit: 'Formez {{totalPoint}} carrés contenant le point doré.',
-    pointToHitCoups: 'Formez {{totalPoint}} carrés contenant le point doré en {{coups}} coups max.',
-    maxSquares: "Faites plus de carrés que l'adversaire.",
-  },
-  objectivesShort: {
-    sprint: '{{totalPoint}} carrés · {{totalTime}} s',
-    maxSquares: "Plus de carrés que l'IA",
-    noConcede: 'Sans concéder de point',
-    chronoTurn: '{{totalPoint}} carrés · {{turnTimer}} s/tour',
-    chronoTurnMaxSquares: 'Plus de carrés · {{turnTimer}} s/tour',
-    puzzleBlock: 'Sans concéder de point',
-    puzzleEfficiency: '{{totalPoint}} carrés · {{coups}} coups',
-    fat: 'Mode FAT · {{totalPoint}} carrés',
-    obstacles: 'Points bloqués · {{totalPoint}} carrés',
-    pointToHit: 'Point doré · {{totalPoint}} carrés',
-    solo: '{{totalPoint}} carrés · {{coups}} coups',
-    soloFree: '{{totalPoint}} carrés',
-    duel: 'Premier à {{totalPoint}} carrés',
-  },
+  objectives: frAdventureObjectives,
+  objectivesShort: frAdventureObjectivesShort,
   criteria: {
     star1: '1 étoile : Gagner la partie',
     star2Moves: '2 étoiles : Victoire en ≤ {{coups}} coups',
@@ -94,8 +63,24 @@ export const frAdventure = {
     movesCount: 'Coups : {{count}} / {{max}}',
     totalTime: 'Temps restant : {{time}}',
   },
+  reminder: {
+    viewObjectiveAria: "Voir l'objectif du niveau",
+    timedSquares: '{{p1}}/{{total}} carrés · ',
+    movesRemaining: '{{count}} coups restants',
+    moreSquaresThanAi: "Plus de carrés que l'IA",
+    moreSquaresThanAiScore: "Plus de carrés que l'IA ({{p1}} - {{p2}})",
+    moreSquaresWithMoves: "Plus de carrés que l'IA · {{moves}}",
+    squaresWithMoves: '{{p1}}/{{total}} carrés · {{moves}}',
+    pointToHitWithMoves: 'Point doré · {{p1}}/{{total}} carrés · {{moves}}',
+    noConcedeScore: 'Sans concéder de point ({{p1}}/{{total}})',
+    pointToHitSquares: 'Point doré · {{p1}}/{{total}} carrés',
+    obstaclesSquares: 'Points bloqués · {{p1}}/{{total}} carrés',
+    squaresProgress: '{{p1}}/{{total}} carrés',
+  },
   anchor: {
     backToCurrent: 'Revenir au niveau actuel',
+    scrollUp: 'Remonter au niveau actuel',
+    scrollDown: 'Descendre au niveau actuel',
   },
   result: {
     victoryTitle: 'Victoire !',

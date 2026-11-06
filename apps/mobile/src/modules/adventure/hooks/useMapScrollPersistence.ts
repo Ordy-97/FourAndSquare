@@ -93,9 +93,12 @@ export function useMapScrollPersistence(
   const currentActiveY = activeLevelY ?? getActiveNodeY(activeLevel);
   const isFarFromActive =
     currentActiveY !== null && Math.abs(scrollY - currentActiveY) > SCROLL_THRESHOLD_PX;
+  const direction: 'up' | 'down' =
+    currentActiveY !== null && scrollY < currentActiveY ? 'down' : 'up';
 
   return {
     isFarFromActive,
+    direction,
     scrollToActiveLevel,
   };
 }

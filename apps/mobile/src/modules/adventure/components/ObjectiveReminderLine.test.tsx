@@ -3,9 +3,11 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { createGame } from '@fourandsquare/game-core';
 import { theme } from '../../../app/theme/index.js';
-import '../../../shared/i18n/index.js';
+import { i18n } from '../../../shared/i18n/index.js';
 import { adventureLevelSchema } from '../model/schema.js';
 import { ObjectiveReminderLine } from './ObjectiveReminderLine.js';
+
+const BASE_CONFIG = { nbRow: 4, nbCol: 4, mode: 'normal' as const };
 
 const mockLevel6 = adventureLevelSchema.parse({
   id: 'level-6',
@@ -13,14 +15,7 @@ const mockLevel6 = adventureLevelSchema.parse({
   chapterId: 'chapter-1',
   nameKey: 'adventure.levels.6.name',
   showAids: false,
-  config: {
-    nbRow: 4,
-    nbCol: 4,
-    only: false,
-    totalPoint: 3,
-    victoryCondition: 'maxSquares',
-    mode: 'normal',
-  },
+  config: { ...BASE_CONFIG, only: false, totalPoint: 3, victoryCondition: 'maxSquares' },
 });
 
 const mockLevel3 = adventureLevelSchema.parse({
@@ -29,15 +24,7 @@ const mockLevel3 = adventureLevelSchema.parse({
   chapterId: 'chapter-1',
   nameKey: 'adventure.levels.3.name',
   showAids: false,
-  config: {
-    nbRow: 4,
-    nbCol: 4,
-    only: true,
-    totalPoint: 3,
-    coups: 8,
-    victoryCondition: 'targetScore',
-    mode: 'normal',
-  },
+  config: { ...BASE_CONFIG, only: true, totalPoint: 3, coups: 8, victoryCondition: 'targetScore' },
 });
 
 const mockTimedLevel = adventureLevelSchema.parse({
@@ -47,13 +34,11 @@ const mockTimedLevel = adventureLevelSchema.parse({
   nameKey: 'adventure.levels.7.name',
   showAids: false,
   config: {
-    nbRow: 4,
-    nbCol: 4,
+    ...BASE_CONFIG,
     only: false,
     totalPoint: 3,
     totalTime: 30,
     victoryCondition: 'targetScore',
-    mode: 'normal',
   },
 });
 
@@ -75,6 +60,27 @@ describe('ObjectiveReminderLine component', () => {
     );
     expect(screen.getByTestId('objective-reminder-line')).toBeTruthy();
     expect(screen.getByText(/6 coups restants/i)).toBeTruthy();
+  });
+
+  it('translates moves remaining and squares in English when language is en', async () => {
+    await act(async () => {
+      await i18n.changeLanguage('en');
+    });
+    try {
+      const state = { ...createGame(mockLevel3.config), movesCount: 2 };
+      render(
+        <ThemeProvider theme={theme}>
+          <ObjectiveReminderLine level={mockLevel3} gameState={state} isGameOver={false} />
+        </ThemeProvider>,
+      );
+      expect(screen.getByTestId('objective-reminder-line')).toBeTruthy();
+      expect(screen.getByText(/6 moves remaining/i)).toBeTruthy();
+      expect(screen.getByText(/squares/i)).toBeTruthy();
+    } finally {
+      await act(async () => {
+        await i18n.changeLanguage('fr');
+      });
+    }
   });
 
   it('renders timer countdown and updates dynamically', () => {

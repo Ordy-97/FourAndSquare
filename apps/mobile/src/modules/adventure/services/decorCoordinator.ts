@@ -4,12 +4,12 @@ interface RegisteredDecor {
   readonly id: string;
   readonly element: HTMLElement;
   readonly onStateChange: StateListener;
-  ratio: number;
+  isVisible: boolean;
+  isPlaying: boolean;
 }
 
 let observer: IntersectionObserver | null = null;
 const registered = new Map<string, RegisteredDecor>();
-let activeId: string | null = null;
 let isDocVisible = true;
 
 function isReducedMotionPreferred(): boolean {
@@ -17,45 +17,28 @@ function isReducedMotionPreferred(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function findBestCandidate(): string | null {
-  let bestId: string | null = null;
-  let maxRatio = 0.1;
-
-  for (const entry of registered.values()) {
-    if (entry.ratio > maxRatio) {
-      maxRatio = entry.ratio;
-      bestId = entry.id;
-    }
-  }
-  return bestId;
+function checkElementVisible(element: HTMLElement): boolean {
+  if (typeof window === 'undefined') return false;
+  const rect = element.getBoundingClientRect();
+  const vHeight = window.innerHeight || document.documentElement.clientHeight;
+  const vWidth = window.innerWidth || document.documentElement.clientWidth;
+  return rect.bottom > 0 && rect.right > 0 && rect.top < vHeight && rect.left < vWidth;
 }
 
-function recomputeActive(): void {
-  if (isReducedMotionPreferred() || !isDocVisible) {
-    if (activeId !== null) {
-      registered.get(activeId)?.onStateChange(false);
-      activeId = null;
-    }
-    return;
-  }
-
-  const bestId = findBestCandidate();
-  if (bestId === activeId) return;
-
-  if (activeId !== null) {
-    registered.get(activeId)?.onStateChange(false);
-  }
-
-  activeId = bestId;
-  if (bestId !== null) {
-    registered.get(bestId)?.onStateChange(true);
+function syncItemState(item: RegisteredDecor): void {
+  const shouldPlay = item.isVisible && isDocVisible && !isReducedMotionPreferred();
+  if (shouldPlay !== item.isPlaying) {
+    item.isPlaying = shouldPlay;
+    item.onStateChange(shouldPlay);
   }
 }
 
 function handleVisibilityChange(): void {
   if (typeof document === 'undefined') return;
   isDocVisible = !document.hidden;
-  recomputeActive();
+  for (const item of registered.values()) {
+    syncItemState(item);
+  }
 }
 
 function ensureGlobalListeners(): void {
@@ -71,12 +54,12 @@ function ensureGlobalListeners(): void {
           if (!id) continue;
           const item = registered.get(id);
           if (item) {
-            item.ratio = entry.isIntersecting ? entry.intersectionRatio : 0;
+            item.isVisible = entry.isIntersecting && entry.intersectionRatio > 0;
+            syncItemState(item);
           }
         }
-        recomputeActive();
       },
-      { threshold: [0, 0.25, 0.5, 0.75, 1] },
+      { threshold: [0, 0.05, 0.25, 0.5] },
     );
   }
 }
@@ -89,23 +72,31 @@ export function registerDecor(
   ensureGlobalListeners();
   element.dataset.decorId = id;
 
-  const item: RegisteredDecor = { id, element, onStateChange, ratio: 0 };
+  const isVisible = checkElementVisible(element);
+  const item: RegisteredDecor = {
+    id,
+    element,
+    onStateChange,
+    isVisible,
+    isPlaying: false,
+  };
   registered.set(id, item);
+  syncItemState(item);
+
   observer?.observe(element);
 
   return () => {
     observer?.unobserve(element);
     registered.delete(id);
-    if (activeId === id) {
-      activeId = null;
-      recomputeActive();
+    if (item.isPlaying) {
+      item.isPlaying = false;
+      item.onStateChange(false);
     }
   };
 }
 
 export function resetDecorCoordinatorForTests(): void {
   registered.clear();
-  activeId = null;
   isDocVisible = true;
   observer?.disconnect();
   observer = null;
