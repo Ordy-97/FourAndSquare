@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
-import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import type { GameState } from '@fourandsquare/game-core';
 import { TurnTimer } from '../../board/index.js';
 import type { SalonConfig } from '../model/index.js';
+import { PlayerScorePill } from './PlayerScorePill.js';
 
 export interface SalonScoreHudProps {
   readonly state: GameState;
@@ -16,75 +15,16 @@ export interface SalonScoreHudProps {
   readonly turnDurationMs: number;
 }
 
-function getPillSx(isActive: boolean, isP1: boolean) {
-  return {
-    flex: 1,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    px: 1.5,
-    py: 0.5,
-    borderRadius: 2,
-    bgcolor: isActive ? (isP1 ? 'primary.main' : 'secondary.main') : 'action.hover',
-    color: isActive ? '#fff' : 'text.primary',
-    transition: 'all 200ms ease',
-  };
-}
-
-function getChipSx(isActive: boolean) {
-  return {
-    height: 18,
-    fontSize: '0.65rem',
-    fontWeight: 800,
-    bgcolor: isActive ? 'rgba(255, 255, 255, 0.22)' : 'action.selected',
-    color: isActive ? '#ffffff' : 'text.primary',
-    border: isActive ? '1px solid rgba(255, 255, 255, 0.35)' : undefined,
-  };
-}
-
-interface PlayerScorePillProps {
-  readonly isP1: boolean;
-  readonly name: string;
-  readonly score: number;
-  readonly isActive: boolean;
-  readonly showReplay: boolean;
-}
-
-function PlayerScorePill({
-  isP1,
-  name,
-  score,
-  isActive,
-  showReplay,
-}: PlayerScorePillProps): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Box sx={getPillSx(isActive, isP1)}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-        <Typography
-          variant="body2"
-          sx={{ fontWeight: 700 }}
-          data-testid={`salon-hud-${isP1 ? 'p1' : 'p2'}-name`}
-        >
-          {name}
-        </Typography>
-        {showReplay && <Chip size="small" label={t('board.replayPill')} sx={getChipSx(isActive)} />}
-      </Box>
-      <Typography variant="h6" sx={{ fontWeight: 900, lineHeight: 1 }}>
-        {score}
-      </Typography>
-    </Box>
-  );
-}
-
-const paperHudSx = {
+const bannerPaperSx = {
   p: 0.5,
   display: 'flex',
-  gap: 1,
+  gap: 0.75,
   alignItems: 'center',
-  borderRadius: 2.5,
-  border: '1px solid',
-  borderColor: 'divider',
+  borderRadius: 9999,
+  border: '1px solid rgba(255, 255, 255, 0.16)',
+  bgcolor: 'rgba(15, 23, 42, 0.35)',
+  backdropFilter: 'blur(10px)',
+  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)',
 } as const;
 
 function ScoreHudPills({
@@ -104,9 +44,10 @@ function ScoreHudPills({
   const p2Name = isAi ? 'IA' : config.player2Name?.trim() || t('board.player2');
 
   return (
-    <Paper elevation={0} sx={paperHudSx}>
+    <Paper elevation={0} sx={bannerPaperSx}>
       <PlayerScorePill
         isP1={true}
+        isHuman={true}
         name={p1Name}
         score={state.scores.player1}
         isActive={p1Active}
@@ -114,6 +55,7 @@ function ScoreHudPills({
       />
       <PlayerScorePill
         isP1={false}
+        isHuman={!isAi}
         name={p2Name}
         score={state.scores.player2}
         isActive={p2Active}

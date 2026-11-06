@@ -11,6 +11,8 @@ export const enBoard = {
   turn: 'Turn: {{player}}',
   turnReplays: '{{player}} replays',
   replayPill: 'Replay',
+  replayPillFiery: 'REPLAY !',
+  replayPillSober: 'Replay',
   bonusTurn: 'Bonus turn!',
   winner: 'Winner: {{player}}!',
   victory: 'Victory!',

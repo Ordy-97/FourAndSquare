@@ -1,3 +1,5 @@
+export { PlayerReplayBadge } from './PlayerReplayBadge.js';
+export { PlayerScorePill } from './PlayerScorePill.js';
 export { SalonConfigDrawer } from './SalonConfigDrawer.js';
 export { SalonConfigForm } from './SalonConfigForm.js';
 export { SalonDrawerFieldsAi } from './SalonDrawerFieldsAi.js';
@@ -10,3 +12,4 @@ export { SalonResetConfirmDialog } from './SalonResetConfirmDialog.js';
 export { SalonScoreHud } from './SalonScoreHud.js';
 export { SalonScreen } from './SalonScreen.js';
 export { SalonSetupView } from './SalonSetupView.js';
+export { ScoreBurstEffect } from './ScoreBurstEffect.js';

@@ -11,6 +11,8 @@ export const frBoard = {
   turn: 'Tour : {{player}}',
   turnReplays: '{{player}} rejoue',
   replayPill: 'Rejoue',
+  replayPillFiery: 'REJOUER !',
+  replayPillSober: 'Rejouer',
   bonusTurn: 'Tour bonus !',
   winner: 'Victoire : {{player}} !',
   victory: 'Victoire !',
