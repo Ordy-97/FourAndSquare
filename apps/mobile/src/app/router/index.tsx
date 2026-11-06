@@ -49,13 +49,16 @@ export function AppRouter(): ReactNode {
           <Route path="/arena" element={<ArenaScreen />} />
           <Route path="/lounge" element={<LoungeScreen />} />
           <Route path="/salon" element={<Navigate to="/lounge" replace />} />
-          <Route path="/season" element={<SeasonScreen />} />
-          <Route path="/shop" element={<ShopScreen />} />
+          {/* Release 1: Accès Saison et Boutique masqué pour les joueurs (prévus en Release 2) */}
+          <Route path="/season" element={<Navigate to="/" replace />} />
+          <Route path="/shop" element={<Navigate to="/" replace />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/parametres" element={<Navigate to="/settings" replace />} />
           <Route path="/theme" element={<ThemeDevScreen />} />
           {import.meta.env.DEV ? (
             <>
+              <Route path="/dev/season" element={<SeasonScreen />} />
+              <Route path="/dev/shop" element={<ShopScreen />} />
               <Route path="/dev/board" element={<BoardPlaygroundScreen />} />
               <Route path="/dev/stats" element={<DevStatsScreen />} />
             </>

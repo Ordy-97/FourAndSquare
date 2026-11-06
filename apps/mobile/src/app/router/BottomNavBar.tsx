@@ -7,8 +7,6 @@ import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
-import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
-import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useEconomy } from '../../modules/economy/index.js';
@@ -23,8 +21,6 @@ interface TabConfig {
 function getActiveTab(pathname: string): string {
   if (pathname.startsWith('/arena')) return '/arena';
   if (pathname.startsWith('/lounge')) return '/lounge';
-  if (pathname.startsWith('/season')) return '/season';
-  if (pathname.startsWith('/shop')) return '/shop';
   return '/';
 }
 
@@ -37,6 +33,7 @@ function buildArenaIcon(isUnlocked: boolean): ReactNode {
   );
 }
 
+// Release 1 : onglets Carte, Arène et Salon (Saison et Boutique masqués, prévus en Release 2)
 function buildTabs(isArenaUnlocked: boolean): readonly TabConfig[] {
   return [
     { value: '/', labelKey: 'nav.map', icon: <MapOutlinedIcon />, testId: 'bottom-nav-map' },
@@ -51,18 +48,6 @@ function buildTabs(isArenaUnlocked: boolean): readonly TabConfig[] {
       labelKey: 'nav.lounge',
       icon: <GroupsOutlinedIcon />,
       testId: 'bottom-nav-lounge',
-    },
-    {
-      value: '/season',
-      labelKey: 'nav.season',
-      icon: <WorkspacePremiumOutlinedIcon />,
-      testId: 'bottom-nav-season',
-    },
-    {
-      value: '/shop',
-      labelKey: 'nav.shop',
-      icon: <StorefrontOutlinedIcon />,
-      testId: 'bottom-nav-shop',
     },
   ];
 }

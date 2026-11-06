@@ -27,21 +27,11 @@ test.describe('Bottom Navigation and i18n Verification', () => {
     await expect(page.getByRole('heading', { name: /Local|Salon/i })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('{{');
 
-    // 4. Click Season tab
-    const seasonTab = page.getByTestId('bottom-nav-season');
-    await seasonTab.click();
-    await expect(page).toHaveURL(/.*#\/season/);
-    await expect(page.getByRole('heading', { name: 'Passe de Saison' })).toBeVisible();
-    await expect(page.locator('body')).not.toContainText('{{');
+    // 4. Verify Season and Shop tabs are masked in Release 1 (deferred to Release 2)
+    await expect(page.getByTestId('bottom-nav-season')).not.toBeVisible();
+    await expect(page.getByTestId('bottom-nav-shop')).not.toBeVisible();
 
-    // 5. Click Shop tab
-    const shopTab = page.getByTestId('bottom-nav-shop');
-    await shopTab.click();
-    await expect(page).toHaveURL(/.*#\/shop/);
-    await expect(page.getByRole('heading', { name: /Boutique/i })).toBeVisible();
-    await expect(page.locator('body')).not.toContainText('{{');
-
-    // 6. Return to Map tab
+    // 5. Return to Map tab
     const mapTab = page.getByTestId('bottom-nav-map');
     await mapTab.click();
     await expect(page).toHaveURL(/.*#\/?$/);
