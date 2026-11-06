@@ -110,9 +110,10 @@ export const frAdventure = {
   arenaUnlock: {
     title: 'Arène débloquée !',
     description:
-      'Félicitations ! Vous avez atteint {{xp}} XP et débloqué l’accès à l’Arène en ligne.',
+      'Félicitations ! Vous avez terminé le Chapitre 2 et débloqué l’accès à l’Arène en ligne.',
     button: 'Fermer',
-    message: 'Félicitations ! Vous avez atteint {{xp}} XP et débloqué l’accès à l’Arène en ligne.',
+    message:
+      'Félicitations ! Vous avez terminé le Chapitre 2 et débloqué l’accès à l’Arène en ligne.',
     confirmButton: 'Fermer',
   },
   tutorial: {

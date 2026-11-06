@@ -1,6 +1,6 @@
 export const MAX_LIVES = 5;
 
-export const LIFE_REGEN_MINUTES = 30;
+export const LIFE_REGEN_MINUTES = 5;
 
 export const LIFE_REGEN_INTERVAL_MS = LIFE_REGEN_MINUTES * 60 * 1000;
 
@@ -8,7 +8,9 @@ export const COINS_PER_FIRST_WIN = 100;
 
 export const XP_PER_LEVEL_FACTOR = 10;
 
-export const ONLINE_UNLOCK_XP = 210;
+export const ONLINE_UNLOCK_LEVEL = 12;
+
+export const ONLINE_UNLOCK_XP = 780;
 
 // TODO(spec): Le nombre de vies au départ n'est pas précisé dans le cahier des charges : démarrer à 5 (MAX_LIVES).
 export const INITIAL_LIVES = MAX_LIVES;

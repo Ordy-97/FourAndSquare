@@ -1,11 +1,13 @@
 export const frArena = {
   title: 'Arène en ligne',
   lockedTitle: 'Arène verrouillée',
-  lockedSubtitle: 'Atteignez {{requiredXp}} XP pour débloquer les duels multijoueurs',
+  lockedSubtitle:
+    'Terminez le Chapitre 2 ({{requiredXp}} XP) pour débloquer les duels multijoueurs',
   progressLabel: '{{currentXp}} / {{requiredXp}} XP requis',
-  lockedHint: "Jouez des parties sur la Carte de campagne pour accumuler de l'expérience.",
+  lockedHint:
+    "Terminez tous les niveaux du Chapitre 2 sur la Carte de campagne pour débloquer l'Arène.",
   unlockedTitle: "Prêt pour l'affrontement",
   unlockedSubtitle: "Mesurez vos compétences stratégiques contre d'autres joueurs en ligne.",
   findMatch: 'Trouver un adversaire',
-  toggleDevXp: 'Basculer XP pour test dev (0 / 210)',
+  toggleDevXp: 'Basculer déverrouillage pour test dev (0 / 780 XP)',
 } as const;

@@ -65,13 +65,13 @@ describe('Economy Store and Persistence', () => {
     await store.recordDefeat('adventure');
     expect(useEconomyStore.getState().lives).toBe(4);
 
-    // 15 minutes later -> still 4
-    simulatedTime += 15 * 60 * 1000;
+    // 2.5 minutes later -> still 4
+    simulatedTime += 2.5 * 60 * 1000;
     store.syncLives();
     expect(useEconomyStore.getState().lives).toBe(4);
 
-    // Another 15 minutes later (total 30 min) -> regenerated to 5
-    simulatedTime += 15 * 60 * 1000;
+    // Another 2.5 minutes later (total 5 min) -> regenerated to 5
+    simulatedTime += 2.5 * 60 * 1000;
     store.syncLives();
     expect(useEconomyStore.getState().lives).toBe(5);
   });

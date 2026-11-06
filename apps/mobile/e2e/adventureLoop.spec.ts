@@ -88,9 +88,11 @@ test.describe('Adventure Loop E2E', () => {
     await expect(page.getByTestId('economy-lives-indicator')).toContainText('5/5');
   });
 
-  test('4. With 200 XP, completing level 6 displays "Arène débloquée" once', async ({ page }) => {
-    await page.addInitScript(setupLocalStorage, { xp: 200, lives: 5, arenaUnlockSeen: false });
-    await page.goto('/#/adventure/play/level-6');
+  test('4. Completing level 12 (end of Chapter 2) displays "Arène débloquée" once', async ({
+    page,
+  }) => {
+    await page.addInitScript(setupLocalStorage, { xp: 660, lives: 5, arenaUnlockSeen: false });
+    await page.goto('/#/adventure/play/level-12');
     await page.waitForSelector('canvas');
 
     await page.evaluate(() => {

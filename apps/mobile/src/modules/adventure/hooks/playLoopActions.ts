@@ -1,6 +1,7 @@
 import { useCallback, useState, type MutableRefObject } from 'react';
 import type { GameState } from '@fourandsquare/game-core';
 import {
+  ONLINE_UNLOCK_LEVEL,
   ONLINE_UNLOCK_XP,
   calculateTotalStars,
   toEconomyData,
@@ -41,7 +42,9 @@ function commitResult(params: CommitParams): boolean {
     durationMs: state.elapsedMs ?? 0,
     starsEarned: res.starsEarned,
   });
-  return prevXp < ONLINE_UNLOCK_XP && res.nextEconomy.xp >= ONLINE_UNLOCK_XP && !seen;
+  const justUnlockedByLevel = level.number === ONLINE_UNLOCK_LEVEL && res.isVictory;
+  const justUnlockedByXp = prevXp < ONLINE_UNLOCK_XP && res.nextEconomy.xp >= ONLINE_UNLOCK_XP;
+  return (justUnlockedByLevel || justUnlockedByXp) && !seen;
 }
 
 function buildResult(

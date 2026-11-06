@@ -49,22 +49,22 @@ describe('Economy Services Pure Logic', () => {
 
   it('regenerates lives across multiple intervals and caps strictly at 5', () => {
     const t0 = 1000000;
-    const intervalMs = 30 * 60 * 1000;
+    const intervalMs = 5 * 60 * 1000;
 
-    // 1 interval
+    // 1 interval (5 minutes)
     const res1 = calculateRegeneratedLives(4, t0, t0 + intervalMs);
     expect(res1.lives).toBe(5);
     expect(res1.lastLostTimestamp).toBeNull();
     expect(res1.remainingCooldownMs).toBeNull();
 
-    // 2 intervals (70 minutes on starting 2 lives)
-    const res2 = calculateRegeneratedLives(2, t0, t0 + 70 * 60 * 1000);
+    // 2 intervals (12 minutes on starting 2 lives: 2 lives gained, 3 min remaining)
+    const res2 = calculateRegeneratedLives(2, t0, t0 + 12 * 60 * 1000);
     expect(res2.lives).toBe(4);
     expect(res2.lastLostTimestamp).toBe(t0 + 2 * intervalMs);
-    expect(res2.remainingCooldownMs).toBe(20 * 60 * 1000);
+    expect(res2.remainingCooldownMs).toBe(3 * 60 * 1000);
 
-    // 5 intervals (150 minutes on starting 1 life) -> capped at 5
-    const res3 = calculateRegeneratedLives(1, t0, t0 + 150 * 60 * 1000);
+    // 5 intervals (30 minutes on starting 1 life) -> capped at 5
+    const res3 = calculateRegeneratedLives(1, t0, t0 + 30 * 60 * 1000);
     expect(res3.lives).toBe(5);
     expect(res3.lastLostTimestamp).toBeNull();
 
@@ -74,7 +74,7 @@ describe('Economy Services Pure Logic', () => {
   });
 
   it('formats remaining cooldown timer', () => {
-    expect(formatCooldown(30 * 60 * 1000)).toBe('30:00');
+    expect(formatCooldown(5 * 60 * 1000)).toBe('05:00');
     expect(formatCooldown(125 * 1000)).toBe('02:05');
     expect(formatCooldown(null)).toBeNull();
     expect(formatCooldown(0)).toBeNull();

@@ -1,4 +1,4 @@
-import { INITIAL_LIVES, ONLINE_UNLOCK_XP } from '../config/index.js';
+import { INITIAL_LIVES, ONLINE_UNLOCK_LEVEL, ONLINE_UNLOCK_XP } from '../config/index.js';
 import type { EconomyData, LevelRecord } from '../model/index.js';
 import {
   applyDefeatLifeLoss,
@@ -92,4 +92,36 @@ export function toEconomyData(
   };
 }
 
-export { INITIAL_LIVES, ONLINE_UNLOCK_XP, getEconomyClock, getEconomyStorage, calculateTotalStars };
+export function computeIsArenaUnlocked(
+  xp: number,
+  completedLevels?: Record<string, unknown>,
+): boolean {
+  return xp >= ONLINE_UNLOCK_XP || Boolean(completedLevels?.[String(ONLINE_UNLOCK_LEVEL)]);
+}
+
+export function buildDevToggleEconomy(current: EconomyData): EconomyData {
+  const isUnlocked = computeIsArenaUnlocked(current.xp, current.completedLevels);
+  if (isUnlocked) {
+    const nextLevels = { ...current.completedLevels };
+    delete nextLevels[String(ONLINE_UNLOCK_LEVEL)];
+    return { ...current, xp: 0, completedLevels: nextLevels };
+  }
+  const nextLevels = {
+    ...current.completedLevels,
+    [String(ONLINE_UNLOCK_LEVEL)]: { stars: 3 },
+  };
+  return {
+    ...current,
+    xp: Math.max(current.xp, ONLINE_UNLOCK_XP),
+    completedLevels: nextLevels,
+  };
+}
+
+export {
+  INITIAL_LIVES,
+  ONLINE_UNLOCK_LEVEL,
+  ONLINE_UNLOCK_XP,
+  getEconomyClock,
+  getEconomyStorage,
+  calculateTotalStars,
+};

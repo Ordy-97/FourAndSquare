@@ -2,8 +2,10 @@ import { create } from 'zustand';
 import type { EconomyData, EconomyState } from '../model/index.js';
 import {
   buildDefeatData,
+  buildDevToggleEconomy,
   buildVictoryState,
   calculateTotalStars,
+  computeIsArenaUnlocked,
   computeRegen,
   getEconomyClock,
   getEconomyStorage,
@@ -31,7 +33,7 @@ async function executeLoad(set: (partial: Partial<EconomyState>) => void): Promi
     completedLevels: data.completedLevels,
     winStreak: data.winStreak ?? 0,
     arenaUnlockSeen: data.arenaUnlockSeen ?? false,
-    isArenaUnlocked: data.xp >= ONLINE_UNLOCK_XP,
+    isArenaUnlocked: computeIsArenaUnlocked(data.xp, data.completedLevels),
     isLoaded: true,
   });
 }
@@ -55,7 +57,7 @@ async function executeApplyEconomy(ctx: StoreContext, data: EconomyData): Promis
     totalStars: calculateTotalStars(data.completedLevels),
     winStreak: data.winStreak ?? 0,
     arenaUnlockSeen: data.arenaUnlockSeen ?? false,
-    isArenaUnlocked: data.xp >= ONLINE_UNLOCK_XP,
+    isArenaUnlocked: computeIsArenaUnlocked(data.xp, data.completedLevels),
   });
   await getEconomyStorage().save(data);
 }
@@ -78,8 +80,9 @@ async function executeDefeat(ctx: StoreContext, mode: string, nowMs?: number): P
 }
 
 async function executeSetXp(ctx: StoreContext, xp: number): Promise<void> {
+  const isArenaUnlocked = computeIsArenaUnlocked(xp, ctx.get().completedLevels);
   const nextData = toEconomyData(ctx.get(), { xp });
-  ctx.set({ xp, isArenaUnlocked: xp >= ONLINE_UNLOCK_XP });
+  ctx.set({ xp, isArenaUnlocked });
   await getEconomyStorage().save(nextData);
 }
 
@@ -116,8 +119,8 @@ function createActions(ctx: StoreContext) {
     setXp: (xp: number) => executeSetXp(ctx, xp),
     applyEconomyData: (data: EconomyData) => executeApplyEconomy(ctx, data),
     toggleDevXp: async () => {
-      const nextXp = ctx.get().xp >= ONLINE_UNLOCK_XP ? 0 : ONLINE_UNLOCK_XP;
-      await executeSetXp(ctx, nextXp);
+      const nextData = buildDevToggleEconomy(toEconomyData(ctx.get()));
+      await executeApplyEconomy(ctx, nextData);
     },
     setDisplayOverrides: (overrides: { readonly coins?: number; readonly stars?: number } | null) =>
       ctx.set({ displayOverrides: overrides }),

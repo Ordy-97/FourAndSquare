@@ -137,7 +137,7 @@ Le script simule des parties contre trois profils automatisés de référence :
 | **`peak`**        | 45–60% | 70–85%      | 85–95% |
 | **`boss`**        | 25–40% | 55–70%      | 80–90% |
 
-Le niveau 6 (mini-boss du chapitre 1, débloquant l'Arène) reste accessible en 2 ou 3 tentatives pour un novice grâce à sa bande 45–60% et sa régulation précoce (`adaptiveStart: 1`).
+Le niveau 6 (mini-boss du chapitre 1) reste accessible en 2 ou 3 tentatives pour un novice grâce à sa bande 45–60% et sa régulation précoce (`adaptiveStart: 1`). L'accès à l'Arène se déverrouille désormais à la conclusion du Chapitre 2 (victoire sur le niveau 12, boss du Chapitre 2, ou 780 XP cumulés).
 
 ---
 

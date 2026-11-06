@@ -109,9 +109,10 @@ export const enAdventure = {
   },
   arenaUnlock: {
     title: 'Arena Unlocked!',
-    description: 'Congratulations! You reached {{xp}} XP and unlocked access to the Online Arena.',
+    description:
+      'Congratulations! You completed Chapter 2 and unlocked access to the Online Arena.',
     button: 'Close',
-    message: 'Congratulations! You reached {{xp}} XP and unlocked access to the Online Arena.',
+    message: 'Congratulations! You completed Chapter 2 and unlocked access to the Online Arena.',
     confirmButton: 'Close',
   },
   tutorial: {
