@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { I18nextProvider } from 'react-i18next';
+import { i18n } from '../../../shared/i18n/index.js';
+import { SettingsScreen } from './SettingsScreen.js';
+
+function renderSettings() {
+  return render(
+    <I18nextProvider i18n={i18n}>
+      <MemoryRouter>
+        <SettingsScreen />
+      </MemoryRouter>
+    </I18nextProvider>,
+  );
+}
+
+describe('SettingsScreen Component', () => {
+  it('renders all settings sections and version info', () => {
+    renderSettings();
+
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.textContent).toContain('Paramètres');
+    expect(screen.getByTestId('settings-sound-switch')).toBeDefined();
+    expect(screen.getByTestId('settings-haptics-switch')).toBeDefined();
+    expect(screen.getByTestId('settings-lang-fr')).toBeDefined();
+    expect(screen.getByTestId('settings-lang-en')).toBeDefined();
+    expect(screen.getByTestId('settings-colorblind-switch')).toBeDefined();
+    expect(screen.getByTestId('settings-reducemotion-switch')).toBeDefined();
+    expect(screen.getByTestId('settings-reset-tour-button')).toBeDefined();
+    expect(screen.getByText('Release 1 (v1.0.0)')).toBeDefined();
+  });
+
+  it('triggers walkthrough reset when clicking reset button', async () => {
+    renderSettings();
+
+    const resetBtn = screen.getByTestId('settings-reset-tour-button');
+    fireEvent.click(resetBtn);
+
+    const alert = await screen.findByTestId('settings-reset-success-alert', {}, { timeout: 4000 });
+    expect(alert).not.toBeNull();
+  });
+});

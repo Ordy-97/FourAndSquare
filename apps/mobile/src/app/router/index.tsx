@@ -23,6 +23,9 @@ const SeasonScreen = lazy(() =>
 const ShopScreen = lazy(() =>
   import('../../modules/shop/index.js').then((m) => ({ default: m.ShopScreen })),
 );
+const SettingsScreen = lazy(() =>
+  import('../../modules/settings/index.js').then((m) => ({ default: m.SettingsScreen })),
+);
 const ThemeDevScreen = lazy(() =>
   import('../../modules/theme-dev/index.js').then((m) => ({ default: m.ThemeDevScreen })),
 );
@@ -48,6 +51,8 @@ export function AppRouter(): ReactNode {
           <Route path="/salon" element={<Navigate to="/lounge" replace />} />
           <Route path="/season" element={<SeasonScreen />} />
           <Route path="/shop" element={<ShopScreen />} />
+          <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="/parametres" element={<Navigate to="/settings" replace />} />
           <Route path="/theme" element={<ThemeDevScreen />} />
           {import.meta.env.DEV ? (
             <>
@@ -61,6 +66,3 @@ export function AppRouter(): ReactNode {
     </HashRouter>
   );
 }
-
-export { BottomNavBar } from './BottomNavBar.js';
-export { AppLayout } from './AppLayout.js';

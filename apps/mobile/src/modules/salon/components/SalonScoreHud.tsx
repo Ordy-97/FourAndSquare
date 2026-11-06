@@ -31,19 +31,32 @@ function getPillSx(isActive: boolean, isP1: boolean) {
   };
 }
 
+function getChipSx(isActive: boolean) {
+  return {
+    height: 18,
+    fontSize: '0.65rem',
+    fontWeight: 800,
+    bgcolor: isActive ? 'rgba(255, 255, 255, 0.22)' : 'action.selected',
+    color: isActive ? '#ffffff' : 'text.primary',
+    border: isActive ? '1px solid rgba(255, 255, 255, 0.35)' : undefined,
+  };
+}
+
+interface PlayerScorePillProps {
+  readonly isP1: boolean;
+  readonly name: string;
+  readonly score: number;
+  readonly isActive: boolean;
+  readonly showReplay: boolean;
+}
+
 function PlayerScorePill({
   isP1,
   name,
   score,
   isActive,
   showReplay,
-}: {
-  readonly isP1: boolean;
-  readonly name: string;
-  readonly score: number;
-  readonly isActive: boolean;
-  readonly showReplay: boolean;
-}): ReactNode {
+}: PlayerScorePillProps): ReactNode {
   const { t } = useTranslation();
   return (
     <Box sx={getPillSx(isActive, isP1)}>
@@ -55,13 +68,7 @@ function PlayerScorePill({
         >
           {name}
         </Typography>
-        {showReplay && (
-          <Chip
-            size="small"
-            label={t('board.replayPill')}
-            sx={{ height: 18, fontSize: '0.65rem', fontWeight: 800 }}
-          />
-        )}
+        {showReplay && <Chip size="small" label={t('board.replayPill')} sx={getChipSx(isActive)} />}
       </Box>
       <Typography variant="h6" sx={{ fontWeight: 900, lineHeight: 1 }}>
         {score}

@@ -5,6 +5,9 @@ export interface SetupUnlockedOptions {
 
 export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): void {
   try {
+    if (sessionStorage.getItem('__init_storage_done__')) return;
+    sessionStorage.setItem('__init_storage_done__', '1');
+
     localStorage.clear();
     const eco = {
       xp: 0,
@@ -44,15 +47,13 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
         'level1-onboarding-v1:step-3',
       ],
     };
-    const e = JSON.stringify({ version: 1, data: eco });
-    const t = JSON.stringify({ version: 1, data: tut });
-    const tourJson = JSON.stringify({ version: 1, data: tour });
-    localStorage.setItem('fourandsquare_economy_v1', e);
-    localStorage.setItem('CapacitorStorage.fourandsquare_economy_v1', e);
-    localStorage.setItem('fas_tutorial_v1', t);
-    localStorage.setItem('CapacitorStorage.fas_tutorial_v1', t);
-    localStorage.setItem('fourandsquare:tour:v1', tourJson);
-    localStorage.setItem('CapacitorStorage.fourandsquare:tour:v1', tourJson);
+    const setBoth = (k: string, v: string) => {
+      localStorage.setItem(k, v);
+      localStorage.setItem(`CapacitorStorage.${k}`, v);
+    };
+    setBoth('fourandsquare_economy_v1', JSON.stringify({ version: 1, data: eco }));
+    setBoth('fas_tutorial_v1', JSON.stringify({ version: 1, data: tut }));
+    setBoth('fourandsquare:tour:v1', JSON.stringify({ version: 1, data: tour }));
   } catch (err) {
     console.error('setupLocalStorage error', err);
   }
@@ -60,10 +61,12 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
 
 export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): void {
   try {
+    if (sessionStorage.getItem('__init_storage_done__')) return;
+    sessionStorage.setItem('__init_storage_done__', '1');
+
     localStorage.clear();
-    const isNum = typeof options === 'number';
-    const max = isNum ? options : (options?.upToLevel ?? 7);
-    const stars = isNum ? 3 : (options?.stars ?? 3);
+    const max = typeof options === 'number' ? options : (options?.upToLevel ?? 7);
+    const stars = typeof options === 'number' ? 3 : (options?.stars ?? 3);
     const completed: Record<string, { stars: number; firstWinBonusAwarded: boolean }> = {};
     for (let i = 1; i < max; i += 1) completed[String(i)] = { stars, firstWinBonusAwarded: true };
     const eco = {
@@ -103,15 +106,13 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): vo
         'level1-onboarding-v1:step-3',
       ],
     };
-    const e = JSON.stringify({ version: 1, data: eco });
-    const t = JSON.stringify({ version: 1, data: tut });
-    const tourJson = JSON.stringify({ version: 1, data: tour });
-    localStorage.setItem('fourandsquare_economy_v1', e);
-    localStorage.setItem('CapacitorStorage.fourandsquare_economy_v1', e);
-    localStorage.setItem('fas_tutorial_v1', t);
-    localStorage.setItem('CapacitorStorage.fas_tutorial_v1', t);
-    localStorage.setItem('fourandsquare:tour:v1', tourJson);
-    localStorage.setItem('CapacitorStorage.fourandsquare:tour:v1', tourJson);
+    const setBoth = (k: string, v: string) => {
+      localStorage.setItem(k, v);
+      localStorage.setItem(`CapacitorStorage.${k}`, v);
+    };
+    setBoth('fourandsquare_economy_v1', JSON.stringify({ version: 1, data: eco }));
+    setBoth('fas_tutorial_v1', JSON.stringify({ version: 1, data: tut }));
+    setBoth('fourandsquare:tour:v1', JSON.stringify({ version: 1, data: tour }));
   } catch (err) {
     console.error('setupUnlockedLevels error', err);
   }

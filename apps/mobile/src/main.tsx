@@ -11,10 +11,12 @@ import '@fontsource/inter/latin-ext-500.css';
 import 'driver.js/dist/driver.css';
 import './shared/i18n/index.js';
 import { getBoardAudio } from './modules/board/index.js';
+import { useSettingsStore } from './modules/settings/index.js';
 import { App } from './App.js';
 
 if (typeof window !== 'undefined') {
   getBoardAudio();
+  void useSettingsStore.getState().load();
 }
 
 const rootElement = document.getElementById('root');
