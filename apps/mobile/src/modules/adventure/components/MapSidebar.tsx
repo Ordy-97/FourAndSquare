@@ -35,8 +35,8 @@ function SidebarItem({ title, icon, onClick }: SidebarItemProps): ReactNode {
 
 const SIDEBAR_SX = {
   position: 'fixed' as const,
-  top: 'calc(env(safe-area-inset-top, 0px) + 72px)',
-  right: 12,
+  top: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 72px)',
+  right: { xs: 12, sm: 'calc(50% - 220px + 12px)' },
   zIndex: 1000,
   display: 'flex',
   flexDirection: 'column' as const,

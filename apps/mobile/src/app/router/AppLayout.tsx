@@ -24,7 +24,7 @@ const STICKY_TOP_BOX_SX = {
   top: 0,
   zIndex: 1100,
   bgcolor: 'background.default',
-  pt: 'calc(env(safe-area-inset-top, 0px) + 6px)',
+  pt: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 6px)',
 };
 
 const TOP_BAR_INNER_SX = {

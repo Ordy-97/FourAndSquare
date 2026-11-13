@@ -10,24 +10,35 @@ export interface FloatingPlayButtonProps {
   readonly onClick: () => void;
 }
 
+const CONTAINER_SX = {
+  position: 'fixed' as const,
+  bottom: 'var(--floating-cta-bottom, calc(env(safe-area-inset-bottom, 0px) + 72px))',
+  left: 0,
+  right: 0,
+  zIndex: 1050,
+  maxWidth: { xs: '100%', sm: 440 },
+  mx: 'auto',
+  px: { xs: 2, sm: 2.5 },
+  pointerEvents: 'none' as const,
+};
+
+const BUTTON_SX = {
+  pointerEvents: 'auto' as const,
+  py: { xs: 1.1, sm: 1.25 },
+  minHeight: { xs: 46, sm: 50 },
+  fontWeight: 800,
+  fontSize: { xs: '0.92rem', sm: '1rem' },
+  borderRadius: 4,
+  boxShadow: 4,
+  letterSpacing: 0.5,
+};
+
 export function FloatingPlayButton({ level, onClick }: FloatingPlayButtonProps): ReactNode {
   const { t } = useTranslation();
   if (!level) return null;
 
   return (
-    <Box
-      sx={{
-        position: 'fixed',
-        bottom: 68,
-        left: 0,
-        right: 0,
-        zIndex: 1050,
-        maxWidth: { xs: '100%', sm: 440 },
-        mx: 'auto',
-        px: 2,
-        pointerEvents: 'none',
-      }}
-    >
+    <Box sx={CONTAINER_SX}>
       <Button
         variant="contained"
         color="primary"
@@ -36,15 +47,7 @@ export function FloatingPlayButton({ level, onClick }: FloatingPlayButtonProps):
         startIcon={<PlayArrowIcon />}
         onClick={onClick}
         data-testid="floating-play-button"
-        sx={{
-          pointerEvents: 'auto',
-          py: 1.2,
-          fontWeight: 800,
-          fontSize: '1rem',
-          borderRadius: 4,
-          boxShadow: 4,
-          letterSpacing: 0.5,
-        }}
+        sx={BUTTON_SX}
       >
         {t('adventure.playLevelButton', { number: level.number })}
       </Button>
