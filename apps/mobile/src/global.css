@@ -1,0 +1,10 @@
+html,
+body,
+#root {
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+body {
+  user-select: none;
+}

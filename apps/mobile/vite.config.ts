@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 
 function woff2OnlyPlugin(): Plugin {
@@ -20,12 +21,54 @@ function woff2OnlyPlugin(): Plugin {
   };
 }
 
+const pwaPlugin = VitePWA({
+  registerType: 'autoUpdate',
+  injectRegister: 'auto',
+  includeAssets: ['favicon.svg', 'logo.svg', 'logo.png'],
+  manifest: {
+    name: 'FourAndSquare',
+    short_name: 'FourAndSquare',
+    description:
+      'Le jeu de stratégie abstrait où chaque point compte. Reliez les points, formez des carrés et dominez la grille !',
+    theme_color: '#0f172a',
+    background_color: '#0f172a',
+    display: 'standalone',
+    lang: 'fr',
+    orientation: 'portrait',
+    start_url: './',
+    scope: './',
+    icons: [
+      {
+        src: 'logo.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'any',
+      },
+      {
+        src: 'logo.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable',
+      },
+      {
+        src: 'logo.svg',
+        sizes: 'any',
+        type: 'image/svg+xml',
+        purpose: 'any',
+      },
+    ],
+  },
+  workbox: {
+    globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2,mp3}'],
+  },
+});
+
 export default defineConfig({
   base: './',
   build: {
     assetsInlineLimit: 0,
   },
-  plugins: [woff2OnlyPlugin(), react()],
+  plugins: [woff2OnlyPlugin(), react(), pwaPlugin],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

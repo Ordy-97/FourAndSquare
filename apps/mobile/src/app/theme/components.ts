@@ -110,4 +110,17 @@ export const components: Components = {
       },
     },
   },
+  MuiCssBaseline: {
+    styleOverrides: {
+      html: {
+        touchAction: 'manipulation',
+        overscrollBehavior: 'none',
+      },
+      body: {
+        touchAction: 'manipulation',
+        overscrollBehavior: 'none',
+        userSelect: 'none',
+      },
+    },
+  },
 };
