@@ -95,7 +95,10 @@ function VictoryBodyContent({
 }): ReactNode {
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1.5 }}>
+      <Box
+        data-testid="result-stars-row"
+        sx={{ display: 'flex', justifyContent: 'center', mb: 1.5 }}
+      >
         <StarRating earned={earnedStars} animate />
       </Box>
       <VictoryRewards xp={xp} coins={coins} />

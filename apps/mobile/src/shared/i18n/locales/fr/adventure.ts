@@ -116,12 +116,15 @@ export const frAdventure = {
   },
   arenaUnlock: {
     title: 'Arène débloquée !',
+    subtitle: "Le mode compétitif t'attend.",
     description:
       'Félicitations ! Vous avez terminé le Chapitre 2 et débloqué l’accès à l’Arène en ligne.',
     button: 'Fermer',
     message:
       'Félicitations ! Vous avez terminé le Chapitre 2 et débloqué l’accès à l’Arène en ligne.',
     confirmButton: 'Fermer',
+    discoverButton: "Découvrir l'Arène",
+    laterButton: 'Plus tard',
   },
   tutorial: {
     level1: 'Relie 4 points en carré',

@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DefeatModal Component > renders correctly matching snapshot with icon, title, reason, and buttons 1`] = `<DocumentFragment />`;

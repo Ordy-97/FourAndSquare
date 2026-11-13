@@ -116,11 +116,14 @@ export const enAdventure = {
   },
   arenaUnlock: {
     title: 'Arena Unlocked!',
+    subtitle: 'Competitive mode awaits you.',
     description:
       'Congratulations! You completed Chapter 2 and unlocked access to the Online Arena.',
     button: 'Close',
     message: 'Congratulations! You completed Chapter 2 and unlocked access to the Online Arena.',
     confirmButton: 'Close',
+    discoverButton: 'Discover Arena',
+    laterButton: 'Later',
   },
   tutorial: {
     level1: 'Connect 4 dots into a square',

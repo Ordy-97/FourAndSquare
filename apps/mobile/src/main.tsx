@@ -10,6 +10,7 @@ import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-ext-500.css';
 import 'driver.js/dist/driver.css';
 import './global.css';
+import './app/theme/index.scss';
 import './shared/i18n/index.js';
 import { getBoardAudio } from './modules/board/index.js';
 import { useSettingsStore } from './modules/settings/index.js';

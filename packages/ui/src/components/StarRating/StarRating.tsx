@@ -30,6 +30,7 @@ function getStarSx(isFilled: boolean, animate: boolean, index: number): SxProps<
     width: STAR_SIZE_PX,
     height: STAR_SIZE_PX,
     color: isFilled ? STAR_FILLED_COLOR : 'action.disabled',
+    transformOrigin: 'center',
   };
 
   if (!isFilled || !animate) {
@@ -38,8 +39,7 @@ function getStarSx(isFilled: boolean, animate: boolean, index: number): SxProps<
 
   return {
     ...baseSx,
-    transform: 'scale(0)',
-    animation: 'fasStarPop 350ms ease forwards',
+    animation: 'fasStarPop 350ms ease both',
     animationDelay: `${index * STAGGER_MS}ms`,
   };
 }
@@ -56,10 +56,11 @@ export function StarRating({ earned, animate = false, className }: StarRatingPro
         const starClass = isFilled && animate ? 'fas-star-pop' : undefined;
 
         return (
-          <span
+          <Box
+            component="span"
             key={index}
             data-testid={isFilled ? 'star-filled' : 'star-empty'}
-            style={{ display: 'contents' }}
+            sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
           >
             <IconComponent
               className={starClass}
@@ -68,7 +69,7 @@ export function StarRating({ earned, animate = false, className }: StarRatingPro
               data-animated={isFilled && animate}
               sx={starSx}
             />
-          </span>
+          </Box>
         );
       })}
     </Box>
