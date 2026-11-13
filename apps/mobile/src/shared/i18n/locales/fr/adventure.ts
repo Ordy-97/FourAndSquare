@@ -28,6 +28,12 @@ export const frAdventure = {
     star3Squares: '3 étoiles : Former ≥ {{count}} carrés',
     star3Default: '3 étoiles : Maîtrise parfaite',
   },
+  criteriaShort: {
+    star1: 'Victoire',
+    star2Default: 'Avancé',
+    star3Default: 'Parfait',
+    movesUnit: 'coups',
+  },
   portal: {
     title: 'Portail du Chapitre {{chapter}}',
     requirement: 'Débloquez avec {{stars}} étoiles (actuel : {{current}}) ou {{coins}} pièces',

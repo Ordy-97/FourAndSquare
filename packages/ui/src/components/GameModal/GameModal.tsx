@@ -11,10 +11,14 @@ export interface GameModalProps {
   readonly onClose?: (event?: object, reason?: 'backdropClick' | 'escapeKeyDown') => void;
   readonly variant?: GameModalVariant;
   readonly children?: ReactNode;
+  readonly paperSx?: SxProps<Theme>;
   readonly 'aria-labelledby'?: string;
   readonly 'aria-describedby'?: string;
   readonly className?: string;
   readonly id?: string;
+  readonly 'data-testid'?: string;
+  readonly paperDataTestId?: string;
+  readonly onClick?: (event: React.MouseEvent) => void;
 }
 
 const GameModalTransition = forwardRef(function GameModalTransition(
@@ -46,8 +50,8 @@ const BACKDROP_SX = {
   bgcolor: 'rgba(0, 0, 0, 0.65)',
 };
 
-function getPaperSx(variant: GameModalVariant): SxProps<Theme> {
-  return {
+function getPaperSx(variant: GameModalVariant, extraSx?: SxProps<Theme>): SxProps<Theme> {
+  const base: SxProps<Theme> = {
     borderRadius: '20px',
     p: '24px 20px',
     maxWidth: '340px',
@@ -57,6 +61,8 @@ function getPaperSx(variant: GameModalVariant): SxProps<Theme> {
     boxShadow: 'none',
     borderTop: getVariantBorderTop(variant),
   };
+  if (!extraSx) return base;
+  return [base, ...(Array.isArray(extraSx) ? extraSx : [extraSx])];
 }
 
 export function GameModal({
@@ -64,10 +70,14 @@ export function GameModal({
   onClose,
   variant = 'default',
   children,
+  paperSx,
   'aria-labelledby': ariaLabelledBy,
   'aria-describedby': ariaDescribedBy,
   className,
   id,
+  'data-testid': testId = 'game-modal',
+  paperDataTestId,
+  onClick,
 }: GameModalProps): ReactNode {
   return (
     <Dialog
@@ -78,10 +88,16 @@ export function GameModal({
       aria-describedby={ariaDescribedBy}
       id={id}
       className={className}
-      data-testid="game-modal"
+      data-testid={testId}
       data-variant={variant}
       slotProps={{ backdrop: { sx: BACKDROP_SX } }}
-      PaperProps={{ sx: getPaperSx(variant) }}
+      onClick={onClick}
+      PaperProps={{
+        sx: getPaperSx(variant, paperSx),
+        'data-testid': paperDataTestId,
+        style: { overflow: 'hidden' },
+        onClick,
+      }}
     >
       {children}
     </Dialog>

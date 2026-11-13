@@ -18,7 +18,7 @@ import { FloatingPlayButton } from './FloatingPlayButton.js';
 import { MapAnchorFab } from './MapAnchorFab.js';
 import { MapChaptersList } from './MapChaptersList.js';
 import { MapSidebar } from './MapSidebar.js';
-import { ObjectiveDialog } from './ObjectiveDialog.js';
+import { LevelModal } from './LevelModal/index.js';
 import { PwaInstallBanner, usePwaInstall } from '../../../shared/pwa/index.js';
 
 type AdventureHookResult = ReturnType<typeof useAdventure>;
@@ -125,7 +125,7 @@ export function MapScreen(): ReactNode {
             state.adventure.openObjective(state.adventure.activeLevel);
         }}
       />
-      <ObjectiveDialog
+      <LevelModal
         level={state.adventure.selectedLevel}
         open={state.adventure.isObjectiveOpen}
         lives={state.adventure.lives}

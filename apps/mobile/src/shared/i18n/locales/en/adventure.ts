@@ -28,6 +28,12 @@ export const enAdventure = {
     star3Squares: '3 stars: Form ≥ {{count}} squares',
     star3Default: '3 stars: Flawless mastery',
   },
+  criteriaShort: {
+    star1: 'Win',
+    star2Default: 'Advanced',
+    star3Default: 'Mastery',
+    movesUnit: 'moves',
+  },
   portal: {
     title: 'Chapter {{chapter}} Portal',
     requirement: 'Unlock with {{stars}} stars (current: {{current}}) or {{coins}} coins',

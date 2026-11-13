@@ -79,9 +79,10 @@ describe('Adventure Map Components', () => {
 
     // Objective dialog contains start button and 3-star criteria
     expect(screen.getByTestId('start-level-button')).toBeTruthy();
-    expect(screen.getByText(/1 étoile/i)).toBeTruthy();
-    expect(screen.getByText(/2 étoiles/i)).toBeTruthy();
-    expect(screen.getByText(/3 étoiles/i)).toBeTruthy();
+    expect(screen.getByTestId('level-modal-stars')).toBeTruthy();
+    expect(screen.getByTestId('star-criterion-1')).toBeTruthy();
+    expect(screen.getByTestId('star-criterion-2')).toBeTruthy();
+    expect(screen.getByTestId('star-criterion-3')).toBeTruthy();
   });
 
   it('AdventurePlayScreen: renders coach strip with fixed height without overlapping the board', async () => {

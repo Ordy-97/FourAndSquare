@@ -66,9 +66,7 @@ test.describe('Bottom Navigation and i18n Verification', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Niveau 11')).toBeVisible();
     await expect(dialog.getByText('Duel sous Pression')).toBeVisible();
-    await expect(
-      dialog.getByText("Duel chrono (10 s par tour) : faites plus de carrés que l'adversaire."),
-    ).toBeVisible();
+    await expect(dialog.getByText('Plus de carrés · 10 s/tour')).toBeVisible();
     await expect(dialog).not.toContainText('0 carré');
     await expect(dialog).not.toContainText('{{');
     await page.getByTestId('close-dialog-button').click();
@@ -82,7 +80,7 @@ test.describe('Bottom Navigation and i18n Verification', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Niveau 18')).toBeVisible();
     // Must be maxSquares duel objective, not puzzle
-    await expect(dialog.getByText("Faites plus de carrés que l'adversaire.")).toBeVisible();
+    await expect(dialog.getByText('Plus de carrés')).toBeVisible();
     await expect(dialog).not.toContainText('puzzle');
     await expect(dialog).not.toContainText('{{');
     await page.getByTestId('close-dialog-button').click();

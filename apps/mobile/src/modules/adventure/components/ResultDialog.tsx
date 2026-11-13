@@ -7,8 +7,9 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from 'react-i18next';
 import type { AdventureDefeatReason } from '../services/applyLevelResultTypes.js';
-import { DefeatActions, VictoryActions } from './ResultDialogActions.js';
-import { DefeatBody, ResultStars, VictoryBody } from './ResultDialogViews.js';
+import { DefeatActions } from './ResultDialogActions.js';
+import { DefeatBody } from './ResultDialogViews.js';
+import { VictoryModal } from './VictoryModal/index.js';
 
 export interface ResultDialogProps {
   readonly open: boolean;
@@ -34,34 +35,6 @@ export interface ResultDialogProps {
 
 const paperSx = { borderRadius: 3, p: 2, textAlign: 'center' as const };
 
-function ResultContent({
-  isVictory,
-  stars,
-  xp,
-  coins,
-  winStreak,
-  reason,
-  showLifeLoss,
-}: {
-  readonly isVictory: boolean;
-  readonly stars: number;
-  readonly xp: number;
-  readonly coins: number;
-  readonly winStreak?: number;
-  readonly reason?: AdventureDefeatReason;
-  readonly showLifeLoss: boolean;
-}): ReactNode {
-  if (isVictory) {
-    return (
-      <>
-        <ResultStars stars={stars} />
-        <VictoryBody xp={xp} coins={coins} winStreak={winStreak} />
-      </>
-    );
-  }
-  return <DefeatBody reason={reason} showLifeLoss={showLifeLoss} />;
-}
-
 function getDisplayValues(props: ResultDialogProps) {
   return {
     stars: props.animatedStars ?? props.starsEarned,
@@ -70,18 +43,14 @@ function getDisplayValues(props: ResultDialogProps) {
   };
 }
 
-function ResultDialogActionsView(props: ResultDialogProps): ReactNode {
+function DefeatActionsView(props: ResultDialogProps): ReactNode {
   return (
     <DialogActions sx={{ pb: 1, pt: 1 }}>
-      {props.isVictory ? (
-        <VictoryActions {...props} />
-      ) : (
-        <DefeatActions
-          onContinue={props.onContinue}
-          onReplay={props.onReplay}
-          onBackToMap={props.onBackToMap ?? props.onContinue}
-        />
-      )}
+      <DefeatActions
+        onContinue={props.onContinue}
+        onReplay={props.onReplay}
+        onBackToMap={props.onBackToMap ?? props.onContinue}
+      />
     </DialogActions>
   );
 }
@@ -104,12 +73,10 @@ function ResultCloseButton({ onClose }: { readonly onClose: () => void }): React
   );
 }
 
-export function ResultDialog(props: ResultDialogProps): ReactNode {
-  const { open, isVictory, defeatReason, consumesLife, isTutorial, onSkip } = props;
+function DefeatDialog(props: ResultDialogProps & { readonly handleClose: () => void }): ReactNode {
+  const { open, defeatReason, consumesLife, isTutorial, onSkip, handleClose } = props;
   const { t } = useTranslation();
   const showLifeLoss = Boolean(consumesLife && !isTutorial);
-  const { stars, xp, coins } = getDisplayValues(props);
-  const handleClose = props.onClose ?? props.onContinue;
 
   return (
     <Dialog
@@ -121,20 +88,38 @@ export function ResultDialog(props: ResultDialogProps): ReactNode {
     >
       <ResultCloseButton onClose={handleClose} />
       <DialogTitle sx={{ fontWeight: 800, fontSize: '1.5rem', pb: 0 }}>
-        {isVictory ? t('adventure.result.victoryTitle') : t('adventure.result.defeatTitle')}
+        {t('adventure.result.defeatTitle')}
       </DialogTitle>
       <DialogContent sx={{ py: 1 }}>
-        <ResultContent
-          isVictory={isVictory}
-          stars={stars}
-          xp={xp}
-          coins={coins}
-          winStreak={props.winStreak}
-          reason={defeatReason}
-          showLifeLoss={showLifeLoss}
-        />
+        <DefeatBody reason={defeatReason} showLifeLoss={showLifeLoss} />
       </DialogContent>
-      <ResultDialogActionsView {...props} />
+      <DefeatActionsView {...props} />
     </Dialog>
   );
+}
+
+export function ResultDialog(props: ResultDialogProps): ReactNode {
+  const { isVictory } = props;
+  const { stars, xp, coins } = getDisplayValues(props);
+  const handleClose = props.onClose ?? props.onContinue;
+
+  if (isVictory) {
+    return (
+      <VictoryModal
+        open={props.open}
+        onClose={handleClose}
+        onNextLevel={props.onNextLevel ?? props.onContinue}
+        onContinue={props.onContinue}
+        onReplay={props.onReplay}
+        onSkip={props.onSkip}
+        stars={stars}
+        streak={props.winStreak}
+        xpGained={xp}
+        coinsGained={coins}
+        hasNextLevel={props.hasNextLevel}
+      />
+    );
+  }
+
+  return <DefeatDialog {...props} handleClose={handleClose} />;
 }

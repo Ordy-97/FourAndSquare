@@ -56,14 +56,19 @@ export function StarRating({ earned, animate = false, className }: StarRatingPro
         const starClass = isFilled && animate ? 'fas-star-pop' : undefined;
 
         return (
-          <IconComponent
+          <span
             key={index}
-            className={starClass}
-            data-testid={`star-${index}-${isFilled ? 'earned' : 'empty'}`}
-            data-filled={isFilled}
-            data-animated={isFilled && animate}
-            sx={starSx}
-          />
+            data-testid={isFilled ? 'star-filled' : 'star-empty'}
+            style={{ display: 'contents' }}
+          >
+            <IconComponent
+              className={starClass}
+              data-testid={`star-${index}-${isFilled ? 'earned' : 'empty'}`}
+              data-filled={isFilled}
+              data-animated={isFilled && animate}
+              sx={starSx}
+            />
+          </span>
         );
       })}
     </Box>

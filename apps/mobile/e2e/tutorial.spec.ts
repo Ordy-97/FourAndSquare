@@ -62,7 +62,8 @@ test.describe('Tutorial Gamifié E2E', () => {
       { r: 2, c: 2 },
       { r: 2, c: 1 },
     ];
-    for (const { r, c } of pointsToComplete) {
+    for (let i = 0; i < pointsToComplete.length; i++) {
+      const { r, c } = pointsToComplete[i];
       const pt = await page.evaluate(
         (target) =>
           (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(
@@ -72,7 +73,9 @@ test.describe('Tutorial Gamifié E2E', () => {
         { r, c },
       );
       if (pt) await page.mouse.click(pt.x, pt.y);
-      await page.waitForTimeout(300);
+      if (i < pointsToComplete.length - 1) {
+        await page.waitForTimeout(300);
+      }
     }
 
     // Step completion checkmark appears and ring disappears

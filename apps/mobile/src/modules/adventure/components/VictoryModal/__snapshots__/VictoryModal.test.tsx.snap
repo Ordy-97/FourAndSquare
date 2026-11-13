@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`VictoryModal Component > renders correctly matching snapshot with trophy, title, and stars 1`] = `<DocumentFragment />`;

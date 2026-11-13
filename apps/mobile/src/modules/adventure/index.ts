@@ -104,6 +104,8 @@ export {
   ObjectiveDialog,
   ObjectiveDrawer,
   ObjectiveDialogFooter,
+  LevelModal,
+  VictoryModal,
   PortalImprovableLevels,
   AbandonDialog,
   ArenaUnlockDialog,
@@ -114,3 +116,4 @@ export {
   DevStatsScreen,
   FirstLaunchSplashScreen,
 } from './components/index.js';
+export type { LevelModalProps, VictoryModalProps } from './components/index.js';

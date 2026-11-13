@@ -5,7 +5,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useTranslation } from 'react-i18next';
 import type { GameState } from '@fourandsquare/game-core';
 import type { AdventureLevel } from '../model/types.js';
-import { ObjectiveDialog } from './ObjectiveDialog.js';
+import { LevelModal } from './LevelModal/index.js';
 import { ObjectiveReminderContent } from './ObjectiveReminderContent.js';
 
 export interface ObjectiveReminderLineProps {
@@ -63,12 +63,7 @@ export function ObjectiveReminderLine(props: ObjectiveReminderLineProps): ReactN
         </Typography>
       </Box>
 
-      <ObjectiveDialog
-        level={level}
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        readOnly
-      />
+      <LevelModal level={level} open={dialogOpen} onClose={() => setDialogOpen(false)} readOnly />
     </>
   );
 }
