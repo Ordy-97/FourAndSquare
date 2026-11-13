@@ -28,6 +28,7 @@ describe('SettingsScreen Component', () => {
     expect(screen.getByTestId('settings-colorblind-switch')).toBeDefined();
     expect(screen.getByTestId('settings-reducemotion-switch')).toBeDefined();
     expect(screen.getByTestId('settings-reset-tour-button')).toBeDefined();
+    expect(screen.getByText(/Application & Installation/i)).toBeDefined();
     expect(screen.getByText('Release 1 (v1.0.0)')).toBeDefined();
   });
 

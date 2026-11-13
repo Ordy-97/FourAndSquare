@@ -40,6 +40,7 @@ export const frAdventure = {
     starChest: "Coffre d'Étoiles",
     missions: 'Missions',
     dailyGift: 'Cadeau du Jour',
+    availableSoon: 'Disponible prochainement',
   },
   drawer: {
     objectiveLabel: 'OBJECTIF DU NIVEAU',

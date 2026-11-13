@@ -14,11 +14,12 @@ import {
   estimateChapterBandHeight,
   estimateLastLevelOffsetY,
 } from '../services/chapterGradient.js';
-import { ChapterSection } from './ChapterSection.js';
 import { FloatingPlayButton } from './FloatingPlayButton.js';
 import { MapAnchorFab } from './MapAnchorFab.js';
+import { MapChaptersList } from './MapChaptersList.js';
 import { MapSidebar } from './MapSidebar.js';
 import { ObjectiveDialog } from './ObjectiveDialog.js';
+import { PwaInstallBanner, usePwaInstall } from '../../../shared/pwa/index.js';
 
 type AdventureHookResult = ReturnType<typeof useAdventure>;
 
@@ -32,35 +33,6 @@ function useChapterGradientStyle(chapters: readonly Chapter[]): string {
     );
     return buildChapterGradient(chapters, bandHeights, DEFAULT_TRANSITION_ZONE_PX, lastOffsets);
   }, [chapters]);
-}
-
-function MapChaptersList({ adventure }: { readonly adventure: AdventureHookResult }): ReactNode {
-  return (
-    <>
-      {adventure.chapters.map((chapter, idx) => {
-        const previousLevels = adventure.chapters.slice(0, idx).flatMap((c) => c.levels);
-        const improvableLevels = previousLevels.length > 0 ? previousLevels : chapter.levels;
-
-        return (
-          <ChapterSection
-            key={chapter.id}
-            chapter={chapter}
-            improvableLevels={improvableLevels}
-            activeLevel={adventure.activeLevel}
-            completedLevels={adventure.completedLevels}
-            isChapterUnlocked={adventure.isChapterUnlocked(chapter)}
-            isLevelUnlocked={adventure.isLevelUnlocked}
-            totalStars={adventure.totalStars}
-            coins={adventure.coins}
-            onSelectLevel={adventure.openObjective}
-            onBuyChapter={(chap) => {
-              void adventure.buyChapter(chap);
-            }}
-          />
-        );
-      })}
-    </>
-  );
 }
 
 function MapLoading(): ReactNode {
@@ -108,7 +80,7 @@ function useMapCoordinator(adventure: AdventureHookResult, isReady: boolean) {
   return useMapSequenceCoordinator(coordinatorParams);
 }
 
-export function MapScreen(): ReactNode {
+function useMapScreenState() {
   const adventure = useAdventure();
   const firstLaunchChecked = useFirstLaunchRedirect(adventure.isLoaded, adventure.completedLevels);
   const isReady = adventure.isLoaded && firstLaunchChecked;
@@ -117,34 +89,48 @@ export function MapScreen(): ReactNode {
   const handleStartLevel = useStartLevelHandler(adventure);
   const isSequenceActive = useResultSequenceStore((s) => s.phase !== 'idle' && s.phase !== 'done');
   const scroll = useMapScrollPersistence(isReady, adventure.activeLevel, isSequenceActive);
+  const pwa = usePwaInstall();
+  return { adventure, isReady, handleMapClick, backgroundGradient, handleStartLevel, scroll, pwa };
+}
 
-  if (!isReady) return <MapLoading />;
+export function MapScreen(): ReactNode {
+  const state = useMapScreenState();
+  const showBanner = !state.pwa.isStandalone && !state.pwa.isBannerDismissed;
+
+  if (!state.isReady) return <MapLoading />;
 
   return (
     <Box
       data-testid="adventure-map"
-      sx={{ ...MAP_BOX_SX, background: backgroundGradient }}
-      onClick={handleMapClick}
+      sx={{ ...MAP_BOX_SX, background: state.backgroundGradient }}
+      onClick={state.handleMapClick}
     >
+      {showBanner && (
+        <PwaInstallBanner
+          onInstall={() => void state.pwa.promptInstall()}
+          onDismiss={state.pwa.dismissBanner}
+        />
+      )}
       <MapSidebar />
-      <MapChaptersList adventure={adventure} />
+      <MapChaptersList adventure={state.adventure} />
       <MapAnchorFab
-        visible={scroll.isFarFromActive}
-        direction={scroll.direction}
-        onClick={scroll.scrollToActiveLevel}
+        visible={state.scroll.isFarFromActive}
+        direction={state.scroll.direction}
+        onClick={state.scroll.scrollToActiveLevel}
       />
       <FloatingPlayButton
-        level={adventure.activeLevel}
+        level={state.adventure.activeLevel}
         onClick={() => {
-          if (adventure.activeLevel) adventure.openObjective(adventure.activeLevel);
+          if (state.adventure.activeLevel)
+            state.adventure.openObjective(state.adventure.activeLevel);
         }}
       />
       <ObjectiveDialog
-        level={adventure.selectedLevel}
-        open={adventure.isObjectiveOpen}
-        lives={adventure.lives}
-        onClose={() => adventure.setIsObjectiveOpen(false)}
-        onStart={handleStartLevel}
+        level={state.adventure.selectedLevel}
+        open={state.adventure.isObjectiveOpen}
+        lives={state.adventure.lives}
+        onClose={() => state.adventure.setIsObjectiveOpen(false)}
+        onStart={state.handleStartLevel}
       />
     </Box>
   );

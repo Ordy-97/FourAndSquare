@@ -7,6 +7,7 @@ import { SettingsAudioSection } from './SettingsAudioSection.js';
 import { SettingsLanguageSection } from './SettingsLanguageSection.js';
 import { SettingsAccessibilitySection } from './SettingsAccessibilitySection.js';
 import { SettingsWalkthroughSection } from './SettingsWalkthroughSection.js';
+import { SettingsPwaSection } from './SettingsPwaSection.js';
 import { SettingsAboutSection } from './SettingsAboutSection.js';
 
 export function SettingsScreen(): ReactNode {
@@ -43,6 +44,7 @@ export function SettingsScreen(): ReactNode {
         <SettingsLanguageSection />
         <SettingsAccessibilitySection />
         <SettingsWalkthroughSection />
+        <SettingsPwaSection />
         <SettingsAboutSection />
       </Container>
     </Box>

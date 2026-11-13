@@ -40,6 +40,7 @@ export const enAdventure = {
     starChest: 'Star Chest',
     missions: 'Missions',
     dailyGift: 'Daily Gift',
+    availableSoon: 'Coming soon',
   },
   drawer: {
     objectiveLabel: 'LEVEL OBJECTIVE',

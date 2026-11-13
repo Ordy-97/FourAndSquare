@@ -1,4 +1,5 @@
 export { MapScreen } from './MapScreen.js';
+export { MapChaptersList } from './MapChaptersList.js';
 export { ChapterSection } from './ChapterSection.js';
 export { LevelNode } from './LevelNode.js';
 export { ChapterPortal } from './ChapterPortal.js';

@@ -11,6 +11,7 @@ import { frBoard } from './locales/fr/board.js';
 import { frAdventure } from './locales/fr/adventure.js';
 import { frTour } from './locales/fr/tour.js';
 import { frSettings } from './locales/fr/settings.js';
+import { frPwa } from './locales/fr/pwa.js';
 
 import { enCommon } from './locales/en/common.js';
 import { enNav } from './locales/en/nav.js';
@@ -25,6 +26,7 @@ import { enBoard } from './locales/en/board.js';
 import { enAdventure } from './locales/en/adventure.js';
 import { enTour } from './locales/en/tour.js';
 import { enSettings } from './locales/en/settings.js';
+import { enPwa } from './locales/en/pwa.js';
 
 export const resources = {
   fr: {
@@ -42,6 +44,7 @@ export const resources = {
       adventure: frAdventure,
       tour: frTour,
       settings: frSettings,
+      pwa: frPwa,
     },
   },
   en: {
@@ -59,6 +62,7 @@ export const resources = {
       adventure: enAdventure,
       tour: enTour,
       settings: enSettings,
+      pwa: enPwa,
     },
   },
 } as const;

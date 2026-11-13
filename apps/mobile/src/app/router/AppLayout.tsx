@@ -2,15 +2,12 @@ import { Suspense, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
-import IconButton from '@mui/material/IconButton';
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { EconomyBar } from '../../modules/economy/index.js';
-import { Logo } from '../../shared/ui/index.js';
-import { OfflineChip } from '../../shared/ui/OfflineChip.js';
+import { PwaInstallDialog, usePwaInstall } from '../../shared/pwa/index.js';
 import { TopStatusBar } from '../../shared/ui/TopStatusBar.js';
 import { BottomNavBar } from './BottomNavBar.js';
+import { TopBarActions, TopBarBrand } from './TopBarContent.js';
 
 function ScreenFallback(): ReactNode {
   return (
@@ -22,47 +19,21 @@ function ScreenFallback(): ReactNode {
   );
 }
 
-interface TopBarActionsProps {
-  readonly isSettings: boolean;
-  readonly onOpenSettings: () => void;
-  readonly label: string;
-}
+const STICKY_TOP_BOX_SX = {
+  position: 'sticky' as const,
+  top: 0,
+  zIndex: 1100,
+  bgcolor: 'background.default',
+  pt: 'calc(env(safe-area-inset-top, 0px) + 6px)',
+};
 
-function TopBarActions({ isSettings, onOpenSettings, label }: TopBarActionsProps): ReactNode {
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-      <OfflineChip compact />
-      {!isSettings && (
-        <IconButton
-          size="small"
-          onClick={onOpenSettings}
-          aria-label={label}
-          data-testid="top-bar-settings-button"
-          sx={{ color: 'text.secondary', p: 0.5, minWidth: 32, minHeight: 32 }}
-        >
-          <SettingsOutlinedIcon fontSize="small" />
-        </IconButton>
-      )}
-    </Box>
-  );
-}
-
-function TopBarBrand({ onNavigateHome }: { readonly onNavigateHome: () => void }): ReactNode {
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flex: 1, minWidth: 0 }}>
-      <IconButton
-        size="small"
-        onClick={onNavigateHome}
-        aria-label="FourAndSquare"
-        data-testid="app-global-logo"
-        sx={{ p: 0.25, minWidth: 32, minHeight: 32, flexShrink: 0 }}
-      >
-        <Logo size={28} />
-      </IconButton>
-      <EconomyBar />
-    </Box>
-  );
-}
+const TOP_BAR_INNER_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  width: '100%',
+  gap: 0.5,
+};
 
 function StickyTopBar(): ReactNode {
   const navigate = useNavigate();
@@ -71,36 +42,20 @@ function StickyTopBar(): ReactNode {
   const isSettings = location.pathname === '/settings';
 
   return (
-    <Container
-      maxWidth="md"
-      disableGutters
-      sx={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 1100,
-        px: { xs: 1, sm: 2 },
-        pt: { xs: 0.5, sm: 1 },
-      }}
-    >
-      <TopStatusBar>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            width: '100%',
-            gap: 0.5,
-          }}
-        >
-          <TopBarBrand onNavigateHome={() => void navigate('/')} />
-          <TopBarActions
-            isSettings={isSettings}
-            onOpenSettings={() => void navigate('/settings')}
-            label={t('settings.title')}
-          />
-        </Box>
-      </TopStatusBar>
-    </Container>
+    <Box sx={STICKY_TOP_BOX_SX}>
+      <Container maxWidth="md" disableGutters sx={{ px: { xs: 1, sm: 2 } }}>
+        <TopStatusBar>
+          <Box sx={TOP_BAR_INNER_SX}>
+            <TopBarBrand onNavigateHome={() => void navigate('/')} />
+            <TopBarActions
+              isSettings={isSettings}
+              onOpenSettings={() => void navigate('/settings')}
+              label={t('settings.title')}
+            />
+          </Box>
+        </TopStatusBar>
+      </Container>
+    </Box>
   );
 }
 
@@ -123,6 +78,7 @@ const getOutletSx = (isPlayScreen: boolean) => ({
 export function AppLayout(): ReactNode {
   const location = useLocation();
   const isPlayScreen = location.pathname.startsWith('/adventure/play');
+  const pwa = usePwaInstall();
 
   return (
     <Box
@@ -143,6 +99,13 @@ export function AppLayout(): ReactNode {
         </Suspense>
       </Box>
       <BottomNavBar />
+      <PwaInstallDialog
+        open={pwa.isGuideOpen}
+        onClose={pwa.closeGuide}
+        platform={pwa.platform}
+        canPromptNative={pwa.canPromptNative}
+        onPromptNative={() => void pwa.promptInstall()}
+      />
     </Box>
   );
 }
