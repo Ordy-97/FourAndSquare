@@ -1,4 +1,8 @@
 {
   "files": [],
-  "references": [{ "path": "./packages/game-core" }, { "path": "./apps/mobile" }]
+  "references": [
+    { "path": "./packages/game-core" },
+    { "path": "./packages/ui" },
+    { "path": "./apps/mobile" }
+  ]
 }

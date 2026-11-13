@@ -18,6 +18,7 @@ export default {
     ],
     'custom-property-pattern': null,
     'selector-class-pattern': null,
+    'keyframes-name-pattern': null,
   },
   overrides: [
     {

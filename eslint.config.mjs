@@ -37,7 +37,11 @@ export default [
           extensions: ['.ts', '.tsx', '.js', '.jsx', '.json'],
         },
       },
-      'boundaries/include': ['apps/mobile/src/**/*', 'packages/game-core/src/**/*'],
+      'boundaries/include': [
+        'apps/mobile/src/**/*',
+        'packages/game-core/src/**/*',
+        'packages/ui/src/**/*',
+      ],
       'boundaries/elements': [
         { type: 'app', pattern: 'apps/mobile/src/app', mode: 'folder' },
         {
@@ -48,6 +52,7 @@ export default [
         },
         { type: 'shared', pattern: 'apps/mobile/src/shared', mode: 'folder' },
         { type: 'game-core', pattern: 'packages/game-core', mode: 'folder' },
+        { type: 'ui', pattern: 'packages/ui', mode: 'folder' },
       ],
       'boundaries/ignore': ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts'],
     },
@@ -89,7 +94,7 @@ export default [
           rules: [
             {
               from: 'app',
-              allow: ['app', 'module', 'shared', 'game-core'],
+              allow: ['app', 'module', 'shared', 'game-core', 'ui'],
             },
             {
               from: 'module',
@@ -98,15 +103,20 @@ export default [
                 ['module', { moduleName: '!${from.moduleName}' }],
                 'shared',
                 'game-core',
+                'ui',
               ],
             },
             {
               from: 'shared',
-              allow: ['shared', 'game-core'],
+              allow: ['shared', 'game-core', 'ui'],
             },
             {
               from: 'game-core',
               allow: ['game-core'],
+            },
+            {
+              from: 'ui',
+              allow: ['ui'],
             },
           ],
         },
@@ -121,7 +131,7 @@ export default [
               allow: ['index.ts', 'index.js'],
             },
             {
-              target: ['shared', 'app', 'game-core'],
+              target: ['shared', 'app', 'game-core', 'ui'],
               allow: '**',
             },
           ],

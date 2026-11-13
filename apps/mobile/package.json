@@ -21,6 +21,7 @@
     "@fontsource/inter": "^5.1.1",
     "@fontsource/outfit": "^5.1.1",
     "@fourandsquare/game-core": "workspace:*",
+    "@fourandsquare/ui": "workspace:*",
     "@mui/icons-material": "^6.4.5",
     "@mui/material": "^6.4.5",
     "driver.js": "^1.10.2",
