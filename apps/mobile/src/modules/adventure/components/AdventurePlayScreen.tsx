@@ -8,6 +8,7 @@ import { getLevelRepository } from '../services/levelRepository.js';
 import { ActiveGameBoardContainer, getBoardIllumination } from './ActiveGameBoardContainer.js';
 import { ArenaUnlockDialog } from './ArenaUnlockDialog.js';
 import { PlayResultDialog } from './PlayResultDialog.js';
+import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
 const playContainerSx = {
   flex: 1,
@@ -86,6 +87,7 @@ function PlayScreenWithLevel({
 }
 
 export function AdventurePlayScreen(): ReactNode {
+  useTrackScreen('adventure_play');
   const { levelId } = useParams<{ levelId: string }>();
   const navigate = useNavigate();
   const [level, setLevel] = useState<AdventureLevel | null>(null);

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { GameModal } from '@fourandsquare/ui';
 import { ArenaUnlockHeader } from './ArenaUnlockHeader.js';
 import { ArenaUnlockActions } from './ArenaUnlockActions.js';
+import { analyticsService } from '../../../../services/analyticsService.js';
 
 export interface ArenaUnlockModalProps {
   readonly open: boolean;
@@ -74,6 +75,7 @@ function ArenaUnlockBody({
 
 export function ArenaUnlockModal(props: ArenaUnlockModalProps): ReactNode {
   const handleDiscover = () => {
+    analyticsService.track({ eventName: 'arena_unlocked' });
     if (props.onDiscover) props.onDiscover();
     else if (props.onConfirm) props.onConfirm();
     else props.onClose?.();

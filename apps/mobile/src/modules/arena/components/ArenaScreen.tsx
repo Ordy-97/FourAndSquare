@@ -12,6 +12,7 @@ import TuneIcon from '@mui/icons-material/Tune';
 import { useTranslation } from 'react-i18next';
 import { AppScreen, OfflineChip, PlaceholderScreen } from '../../../shared/ui/index.js';
 import { useEconomy } from '../../economy/index.js';
+import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
 interface ArenaViewProps {
   readonly xp: number;
@@ -123,6 +124,7 @@ function UnlockedArenaView({
 }
 
 export function ArenaScreen(): ReactNode {
+  useTrackScreen('arena');
   const { xp, requiredArenaXp, isArenaUnlocked, toggleDevXp } = useEconomy();
   return (
     <AppScreen statusBarContent={<OfflineChip />}>

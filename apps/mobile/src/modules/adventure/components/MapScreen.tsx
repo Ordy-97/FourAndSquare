@@ -20,6 +20,7 @@ import { MapActionOverlays } from './MapActionOverlays.js';
 import { MapChaptersList } from './MapChaptersList.js';
 import { MapSidebar } from './MapSidebar.js';
 import { PwaInstallBanner, usePwaInstall } from '../../../shared/pwa/index.js';
+import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
 type AdventureHookResult = ReturnType<typeof useAdventure>;
 
@@ -107,6 +108,7 @@ function useMapScreenState() {
 }
 
 export function MapScreen(): ReactNode {
+  useTrackScreen('map');
   const state = useMapScreenState();
   const showBanner = !state.pwa.isStandalone && !state.pwa.isBannerDismissed;
 

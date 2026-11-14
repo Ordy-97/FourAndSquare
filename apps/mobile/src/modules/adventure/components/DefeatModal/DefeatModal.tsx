@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
@@ -8,6 +8,7 @@ import { GameModal } from '@fourandsquare/ui';
 import type { AdventureDefeatReason } from '../../services/applyLevelResultTypes.js';
 import { DefeatModalHeader } from './DefeatModalHeader.js';
 import { DefeatModalActions } from './DefeatModalActions.js';
+import { analyticsService } from '../../../../services/analyticsService.js';
 
 export interface DefeatModalProps {
   readonly open: boolean;
@@ -16,6 +17,7 @@ export interface DefeatModalProps {
   readonly onBackToMap?: () => void;
   readonly onContinue?: () => void;
   readonly onSkip?: () => void;
+  readonly levelId?: string;
   readonly reason?: AdventureDefeatReason;
   readonly defeatReason?: AdventureDefeatReason;
   readonly showLifeLoss?: boolean;
@@ -73,6 +75,15 @@ export function DefeatModal(props: DefeatModalProps): ReactNode {
     }
     props.onClose();
   };
+
+  useEffect(() => {
+    if (props.open) {
+      analyticsService.track({
+        eventName: 'level_failed',
+        properties: { levelId: props.levelId, reason: effectiveReason },
+      });
+    }
+  }, [props.open, props.levelId, effectiveReason]);
 
   return (
     <GameModal

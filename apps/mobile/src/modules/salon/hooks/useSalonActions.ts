@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import type { useGameSession } from '../../board/index.js';
 import type { SalonConfig } from '../model/index.js';
 import type { useSalonModals } from './useSalonModals.js';
+import { analyticsService } from '../../../services/analyticsService.js';
 
 export function useSalonActions(
   session: ReturnType<typeof useGameSession>,
@@ -18,6 +19,10 @@ export function useSalonActions(
 
   const handleStartGame = useCallback(
     async (next: SalonConfig) => {
+      analyticsService.track({
+        eventName: 'lounge_match_started',
+        properties: { opponentType: next.matchType, gridSize: next.gridSize },
+      });
       await updateConfig(next);
       session.restart();
       modals.setIsGameOverDismissed(false);

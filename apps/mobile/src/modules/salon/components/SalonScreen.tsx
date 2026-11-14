@@ -9,6 +9,7 @@ import { SalonHeader } from './SalonHeader.js';
 import { SalonResetConfirmDialog } from './SalonResetConfirmDialog.js';
 import { SalonScoreHud } from './SalonScoreHud.js';
 import { SalonSetupView } from './SalonSetupView.js';
+import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
 const screenBoxSx = {
   display: 'flex',
@@ -90,6 +91,7 @@ function SalonPlayView({ game }: { readonly game: ReturnType<typeof useSalonGame
 }
 
 export function SalonScreen(): ReactNode {
+  useTrackScreen('lounge');
   const game = useSalonGame();
 
   return (

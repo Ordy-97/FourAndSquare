@@ -4,6 +4,8 @@ import { VictoryModal } from './VictoryModal/index.js';
 import { DefeatModal } from './DefeatModal/index.js';
 
 export interface ResultDialogProps {
+  readonly levelId?: string;
+  readonly turnCount?: number;
   readonly open: boolean;
   readonly isVictory: boolean;
   readonly starsEarned: number;
@@ -28,44 +30,35 @@ export interface ResultDialogProps {
   readonly onClose?: () => void;
 }
 
-function getDisplayValues(props: ResultDialogProps) {
-  return {
-    stars: props.animatedStars ?? props.starsEarned,
-    xp: props.animatedXp ?? props.xpGained,
-    coins: props.animatedCoins ?? props.coinsGained,
-  };
+function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
+  return (
+    <VictoryModal
+      levelId={props.levelId}
+      turnCount={props.turnCount}
+      open={props.open}
+      onClose={close}
+      onNextLevel={props.onNextLevel ?? props.onContinue}
+      onContinue={props.onContinue}
+      onReplay={props.onReplay}
+      onSkip={props.onSkip}
+      onViewProgress={props.onViewProgress}
+      isLastLevel={props.isLastLevel}
+      stars={props.animatedStars ?? props.starsEarned}
+      streak={props.winStreak}
+      xpGained={props.animatedXp ?? props.xpGained}
+      coinsGained={props.animatedCoins ?? props.coinsGained}
+      hasNextLevel={props.hasNextLevel}
+      nextLevelId={props.nextLevelId}
+    />
+  );
 }
 
-export function ResultDialog(props: ResultDialogProps): ReactNode {
-  const { isVictory } = props;
-  const { stars, xp, coins } = getDisplayValues(props);
-  const handleClose = props.onClose ?? props.onContinue;
-
-  if (isVictory) {
-    return (
-      <VictoryModal
-        open={props.open}
-        onClose={handleClose}
-        onNextLevel={props.onNextLevel ?? props.onContinue}
-        onContinue={props.onContinue}
-        onReplay={props.onReplay}
-        onSkip={props.onSkip}
-        onViewProgress={props.onViewProgress}
-        isLastLevel={props.isLastLevel}
-        stars={stars}
-        streak={props.winStreak}
-        xpGained={xp}
-        coinsGained={coins}
-        hasNextLevel={props.hasNextLevel}
-        nextLevelId={props.nextLevelId}
-      />
-    );
-  }
-
+function renderDefeat(props: ResultDialogProps, close: () => void): ReactNode {
   return (
     <DefeatModal
+      levelId={props.levelId}
       open={props.open}
-      onClose={handleClose}
+      onClose={close}
       onRetry={props.onReplay}
       onBackToMap={props.onBackToMap ?? props.onContinue}
       onContinue={props.onContinue}
@@ -75,4 +68,9 @@ export function ResultDialog(props: ResultDialogProps): ReactNode {
       isTutorial={props.isTutorial}
     />
   );
+}
+
+export function ResultDialog(props: ResultDialogProps): ReactNode {
+  const handleClose = props.onClose ?? props.onContinue;
+  return props.isVictory ? renderVictory(props, handleClose) : renderDefeat(props, handleClose);
 }

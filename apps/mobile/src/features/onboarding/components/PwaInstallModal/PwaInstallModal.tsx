@@ -1,12 +1,11 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import OfflineBoltIcon from '@mui/icons-material/OfflineBolt';
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import SpeedIcon from '@mui/icons-material/Speed';
 import { useTranslation } from 'react-i18next';
 import { GameModal } from '@fourandsquare/ui';
+import { analyticsService } from '../../../../services/analyticsService.js';
+import { LOGO_SX, PERKS, PERKS_ROW_SX, PERK_BOX_SX } from './PwaInstallModalStyles.js';
 
 export interface PwaInstallModalProps {
   readonly open: boolean;
@@ -14,70 +13,24 @@ export interface PwaInstallModalProps {
   readonly onDismiss: () => void;
 }
 
-interface PerkItem {
-  readonly icon: ReactNode;
-  readonly labelKey: string;
-  readonly fallback: string;
-}
-
-const PERKS: readonly PerkItem[] = [
-  {
-    icon: <OfflineBoltIcon color="primary" sx={{ fontSize: 28 }} />,
-    labelKey: 'pwa.modal.perkOffline',
-    fallback: 'Hors ligne',
-  },
-  {
-    icon: <NotificationsIcon color="primary" sx={{ fontSize: 28 }} />,
-    labelKey: 'pwa.modal.perkReminders',
-    fallback: 'Rappels',
-  },
-  {
-    icon: <SpeedIcon color="primary" sx={{ fontSize: 28 }} />,
-    labelKey: 'pwa.modal.perkSpeed',
-    fallback: 'Plus rapide',
-  },
-];
-
-const LOGO_SX = {
-  width: 56,
-  height: 56,
-  borderRadius: '12px',
-  display: 'block',
-  mx: 'auto',
-  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.12)',
-};
-
-const PERKS_ROW_SX = {
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  gap: 2,
-  my: 2,
-};
-
-const PERK_BOX_SX = {
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  flex: 1,
-  gap: 0.5,
-};
-
 function PerksRow(): ReactNode {
   const { t } = useTranslation();
   return (
     <Box sx={PERKS_ROW_SX}>
-      {PERKS.map((perk) => (
-        <Box key={perk.labelKey} sx={PERK_BOX_SX}>
-          {perk.icon}
-          <Typography
-            variant="caption"
-            sx={{ fontWeight: 600, color: 'text.secondary', textAlign: 'center' }}
-          >
-            {t(perk.labelKey, perk.fallback)}
-          </Typography>
-        </Box>
-      ))}
+      {PERKS.map((perk) => {
+        const Icon = perk.Icon;
+        return (
+          <Box key={perk.labelKey} sx={PERK_BOX_SX}>
+            <Icon color="primary" sx={{ fontSize: 28 }} />
+            <Typography
+              variant="caption"
+              sx={{ fontWeight: 600, color: 'text.secondary', textAlign: 'center' }}
+            >
+              {t(perk.labelKey, perk.fallback)}
+            </Typography>
+          </Box>
+        );
+      })}
     </Box>
   );
 }
@@ -90,12 +43,17 @@ function InstallModalButtons({
   readonly onDismiss: () => void;
 }): ReactNode {
   const { t } = useTranslation();
+  const handleInstall = () => {
+    analyticsService.track({ eventName: 'pwa_installed' });
+    onInstall();
+  };
+
   return (
     <>
       <Button
         variant="contained"
         fullWidth
-        onClick={onInstall}
+        onClick={handleInstall}
         data-testid="pwa-install-submit"
         sx={{ borderRadius: '50px', height: 48, mt: 2, fontWeight: 700 }}
       >
@@ -116,6 +74,12 @@ function InstallModalButtons({
 
 export function PwaInstallModal({ open, onInstall, onDismiss }: PwaInstallModalProps): ReactNode {
   const { t } = useTranslation();
+
+  useEffect(() => {
+    if (open) {
+      analyticsService.track({ eventName: 'pwa_install_prompted' });
+    }
+  }, [open]);
 
   return (
     <GameModal open={open} onClose={onDismiss} variant="default" data-testid="pwa-install-modal">

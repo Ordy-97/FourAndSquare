@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import { GameModal, StarRating, StreakBadge, type EarnedStars } from '@fourandsquare/ui';
 import { VictoryHeader } from './VictoryHeader.js';
 import { VictoryActions } from './VictoryActions.js';
 import { VictoryRewards } from './VictoryRewards.js';
 import { useVictoryConfetti } from './useVictoryConfetti.js';
+import { useVictoryModalHandlers } from './useVictoryModalHandlers.js';
 import { useScrollToLevel } from '../../hooks/useScrollToLevel.js';
-import { clearMapStoredScroll } from '../../services/mapScrollUtils.js';
+import { analyticsService } from '../../../../services/analyticsService.js';
 
 export interface VictoryModalProps {
   readonly open: boolean;
@@ -15,6 +16,8 @@ export interface VictoryModalProps {
   readonly onContinue?: () => void;
   readonly onReplay: () => void;
   readonly onSkip?: () => void;
+  readonly levelId?: string;
+  readonly turnCount?: number;
   readonly stars?: number;
   readonly starsEarned?: number;
   readonly streak?: number;
@@ -67,43 +70,20 @@ function VictoryBodyContent({
   );
 }
 
-function useVictoryModalHandlers(
-  props: VictoryModalProps,
-  scrollToLevel: (id?: string | null) => void,
-) {
-  const handleNext = () => {
-    clearMapStoredScroll();
-    if (props.nextLevelId) scrollToLevel(props.nextLevelId);
-    if (props.onNextLevel) props.onNextLevel();
-    else props.onContinue?.();
-  };
-
-  const handleViewProgress = () => {
-    clearMapStoredScroll();
-    if (props.onViewProgress) {
-      props.onViewProgress();
-    } else {
-      props.onClose();
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const banner = document.querySelector('[data-testid="coming-soon-banner"]');
-          banner?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        });
+function useTrackVictory(
+  open: boolean,
+  levelId?: string,
+  stars?: number,
+  turnCount?: number,
+): void {
+  useEffect(() => {
+    if (open) {
+      analyticsService.track({
+        eventName: 'level_completed',
+        properties: { levelId, stars, turnCount },
       });
     }
-  };
-
-  const handleModalClose = (_?: object, reason?: 'backdropClick' | 'escapeKeyDown') => {
-    if (reason === 'backdropClick') {
-      props.onSkip?.();
-      return;
-    }
-    clearMapStoredScroll();
-    if (props.nextLevelId) scrollToLevel(props.nextLevelId);
-    props.onClose();
-  };
-
-  return { handleNext, handleViewProgress, handleModalClose };
+  }, [open, levelId, stars, turnCount]);
 }
 
 export function VictoryModal(props: VictoryModalProps): ReactNode {
@@ -111,10 +91,10 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
   const { scrollToLevel } = useScrollToLevel(null);
   const earnedStars = resolveEarned(props.stars, props.starsEarned);
   const effectiveStreak = props.streak ?? props.winStreak ?? 0;
-  const { handleNext, handleViewProgress, handleModalClose } = useVictoryModalHandlers(
-    props,
-    scrollToLevel,
-  );
+  const { handleNext, handleReplay, handleViewProgress, handleModalClose } =
+    useVictoryModalHandlers(props, scrollToLevel);
+
+  useTrackVictory(props.open, props.levelId, earnedStars, props.turnCount);
 
   return (
     <GameModal
@@ -135,7 +115,7 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
       />
       <VictoryActions
         onNext={handleNext}
-        onReplay={props.onReplay}
+        onReplay={handleReplay}
         onViewProgress={handleViewProgress}
         hasNextLevel={props.hasNextLevel}
         isLastLevel={props.isLastLevel}

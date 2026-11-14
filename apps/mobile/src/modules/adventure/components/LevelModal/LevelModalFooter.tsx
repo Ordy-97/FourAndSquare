@@ -7,6 +7,7 @@ import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import { useTranslation } from 'react-i18next';
 import { useLives } from '../../../economy/index.js';
 import type { AdventureLevel } from '../../model/types.js';
+import { analyticsService } from '../../../../services/analyticsService.js';
 
 export interface LevelModalFooterProps {
   readonly level: AdventureLevel;
@@ -83,7 +84,13 @@ function PlayButton({
       variant="contained"
       color="primary"
       fullWidth
-      onClick={() => onStart?.(level)}
+      onClick={() => {
+        analyticsService.track({
+          eventName: 'level_started',
+          properties: { levelId: level.id, chapterId: level.chapterId },
+        });
+        onStart?.(level);
+      }}
       data-testid="start-level-button"
       sx={{
         borderRadius: '50px',

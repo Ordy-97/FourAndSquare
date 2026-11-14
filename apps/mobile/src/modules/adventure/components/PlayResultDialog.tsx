@@ -114,6 +114,7 @@ export function PlayResultDialog({
 
   return (
     <ResultDialog
+      levelId={level.id}
       open={isDialogOpen}
       {...stats}
       animatedStars={sequence.displayedStars}

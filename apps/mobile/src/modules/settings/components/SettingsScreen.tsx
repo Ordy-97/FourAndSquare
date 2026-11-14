@@ -9,8 +9,10 @@ import { SettingsAccessibilitySection } from './SettingsAccessibilitySection.js'
 import { SettingsWalkthroughSection } from './SettingsWalkthroughSection.js';
 import { SettingsPwaSection } from './SettingsPwaSection.js';
 import { SettingsAboutSection } from './SettingsAboutSection.js';
+import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
 export function SettingsScreen(): ReactNode {
+  useTrackScreen('settings');
   const isLoaded = useSettingsStore((s) => s.isLoaded);
 
   useEffect(() => {
