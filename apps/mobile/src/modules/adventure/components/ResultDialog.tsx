@@ -13,6 +13,7 @@ export interface ResultDialogProps {
   readonly consumesLife: boolean;
   readonly isTutorial?: boolean;
   readonly hasNextLevel?: boolean;
+  readonly isLastLevel?: boolean;
   readonly nextLevelId?: string | null;
   readonly animatedStars?: number;
   readonly animatedXp?: number;
@@ -22,6 +23,7 @@ export interface ResultDialogProps {
   readonly onContinue: () => void;
   readonly onReplay: () => void;
   readonly onNextLevel?: () => void;
+  readonly onViewProgress?: () => void;
   readonly onBackToMap?: () => void;
   readonly onClose?: () => void;
 }
@@ -48,6 +50,8 @@ export function ResultDialog(props: ResultDialogProps): ReactNode {
         onContinue={props.onContinue}
         onReplay={props.onReplay}
         onSkip={props.onSkip}
+        onViewProgress={props.onViewProgress}
+        isLastLevel={props.isLastLevel}
         stars={stars}
         streak={props.winStreak}
         xpGained={xp}

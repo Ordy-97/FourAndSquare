@@ -36,6 +36,7 @@ export {
   isLevelUnlocked,
   getActiveLevel,
   resolveNextActiveLevel,
+  isLastLevelCompleted,
   describeObjective,
   describeObjectiveShort,
   buildChapterGradient,
@@ -109,6 +110,7 @@ export {
   LevelModal,
   VictoryModal,
   DefeatModal,
+  ComingSoonBanner,
   PortalImprovableLevels,
   AbandonDialog,
   ArenaUnlockDialog,
@@ -119,4 +121,9 @@ export {
   DevStatsScreen,
   FirstLaunchSplashScreen,
 } from './components/index.js';
-export type { LevelModalProps, VictoryModalProps, DefeatModalProps } from './components/index.js';
+export type {
+  LevelModalProps,
+  VictoryModalProps,
+  DefeatModalProps,
+  ComingSoonBannerProps,
+} from './components/index.js';

@@ -110,6 +110,7 @@ export const frAdventure = {
     replayButton: 'Rejouer',
     retryButton: 'Réessayer',
     nextLevelButton: 'Niveau suivant',
+    viewProgressButton: 'Voir ma progression',
     backToMapButton: 'Retour à la carte',
     newLevelsSoon: 'Nouveaux niveaux bientôt',
     close: 'Fermer',
@@ -136,5 +137,10 @@ export const frAdventure = {
     level14: 'Les points gris sont bloqués',
     level14Fork: 'Deux menaces à la fois',
     level15: 'Utilise le point doré',
+  },
+  comingSoon: {
+    title: 'Tu es allé au bout !',
+    subtitle: 'Les prochains chapitres arrivent bientôt.',
+    replayButton: 'Rejouer un chapitre',
   },
 } as const;

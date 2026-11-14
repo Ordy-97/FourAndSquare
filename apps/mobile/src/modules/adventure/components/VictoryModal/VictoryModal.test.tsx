@@ -67,4 +67,16 @@ describe('VictoryModal Component', () => {
     renderVictoryModal({ streak: 0 });
     expect(screen.queryByTestId('streak-badge')).toBeNull();
   });
+
+  it('renders "Voir ma progression" when isLastLevel is true and triggers onViewProgress', () => {
+    const onViewProgress = vi.fn();
+    renderVictoryModal({ isLastLevel: true, onViewProgress });
+
+    expect(screen.queryByTestId('result-next-level-button')).toBeNull();
+    const progressBtn = screen.getByTestId('result-view-progress-button');
+    expect(progressBtn).toBeTruthy();
+
+    fireEvent.click(progressBtn);
+    expect(onViewProgress).toHaveBeenCalledTimes(1);
+  });
 });

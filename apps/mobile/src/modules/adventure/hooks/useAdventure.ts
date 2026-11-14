@@ -38,6 +38,7 @@ export function useAdventure() {
     openObjective,
     isChapterUnlocked: progression.isChapterUnlocked,
     isLevelUnlocked: progression.isLevelUnlocked,
+    isLastLevelCompleted: progression.isLastCompleted,
     buyChapter,
     isLoaded,
     totalStars,

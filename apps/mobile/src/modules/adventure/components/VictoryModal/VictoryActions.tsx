@@ -6,35 +6,52 @@ import { useTranslation } from 'react-i18next';
 export interface VictoryActionsProps {
   readonly onNext: () => void;
   readonly onReplay: () => void;
+  readonly onViewProgress?: () => void;
   readonly hasNextLevel?: boolean;
+  readonly isLastLevel?: boolean;
   readonly nextLevelTestId?: string;
   readonly replayTestId?: string;
 }
 
-function NextLevelOrNotice({
-  hasNextLevel,
-  onNext,
-  nextLevelTestId,
+const ACTION_BTN_SX = {
+  borderRadius: '50px',
+  height: '48px',
+  fontWeight: 700,
+  fontSize: '1rem',
+};
+
+function ViewProgressButton({
+  onClick,
+  testId,
 }: {
-  readonly hasNextLevel: boolean;
-  readonly onNext: () => void;
-  readonly nextLevelTestId?: string;
+  readonly onClick: () => void;
+  readonly testId?: string;
 }): ReactNode {
   const { t } = useTranslation();
-  if (hasNextLevel) {
-    return (
-      <Button
-        variant="contained"
-        color="primary"
-        fullWidth
-        onClick={onNext}
-        data-testid={nextLevelTestId ?? 'result-next-level-button'}
-        sx={{ borderRadius: '50px', height: '48px', fontWeight: 700, fontSize: '1rem' }}
-      >
-        {t('adventure.result.nextLevelButton', 'Next Level')}
-      </Button>
-    );
-  }
+  return (
+    <Button
+      variant="contained"
+      color="primary"
+      fullWidth
+      onClick={onClick}
+      data-testid={testId ?? 'result-view-progress-button'}
+      sx={ACTION_BTN_SX}
+    >
+      {t('adventure.result.viewProgressButton', 'Voir ma progression')}
+    </Button>
+  );
+}
+
+interface NextLevelNoticeProps {
+  readonly hasNextLevel: boolean;
+  readonly isLastLevel?: boolean;
+  readonly onNext: () => void;
+  readonly onViewProgress?: () => void;
+  readonly nextLevelTestId?: string;
+}
+
+function NewLevelsSoonNotice(): ReactNode {
+  const { t } = useTranslation();
   return (
     <Typography
       variant="body2"
@@ -46,26 +63,61 @@ function NextLevelOrNotice({
   );
 }
 
-export function VictoryActions(props: VictoryActionsProps): ReactNode {
-  const { onNext, onReplay, hasNextLevel = true, nextLevelTestId, replayTestId } = props;
+function NextLevelOrNotice(props: NextLevelNoticeProps): ReactNode {
   const { t } = useTranslation();
+  const { hasNextLevel, isLastLevel, onNext, onViewProgress, nextLevelTestId } = props;
+
+  if (isLastLevel) {
+    return <ViewProgressButton onClick={onViewProgress ?? onNext} testId={nextLevelTestId} />;
+  }
+  if (hasNextLevel) {
+    return (
+      <Button
+        variant="contained"
+        color="primary"
+        fullWidth
+        onClick={onNext}
+        data-testid={nextLevelTestId ?? 'result-next-level-button'}
+        sx={ACTION_BTN_SX}
+      >
+        {t('adventure.result.nextLevelButton', 'Next Level')}
+      </Button>
+    );
+  }
+  return <NewLevelsSoonNotice />;
+}
+
+export function VictoryActions(props: VictoryActionsProps): ReactNode {
+  const {
+    onNext,
+    onReplay,
+    onViewProgress,
+    hasNextLevel = true,
+    isLastLevel = false,
+    nextLevelTestId,
+    replayTestId,
+  } = props;
+  const { t } = useTranslation();
+  const showPrimaryReplay = !hasNextLevel && !isLastLevel;
   return (
     <>
       <NextLevelOrNotice
         hasNextLevel={hasNextLevel}
+        isLastLevel={isLastLevel}
         onNext={onNext}
+        onViewProgress={onViewProgress}
         nextLevelTestId={nextLevelTestId}
       />
       <Button
-        variant={hasNextLevel ? 'outlined' : 'contained'}
+        variant={showPrimaryReplay ? 'contained' : 'outlined'}
         color="primary"
         fullWidth
         onClick={onReplay}
         data-testid={replayTestId ?? 'result-replay-button'}
         sx={{
           borderRadius: '50px',
-          height: hasNextLevel ? '44px' : '48px',
-          mt: hasNextLevel ? 1 : 0,
+          height: showPrimaryReplay ? '48px' : '44px',
+          mt: showPrimaryReplay ? 0 : 1,
           fontWeight: 600,
         }}
       >

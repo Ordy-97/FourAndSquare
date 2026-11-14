@@ -107,4 +107,19 @@ describe('Adventure Map Components', () => {
     const board = screen.getByTestId('board-canvas');
     expect(board).toBeTruthy();
   });
+
+  it('renders ComingSoonBanner only when the last level is completed', async () => {
+    renderMap();
+    await waitFor(() => {
+      expect(screen.getByTestId('adventure-map')).toBeTruthy();
+    });
+    expect(screen.queryByTestId('coming-soon-banner')).toBeNull();
+
+    await useEconomyStore.getState().recordVictory(22, 3);
+    renderMap();
+    await waitFor(() => {
+      expect(screen.getByTestId('coming-soon-banner')).toBeTruthy();
+    });
+    expect(screen.getByTestId('coming-soon-title').textContent).toBe('Tu es allé au bout !');
+  });
 });

@@ -89,6 +89,14 @@ function usePlayResultDialogHandlers(
   return { handleContinue: handleNext, handleReplay, handleNext, handleClose, handleBackToMap };
 }
 
+function useDefeatAudioEffect(isDialogOpen: boolean, isVictory: boolean): void {
+  useEffect(() => {
+    if (isDialogOpen && !isVictory && useSettingsStore.getState().soundEnabled) {
+      getBoardAudio().play('lose');
+    }
+  }, [isDialogOpen, isVictory]);
+}
+
 export function PlayResultDialog({
   loop,
   level,
@@ -101,11 +109,8 @@ export function PlayResultDialog({
     usePlayResultDialogHandlers(loop, sequence, onExit);
   const nextLevelId =
     loop.nextLevel?.id ?? (level.number < 22 ? `level-${level.number + 1}` : null);
-  useEffect(() => {
-    if (isDialogOpen && !stats.isVictory && useSettingsStore.getState().soundEnabled) {
-      getBoardAudio().play('lose');
-    }
-  }, [isDialogOpen, stats.isVictory]);
+  const isLastLevel = Boolean(level.number >= 22 || !loop.nextLevel);
+  useDefeatAudioEffect(isDialogOpen, stats.isVictory);
 
   return (
     <ResultDialog
@@ -119,10 +124,12 @@ export function PlayResultDialog({
       consumesLife={level.consumesLife}
       isTutorial={!level.consumesLife}
       hasNextLevel={Boolean(loop.nextLevel ?? level.number < 22)}
+      isLastLevel={isLastLevel}
       nextLevelId={nextLevelId}
       onContinue={handleContinue}
       onReplay={handleReplay}
       onNextLevel={handleNext}
+      onViewProgress={handleClose}
       onBackToMap={handleBackToMap}
       onClose={handleClose}
     />

@@ -5,6 +5,7 @@ import {
   getActiveLevel,
   isChapterUnlocked as checkChapterUnlocked,
   isLevelUnlocked as checkLevelUnlocked,
+  isLastLevelCompleted,
 } from '../services/progression.js';
 
 export interface AdventureProgressionParams {
@@ -15,11 +16,8 @@ export interface AdventureProgressionParams {
   readonly completedLevels: Record<string, LevelRecord>;
 }
 
-export function useAdventureProgression(params: AdventureProgressionParams) {
-  const { chapters, boughtChapters, totalStars, coins, completedLevels } = params;
-  const allLevels = useMemo(() => chapters.flatMap((c) => c.levels), [chapters]);
-
-  const isChapterUnlocked = useCallback(
+function useChapterUnlockFn(boughtChapters: readonly string[], totalStars: number, coins: number) {
+  return useCallback(
     (chapter: Chapter): boolean => {
       const isBought = boughtChapters.includes(chapter.id);
       const req = chapter.unlockRequirement;
@@ -33,6 +31,12 @@ export function useAdventureProgression(params: AdventureProgressionParams) {
     },
     [boughtChapters, totalStars, coins],
   );
+}
+
+export function useAdventureProgression(params: AdventureProgressionParams) {
+  const { chapters, boughtChapters, totalStars, coins, completedLevels } = params;
+  const allLevels = useMemo(() => chapters.flatMap((c) => c.levels), [chapters]);
+  const isChapterUnlocked = useChapterUnlockFn(boughtChapters, totalStars, coins);
 
   const isLevelUnlocked = useCallback(
     (level: AdventureLevel): boolean => {
@@ -56,5 +60,10 @@ export function useAdventureProgression(params: AdventureProgressionParams) {
     [allLevels, completedLevels, isChapterUnlockedById],
   );
 
-  return { allLevels, activeLevel, isChapterUnlocked, isLevelUnlocked };
+  const isLastCompleted = useMemo(
+    () => isLastLevelCompleted(chapters, completedLevels),
+    [chapters, completedLevels],
+  );
+
+  return { allLevels, activeLevel, isChapterUnlocked, isLevelUnlocked, isLastCompleted };
 }

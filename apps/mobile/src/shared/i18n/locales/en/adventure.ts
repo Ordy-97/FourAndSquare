@@ -110,6 +110,7 @@ export const enAdventure = {
     replayButton: 'Replay',
     retryButton: 'Retry',
     nextLevelButton: 'Next Level',
+    viewProgressButton: 'View my progress',
     backToMapButton: 'Back to Map',
     newLevelsSoon: 'New levels coming soon',
     close: 'Close',
@@ -135,5 +136,10 @@ export const enAdventure = {
     level14: 'Grey dots are blocked',
     level14Fork: 'Two threats at once',
     level15: 'Use the golden point',
+  },
+  comingSoon: {
+    title: 'You made it to the end!',
+    subtitle: 'More chapters are coming soon.',
+    replayButton: 'Replay a chapter',
   },
 } as const;

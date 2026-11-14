@@ -69,7 +69,7 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await expect(page.getByTestId('objective-dialog')).not.toBeVisible();
   });
 
-  test('4. Last content level displays "Nouveaux niveaux bientôt" instead of next button', async ({
+  test('4. Last content level displays "Voir ma progression" and navigates to ComingSoonBanner', async ({
     page,
   }) => {
     await page.addInitScript(setupLocalStorage, {});
@@ -81,8 +81,12 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     });
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
-    await expect(page.getByTestId('result-new-levels-soon')).toBeVisible();
+    await expect(page.getByTestId('result-view-progress-button')).toBeVisible();
     await expect(page.getByTestId('result-next-level-button')).not.toBeVisible();
+
+    await page.getByTestId('result-view-progress-button').click();
+    await expect(page).toHaveURL(/.*#\//);
+    await expect(page.getByTestId('coming-soon-banner')).toBeVisible();
   });
 
   test('5. Replaying old level: pawn remains on active level and next opens active level 3 objective', async ({

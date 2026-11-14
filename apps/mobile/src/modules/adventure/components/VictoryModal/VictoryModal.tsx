@@ -22,6 +22,8 @@ export interface VictoryModalProps {
   readonly xpGained?: number;
   readonly coinsGained?: number;
   readonly hasNextLevel?: boolean;
+  readonly isLastLevel?: boolean;
+  readonly onViewProgress?: () => void;
   readonly nextLevelId?: string | null;
   readonly 'data-testid'?: string;
   readonly closeTestId?: string;
@@ -76,6 +78,21 @@ function useVictoryModalHandlers(
     else props.onContinue?.();
   };
 
+  const handleViewProgress = () => {
+    clearMapStoredScroll();
+    if (props.onViewProgress) {
+      props.onViewProgress();
+    } else {
+      props.onClose();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const banner = document.querySelector('[data-testid="coming-soon-banner"]');
+          banner?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
+  };
+
   const handleModalClose = (_?: object, reason?: 'backdropClick' | 'escapeKeyDown') => {
     if (reason === 'backdropClick') {
       props.onSkip?.();
@@ -86,7 +103,7 @@ function useVictoryModalHandlers(
     props.onClose();
   };
 
-  return { handleNext, handleModalClose };
+  return { handleNext, handleViewProgress, handleModalClose };
 }
 
 export function VictoryModal(props: VictoryModalProps): ReactNode {
@@ -94,7 +111,10 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
   const { scrollToLevel } = useScrollToLevel(null);
   const earnedStars = resolveEarned(props.stars, props.starsEarned);
   const effectiveStreak = props.streak ?? props.winStreak ?? 0;
-  const { handleNext, handleModalClose } = useVictoryModalHandlers(props, scrollToLevel);
+  const { handleNext, handleViewProgress, handleModalClose } = useVictoryModalHandlers(
+    props,
+    scrollToLevel,
+  );
 
   return (
     <GameModal
@@ -116,7 +136,9 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
       <VictoryActions
         onNext={handleNext}
         onReplay={props.onReplay}
+        onViewProgress={handleViewProgress}
         hasNextLevel={props.hasNextLevel}
+        isLastLevel={props.isLastLevel}
         nextLevelTestId={props.nextLevelTestId}
         replayTestId={props.replayTestId}
       />

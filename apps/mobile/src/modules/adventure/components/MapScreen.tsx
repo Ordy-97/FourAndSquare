@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useCallback, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import { useNavigate } from 'react-router';
@@ -14,11 +14,11 @@ import {
   estimateChapterBandHeight,
   estimateLastLevelOffsetY,
 } from '../services/chapterGradient.js';
-import { FloatingPlayButton } from './FloatingPlayButton.js';
-import { MapAnchorFab } from './MapAnchorFab.js';
+import { clearMapStoredScroll } from '../services/mapScrollUtils.js';
+import { ComingSoonBanner } from './ComingSoonBanner/index.js';
+import { MapActionOverlays } from './MapActionOverlays.js';
 import { MapChaptersList } from './MapChaptersList.js';
 import { MapSidebar } from './MapSidebar.js';
-import { LevelModal } from './LevelModal/index.js';
 import { PwaInstallBanner, usePwaInstall } from '../../../shared/pwa/index.js';
 
 type AdventureHookResult = ReturnType<typeof useAdventure>;
@@ -90,7 +90,20 @@ function useMapScreenState() {
   const isSequenceActive = useResultSequenceStore((s) => s.phase !== 'idle' && s.phase !== 'done');
   const scroll = useMapScrollPersistence(isReady, adventure.activeLevel, isSequenceActive);
   const pwa = usePwaInstall();
-  return { adventure, isReady, handleMapClick, backgroundGradient, handleStartLevel, scroll, pwa };
+  const handleReplayMap = useCallback(() => {
+    clearMapStoredScroll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+  return {
+    adventure,
+    isReady,
+    handleMapClick,
+    backgroundGradient,
+    handleStartLevel,
+    handleReplayMap,
+    scroll,
+    pwa,
+  };
 }
 
 export function MapScreen(): ReactNode {
@@ -113,24 +126,21 @@ export function MapScreen(): ReactNode {
       )}
       <MapSidebar />
       <MapChaptersList adventure={state.adventure} />
-      <MapAnchorFab
-        visible={state.scroll.isFarFromActive}
+      {state.adventure.isLastLevelCompleted && (
+        <ComingSoonBanner onReplay={state.handleReplayMap} />
+      )}
+      <MapActionOverlays
+        isFarFromActive={state.scroll.isFarFromActive}
         direction={state.scroll.direction}
-        onClick={state.scroll.scrollToActiveLevel}
-      />
-      <FloatingPlayButton
-        level={state.adventure.activeLevel}
-        onClick={() => {
-          if (state.adventure.activeLevel)
-            state.adventure.openObjective(state.adventure.activeLevel);
-        }}
-      />
-      <LevelModal
-        level={state.adventure.selectedLevel}
-        open={state.adventure.isObjectiveOpen}
+        onScrollToActive={state.scroll.scrollToActiveLevel}
+        activeLevel={state.adventure.activeLevel}
+        selectedLevel={state.adventure.selectedLevel}
+        isLastLevelCompleted={state.adventure.isLastLevelCompleted}
+        isObjectiveOpen={state.adventure.isObjectiveOpen}
         lives={state.adventure.lives}
-        onClose={() => state.adventure.setIsObjectiveOpen(false)}
-        onStart={state.handleStartLevel}
+        onOpenObjective={state.adventure.openObjective}
+        onCloseObjective={() => state.adventure.setIsObjectiveOpen(false)}
+        onStartLevel={state.handleStartLevel}
       />
     </Box>
   );

@@ -1,6 +1,6 @@
 import type { LevelRecord } from '../../economy/index.js';
 import { CHAPTER_2_REQUIRED_STARS } from '../config/index.js';
-import type { AdventureLevel } from '../model/types.js';
+import type { AdventureLevel, Chapter } from '../model/types.js';
 
 export interface ChapterUnlockParams {
   readonly starsTotal: number;
@@ -71,4 +71,17 @@ export function resolveNextActiveLevel(
     return !record || record.stars <= 0;
   });
   return firstIncomplete ?? null;
+}
+
+export function isLastLevelCompleted(
+  chapters: readonly Chapter[],
+  completedLevels: Record<string, LevelRecord>,
+): boolean {
+  if (chapters.length === 0) return false;
+  const lastChapter = chapters[chapters.length - 1];
+  if (!lastChapter || lastChapter.levels.length === 0) return false;
+  const lastLevel = lastChapter.levels[lastChapter.levels.length - 1];
+  if (!lastLevel) return false;
+  const record = completedLevels[lastLevel.id] ?? completedLevels[String(lastLevel.number)];
+  return Boolean(record && record.stars > 0);
 }
