@@ -42,4 +42,13 @@ export const enPwa = {
     installedBadge: 'App installed (Standalone mode)',
     installDesc: 'Enjoy fullscreen and a 100% offline gaming experience',
   },
+  modal: {
+    title: 'Install FourAndSquare',
+    subtitle: 'Launch the game in one tap, even offline.',
+    perkOffline: 'Offline',
+    perkReminders: 'Reminders',
+    perkSpeed: 'Faster',
+    install: 'Install',
+    notNow: 'Not now',
+  },
 } as const;

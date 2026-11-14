@@ -1,2 +1,1 @@
-// Shared hooks index
-export {};
+export { useBottomNavHeight } from './useBottomNavHeight.js';

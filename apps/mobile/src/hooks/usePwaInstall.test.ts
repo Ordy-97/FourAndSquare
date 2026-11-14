@@ -1,0 +1,97 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import {
+  usePwaInstall,
+  PWA_DISMISSED_KEY,
+  type BeforeInstallPromptEvent,
+} from './usePwaInstall.js';
+
+describe('usePwaInstall hook', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    window.localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  function createMockEvent(): BeforeInstallPromptEvent {
+    const promptMock = vi.fn().mockResolvedValue(undefined);
+    const userChoiceMock = Promise.resolve({ outcome: 'accepted' as const, platform: 'web' });
+    const event = new Event('beforeinstallprompt', {
+      cancelable: true,
+    }) as BeforeInstallPromptEvent;
+    Object.assign(event, {
+      prompt: promptMock,
+      userChoice: userChoiceMock,
+    });
+    return event;
+  }
+
+  it('initializes with isInstallable = false when no prompt has fired', () => {
+    const { result } = renderHook(() => usePwaInstall());
+    expect(result.current.isInstallable).toBe(false);
+  });
+
+  it('sets isInstallable to true when beforeinstallprompt event is dispatched', () => {
+    const { result } = renderHook(() => usePwaInstall());
+    const event = createMockEvent();
+
+    act(() => {
+      window.dispatchEvent(event);
+    });
+
+    expect(result.current.isInstallable).toBe(true);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('triggers install prompt, awaits choice and sets dismissed flag in localStorage', async () => {
+    const { result } = renderHook(() => usePwaInstall());
+    const event = createMockEvent();
+
+    act(() => {
+      window.dispatchEvent(event);
+    });
+
+    expect(result.current.isInstallable).toBe(true);
+
+    await act(async () => {
+      await result.current.triggerInstall();
+    });
+
+    expect(event.prompt).toHaveBeenCalled();
+    expect(window.localStorage.getItem(PWA_DISMISSED_KEY)).toBe('1');
+    expect(result.current.isInstallable).toBe(false);
+  });
+
+  it('dismisses install without prompt and marks localStorage flag', () => {
+    const { result } = renderHook(() => usePwaInstall());
+    const event = createMockEvent();
+
+    act(() => {
+      window.dispatchEvent(event);
+    });
+
+    expect(result.current.isInstallable).toBe(true);
+
+    act(() => {
+      result.current.dismissInstall();
+    });
+
+    expect(window.localStorage.getItem(PWA_DISMISSED_KEY)).toBe('1');
+    expect(result.current.isInstallable).toBe(false);
+  });
+
+  it('remains not installable if localStorage already contains dismissed flag', () => {
+    window.localStorage.setItem(PWA_DISMISSED_KEY, '1');
+    const { result } = renderHook(() => usePwaInstall());
+    const event = createMockEvent();
+
+    act(() => {
+      window.dispatchEvent(event);
+    });
+
+    expect(result.current.isInstallable).toBe(false);
+  });
+});

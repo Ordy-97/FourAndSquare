@@ -46,7 +46,7 @@ function MapLoading(): ReactNode {
 const MAP_BOX_SX = {
   width: '100%',
   minHeight: '100vh',
-  pb: 'var(--map-content-padding-bottom, calc(env(safe-area-inset-bottom, 0px) + 152px))',
+  pb: 'var(--map-content-padding-bottom, calc(var(--bottom-nav-actual-height, calc(64px + env(safe-area-inset-bottom, 0px) + 4px)) + 84px))',
   position: 'relative' as const,
   overflowX: 'hidden' as const,
 };

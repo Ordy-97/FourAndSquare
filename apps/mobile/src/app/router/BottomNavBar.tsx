@@ -10,6 +10,7 @@ import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useEconomy } from '../../modules/economy/index.js';
+import { useBottomNavHeight } from '../../shared/hooks/index.js';
 
 interface TabConfig {
   readonly value: string;
@@ -60,7 +61,7 @@ const paperSx = {
   zIndex: 1100,
   maxWidth: { xs: '100%', sm: 440 },
   mx: 'auto',
-  pb: 'calc(var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 4px)',
+  pb: 'calc(env(safe-area-inset-bottom, 0px) + 4px)',
 };
 
 export function BottomNavBar(): ReactNode {
@@ -68,6 +69,7 @@ export function BottomNavBar(): ReactNode {
   const location = useLocation();
   const navigate = useNavigate();
   const { isArenaUnlocked } = useEconomy();
+  const navRef = useBottomNavHeight();
 
   if (location.pathname.startsWith('/adventure/play') || location.pathname === '/settings') {
     return null;
@@ -76,7 +78,13 @@ export function BottomNavBar(): ReactNode {
   const tabs = buildTabs(isArenaUnlocked);
 
   return (
-    <Paper elevation={4} component="nav" aria-label={t('nav.ariaNavLabel')} sx={paperSx}>
+    <Paper
+      ref={navRef}
+      elevation={4}
+      component="nav"
+      aria-label={t('nav.ariaNavLabel')}
+      sx={paperSx}
+    >
       <BottomNavigation
         showLabels
         value={activeTab}

@@ -9,7 +9,8 @@ import { useTranslation } from 'react-i18next';
 
 const FAB_BOX_SX = {
   position: 'fixed' as const,
-  bottom: 'var(--map-anchor-bottom, calc(env(safe-area-inset-bottom, 0px) + 136px))',
+  bottom:
+    'var(--map-anchor-bottom, calc(var(--bottom-nav-actual-height, calc(64px + env(safe-area-inset-bottom, 0px) + 4px)) + 66px))',
   right: { xs: 16, sm: 'calc(50% - 220px + 16px)' },
   zIndex: 1040,
 };

@@ -42,4 +42,13 @@ export const frPwa = {
     installedBadge: 'Application installée (Mode autonome)',
     installDesc: 'Profitez du plein écran et de l’expérience 100% hors-ligne',
   },
+  modal: {
+    title: 'Installe FourAndSquare',
+    subtitle: 'Lance le jeu en un tap, même sans connexion.',
+    perkOffline: 'Hors ligne',
+    perkReminders: 'Rappels',
+    perkSpeed: 'Plus rapide',
+    install: 'Installer',
+    notNow: 'Pas maintenant',
+  },
 } as const;
