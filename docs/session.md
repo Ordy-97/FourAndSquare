@@ -6,7 +6,7 @@
 
 - Release en cours : Release 1 (cœur jouable, solo et local)
 - Prompt en cours : (terminé)
-- Dernier commit validé : à renseigner
+- Dernier commit validé : 67fc0e1
 - Dernier `pnpm check` : vert (15 novembre 2026)
 - Dernier `pnpm e2e` : vert (57/57 tests passés) (15 novembre 2026)
 - Mis à jour le : 15 novembre 2026
