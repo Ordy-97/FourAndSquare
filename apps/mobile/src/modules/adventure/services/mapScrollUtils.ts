@@ -4,6 +4,14 @@ import type { AdventureLevel, Chapter } from '../model/types.js';
 
 export const MAP_SCROLL_STORAGE_KEY = 'fas_map_scroll_y';
 
+export function clearMapStoredScroll(): void {
+  try {
+    localStorage.removeItem(MAP_SCROLL_STORAGE_KEY);
+  } catch {
+    // ignore storage error
+  }
+}
+
 export function isElementInViewport(element: Element | null, marginPx = 90): boolean {
   if (!element) return false;
   const rect = element.getBoundingClientRect();
@@ -118,5 +126,9 @@ export function executeObjectivePhase(
     return null;
   }
   const targetLevel = params.allLevels.find((l) => l.number === toLevel);
+  const levelNode = document.querySelector(
+    `[data-testid="level-node-${toLevel}"], [data-level-id="level-${toLevel}"]`,
+  );
+  scrollToTarget(levelNode, true);
   return scheduleObjectiveOpen(targetLevel, toLevel, params.openObjective, onOpened);
 }

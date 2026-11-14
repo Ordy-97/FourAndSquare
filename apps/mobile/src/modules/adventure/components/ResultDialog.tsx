@@ -13,6 +13,7 @@ export interface ResultDialogProps {
   readonly consumesLife: boolean;
   readonly isTutorial?: boolean;
   readonly hasNextLevel?: boolean;
+  readonly nextLevelId?: string | null;
   readonly animatedStars?: number;
   readonly animatedXp?: number;
   readonly animatedCoins?: number;
@@ -52,6 +53,7 @@ export function ResultDialog(props: ResultDialogProps): ReactNode {
         xpGained={xp}
         coinsGained={coins}
         hasNextLevel={props.hasNextLevel}
+        nextLevelId={props.nextLevelId}
       />
     );
   }

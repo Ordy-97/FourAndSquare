@@ -75,6 +75,20 @@ describe('Adventure Auxiliary Dialogs', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('ArenaUnlockDialog: calls onDiscover when discover button is clicked', () => {
+    const onClose = vi.fn();
+    const onDiscover = vi.fn();
+    render(
+      <ThemeProvider theme={theme}>
+        <ArenaUnlockDialog open onClose={onClose} onDiscover={onDiscover} />
+      </ThemeProvider>,
+    );
+
+    fireEvent.click(screen.getByTestId('arena-unlock-confirm-button'));
+    expect(onDiscover).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('PortalImprovableLevels: lists 1 and 2 star levels and opens objective on click', () => {
     const onSelect = vi.fn();
     const completed = {

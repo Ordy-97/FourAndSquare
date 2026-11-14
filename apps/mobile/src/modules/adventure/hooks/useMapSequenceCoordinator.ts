@@ -10,6 +10,7 @@ import {
   resolvePawnDest,
   scrollTargetIntoViewIfNeeded,
 } from '../services/mapScrollUtils.js';
+import { scrollToLevelElement } from './useScrollToLevel.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 
 interface MapCoordinatorParams {
@@ -44,6 +45,18 @@ function useFlightPhase(
   }, [isReady, phase, fromLevel, dispatch]);
 }
 
+function scrollPawnDestination(params: MapCoordinatorParams, toLevel: number): boolean {
+  const chapter = params.chapters.find((c) => c.levels.some((l) => l.number === toLevel));
+  const isLocked = Boolean(chapter && !params.isChapterUnlocked(chapter));
+  const dest = resolvePawnDest(chapter?.number, isLocked, toLevel);
+  if (!isLocked) {
+    scrollToLevelElement(`level-${toLevel}`);
+  } else {
+    scrollTargetIntoViewIfNeeded(dest, true);
+  }
+  return isLocked;
+}
+
 function usePawnPhase(
   params: MapCoordinatorParams,
   phase: string,
@@ -57,10 +70,7 @@ function usePawnPhase(
       return;
     }
     const toLevel = context.toLevelNumber;
-    const targetChapter = params.chapters.find((c) => c.levels.some((l) => l.number === toLevel));
-    const isLocked = Boolean(targetChapter && !params.isChapterUnlocked(targetChapter));
-    const dest = resolvePawnDest(targetChapter?.number, isLocked, toLevel);
-    scrollTargetIntoViewIfNeeded(dest, true);
+    const isLocked = scrollPawnDestination(params, toLevel);
 
     if (context.advancePawn === false) {
       const delay = isReducedMotionPreferred() ? 0 : SEQUENCE_DURATIONS.pawnSettleDelayMs;

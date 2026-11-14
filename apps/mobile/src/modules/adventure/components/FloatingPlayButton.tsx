@@ -12,7 +12,8 @@ export interface FloatingPlayButtonProps {
 
 const CONTAINER_SX = {
   position: 'fixed' as const,
-  bottom: 'var(--floating-cta-bottom, calc(env(safe-area-inset-bottom, 0px) + 72px))',
+  bottom:
+    'var(--floating-cta-bottom, calc(var(--bottom-nav-total-height, calc(56px + env(safe-area-inset-bottom, 0px) + 4px)) + 12px))',
   left: 0,
   right: 0,
   zIndex: 1050,

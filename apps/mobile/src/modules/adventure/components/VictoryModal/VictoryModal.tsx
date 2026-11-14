@@ -1,14 +1,12 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
-import CloseIcon from '@mui/icons-material/Close';
-import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
-import { useTranslation } from 'react-i18next';
 import { GameModal, StarRating, StreakBadge, type EarnedStars } from '@fourandsquare/ui';
+import { VictoryHeader } from './VictoryHeader.js';
 import { VictoryActions } from './VictoryActions.js';
 import { VictoryRewards } from './VictoryRewards.js';
 import { useVictoryConfetti } from './useVictoryConfetti.js';
+import { useScrollToLevel } from '../../hooks/useScrollToLevel.js';
+import { clearMapStoredScroll } from '../../services/mapScrollUtils.js';
 
 export interface VictoryModalProps {
   readonly open: boolean;
@@ -24,58 +22,11 @@ export interface VictoryModalProps {
   readonly xpGained?: number;
   readonly coinsGained?: number;
   readonly hasNextLevel?: boolean;
+  readonly nextLevelId?: string | null;
   readonly 'data-testid'?: string;
   readonly closeTestId?: string;
   readonly nextLevelTestId?: string;
   readonly replayTestId?: string;
-}
-
-const TROPHY_SX = {
-  fontSize: 56,
-  color: '#F5C518',
-  animation: 'fasBounceIn 400ms ease forwards',
-};
-
-const CLOSE_BTN_SX = {
-  position: 'absolute' as const,
-  top: 12,
-  right: 12,
-  color: 'text.secondary',
-  zIndex: 1,
-};
-
-function VictoryHeader({
-  onClose,
-  closeTestId,
-}: {
-  readonly onClose: () => void;
-  readonly closeTestId?: string;
-}): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <>
-      <IconButton
-        size="small"
-        onClick={onClose}
-        aria-label={t('adventure.result.close', 'Fermer')}
-        data-testid={closeTestId ?? 'result-close-button'}
-        sx={CLOSE_BTN_SX}
-      >
-        <CloseIcon fontSize="small" />
-      </IconButton>
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1, mb: 1 }}>
-        <EmojiEventsIcon data-testid="victory-modal-trophy" sx={TROPHY_SX} />
-      </Box>
-      <Typography
-        variant="h5"
-        component="h2"
-        data-testid="victory-modal-title"
-        sx={{ fontWeight: 'bold', color: 'success.main', textAlign: 'center', mb: 1.5 }}
-      >
-        {t('adventure.result.victoryTitle', 'Victory!')}
-      </Typography>
-    </>
-  );
 }
 
 function resolveEarned(stars?: number, earned?: number): EarnedStars {
@@ -114,18 +65,36 @@ function VictoryBodyContent({
   );
 }
 
-export function VictoryModal(props: VictoryModalProps): ReactNode {
-  useVictoryConfetti(props.open);
-  const earnedStars = resolveEarned(props.stars, props.starsEarned);
-  const effectiveStreak = props.streak ?? props.winStreak ?? 0;
-  const handleNext = () => (props.onNextLevel ? props.onNextLevel() : props.onContinue?.());
+function useVictoryModalHandlers(
+  props: VictoryModalProps,
+  scrollToLevel: (id?: string | null) => void,
+) {
+  const handleNext = () => {
+    clearMapStoredScroll();
+    if (props.nextLevelId) scrollToLevel(props.nextLevelId);
+    if (props.onNextLevel) props.onNextLevel();
+    else props.onContinue?.();
+  };
+
   const handleModalClose = (_?: object, reason?: 'backdropClick' | 'escapeKeyDown') => {
     if (reason === 'backdropClick') {
       props.onSkip?.();
       return;
     }
+    clearMapStoredScroll();
+    if (props.nextLevelId) scrollToLevel(props.nextLevelId);
     props.onClose();
   };
+
+  return { handleNext, handleModalClose };
+}
+
+export function VictoryModal(props: VictoryModalProps): ReactNode {
+  useVictoryConfetti(props.open);
+  const { scrollToLevel } = useScrollToLevel(null);
+  const earnedStars = resolveEarned(props.stars, props.starsEarned);
+  const effectiveStreak = props.streak ?? props.winStreak ?? 0;
+  const { handleNext, handleModalClose } = useVictoryModalHandlers(props, scrollToLevel);
 
   return (
     <GameModal

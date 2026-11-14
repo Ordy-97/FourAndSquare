@@ -90,6 +90,8 @@ export {
   useResultSequenceDebug,
   useIlluminatePhase,
   useCelebratePhase,
+  useScrollToLevel,
+  scrollToLevelElement,
 } from './hooks/index.js';
 export { useResultSequenceStore } from './store/index.js';
 

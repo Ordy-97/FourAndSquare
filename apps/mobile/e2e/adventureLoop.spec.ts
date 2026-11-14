@@ -107,9 +107,9 @@ test.describe('Adventure Loop E2E', () => {
 
     await page.getByTestId('arena-unlock-confirm-button').click();
     await expect(page.getByTestId('arena-unlock-dialog')).not.toBeVisible();
-    await expect(page).toHaveURL(/.*#\//);
+    await expect(page).toHaveURL(/.*#\/arena/);
 
-    const arenaTab = page.locator('button[value="/arena"]');
+    const arenaTab = page.getByTestId('bottom-nav-arena');
     await expect(arenaTab.locator('svg[data-testid="LockOutlinedIcon"]')).not.toBeVisible();
   });
 

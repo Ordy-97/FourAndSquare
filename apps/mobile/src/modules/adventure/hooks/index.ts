@@ -6,3 +6,4 @@ export * from './useResultSequenceDebug.js';
 export * from './useIlluminatePhase.js';
 export * from './useCelebratePhase.js';
 export * from './useMapSequenceCoordinator.js';
+export * from './useScrollToLevel.js';

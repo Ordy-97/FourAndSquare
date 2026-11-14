@@ -78,10 +78,13 @@ function usePlayResultDialogHandlers(
       sequence.phase === 'objective' ||
       sequence.phase === 'done';
     if (isPostResultPhase && loop.playResult) {
-      if (loop.showArenaUnlock) loop.dismissResultDialog();
-      else onExit();
+      if (loop.showArenaUnlock) {
+        loop.dismissResultDialog();
+      } else if (!loop.isResultDismissed) {
+        onExit();
+      }
     }
-  }, [sequence.phase, loop.playResult, loop.showArenaUnlock, loop, onExit]);
+  }, [sequence.phase, loop.playResult, loop.showArenaUnlock, loop.isResultDismissed, loop, onExit]);
 
   return { handleContinue: handleNext, handleReplay, handleNext, handleClose, handleBackToMap };
 }
@@ -96,6 +99,8 @@ export function PlayResultDialog({
   const isDialogOpen = shouldShowDialog(loop.playResult, loop.isResultDismissed, sequence.phase);
   const { handleContinue, handleReplay, handleNext, handleClose, handleBackToMap } =
     usePlayResultDialogHandlers(loop, sequence, onExit);
+  const nextLevelId =
+    loop.nextLevel?.id ?? (level.number < 22 ? `level-${level.number + 1}` : null);
   useEffect(() => {
     if (isDialogOpen && !stats.isVictory && useSettingsStore.getState().soundEnabled) {
       getBoardAudio().play('lose');
@@ -114,6 +119,7 @@ export function PlayResultDialog({
       consumesLife={level.consumesLife}
       isTutorial={!level.consumesLife}
       hasNextLevel={Boolean(loop.nextLevel ?? level.number < 22)}
+      nextLevelId={nextLevelId}
       onContinue={handleContinue}
       onReplay={handleReplay}
       onNextLevel={handleNext}

@@ -58,6 +58,7 @@ describe('LevelNode component', () => {
     renderNode({ isUnlocked: true, isActive: true, onSelect });
     const btn = screen.getByTestId('level-node-1');
     expect(btn).not.toHaveProperty('disabled', true);
+    expect(btn.getAttribute('data-level-id')).toBe('level-1');
     expect(screen.getByTestId('player-pawn')).toBeTruthy();
 
     fireEvent.click(btn);

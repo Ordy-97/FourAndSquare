@@ -125,6 +125,7 @@ export function LevelNode(props: LevelNodeProps): ReactNode {
         className={buttonClasses}
         sx={{ borderRadius: '50% !important' }}
         data-testid={`level-node-${level.number}`}
+        data-level-id={level.id}
         aria-label={`Niveau ${level.number}`}
       >
         <LevelButtonContent
