@@ -19,6 +19,9 @@ import { App } from './App.js';
 if (typeof window !== 'undefined') {
   getBoardAudio();
   void useSettingsStore.getState().load();
+  if ('serviceWorker' in navigator) {
+    void navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 }
 
 const rootElement = document.getElementById('root');

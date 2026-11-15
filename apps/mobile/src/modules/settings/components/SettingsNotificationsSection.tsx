@@ -9,6 +9,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import { useTranslation } from 'react-i18next';
 import { usePushNotifications } from '../../../hooks/usePushNotifications.js';
+import { DevPushTestButton } from './DevPushTestButton.js';
 
 interface SubscribedControlProps {
   readonly loading: boolean;
@@ -109,6 +110,7 @@ export function SettingsNotificationsSection(): ReactNode {
             </Typography>
           )}
         </Box>
+        <DevPushTestButton />
       </CardContent>
     </Card>
   );

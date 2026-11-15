@@ -6,4 +6,5 @@ export { SettingsAccessibilitySection } from './SettingsAccessibilitySection.js'
 export { SettingsWalkthroughSection } from './SettingsWalkthroughSection.js';
 export { SettingsPwaSection } from './SettingsPwaSection.js';
 export { SettingsNotificationsSection } from './SettingsNotificationsSection.js';
+export { DevPushTestButton, PushTestButton } from './DevPushTestButton.js';
 export { SettingsAboutSection } from './SettingsAboutSection.js';

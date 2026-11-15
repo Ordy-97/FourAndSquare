@@ -26,9 +26,7 @@ export function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
   const rawData = typeof window !== 'undefined' ? window.atob(base64) : '';
   const output = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    output[i] = rawData.charCodeAt(i);
-  }
+  for (let i = 0; i < rawData.length; ++i) output[i] = rawData.charCodeAt(i);
   return output;
 }
 
@@ -37,30 +35,40 @@ function getVapidKey(): string | null {
 }
 
 function isPushAvailable(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    'serviceWorker' in navigator &&
-    'PushManager' in window &&
-    'Notification' in window
+  return Boolean(
+    typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window,
   );
 }
 
-async function saveSubscription(sub: PushSubscription): Promise<void> {
+async function getRegistration(): Promise<ServiceWorkerRegistration | null> {
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return null;
+  const sw = navigator.serviceWorker;
+  try {
+    if (typeof sw.getRegistration === 'function') {
+      const existing = await sw.getRegistration();
+      if (existing) return existing;
+    }
+    if (typeof sw.register === 'function') return await sw.register('./sw.js');
+  } catch {
+    // Fallback to ready
+  }
+  return null;
+}
+
+export async function saveSubscription(sub: PushSubscription): Promise<void> {
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user.id ?? null;
-  await supabase.from('push_subscriptions').upsert(
-    {
-      endpoint: sub.endpoint,
-      p256dh: arrayBufferToBase64(sub.getKey('p256dh')),
-      auth: arrayBufferToBase64(sub.getKey('auth')),
-      user_id: userId,
-    },
-    { onConflict: 'endpoint' },
-  );
+  const p256dh = arrayBufferToBase64(sub.getKey('p256dh'));
+  const auth = arrayBufferToBase64(sub.getKey('auth'));
+  const { error } = await supabase
+    .from('push_subscriptions')
+    .upsert({ endpoint: sub.endpoint, p256dh, auth, user_id: userId }, { onConflict: 'endpoint' });
+  if (error) throw error;
 }
 
-async function obtainPushSubscription(): Promise<PushSubscription | null> {
-  const reg = await navigator.serviceWorker.ready;
+export async function obtainPushSubscription(): Promise<PushSubscription | null> {
+  const reg = (await getRegistration()) ?? (await navigator.serviceWorker.ready);
+  if (!reg) return null;
   const existing = await reg.pushManager.getSubscription();
   if (existing) return existing;
   const vapidKey = getVapidKey();

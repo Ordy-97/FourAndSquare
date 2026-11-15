@@ -46,7 +46,10 @@ function pickMessage(custom?: Partial<PushMessage>): PushMessage {
 }
 
 function initVapid(): void {
-  const subject = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:contact@fourandsquare.app';
+  let subject = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:contact@fourandsquare.app';
+  if (!subject.startsWith('mailto:') && !subject.startsWith('https://')) {
+    subject = `mailto:${subject}`;
+  }
   const publicKey = Deno.env.get('VAPID_PUBLIC_KEY') ?? '';
   const privateKey = Deno.env.get('VAPID_PRIVATE_KEY') ?? '';
 
@@ -79,48 +82,60 @@ async function sendToSubscription(
   }
 }
 
+async function parseCustomMessage(req: Request): Promise<Partial<PushMessage> | undefined> {
+  if (req.method !== 'POST') return undefined;
+  try {
+    return (await req.json()) as Partial<PushMessage>;
+  } catch {
+    return undefined;
+  }
+}
+
+async function dispatchPushToAll(
+  subs: readonly SubscriptionRow[],
+  msg: PushMessage,
+  supabase: ReturnType<typeof createClient>,
+) {
+  const results = await Promise.allSettled(
+    subs.map((sub: SubscriptionRow) => sendToSubscription(sub, msg, supabase)),
+  );
+  const sent = results.filter((r) => r.status === 'fulfilled' && r.value).length;
+  return { total: subs.length, sent, failed: subs.length - sent };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
 
-  initVapid();
+  try {
+    initVapid();
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+    const supabase = createClient(supabaseUrl, serviceKey);
 
-  const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-  const supabase = createClient(supabaseUrl, serviceKey);
+    const customMessage = await parseCustomMessage(req);
+    const { data, error } = await supabase
+      .from('push_subscriptions')
+      .select('id, endpoint, p256dh, auth, user_id');
 
-  let customMessage: Partial<PushMessage> | undefined;
-  if (req.method === 'POST') {
-    try {
-      customMessage = await req.json();
-    } catch {
-      customMessage = undefined;
+    if (error || !data) {
+      return new Response(JSON.stringify({ error: error?.message ?? 'No data' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
-  }
 
-  const { data, error } = await supabase
-    .from('push_subscriptions')
-    .select('id, endpoint, p256dh, auth, user_id');
-
-  if (error || !data) {
-    return new Response(JSON.stringify({ error: error?.message ?? 'No data' }), {
+    const summary = await dispatchPushToAll(data, pickMessage(customMessage), supabase);
+    return new Response(JSON.stringify(summary), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-
-  const results = await Promise.allSettled(
-    data.map((sub: SubscriptionRow) =>
-      sendToSubscription(sub, pickMessage(customMessage), supabase),
-    ),
-  );
-
-  const sent = results.filter((r) => r.status === 'fulfilled' && r.value).length;
-  const failed = data.length - sent;
-
-  return new Response(JSON.stringify({ total: data.length, sent, failed }), {
-    status: 200,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
 });
