@@ -37,6 +37,9 @@ function useTestPush() {
 export function DevPushTestButton(): ReactNode {
   const { testing, feedback, handleTest } = useTestPush();
 
+  if (!import.meta.env.DEV) {
+    return null;
+  }
   return (
     <Box sx={boxSx} data-testid="push-test-container">
       <Button
