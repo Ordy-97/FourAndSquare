@@ -4,13 +4,6 @@
   --safe-area-left: env(safe-area-inset-left, 0px);
   --safe-area-right: env(safe-area-inset-right, 0px);
   --bottom-nav-height: 64px;
-  --bottom-nav-actual-height: calc(
-    var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 4px
-  );
-  --bottom-nav-total-height: var(--bottom-nav-actual-height);
-  --floating-cta-bottom: calc(var(--bottom-nav-actual-height) + 12px);
-  --map-anchor-bottom: calc(var(--floating-cta-bottom) + 54px + 12px);
-  --map-content-padding-bottom: calc(var(--floating-cta-bottom) + 72px);
   --app-max-width: 440px;
 }
 

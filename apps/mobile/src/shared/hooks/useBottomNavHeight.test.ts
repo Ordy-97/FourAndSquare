@@ -12,16 +12,20 @@ function TestComponent({ height }: { readonly height: number }) {
   });
 }
 
-describe('useBottomNavHeight', () => {
-  beforeEach(() => {
-    document.documentElement.style.removeProperty('--bottom-nav-actual-height');
-    document.documentElement.style.removeProperty('--bottom-nav-total-height');
-  });
+function clearAllVariables(): void {
+  const style = document.documentElement.style;
+  style.removeProperty('--bottom-nav-actual-height');
+  style.removeProperty('--bottom-nav-total-height');
+  style.removeProperty('--floating-cta-bottom');
+  style.removeProperty('--map-anchor-bottom');
+  style.removeProperty('--map-content-padding-bottom');
+}
 
+describe('useBottomNavHeight', () => {
+  beforeEach(clearAllVariables);
   afterEach(() => {
     cleanup();
-    document.documentElement.style.removeProperty('--bottom-nav-actual-height');
-    document.documentElement.style.removeProperty('--bottom-nav-total-height');
+    clearAllVariables();
   });
 
   it('measures element height and sets CSS variables', () => {
@@ -41,18 +45,18 @@ describe('useBottomNavHeight', () => {
     try {
       render(createElement(TestComponent, { height: 98 }));
 
-      expect(document.documentElement.style.getPropertyValue('--bottom-nav-actual-height')).toBe(
-        '98px',
-      );
-      expect(document.documentElement.style.getPropertyValue('--bottom-nav-total-height')).toBe(
-        '98px',
-      );
+      const style = document.documentElement.style;
+      expect(style.getPropertyValue('--bottom-nav-actual-height')).toBe('98px');
+      expect(style.getPropertyValue('--bottom-nav-total-height')).toBe('98px');
+      expect(style.getPropertyValue('--floating-cta-bottom')).toBe('110px');
+      expect(style.getPropertyValue('--map-anchor-bottom')).toBe('164px');
+      expect(style.getPropertyValue('--map-content-padding-bottom')).toBe('182px');
     } finally {
       HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
     }
   });
 
-  it('resets CSS variables to 0px on unmount', () => {
+  it('resets CSS variables on unmount', () => {
     const originalGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
     HTMLElement.prototype.getBoundingClientRect = vi.fn().mockReturnValue({
       height: 84,
@@ -68,18 +72,17 @@ describe('useBottomNavHeight', () => {
 
     try {
       const { unmount } = render(createElement(TestComponent, { height: 84 }));
-      expect(document.documentElement.style.getPropertyValue('--bottom-nav-actual-height')).toBe(
-        '84px',
-      );
+      const style = document.documentElement.style;
+      expect(style.getPropertyValue('--bottom-nav-actual-height')).toBe('84px');
+      expect(style.getPropertyValue('--floating-cta-bottom')).toBe('96px');
 
       unmount();
 
-      expect(document.documentElement.style.getPropertyValue('--bottom-nav-actual-height')).toBe(
-        '0px',
-      );
-      expect(document.documentElement.style.getPropertyValue('--bottom-nav-total-height')).toBe(
-        '0px',
-      );
+      expect(style.getPropertyValue('--bottom-nav-actual-height')).toBe('0px');
+      expect(style.getPropertyValue('--bottom-nav-total-height')).toBe('0px');
+      expect(style.getPropertyValue('--floating-cta-bottom')).toBe('');
+      expect(style.getPropertyValue('--map-anchor-bottom')).toBe('');
+      expect(style.getPropertyValue('--map-content-padding-bottom')).toBe('');
     } finally {
       HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
     }

@@ -30,6 +30,11 @@ test.describe('Tutorial Gamifié E2E', () => {
     // 1. Open app with empty storage
     await page.goto('/#/');
 
+    const splash = page.getByTestId('first-launch-splash');
+    if (await splash.isVisible({ timeout: 2500 }).catch(() => false)) {
+      await splash.click();
+    }
+
     // Should redirect directly to level-1
     await expect(page).toHaveURL(/.*#\/adventure\/play\/level-1/);
     await page.waitForSelector('canvas');

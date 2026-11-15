@@ -53,7 +53,7 @@ export function AppScreen({
             flexDirection: 'column',
             minHeight: 0,
             p: contentPadding,
-            pb: 'var(--bottom-nav-actual-height, var(--bottom-nav-total-height, calc(64px + env(safe-area-inset-bottom, 0px) + 4px)))',
+            pb: 'var(--bottom-nav-actual-height, var(--bottom-nav-total-height, calc(var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom, 0px) + 4px)))',
             overflowY: 'auto',
           }}
         >
