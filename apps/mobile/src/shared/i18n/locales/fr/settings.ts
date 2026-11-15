@@ -26,6 +26,15 @@ export const frSettings = {
     resetDesc: 'Réinitialise les bulles d’aide et visites guidées du jeu',
     resetSuccess: 'Guides réinitialisés avec succès !',
   },
+  notifications: {
+    title: 'Rappels & Notifications',
+    desc: 'Reçois un rappel quotidien quand tes vies sont rechargées ou qu’un ami te défie.',
+    enableBtn: 'Activer les rappels',
+    enabledBadge: 'Rappels activés',
+    disableBtn: 'Désactiver',
+    unsupported: 'Non supporté sur ce navigateur',
+    denied: 'Notifications bloquées dans le navigateur',
+  },
   about: {
     title: 'À propos',
     version: 'Version',

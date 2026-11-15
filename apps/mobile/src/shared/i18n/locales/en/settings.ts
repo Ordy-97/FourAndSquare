@@ -26,6 +26,15 @@ export const enSettings = {
     resetDesc: 'Resets all in-game hint bubbles and walkthroughs',
     resetSuccess: 'Walkthroughs reset successfully!',
   },
+  notifications: {
+    title: 'Reminders & Notifications',
+    desc: 'Get a daily reminder when your lives are full or a friend challenges you.',
+    enableBtn: 'Enable reminders',
+    enabledBadge: 'Reminders enabled',
+    disableBtn: 'Disable',
+    unsupported: 'Not supported on this browser',
+    denied: 'Notifications blocked in browser',
+  },
   about: {
     title: 'About',
     version: 'Version',

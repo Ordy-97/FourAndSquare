@@ -8,6 +8,7 @@ import { SettingsLanguageSection } from './SettingsLanguageSection.js';
 import { SettingsAccessibilitySection } from './SettingsAccessibilitySection.js';
 import { SettingsWalkthroughSection } from './SettingsWalkthroughSection.js';
 import { SettingsPwaSection } from './SettingsPwaSection.js';
+import { SettingsNotificationsSection } from './SettingsNotificationsSection.js';
 import { SettingsAboutSection } from './SettingsAboutSection.js';
 import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
@@ -47,6 +48,7 @@ export function SettingsScreen(): ReactNode {
         <SettingsAccessibilitySection />
         <SettingsWalkthroughSection />
         <SettingsPwaSection />
+        <SettingsNotificationsSection />
         <SettingsAboutSection />
       </Container>
     </Box>

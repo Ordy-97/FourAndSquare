@@ -4,4 +4,6 @@ export { SettingsAudioSection } from './SettingsAudioSection.js';
 export { SettingsLanguageSection } from './SettingsLanguageSection.js';
 export { SettingsAccessibilitySection } from './SettingsAccessibilitySection.js';
 export { SettingsWalkthroughSection } from './SettingsWalkthroughSection.js';
+export { SettingsPwaSection } from './SettingsPwaSection.js';
+export { SettingsNotificationsSection } from './SettingsNotificationsSection.js';
 export { SettingsAboutSection } from './SettingsAboutSection.js';

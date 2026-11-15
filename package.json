@@ -15,12 +15,14 @@
     "test": "pnpm -r run test",
     "build": "pnpm -r run build",
     "check": "pnpm lint && pnpm stylelint && pnpm typecheck && pnpm test && pnpm build",
-    "e2e": "pnpm --filter @fourandsquare/mobile run e2e"
+    "e2e": "pnpm --filter @fourandsquare/mobile run e2e",
+    "generate:vapid": "node -e \"const wp=require('web-push');const k=wp.generateVAPIDKeys();console.log(JSON.stringify(k,null,2))\""
   },
   "devDependencies": {
     "@commitlint/cli": "^19.7.1",
     "@commitlint/config-conventional": "^19.7.1",
     "@eslint/js": "^9.21.0",
+    "@types/web-push": "^3.6.4",
     "eslint": "^9.21.0",
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-boundaries": "^5.0.1",
@@ -31,6 +33,7 @@
     "stylelint-config-standard-scss": "^14.0.0",
     "stylelint-scss": "^6.11.1",
     "typescript": "^5.8.2",
-    "typescript-eslint": "^8.25.0"
+    "typescript-eslint": "^8.25.0",
+    "web-push": "^4.0.0"
   }
 }
