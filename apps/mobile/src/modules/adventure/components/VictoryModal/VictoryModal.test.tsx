@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { theme } from '../../../../app/theme/index.js';
 import '../../../../shared/i18n/index.js';
+import { analyticsService } from '../../../../services/analyticsService.js';
 import { VictoryModal, type VictoryModalProps } from './VictoryModal.js';
 
 function renderVictoryModal(props?: Partial<VictoryModalProps>) {
@@ -78,5 +79,38 @@ describe('VictoryModal Component', () => {
 
     fireEvent.click(progressBtn);
     expect(onViewProgress).toHaveBeenCalledTimes(1);
+  });
+
+  it('tracks level_completed with final starsEarned directly and only once', () => {
+    const trackSpy = vi.spyOn(analyticsService, 'track');
+    const { rerender } = renderVictoryModal({
+      levelId: 'level-1',
+      stars: 0,
+      starsEarned: 3,
+      turnCount: 5,
+    });
+
+    expect(trackSpy).toHaveBeenCalledWith({
+      eventName: 'level_completed',
+      properties: { levelId: 'level-1', stars: 3, turnCount: 5 },
+    });
+
+    // Re-render when animation increments stars from 0 to 1
+    rerender(
+      <ThemeProvider theme={theme}>
+        <VictoryModal
+          open={true}
+          levelId="level-1"
+          stars={1}
+          starsEarned={3}
+          turnCount={5}
+          onClose={vi.fn()}
+          onNextLevel={vi.fn()}
+          onReplay={vi.fn()}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(trackSpy).toHaveBeenCalledTimes(1);
   });
 });

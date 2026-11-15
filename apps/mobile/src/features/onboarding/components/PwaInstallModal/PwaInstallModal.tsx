@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
@@ -74,9 +74,11 @@ function InstallModalButtons({
 
 export function PwaInstallModal({ open, onInstall, onDismiss }: PwaInstallModalProps): ReactNode {
   const { t } = useTranslation();
+  const trackedPromptRef = useRef(false);
 
   useEffect(() => {
-    if (open) {
+    if (open && !trackedPromptRef.current) {
+      trackedPromptRef.current = true;
       analyticsService.track({ eventName: 'pwa_install_prompted' });
     }
   }, [open]);

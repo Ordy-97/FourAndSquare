@@ -35,6 +35,8 @@ playwright-report/
 android/
 ios/
 
+# Supabase CLI cache
+supabase/.temp/
 
 FourAndSquare/
 /playtests/

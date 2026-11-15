@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import { GameModal, StarRating, StreakBadge, type EarnedStars } from '@fourandsquare/ui';
 import { VictoryHeader } from './VictoryHeader.js';
@@ -76,12 +76,17 @@ function useTrackVictory(
   stars?: number,
   turnCount?: number,
 ): void {
+  const trackedRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (open) {
+    if (open && levelId && trackedRef.current !== levelId) {
+      trackedRef.current = levelId;
       analyticsService.track({
         eventName: 'level_completed',
         properties: { levelId, stars, turnCount },
       });
+    } else if (!open) {
+      trackedRef.current = null;
     }
   }, [open, levelId, stars, turnCount]);
 }
@@ -90,11 +95,12 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
   useVictoryConfetti(props.open);
   const { scrollToLevel } = useScrollToLevel(null);
   const earnedStars = resolveEarned(props.stars, props.starsEarned);
+  const finalStars = props.starsEarned ?? props.stars ?? 0;
   const effectiveStreak = props.streak ?? props.winStreak ?? 0;
   const { handleNext, handleReplay, handleViewProgress, handleModalClose } =
     useVictoryModalHandlers(props, scrollToLevel);
 
-  useTrackVictory(props.open, props.levelId, earnedStars, props.turnCount);
+  useTrackVictory(props.open, props.levelId, finalStars, props.turnCount);
 
   return (
     <GameModal

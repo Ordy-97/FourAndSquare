@@ -44,6 +44,7 @@ function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
       onViewProgress={props.onViewProgress}
       isLastLevel={props.isLastLevel}
       stars={props.animatedStars ?? props.starsEarned}
+      starsEarned={props.starsEarned}
       streak={props.winStreak}
       xpGained={props.animatedXp ?? props.xpGained}
       coinsGained={props.animatedCoins ?? props.coinsGained}

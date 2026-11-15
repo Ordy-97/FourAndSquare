@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { analyticsService, type EventName } from '../services/analyticsService.js';
 
 export function useAnalytics() {
@@ -17,6 +17,7 @@ export function useAnalytics() {
     track: analyticsService.track,
     trackEvent,
     trackScreen,
+    flush: analyticsService.flush,
     optOut: analyticsService.optOut,
     optIn: analyticsService.optIn,
     isOptedOut: analyticsService.isOptedOut,
@@ -24,7 +25,11 @@ export function useAnalytics() {
 }
 
 export function useTrackScreen(screenName: string): void {
+  const prevScreenRef = useRef<string | null>(null);
+
   useEffect(() => {
+    if (prevScreenRef.current === screenName) return;
+    prevScreenRef.current = screenName;
     analyticsService.track({
       eventName: 'screen_viewed',
       properties: { screen: screenName },

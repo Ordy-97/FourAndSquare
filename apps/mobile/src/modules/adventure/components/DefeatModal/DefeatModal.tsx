@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
@@ -64,6 +64,22 @@ function DefeatReasonContent({
   );
 }
 
+function useTrackDefeat(open: boolean, levelId?: string, reason?: string): void {
+  const trackedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (open && levelId && trackedRef.current !== levelId) {
+      trackedRef.current = levelId;
+      analyticsService.track({
+        eventName: 'level_failed',
+        properties: { levelId, reason },
+      });
+    } else if (!open) {
+      trackedRef.current = null;
+    }
+  }, [open, levelId, reason]);
+}
+
 export function DefeatModal(props: DefeatModalProps): ReactNode {
   const showLife = props.showLifeLoss ?? Boolean(props.consumesLife && !props.isTutorial);
   const effectiveReason = props.defeatReason ?? props.reason;
@@ -76,14 +92,7 @@ export function DefeatModal(props: DefeatModalProps): ReactNode {
     props.onClose();
   };
 
-  useEffect(() => {
-    if (props.open) {
-      analyticsService.track({
-        eventName: 'level_failed',
-        properties: { levelId: props.levelId, reason: effectiveReason },
-      });
-    }
-  }, [props.open, props.levelId, effectiveReason]);
+  useTrackDefeat(props.open, props.levelId, effectiveReason);
 
   return (
     <GameModal
