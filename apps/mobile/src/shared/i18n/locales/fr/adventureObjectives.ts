@@ -15,6 +15,11 @@ export const frAdventureObjectives = {
   pointToHit: 'Formez {{totalPoint}} carrés contenant le point doré.',
   pointToHitCoups: 'Formez {{totalPoint}} carrés contenant le point doré en {{coups}} coups max.',
   maxSquares: "Faites plus de carrés que l'adversaire.",
+  capture: 'Capturez {{goldCount}} points dorés dans vos carrés.',
+  shapeTilted: 'Formez {{count}} carré incliné.',
+  shapeSize3: 'Formez {{count}} grand carré (taille 3).',
+  doubleSquare: 'Formez 2 carrés en un seul coup ({{count}} fois).',
+  survive: 'Survivez pendant au moins {{turns}} tours.',
 } as const;
 
 export const frAdventureObjectivesShort = {
@@ -31,4 +36,9 @@ export const frAdventureObjectivesShort = {
   solo: '{{totalPoint}} carrés · {{coups}} coups',
   soloFree: '{{totalPoint}} carrés',
   duel: 'Premier à {{totalPoint}} carrés',
+  capture: '{{goldCount}} dorés à capturer',
+  shapeTilted: 'Carré incliné ({{count}})',
+  shapeSize3: 'Grand carré taille 3 ({{count}})',
+  doubleSquare: 'Double carré ({{count}})',
+  survive: 'Survie {{turns}} tours',
 } as const;

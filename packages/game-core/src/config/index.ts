@@ -24,6 +24,9 @@ export {
   starMetricSchema,
   starCriteriaSchema,
   aiStyleSchema,
+  boardModifierSchema,
+  bonusPolicySchema,
+  customObjectiveSchema,
 } from './levelConfig.js';
 export type {
   LevelConfig,
@@ -32,4 +35,31 @@ export type {
   StarMetric,
   StarCriteria,
   AiStyle,
+  BoardModifier,
+  BonusPolicy,
+  BonusId,
+  CustomObjective,
 } from './levelConfig.js';
+
+export {
+  goldModifierSchema,
+  iceModifierSchema,
+  tideModifierSchema,
+  neutralModifierSchema,
+} from './modifiers.js';
+export type { GoldModifier, IceModifier, TideModifier, NeutralModifier } from './modifiers.js';
+
+export { BONUS_IDS, bonusIdSchema } from './bonusPolicy.js';
+
+export {
+  captureObjectiveSchema,
+  shapeObjectiveSchema,
+  doubleSquareObjectiveSchema,
+  surviveObjectiveSchema,
+} from './objectives.js';
+export type {
+  CaptureObjective,
+  ShapeObjective,
+  DoubleSquareObjective,
+  SurviveObjective,
+} from './objectives.js';

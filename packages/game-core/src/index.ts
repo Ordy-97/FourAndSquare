@@ -14,6 +14,11 @@ export {
   starMetricSchema,
   starCriteriaSchema,
   aiStyleSchema,
+  boardModifierSchema,
+  bonusPolicySchema,
+  customObjectiveSchema,
+  BONUS_IDS,
+  bonusIdSchema,
 } from './config/index.js';
 export type {
   GameMode,
@@ -24,6 +29,10 @@ export type {
   StarMetric,
   StarCriteria,
   AiStyle,
+  BoardModifier,
+  BonusPolicy,
+  BonusId,
+  CustomObjective,
 } from './config/index.js';
 
 export {

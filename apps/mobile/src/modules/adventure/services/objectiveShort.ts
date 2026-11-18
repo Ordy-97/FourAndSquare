@@ -1,6 +1,7 @@
 import type { LevelConfig } from '@fourandsquare/game-core';
 import { i18n } from '../../../shared/i18n/index.js';
 import type { ObjectiveShortDescription } from '../model/types.js';
+import { describeShortCustom } from './describeShortCustomObjectives.js';
 
 function makeDesc(
   archetype: ObjectiveShortDescription['archetype'],
@@ -117,6 +118,7 @@ function describeShortSolo(config: LevelConfig): ObjectiveShortDescription {
 
 export function describeObjectiveShort(config: LevelConfig): ObjectiveShortDescription {
   const result =
+    describeShortCustom(config, makeDesc) ??
     describeShortPuzzle(config) ??
     describeShortPointToHit(config) ??
     describeShortTimed(config) ??

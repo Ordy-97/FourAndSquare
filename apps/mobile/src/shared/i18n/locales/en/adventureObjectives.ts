@@ -16,6 +16,11 @@ export const enAdventureObjectives = {
   pointToHitCoups:
     'Form {{totalPoint}} squares containing the golden point in {{coups}} turns max.',
   maxSquares: 'Make more squares than your opponent.',
+  capture: 'Capture {{goldCount}} gold points in your squares.',
+  shapeTilted: 'Form {{count}} tilted square.',
+  shapeSize3: 'Form {{count}} large square (size 3).',
+  doubleSquare: 'Form 2 squares in a single move ({{count}} time(s)).',
+  survive: 'Survive for at least {{turns}} turns.',
 } as const;
 
 export const enAdventureObjectivesShort = {
@@ -32,4 +37,9 @@ export const enAdventureObjectivesShort = {
   solo: '{{totalPoint}} squares · {{coups}} moves',
   soloFree: '{{totalPoint}} squares',
   duel: 'First to {{totalPoint}} squares',
+  capture: 'Capture {{goldCount}} gold',
+  shapeTilted: 'Tilted square ({{count}})',
+  shapeSize3: 'Size 3 square ({{count}})',
+  doubleSquare: 'Double square ({{count}})',
+  survive: 'Survive {{turns}} turns',
 } as const;

@@ -1,18 +1,20 @@
 import { z } from 'zod';
+import { MAX_IA_LEVEL, MIN_IA_LEVEL } from './constants.js';
 import { gameModeSchema } from './gameMode.js';
 import { victoryConditionSchema } from './victoryCondition.js';
-import { MAX_IA_LEVEL, MIN_IA_LEVEL } from './constants.js';
+import { pointSchema, prePlacedDotSchema } from './point.js';
+import { boardModifierSchema } from './modifiers.js';
+import { bonusPolicySchema } from './bonusPolicy.js';
+import { customObjectiveSchema } from './objectives.js';
 
-export const pointSchema = z.object({
-  row: z.number().int().nonnegative(),
-  col: z.number().int().nonnegative(),
-});
-
-export const prePlacedDotSchema = z.object({
-  id: z.string().optional(),
-  point: pointSchema,
-  player: z.enum(['player1', 'player2']),
-});
+export { pointSchema, prePlacedDotSchema } from './point.js';
+export type { PrePlacedDot } from './point.js';
+export { boardModifierSchema } from './modifiers.js';
+export type { BoardModifier } from './modifiers.js';
+export { bonusPolicySchema } from './bonusPolicy.js';
+export type { BonusPolicy, BonusId } from './bonusPolicy.js';
+export { customObjectiveSchema } from './objectives.js';
+export type { CustomObjective } from './objectives.js';
 
 export const starMetricSchema = z.enum(['moves', 'seconds', 'margin']);
 export type StarMetric = z.infer<typeof starMetricSchema>;
@@ -73,11 +75,22 @@ export const levelConfigSchema = z.object({
   stars: starCriteriaSchema.optional(),
   victoryCondition: victoryConditionSchema.default('maxSquares'),
   mode: gameModeSchema.default('normal'),
+  modifiers: z.array(boardModifierSchema).default([]),
+  bonusPolicy: bonusPolicySchema.default({ allowed: 'none' }),
+  objective: customObjectiveSchema.optional(),
+  capture: z.object({ goldCount: z.number().int().positive() }).optional(),
+  shape: z
+    .object({
+      shape: z.enum(['tilted', 'size3']),
+      count: z.number().int().positive().default(1),
+    })
+    .optional(),
+  doubleSquare: z.object({ count: z.number().int().positive().default(1) }).optional(),
+  survive: z.object({ turns: z.number().int().positive() }).optional(),
 });
 
 export type LevelConfigInput = z.input<typeof levelConfigSchema>;
 export type LevelConfig = z.infer<typeof levelConfigSchema>;
-export type PrePlacedDot = z.infer<typeof prePlacedDotSchema>;
 
 export function parseLevelConfig(input: unknown): LevelConfig {
   return levelConfigSchema.parse(input);
