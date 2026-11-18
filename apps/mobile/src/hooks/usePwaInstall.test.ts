@@ -3,16 +3,19 @@ import { renderHook, act } from '@testing-library/react';
 import {
   usePwaInstall,
   PWA_DISMISSED_KEY,
+  resetGlobalPromptForTests,
   type BeforeInstallPromptEvent,
 } from './usePwaInstall.js';
 
 describe('usePwaInstall hook', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    resetGlobalPromptForTests();
   });
 
   afterEach(() => {
     window.localStorage.clear();
+    resetGlobalPromptForTests();
     vi.restoreAllMocks();
   });
 
@@ -29,12 +32,13 @@ describe('usePwaInstall hook', () => {
     return event;
   }
 
-  it('initializes with isInstallable = false when no prompt has fired', () => {
+  it('initializes with isInstallable = true in browser when not dismissed', () => {
     const { result } = renderHook(() => usePwaInstall());
-    expect(result.current.isInstallable).toBe(false);
+    expect(result.current.isInstallable).toBe(true);
+    expect(result.current.canPromptNative).toBe(false);
   });
 
-  it('sets isInstallable to true when beforeinstallprompt event is dispatched', () => {
+  it('sets canPromptNative to true when beforeinstallprompt event is dispatched', () => {
     const { result } = renderHook(() => usePwaInstall());
     const event = createMockEvent();
 
@@ -43,6 +47,7 @@ describe('usePwaInstall hook', () => {
     });
 
     expect(result.current.isInstallable).toBe(true);
+    expect(result.current.canPromptNative).toBe(true);
     expect(event.defaultPrevented).toBe(true);
   });
 

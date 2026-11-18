@@ -9,8 +9,10 @@ describe('PwaInstallModal Component', () => {
     expect(screen.getByTestId('pwa-install-modal')).toBeTruthy();
     expect(screen.getByAltText('FourAndSquare')).toBeTruthy();
     expect(screen.getByText('Installe FourAndSquare')).toBeTruthy();
-    expect(screen.getByText('Lance le jeu en un tap, même sans connexion.')).toBeTruthy();
-    expect(screen.getByText('Hors ligne')).toBeTruthy();
+    expect(
+      screen.getByText('Lance le jeu en un tap pour une expérience plus fluide.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Plus fluide')).toBeTruthy();
     expect(screen.getByText('Rappels')).toBeTruthy();
     expect(screen.getByText('Plus rapide')).toBeTruthy();
     expect(screen.getByTestId('pwa-install-submit')).toBeTruthy();

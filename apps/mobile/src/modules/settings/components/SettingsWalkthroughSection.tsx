@@ -14,6 +14,11 @@ import { resetTutorialData } from '../../../shared/tutorial/index.js';
 async function executeWalkthroughReset(): Promise<void> {
   await resetTourStorage();
   await resetTutorialData();
+  try {
+    window.localStorage.removeItem('pwa_install_dismissed');
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function SettingsWalkthroughSection(): ReactNode {

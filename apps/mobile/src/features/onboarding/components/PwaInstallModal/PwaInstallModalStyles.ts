@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { SvgIconProps } from '@mui/material/SvgIcon';
-import OfflineBoltIcon from '@mui/icons-material/OfflineBolt';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import SpeedIcon from '@mui/icons-material/Speed';
 
@@ -12,9 +12,9 @@ export interface PerkItem {
 
 export const PERKS: readonly PerkItem[] = [
   {
-    Icon: OfflineBoltIcon,
+    Icon: AutoAwesomeIcon,
     labelKey: 'pwa.modal.perkOffline',
-    fallback: 'Hors ligne',
+    fallback: 'Plus fluide',
   },
   {
     Icon: NotificationsIcon,
@@ -49,6 +49,6 @@ export const PERK_BOX_SX = {
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  flex: 1,
   gap: 0.5,
+  minWidth: 70,
 };

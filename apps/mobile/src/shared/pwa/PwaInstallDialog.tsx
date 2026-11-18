@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import InstallMobileIcon from '@mui/icons-material/InstallMobile';
 import FlashOnIcon from '@mui/icons-material/FlashOn';
-import WifiOffIcon from '@mui/icons-material/WifiOff';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { useTranslation } from 'react-i18next';
 import { PwaInstallSteps } from './PwaInstallSteps.js';
 import type { PwaPlatform } from './usePwaInstall.js';
@@ -37,7 +37,7 @@ function BenefitsRow(): ReactNode {
         sx={{ fontSize: '0.72rem' }}
       />
       <Chip
-        icon={<WifiOffIcon sx={{ fontSize: '1rem !important' }} />}
+        icon={<AutoAwesomeIcon sx={{ fontSize: '1rem !important' }} />}
         label={t('pwa.dialog.benefits.offline')}
         size="small"
         variant="outlined"

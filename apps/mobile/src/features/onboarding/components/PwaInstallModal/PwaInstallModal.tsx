@@ -99,7 +99,7 @@ export function PwaInstallModal({ open, onInstall, onDismiss }: PwaInstallModalP
           lineHeight: 1.3,
         }}
       >
-        {t('pwa.modal.subtitle', 'Lance le jeu en un tap, même sans connexion.')}
+        {t('pwa.modal.subtitle', 'Lance le jeu en un tap pour une expérience plus fluide.')}
       </Typography>
       <PerksRow />
       <InstallModalButtons onInstall={onInstall} onDismiss={onDismiss} />

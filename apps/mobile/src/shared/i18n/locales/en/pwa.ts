@@ -2,17 +2,17 @@ export const enPwa = {
   topBarButton: 'Install',
   banner: {
     title: 'Install app',
-    description: 'Fullscreen & offline',
+    description: 'Fullscreen & smooth experience',
     button: 'Install',
     dismiss: 'Dismiss',
   },
   dialog: {
     title: 'Install FourAndSquare',
     subtitle:
-      'Add the game to your home screen to enjoy fullscreen, offline play without browser bars.',
+      'Add the game to your home screen to enjoy fullscreen, smooth play without browser bars.',
     benefits: {
       fullscreen: 'Fluid fullscreen (no address bar)',
-      offline: '100% Offline, playable anywhere',
+      offline: 'Smooth, seamless experience',
       instant: 'Instant launch from home screen',
     },
     ios: {
@@ -40,12 +40,12 @@ export const enPwa = {
     title: 'App & Installation',
     installBtn: 'How to install the app',
     installedBadge: 'App installed (Standalone mode)',
-    installDesc: 'Enjoy fullscreen and a 100% offline gaming experience',
+    installDesc: 'Enjoy fullscreen and a smoother gaming experience',
   },
   modal: {
     title: 'Install FourAndSquare',
-    subtitle: 'Launch the game in one tap, even offline.',
-    perkOffline: 'Offline',
+    subtitle: 'Launch the game in one tap for a smoother experience.',
+    perkOffline: 'Smoother',
     perkReminders: 'Reminders',
     perkSpeed: 'Faster',
     install: 'Install',

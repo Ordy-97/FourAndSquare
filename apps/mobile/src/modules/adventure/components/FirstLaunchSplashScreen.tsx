@@ -5,39 +5,12 @@ import { useNavigate } from 'react-router';
 import { Logo } from '../../../shared/ui/index.js';
 import { usePwaInstall } from '../../../hooks/usePwaInstall.js';
 import { PwaInstallModal } from '../../../features/onboarding/components/PwaInstallModal/index.js';
+import { PwaInstallDialog } from '../../../shared/pwa/index.js';
 import { loadTutorialData, markFirstLaunchDone } from '../storage/tutorialStorage.js';
+import { CONTAINER_SX, TITLE_SX } from './FirstLaunchSplashScreenStyles.js';
 
 const SPLASH_DURATION_MS = 2500;
 const MODAL_APPEAR_DELAY_MS = 300;
-
-const CONTAINER_SX = {
-  width: '100%',
-  minHeight: '100dvh',
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  bgcolor: 'background.default',
-  cursor: 'pointer',
-  userSelect: 'none',
-  p: 2,
-  animation: 'splashFadeIn 600ms cubic-bezier(0.2, 0.9, 0.3, 1) both',
-  '@keyframes splashFadeIn': {
-    '0%': { opacity: 0, transform: 'scale(0.92)' },
-    '100%': { opacity: 1, transform: 'scale(1)' },
-  },
-  '@media (prefers-reduced-motion: reduce)': {
-    animation: 'none',
-  },
-} as const;
-
-const TITLE_SX = {
-  fontWeight: 900,
-  fontFamily: 'Outfit, sans-serif',
-  color: 'primary.main',
-  letterSpacing: '-0.5px',
-  textAlign: 'center',
-} as const;
 
 export interface FirstLaunchSplashScreenProps {
   readonly targetRoute?: string;
@@ -80,6 +53,36 @@ function useSplashTimers(isInstallable: boolean, onTimeout: () => void) {
   return { showInstall, setShowInstall };
 }
 
+function useInstallHandlers(
+  pwa: ReturnType<typeof usePwaInstall>,
+  advance: () => void,
+  setShowInstall: (open: boolean) => void,
+) {
+  const [showGuide, setShowGuide] = useState(false);
+
+  const handleInstall = useCallback(async () => {
+    setShowInstall(false);
+    if (pwa.canPromptNative) {
+      await pwa.triggerInstall();
+      advance();
+    } else setShowGuide(true);
+  }, [pwa, advance, setShowInstall]);
+
+  const handleGuideClose = useCallback(() => {
+    setShowGuide(false);
+    pwa.dismissInstall();
+    advance();
+  }, [pwa, advance]);
+
+  const handleDismiss = useCallback(() => {
+    setShowInstall(false);
+    pwa.dismissInstall();
+    advance();
+  }, [pwa, advance, setShowInstall]);
+
+  return { showGuide, handleInstall, handleGuideClose, handleDismiss };
+}
+
 function useFirstLaunchSplashController(targetRoute: string) {
   const navigate = useNavigate();
   const advancedRef = useRef(false);
@@ -94,33 +97,41 @@ function useFirstLaunchSplashController(targetRoute: string) {
   }, [navigate, targetRoute]);
 
   const { showInstall, setShowInstall } = useSplashTimers(pwa.isInstallable, advance);
-
-  const handleInstall = useCallback(async () => {
-    setShowInstall(false);
-    await pwa.triggerInstall();
-    advance();
-  }, [pwa, advance, setShowInstall]);
-
-  const handleDismiss = useCallback(() => {
-    setShowInstall(false);
-    pwa.dismissInstall();
-    advance();
-  }, [pwa, advance, setShowInstall]);
+  const { showGuide, handleInstall, handleGuideClose, handleDismiss } = useInstallHandlers(
+    pwa,
+    advance,
+    setShowInstall,
+  );
 
   const handleSplashClick = useCallback(() => {
-    if (showInstall) return;
+    if (showInstall || showGuide) return;
     if (pwa.isInstallable) setShowInstall(true);
     else advance();
-  }, [showInstall, pwa.isInstallable, setShowInstall, advance]);
+  }, [showInstall, showGuide, pwa.isInstallable, setShowInstall, advance]);
 
-  return { showInstall, handleSplashClick, handleInstall, handleDismiss };
+  return {
+    showInstall,
+    showGuide,
+    platform: pwa.platform,
+    handleSplashClick,
+    handleInstall,
+    handleGuideClose,
+    handleDismiss,
+  };
 }
 
 export function FirstLaunchSplashScreen({
   targetRoute = '/adventure/play/level-1',
 }: FirstLaunchSplashScreenProps): ReactNode {
-  const { showInstall, handleSplashClick, handleInstall, handleDismiss } =
-    useFirstLaunchSplashController(targetRoute);
+  const {
+    showInstall,
+    showGuide,
+    platform,
+    handleSplashClick,
+    handleInstall,
+    handleGuideClose,
+    handleDismiss,
+  } = useFirstLaunchSplashController(targetRoute);
 
   return (
     <Box data-testid="first-launch-splash" sx={CONTAINER_SX} onClick={handleSplashClick}>
@@ -131,6 +142,12 @@ export function FirstLaunchSplashScreen({
         FourAndSquare
       </Typography>
       <PwaInstallModal open={showInstall} onInstall={handleInstall} onDismiss={handleDismiss} />
+      <PwaInstallDialog
+        open={showGuide}
+        onClose={handleGuideClose}
+        platform={platform}
+        canPromptNative={false}
+      />
     </Box>
   );
 }

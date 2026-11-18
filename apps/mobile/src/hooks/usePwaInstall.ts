@@ -11,10 +11,34 @@ export interface BeforeInstallPromptEvent extends Event {
 
 export const PWA_DISMISSED_KEY = 'pwa_install_dismissed';
 
+export type PwaPlatform = 'ios' | 'android' | 'desktop';
+
 export interface UsePwaInstallReturn {
   readonly isInstallable: boolean;
+  readonly canPromptNative: boolean;
+  readonly platform: PwaPlatform;
   readonly triggerInstall: () => Promise<void>;
   readonly dismissInstall: () => void;
+}
+
+export function checkIsStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  const isDisplayStandalone = window.matchMedia('(display-mode: standalone)').matches;
+  const isNavigatorStandalone =
+    'standalone' in window.navigator &&
+    Boolean((window.navigator as unknown as { standalone?: boolean }).standalone);
+  return isDisplayStandalone || isNavigatorStandalone;
+}
+
+export function detectPwaPlatform(): PwaPlatform {
+  if (typeof window === 'undefined') return 'desktop';
+  const ua = window.navigator.userAgent.toLowerCase();
+  const isIos =
+    /iphone|ipad|ipod/.test(ua) ||
+    (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+  if (isIos) return 'ios';
+  if (/android/.test(ua)) return 'android';
+  return 'desktop';
 }
 
 function getIsDismissed(): boolean {
@@ -34,43 +58,66 @@ function setDismissedFlag(): void {
   }
 }
 
-export function usePwaInstall(): UsePwaInstallReturn {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [dismissed, setDismissed] = useState<boolean>(getIsDismissed);
+let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e: Event) => {
+    e.preventDefault();
+    globalDeferredPrompt = e as BeforeInstallPromptEvent;
+  });
+}
+
+export function resetGlobalPromptForTests(): void {
+  globalDeferredPrompt = null;
+}
+
+function useDeferredPrompt() {
+  const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(() => globalDeferredPrompt);
 
   useEffect(() => {
-    const handleBeforeInstall = (e: Event) => {
+    const handler = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      const promptEvent = e as BeforeInstallPromptEvent;
+      globalDeferredPrompt = promptEvent;
+      setPrompt(promptEvent);
     };
-
-    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
+  return [prompt, setPrompt] as const;
+}
+
+export function usePwaInstall(): UsePwaInstallReturn {
+  const [deferredPrompt, setDeferredPrompt] = useDeferredPrompt();
+  const [dismissed, setDismissed] = useState<boolean>(getIsDismissed);
+
   const triggerInstall = useCallback(async () => {
-    if (!deferredPrompt) return;
-    try {
-      await deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-    } finally {
-      setDismissedFlag();
-      setDismissed(true);
-      setDeferredPrompt(null);
+    const prompt = deferredPrompt ?? globalDeferredPrompt;
+    if (prompt) {
+      try {
+        await prompt.prompt();
+        await prompt.userChoice;
+      } finally {
+        globalDeferredPrompt = null;
+        setDeferredPrompt(null);
+      }
     }
-  }, [deferredPrompt]);
+    setDismissedFlag();
+    setDismissed(true);
+  }, [deferredPrompt, setDeferredPrompt]);
 
   const dismissInstall = useCallback(() => {
     setDismissedFlag();
     setDismissed(true);
   }, []);
 
-  const isInstallable = deferredPrompt !== null && !dismissed;
+  const isStandalone = checkIsStandalone();
 
   return {
-    isInstallable,
+    isInstallable: !isStandalone && !dismissed,
+    canPromptNative: (deferredPrompt ?? globalDeferredPrompt) !== null,
+    platform: detectPwaPlatform(),
     triggerInstall,
     dismissInstall,
   };

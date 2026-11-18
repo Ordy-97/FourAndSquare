@@ -2,17 +2,17 @@ export const frPwa = {
   topBarButton: 'Installer',
   banner: {
     title: 'Installer l’app',
-    description: 'Plein écran & hors-ligne',
+    description: 'Plein écran & expérience fluide',
     button: 'Installer',
     dismiss: 'Ignorer',
   },
   dialog: {
     title: 'Installer FourAndSquare',
     subtitle:
-      'Ajoutez le jeu à votre écran d’accueil pour jouer en plein écran, hors-ligne et sans barre de navigateur.',
+      'Ajoutez le jeu à votre écran d’accueil pour jouer en plein écran, de façon fluide et sans barre de navigateur.',
     benefits: {
       fullscreen: 'Plein écran fluide (sans barre d’adresse)',
-      offline: '100% Hors-ligne, jouable partout',
+      offline: 'Expérience fluide et sans coupure',
       instant: 'Lancement direct depuis l’accueil',
     },
     ios: {
@@ -40,12 +40,12 @@ export const frPwa = {
     title: 'Application & Installation',
     installBtn: 'Comment installer l’application',
     installedBadge: 'Application installée (Mode autonome)',
-    installDesc: 'Profitez du plein écran et de l’expérience 100% hors-ligne',
+    installDesc: 'Profitez du plein écran et d’une expérience de jeu plus fluide',
   },
   modal: {
     title: 'Installe FourAndSquare',
-    subtitle: 'Lance le jeu en un tap, même sans connexion.',
-    perkOffline: 'Hors ligne',
+    subtitle: 'Lance le jeu en un tap pour une expérience plus fluide.',
+    perkOffline: 'Plus fluide',
     perkReminders: 'Rappels',
     perkSpeed: 'Plus rapide',
     install: 'Installer',
