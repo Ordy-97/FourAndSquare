@@ -16,6 +16,8 @@ export const frAdventure = {
     4: { title: 'Le Comptoir du Stratège' },
     5: { title: 'Les Terres de Givre' },
     6: { title: 'La Marée Montante' },
+    7: { title: 'Les Terres Partagées' },
+    8: { title: 'Le Sommet des Maîtres' },
   },
   levels: frAdventureLevels,
   objectives: frAdventureObjectives,
@@ -74,7 +76,6 @@ export const frAdventure = {
   play: {
     movesCount: 'Coups : {{count}} / {{max}}',
     totalTime: 'Temps restant : {{time}}',
-    tideTurns: 'Marée : {{count}} tour(s)',
   },
   reminder: {
     viewObjectiveAria: "Voir l'objectif du niveau",

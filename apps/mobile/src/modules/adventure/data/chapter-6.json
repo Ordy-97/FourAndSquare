@@ -232,6 +232,10 @@
         "totalPoint": 3,
         "victoryCondition": "targetScore",
         "coups": 8,
+        "preList": [
+          { "point": { "row": 2, "col": 2 }, "player": "player1" },
+          { "point": { "row": 2, "col": 3 }, "player": "player1" }
+        ],
         "modifiers": [
           {
             "type": "tide",

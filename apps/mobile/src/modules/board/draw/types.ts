@@ -1,3 +1,6 @@
+import type { PlayerId, Point } from '@fourandsquare/game-core';
+import type { PointAnimation, PointShakeAnimation } from '../animations/index.js';
+
 export interface BoardPalette {
   readonly gridLine: string;
   readonly dotEmpty: string;
@@ -17,6 +20,8 @@ export interface BoardPalette {
   readonly visualAids1: string;
   readonly visualAids2: string;
   readonly hintRing: string;
+  readonly dotNeutral: string;
+  readonly dotNeutralBorder: string;
 }
 
 export interface DotRenderContext {
@@ -24,4 +29,17 @@ export interface DotRenderContext {
   readonly playerRadius: number;
   readonly emptyRadius: number;
   readonly palette: BoardPalette;
+}
+
+export interface DrawDotsOptions {
+  readonly palette: BoardPalette;
+  readonly pressedPoint?: Point | null;
+  readonly pointToHit?: Point | null;
+  readonly goldDots?: readonly Point[];
+  readonly iceDots?: readonly Point[];
+  readonly pendingThaw?: boolean;
+  readonly submergedDots?: readonly Point[];
+  readonly submergedPlayerDots?: readonly { readonly point: Point; readonly player: PlayerId }[];
+  readonly warningDots?: readonly Point[];
+  readonly animations?: readonly (PointAnimation | PointShakeAnimation)[];
 }

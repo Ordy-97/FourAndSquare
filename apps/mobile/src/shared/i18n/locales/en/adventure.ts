@@ -14,8 +14,10 @@ export const enAdventure = {
     2: { title: "The Strategist's Trial" },
     3: { title: 'The Elements Crossing' },
     4: { title: "The Strategist's Counter" },
-    5: { title: 'The Frost Lands' },
+    5: { title: 'The Frostlands' },
     6: { title: 'The Rising Tide' },
+    7: { title: 'The Shared Lands' },
+    8: { title: 'The Peak of Masters' },
   },
   levels: enAdventureLevels,
   objectives: enAdventureObjectives,
@@ -74,7 +76,6 @@ export const enAdventure = {
   play: {
     movesCount: 'Turns: {{count}} / {{max}}',
     totalTime: 'Time remaining: {{time}}',
-    tideTurns: 'Tide: {{count}} turn(s)',
   },
   reminder: {
     viewObjectiveAria: 'View level objective',

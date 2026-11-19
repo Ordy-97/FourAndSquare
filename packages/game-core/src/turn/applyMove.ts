@@ -1,6 +1,6 @@
 import type { PlayerId, Point } from '../grid/index.js';
 import { isCellFree, setCell } from '../grid/index.js';
-import { detectNewSquares, type Square } from '../squares/index.js';
+import { detectNewSquares, isTiltedAllowed, type Square } from '../squares/index.js';
 import { evaluateGameOver } from '../endgame/index.js';
 import {
   computeSquareScore,
@@ -43,45 +43,63 @@ interface NextTurnDetails {
   readonly tideLevel?: number;
   readonly submergedDots?: readonly Point[];
   readonly submergedPlayerDots?: readonly SubmergedPlayerDot[];
+  readonly doubleSquareMoves?: Readonly<Record<PlayerId, number>>;
+}
+
+function updateDoubleMoves(
+  current: Readonly<Record<PlayerId, number>> | undefined,
+  player: PlayerId,
+  count: number,
+): Readonly<Record<PlayerId, number>> {
+  const prev = current?.[player] ?? 0;
+  const next = count >= 2 ? prev + 1 : prev;
+  return Object.freeze({
+    player1: player === 'player1' ? next : (current?.player1 ?? 0),
+    player2: player === 'player2' ? next : (current?.player2 ?? 0),
+  });
 }
 
 function buildNextGameState(state: GameState, details: NextTurnDetails): GameState {
-  const { newGrid, nextPlayer, newSquares, elapsedMs, iceDots, pendingThawCount } = details;
   const player = state.activePlayer;
-  const addedScore = newSquares.reduce((sum, s) => sum + computeSquareScore(s, state.config), 0);
+  const addedScore = details.newSquares.reduce(
+    (sum, s) => sum + computeSquareScore(s, state.config),
+    0,
+  );
   const newScores = Object.freeze({
     ...state.scores,
     [player]: (state.scores[player] ?? 0) + addedScore,
   });
-  const newCompleted = Object.freeze([...state.completedSquares, ...newSquares]);
+  const newCompleted = Object.freeze([...state.completedSquares, ...details.newSquares]);
   const newMovesCount = player === 'player1' ? state.movesCount + 1 : state.movesCount;
-  const currentElapsedMs = elapsedMs ?? state.elapsedMs;
+  const currentElapsedMs = details.elapsedMs ?? state.elapsedMs;
   const capturedGold = computeCapturedGold(newCompleted, getGoldDots(state.config));
   const endResult = evaluateGameOver({
-    grid: newGrid,
+    grid: details.newGrid,
     scores: newScores,
     movesCount: newMovesCount,
     completedSquares: newCompleted,
     config: state.config,
     elapsedMs: currentElapsedMs,
     capturedGold,
+    doubleSquareMoves: details.doubleSquareMoves,
   });
   return Object.freeze({
     config: state.config,
-    grid: newGrid,
-    activePlayer: nextPlayer,
+    grid: details.newGrid,
+    activePlayer: details.nextPlayer,
     movesCount: newMovesCount,
     scores: newScores,
     completedSquares: newCompleted,
     endResult,
     elapsedMs: currentElapsedMs,
     capturedGold,
-    iceDots,
-    pendingThawCount: pendingThawCount ?? 0,
+    iceDots: details.iceDots,
+    pendingThawCount: details.pendingThawCount ?? 0,
     tideTurnCount: details.tideTurnCount,
     tideLevel: details.tideLevel,
     submergedDots: details.submergedDots,
     submergedPlayerDots: details.submergedPlayerDots,
+    doubleSquareMoves: details.doubleSquareMoves,
   });
 }
 
@@ -103,6 +121,7 @@ export function applyMove(
   const newSquares = detectNewSquares(initialNewGrid, move, player, {
     existingSquares: state.completedSquares,
     pointToHit: state.config.pointToHit,
+    allowTilted: isTiltedAllowed(state.config),
   });
   const turn = resolveTurnState(state, newSquares, options);
   const thaw = determineGridAndIce(state, initialNewGrid, newSquares, options);
@@ -118,6 +137,7 @@ export function applyMove(
     tideLevel: tide.tideLevel,
     submergedDots: tide.submergedDots,
     submergedPlayerDots: tide.submergedPlayerDots,
+    doubleSquareMoves: updateDoubleMoves(state.doubleSquareMoves, player, newSquares.length),
   });
   return Object.freeze({
     state: newState,

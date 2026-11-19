@@ -9,9 +9,24 @@ import {
   computeCapturedGold,
   getGoldDots,
   getIceDots,
+  getNeutralDots,
   getTideModifier,
 } from '../modifiers/index.js';
 import type { GameState } from './types.js';
+
+function mergePreListWithNeutral(config: LevelConfig): readonly PrePlacedDot[] {
+  const neutralDots = getNeutralDots(config);
+  const list: PrePlacedDot[] = [...(config.preList ?? [])];
+  const seen = new Set(list.map((p) => `${p.point.row},${p.point.col}`));
+  for (const nd of neutralDots) {
+    const key = `${nd.row},${nd.col}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      list.push({ point: nd, player: 'neutral' });
+    }
+  }
+  return list;
+}
 
 function detectInitialSquares(
   grid: Grid,
@@ -22,6 +37,7 @@ function detectInitialSquares(
   const p1Squares: Square[] = [];
   const p2Squares: Square[] = [];
   for (const pre of preList) {
+    if (pre.player !== 'player1' && pre.player !== 'player2') continue;
     const existing = pre.player === 'player1' ? p1Squares : p2Squares;
     const newly = detectNewSquares(grid, pre.point, pre.player, {
       existingSquares: existing,
@@ -38,16 +54,16 @@ function detectInitialSquares(
 }
 
 function computeInitialScores(
-  initialSquares: readonly Square[],
+  squares: readonly Square[],
   config: LevelConfig,
 ): Readonly<Record<PlayerId, number>> {
-  const p1Count = initialSquares
+  const p1 = squares
     .filter((s) => s.completedBy === 'player1')
     .reduce((sum, s) => sum + computeSquareScore(s, config), 0);
-  const p2Count = initialSquares
+  const p2 = squares
     .filter((s) => s.completedBy === 'player2')
     .reduce((sum, s) => sum + computeSquareScore(s, config), 0);
-  return Object.freeze({ player1: p1Count, player2: p2Count });
+  return Object.freeze({ player1: p1, player2: p2 });
 }
 
 export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState {
@@ -55,11 +71,14 @@ export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState
   const iceDots = getIceDots(config);
   const allInactive =
     iceDots.length > 0 ? [...config.inactiveDots, ...iceDots] : config.inactiveDots;
-  const grid = createGrid(config.nbRow, config.nbCol, allInactive, config.preList);
-  const initialSquares = detectInitialSquares(grid, config.preList ?? [], config.pointToHit);
+  const preList = mergePreListWithNeutral(config);
+  const grid = createGrid(config.nbRow, config.nbCol, allInactive, preList);
+  const initialSquares = detectInitialSquares(grid, preList, config.pointToHit);
   const scores = computeInitialScores(initialSquares, config);
   const completedSquares = Object.freeze(initialSquares);
   const capturedGold = computeCapturedGold(completedSquares, getGoldDots(config));
+  const doubleSquareMoves = Object.freeze({ player1: 0, player2: 0 });
+  const hasTide = Boolean(getTideModifier(config));
   const endResult = evaluateGameOver({
     grid,
     scores,
@@ -67,8 +86,8 @@ export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState
     completedSquares,
     config,
     capturedGold,
+    doubleSquareMoves,
   });
-  const hasTide = Boolean(getTideModifier(config));
   return Object.freeze({
     config,
     grid,
@@ -80,6 +99,7 @@ export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState
     capturedGold,
     iceDots,
     pendingThawCount: 0,
+    doubleSquareMoves,
     tideTurnCount: hasTide ? 0 : undefined,
     tideLevel: hasTide ? 0 : undefined,
     submergedDots: hasTide ? [] : undefined,

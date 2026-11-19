@@ -1,5 +1,6 @@
 import type { Grid, PlayerId, Point } from '../grid/index.js';
 import { createPoint, getCell, isPointInBounds } from '../grid/index.js';
+import type { LevelConfig } from '../config/index.js';
 import { MIN_SQUARE_SIZE } from '../config/index.js';
 import type { DetectSquaresOptions, Square } from './types.js';
 import {
@@ -8,6 +9,7 @@ import {
   makeSquareKey,
   squareContainsCorner,
 } from './squareUtils.js';
+import { detectTiltedSquares } from './detectionTilted.js';
 
 function getCandidateTopLefts(point: Point, size: number): readonly Point[] {
   return [
@@ -18,14 +20,31 @@ function getCandidateTopLefts(point: Point, size: number): readonly Point[] {
   ];
 }
 
-function areCornersCompleted(
+export function areCornersCompleted(
   grid: Grid,
   corners: readonly [Point, Point, Point, Point],
   player: PlayerId,
 ): boolean {
-  return corners.every(
-    (corner) => isPointInBounds(corner, grid.nbRow, grid.nbCol) && getCell(grid, corner) === player,
-  );
+  return corners.every((corner) => {
+    if (!isPointInBounds(corner, grid.nbRow, grid.nbCol)) return false;
+    const cell = getCell(grid, corner);
+    return cell === player || cell === 'neutral';
+  });
+}
+
+export function isTiltedAllowed(config?: LevelConfig): boolean {
+  if (!config) return false;
+  if (config.allowTilted === true) return true;
+  if (config.shape?.shape === 'tilted') return true;
+  if (config.objective?.type === 'shape' && config.objective.shape === 'tilted') return true;
+  return false;
+}
+
+export function isSquareMatchingShape(square: Square, shape: 'tilted' | 'size3'): boolean {
+  if (shape === 'tilted') {
+    return Boolean(square.isTilted);
+  }
+  return !square.isTilted && square.size === 3;
 }
 
 export function detectNewSquares(
@@ -42,9 +61,7 @@ export function detectNewSquares(
     const candidates = getCandidateTopLefts(placedPoint, s);
     for (const topLeft of candidates) {
       const key = makeSquareKey(topLeft, s);
-      if (existingKeys.has(key)) {
-        continue;
-      }
+      if (existingKeys.has(key)) continue;
       const corners = createSquareCorners(topLeft, s);
       if (areCornersCompleted(grid, corners, player)) {
         const square = createSquare(topLeft, s, player);
@@ -55,5 +72,18 @@ export function detectNewSquares(
       }
     }
   }
+
+  if (options.allowTilted) {
+    const tilted = detectTiltedSquares({
+      grid,
+      placedPoint,
+      player,
+      existingKeys,
+      pointToHit: options.pointToHit,
+      areCornersCompletedFn: areCornersCompleted,
+    });
+    newSquares.push(...tilted);
+  }
+
   return Object.freeze(newSquares);
 }

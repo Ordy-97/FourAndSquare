@@ -8,7 +8,7 @@ export const pointSchema = z.object({
 export const prePlacedDotSchema = z.object({
   id: z.string().optional(),
   point: pointSchema,
-  player: z.enum(['player1', 'player2']),
+  player: z.enum(['player1', 'player2', 'neutral']),
 });
 
 export type Point = z.infer<typeof pointSchema>;

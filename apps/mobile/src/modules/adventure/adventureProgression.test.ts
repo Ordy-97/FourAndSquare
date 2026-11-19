@@ -86,34 +86,46 @@ describe('Adventure Progression Logic', () => {
 
     // All levels completed
     const compAll: Record<string, { stars: number }> = {};
-    for (let i = 1; i <= 52; i++) compAll[String(i)] = { stars: 3 };
+    for (const lvl of levels) compAll[String(lvl.number)] = { stars: 3 };
     expect(resolveNextActiveLevel(levels, compAll)).toBeNull();
   });
 
   it('isLastLevelCompleted returns true only when the last level of the last chapter is won', async () => {
     const repo = new LocalLevelRepository();
     const chapters = await repo.getChapters();
+    const lastChapter = chapters[chapters.length - 1];
+    if (!lastChapter) throw new Error('Expected at least one chapter');
+    const lastLevel = lastChapter.levels[lastChapter.levels.length - 1];
+    if (!lastLevel) throw new Error('Expected at least one level');
+    const lastLevelNum = lastLevel.number;
+    const lastLevelId = lastLevel.id;
 
     // Empty completion
     expect(isLastLevelCompleted(chapters, {})).toBe(false);
 
-    // Levels 1-51 completed, but not 52
-    const comp1To51: Record<string, { stars: number }> = {};
-    for (let i = 1; i <= 51; i++) comp1To51[String(i)] = { stars: 3 };
-    expect(isLastLevelCompleted(chapters, comp1To51)).toBe(false);
+    // Levels up to lastLevelNum - 1 completed, but not lastLevel
+    const compPrior: Record<string, { stars: number }> = {};
+    for (let i = 1; i < lastLevelNum; i++) compPrior[String(i)] = { stars: 3 };
+    expect(isLastLevelCompleted(chapters, compPrior)).toBe(false);
 
-    // Level 52 completed by number
-    const compAll: Record<string, { stars: number }> = { ...comp1To51, '52': { stars: 2 } };
+    // Last level completed by number
+    const compAll: Record<string, { stars: number }> = {
+      ...compPrior,
+      [String(lastLevelNum)]: { stars: 2 },
+    };
     expect(isLastLevelCompleted(chapters, compAll)).toBe(true);
 
-    // Level 52 completed by ID
-    const compById: Record<string, { stars: number }> = { ...comp1To51, 'level-52': { stars: 1 } };
+    // Last level completed by ID
+    const compById: Record<string, { stars: number }> = {
+      ...compPrior,
+      [lastLevelId]: { stars: 1 },
+    };
     expect(isLastLevelCompleted(chapters, compById)).toBe(true);
 
-    // Level 52 with 0 stars
+    // Last level with 0 stars
     const compZeroStars: Record<string, { stars: number }> = {
-      ...comp1To51,
-      'level-52': { stars: 0 },
+      ...compPrior,
+      [lastLevelId]: { stars: 0 },
     };
     expect(isLastLevelCompleted(chapters, compZeroStars)).toBe(false);
   });

@@ -132,11 +132,7 @@ export function useSessionRefs(
   const bonusStateRef = useRef(bonusState);
   bonusStateRef.current = bonusState;
   const timerRefs: TimerRefs = useMemo(
-    () => ({
-      aiTimerRef: { current: null },
-      chronoTimerRef: { current: null },
-      thawTimerRef: { current: null },
-    }),
+    () => ({ aiTimerRef: { current: null }, chronoTimerRef: { current: null } }),
     [],
   );
   const lastExtraTurnRef = useRef(false);

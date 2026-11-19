@@ -31,8 +31,6 @@ export interface DrawSquaresOptions {
 
 function renderSquareOutline(params: SquareRenderParams): void {
   const { ctx, sq, layout, palette, baseOpacity, anim } = params;
-  const topLeft = pointToPixel(sq.topLeft, layout);
-  const sizePx = sq.size * layout.cellSize;
   const isP1 = sq.completedBy === 'player1';
   const borderColor = isP1 ? palette.squareBorder1 : palette.squareBorder2;
 
@@ -44,7 +42,25 @@ function renderSquareOutline(params: SquareRenderParams): void {
   ctx.globalAlpha = baseOpacity * alpha;
   ctx.strokeStyle = borderColor;
   ctx.lineWidth = SQUARE_OUTLINE_WIDTH;
-  ctx.strokeRect(topLeft.x, topLeft.y, sizePx, sizePx);
+
+  if (sq.isTilted && sq.corners) {
+    const [c0, c1, c2, c3] = sq.corners;
+    const p0 = pointToPixel(c0, layout);
+    const p1 = pointToPixel(c1, layout);
+    const p2 = pointToPixel(c2, layout);
+    const p3 = pointToPixel(c3, layout);
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.lineTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.lineTo(p3.x, p3.y);
+    ctx.closePath();
+    ctx.stroke();
+  } else {
+    const topLeft = pointToPixel(sq.topLeft, layout);
+    const sizePx = sq.size * layout.cellSize;
+    ctx.strokeRect(topLeft.x, topLeft.y, sizePx, sizePx);
+  }
   ctx.restore();
 }
 

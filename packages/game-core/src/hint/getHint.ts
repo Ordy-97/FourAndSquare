@@ -11,6 +11,7 @@ import {
 import { chooseMove } from '../ai/chooseMove.js';
 import { AI_PROFILE_HARD } from '../ai/profiles.js';
 import { getGoldDots } from '../modifiers/index.js';
+import { isTiltedAllowed } from '../squares/index.js';
 import type { HintIntent, HintResult } from './types.js';
 
 function getCenter(nbRow: number, nbCol: number): { r: number; c: number } {
@@ -113,6 +114,7 @@ export function getHint(state: GameState, player: PlayerId, intent: HintIntent):
   const scanned = scanGridSquares(state.grid, player, state.completedSquares, {
     pointToHit: state.config.pointToHit,
     goldDots: getGoldDots(state.config),
+    allowTilted: isTiltedAllowed(state.config),
   });
   const point = resolveIntentPoint(state, player, intent, scanned);
   return point ? { point, reason: intent } : null;

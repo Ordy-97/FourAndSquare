@@ -16,6 +16,8 @@ export const CHAPTER_COLORS: Record<string, ChapterColors> = {
   'chapter-4': { bg: '#FFFBEB', border: '#FDE68A', accent: '#D97706' },
   'chapter-5': { bg: '#F0F9FF', border: '#BAE6FD', accent: '#0284C7' },
   'chapter-6': { bg: '#F0FDFA', border: '#99F6E4', accent: '#0D9488' },
+  'chapter-7': { bg: '#FFF7ED', border: '#FED7AA', accent: '#EA580C' },
+  'chapter-8': { bg: '#FDF4FF', border: '#F5D0FE', accent: '#9333EA' },
 };
 
 declare module '@mui/material/styles' {

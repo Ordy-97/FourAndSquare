@@ -8,60 +8,36 @@ export interface DecorSlotConfig {
   readonly isAlwaysUnlocked?: boolean;
 }
 
+function makeLeft(ch: number, idx: number, lvl?: number, always?: boolean): DecorSlotConfig {
+  return {
+    fileKey: `chapter-${ch}`,
+    id: `${ch}`,
+    targetIndex: idx,
+    isRight: false,
+    yOffsetDelta: -8,
+    associatedLevelIndex: lvl,
+    isAlwaysUnlocked: always,
+  };
+}
+
+function makeRight(key: string, idx: number, lvl?: number, always?: boolean): DecorSlotConfig {
+  return {
+    fileKey: key,
+    id: key.replace('chapter-', ''),
+    targetIndex: idx,
+    isRight: true,
+    yOffsetDelta: 0,
+    associatedLevelIndex: lvl,
+    isAlwaysUnlocked: always,
+  };
+}
+
 export const CHAPTER_DECOR_SLOTS: Record<number, readonly DecorSlotConfig[]> = {
-  1: [
-    {
-      fileKey: 'chapter-1',
-      id: '1',
-      targetIndex: 1,
-      isRight: false,
-      yOffsetDelta: -8,
-      isAlwaysUnlocked: true,
-    },
-    {
-      fileKey: 'chapter-1-bis',
-      id: '1-bis',
-      targetIndex: 3.5,
-      isRight: true,
-      yOffsetDelta: 0,
-      isAlwaysUnlocked: true,
-    },
-  ],
-  2: [
-    {
-      fileKey: 'chapter-2',
-      id: '2',
-      targetIndex: 1,
-      isRight: false,
-      yOffsetDelta: -8,
-      associatedLevelIndex: 1,
-    },
-    {
-      fileKey: 'chapter-2-bis',
-      id: '2-bis',
-      targetIndex: 3.5,
-      isRight: true,
-      yOffsetDelta: 0,
-      associatedLevelIndex: 3,
-    },
-  ],
+  1: [makeLeft(1, 1, undefined, true), makeRight('chapter-1-bis', 3.5, undefined, true)],
+  2: [makeLeft(2, 1, 1), makeRight('chapter-2-bis', 3.5, 3)],
   3: [
-    {
-      fileKey: 'chapter-3',
-      id: '3',
-      targetIndex: 1,
-      isRight: false,
-      yOffsetDelta: -8,
-      associatedLevelIndex: 1,
-    },
-    {
-      fileKey: 'chapter-31-bis',
-      id: '31-bis',
-      targetIndex: 3.5,
-      isRight: true,
-      yOffsetDelta: 0,
-      associatedLevelIndex: 3,
-    },
+    makeLeft(3, 1, 1),
+    makeRight('chapter-31-bis', 3.5, 3),
     {
       fileKey: 'chapter-32-bis',
       id: '32-bis',
@@ -70,67 +46,11 @@ export const CHAPTER_DECOR_SLOTS: Record<number, readonly DecorSlotConfig[]> = {
       yOffsetDelta: -8,
       associatedLevelIndex: 6,
     },
-    {
-      fileKey: 'chapter-33-bis',
-      id: '33-bis',
-      targetIndex: 8.5,
-      isRight: true,
-      yOffsetDelta: 0,
-      associatedLevelIndex: 8,
-    },
+    makeRight('chapter-33-bis', 8.5, 8),
   ],
-  4: [
-    {
-      fileKey: 'chapter-4',
-      id: '4',
-      targetIndex: 2,
-      isRight: false,
-      yOffsetDelta: -8,
-      associatedLevelIndex: 2,
-    },
-    {
-      fileKey: 'chapter-4-bis',
-      id: '4-bis',
-      targetIndex: 6,
-      isRight: true,
-      yOffsetDelta: 0,
-      associatedLevelIndex: 6,
-    },
-  ],
-  5: [
-    {
-      fileKey: 'chapter-5',
-      id: '5',
-      targetIndex: 2,
-      isRight: false,
-      yOffsetDelta: -8,
-      associatedLevelIndex: 2,
-    },
-    {
-      fileKey: 'chapter-5-bis',
-      id: '5-bis',
-      targetIndex: 6,
-      isRight: true,
-      yOffsetDelta: 0,
-      associatedLevelIndex: 6,
-    },
-  ],
-  6: [
-    {
-      fileKey: 'chapter-6',
-      id: '6',
-      targetIndex: 2,
-      isRight: false,
-      yOffsetDelta: -8,
-      associatedLevelIndex: 2,
-    },
-    {
-      fileKey: 'chapter-6-bis',
-      id: '6-bis',
-      targetIndex: 6,
-      isRight: true,
-      yOffsetDelta: 0,
-      associatedLevelIndex: 6,
-    },
-  ],
+  4: [makeLeft(4, 2, 2), makeRight('chapter-4-bis', 6, 6)],
+  5: [makeLeft(5, 2, 2), makeRight('chapter-5-bis', 6, 6)],
+  6: [makeLeft(6, 2, 2), makeRight('chapter-6-bis', 6, 6)],
+  7: [makeLeft(7, 2, 2), makeRight('chapter-7-bis', 6, 6)],
+  8: [makeLeft(8, 2, 2), makeRight('chapter-8-bis', 6, 6)],
 };

@@ -29,6 +29,8 @@ export function buildBoardPalette(theme: Theme): BoardPalette {
     visualAids1: alpha(p1, 0.65),
     visualAids2: alpha(p2, 0.65),
     hintRing: p2,
+    dotNeutral: alpha(theme.palette.text.primary, 0.7),
+    dotNeutralBorder: cream,
   };
 }
 

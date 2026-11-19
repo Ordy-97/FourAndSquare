@@ -1,3 +1,7 @@
+import type { GameState } from './turn/index.js';
+import type { GameEndResult } from './endgame/index.js';
+import { evaluateGameOver } from './endgame/index.js';
+
 export {
   FAT_SQUARES_TO_WIN,
   STAR_RATING_ZERO,
@@ -45,15 +49,27 @@ export type { PlayerId, Point, CellState, Grid } from './grid/index.js';
 
 export {
   makeSquareKey,
+  makeTiltedSquareKey,
   createSquare,
+  createTiltedSquare,
   createSquareCorners,
+  createTiltedSquareCorners,
   squareContainsCorner,
   isPointInSquare,
   detectNewSquares,
+  detectTiltedSquares,
+  isTiltedAllowed,
+  isSquareMatchingShape,
   getVisualAids,
   computeCellOwnership,
 } from './squares/index.js';
-export type { Square, VisualAid, CellOwner, CellOwnershipGrid } from './squares/index.js';
+export type {
+  Square,
+  VisualAid,
+  CellOwner,
+  CellOwnershipGrid,
+  DetectSquaresOptions,
+} from './squares/index.js';
 
 export {
   getGoldDots,
@@ -65,21 +81,17 @@ export {
   scoreIceDotForPlayer,
   chooseIceDotToThaw,
   thawIceDot,
-  getTideModifier,
-  getMaxTideLevel,
-  getCrownDots,
+  getNeutralDots,
+  isNeutralDot,
   computeTideStatus,
-  extinguishCrown,
-  isDotSubmerged,
 } from './modifiers/index.js';
-export type { ChooseThawParams, SubmergedPlayerDot, TideStatus } from './modifiers/index.js';
+export type { ChooseThawParams } from './modifiers/index.js';
 
 export {
   hasPotentialSquares,
   canAnyPlayerFormSquare,
   isGridFull,
   evaluateGameOver,
-  getResult,
 } from './endgame/index.js';
 export type { GameEndReason, GameEndResult, EvaluateGameOverParams } from './endgame/index.js';
 
@@ -151,3 +163,18 @@ export { searchPerceptionPuzzle } from './tools/puzzleSearch/index.js';
 export type { PerceptionPuzzleResult } from './tools/puzzleSearch/index.js';
 
 export type { RandomPort, ClockPort } from './types.js';
+
+export function getResult(state: GameState, elapsedMs?: number): GameEndResult | null {
+  if (elapsedMs !== undefined && !state.endResult.isGameOver) {
+    const end = evaluateGameOver({
+      grid: state.grid,
+      scores: state.scores,
+      movesCount: state.movesCount,
+      completedSquares: state.completedSquares,
+      config: state.config,
+      elapsedMs,
+    });
+    return end.isGameOver ? end : null;
+  }
+  return state.endResult.isGameOver ? state.endResult : null;
+}

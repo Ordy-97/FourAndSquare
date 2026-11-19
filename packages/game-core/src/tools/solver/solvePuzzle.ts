@@ -2,7 +2,7 @@ import type { LevelConfig } from '../../config/index.js';
 import type { Grid, Point } from '../../grid/index.js';
 import { createGrid, createPoint, isCellFree } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
-import { detectNewSquares } from '../../squares/index.js';
+import { detectNewSquares, isTiltedAllowed } from '../../squares/index.js';
 import { getIceDots } from '../../modifiers/index.js';
 import type { PuzzleSolverResult } from './types.js';
 import { solveGreedy } from './greedySolver.js';
@@ -67,21 +67,26 @@ function solveEfficiencyPuzzle(
   const { grid, freeCells, initialSquares, iceDots } = puzzle;
   const target = config.totalPoint;
   const allCandidateCells = [...freeCells, ...iceDots];
-  const { optimum, solutions } = findOptimalSolutions({
+  const shape =
+    config.shape?.shape ??
+    (config.objective?.type === 'shape' ? config.objective.shape : undefined);
+  const doubleSquare = Boolean(config.doubleSquare || config.objective?.type === 'doubleSquare');
+  const allowTilted = isTiltedAllowed(config);
+  const solverOpts = {
     startGrid: grid,
     freeCells: allCandidateCells,
     target,
     initialSquares,
     pointToHit: config.pointToHit,
     iceDots,
-  });
+    shape,
+    doubleSquare,
+    allowTilted,
+  };
+  const { optimum, solutions } = findOptimalSolutions(solverOpts);
   const greedyMoves = solveGreedy({
-    startGrid: grid,
-    freeCells: allCandidateCells,
+    ...solverOpts,
     targetSquares: target,
-    initialSquares,
-    pointToHit: config.pointToHit,
-    iceDots,
   });
   const isPlayable = Number.isFinite(optimum);
   return {

@@ -20,6 +20,7 @@ export interface GameState {
   readonly tideLevel?: number;
   readonly submergedDots?: readonly Point[];
   readonly submergedPlayerDots?: readonly SubmergedPlayerDot[];
+  readonly doubleSquareMoves?: Readonly<Record<PlayerId, number>>;
 }
 
 export interface ApplyMoveOptions {

@@ -23,3 +23,5 @@ export {
   isDotSubmerged,
 } from './tide.js';
 export type { SubmergedPlayerDot, TideStatus } from './tide.js';
+
+export { getNeutralDots, isNeutralDot } from './neutral.js';

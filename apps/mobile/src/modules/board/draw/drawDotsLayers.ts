@@ -85,18 +85,28 @@ export function drawPlayerDotsLayer(
     for (let col = 0; col < layout.nbCol; col += 1) {
       const pt = createPoint(row, col);
       const cell = getCell(grid, pt);
-      if (cell !== 'player1' && cell !== 'player2') continue;
+      if (cell !== 'player1' && cell !== 'player2' && cell !== 'neutral') continue;
       const basePix = pointToPixel(pt, layout);
       const offset = resolvePointOffset(pt, options.animations);
       const pix = { x: basePix.x + offset.x, y: basePix.y + offset.y };
       const scale = resolvePointScale(pt, options.animations);
       const radius = renderCtx.playerRadius * scale;
       const isTarget = isTargetDot(pt, options);
-      const color = cell === 'player1' ? renderCtx.palette.player1 : renderCtx.palette.player2;
+      const color =
+        cell === 'player1'
+          ? renderCtx.palette.player1
+          : cell === 'player2'
+            ? renderCtx.palette.player2
+            : renderCtx.palette.dotNeutral;
       renderCtx.ctx.fillStyle = color;
       renderCtx.ctx.beginPath();
       renderCtx.ctx.arc(pix.x, pix.y, radius, 0, Math.PI * 2);
       renderCtx.ctx.fill();
+      if (cell === 'neutral') {
+        renderCtx.ctx.strokeStyle = renderCtx.palette.dotNeutralBorder;
+        renderCtx.ctx.lineWidth = 1.5;
+        renderCtx.ctx.stroke();
+      }
       if (isTarget) drawPointToHitRing(renderCtx, pix);
     }
   }

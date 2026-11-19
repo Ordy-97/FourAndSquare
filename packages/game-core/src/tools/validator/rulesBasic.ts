@@ -36,7 +36,7 @@ export function checkMinPoints(config: LevelConfig, meta?: LevelMetadata): Level
   if (totalPoint <= 0) return [];
   const preList = config.preList ?? [];
   const minPoints = computeMinPointsForSquares(totalPoint, config.nbRow, config.nbCol);
-  const p1Pre = preList.filter((p) => p.player === 'player1').length;
+  const p1Pre = preList.filter((p) => p.player === 'player1' || p.player === 'neutral').length;
   const minMoves = Math.max(0, minPoints - p1Pre);
 
   const starIssue = checkMinMovesForStars(config, minMoves, minPoints, meta);

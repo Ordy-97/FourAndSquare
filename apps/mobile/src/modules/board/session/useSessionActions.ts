@@ -13,9 +13,9 @@ import type {
   LevelConfigInput,
   Point,
 } from '@fourandsquare/game-core';
-import { applyThaw, createGame, initBonusSession } from '@fourandsquare/game-core';
+import { createGame, initBonusSession } from '@fourandsquare/game-core';
 import type { GameSessionPorts, SessionStatus } from './types.js';
-import { clearSessionTimers, clearThawTimer, type TimerRefs } from './sessionTimers.js';
+import { clearSessionTimers, type TimerRefs } from './sessionTimers.js';
 
 interface SessionActionParams {
   readonly config: LevelConfig | LevelConfigInput;
@@ -41,22 +41,14 @@ interface SessionActionParams {
 }
 
 function usePlayAction(params: SessionActionParams) {
-  const { status, state, aiThinking, vsAi, handleMove, setState, timerRefs, ports } = params;
+  const { status, state, aiThinking, vsAi, handleMove } = params;
   return useCallback(
     (pt: Point) => {
       if (status !== 'playing' || state.endResult.isGameOver || aiThinking) return;
       if (vsAi && state.activePlayer === 'player2') return;
-      if (
-        (state.pendingThawCount ?? 0) > 0 &&
-        state.iceDots?.some((ic) => ic.row === pt.row && ic.col === pt.col)
-      ) {
-        clearThawTimer(timerRefs, ports.scheduler);
-        setState(applyThaw(state, pt).state);
-        return;
-      }
       handleMove(pt);
     },
-    [aiThinking, handleMove, ports.scheduler, setState, state, status, timerRefs, vsAi],
+    [aiThinking, handleMove, state.activePlayer, state.endResult.isGameOver, status, vsAi],
   );
 }
 

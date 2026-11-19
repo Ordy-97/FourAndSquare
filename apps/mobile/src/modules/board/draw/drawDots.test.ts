@@ -24,6 +24,8 @@ describe('drawDots', () => {
     visualAids1: '#0055ffaa',
     visualAids2: '#ff5500aa',
     hintRing: '#ff5500',
+    dotNeutral: '#9E9E9E',
+    dotNeutralBorder: '#E0E0E0',
   };
 
   function createMockCtx() {

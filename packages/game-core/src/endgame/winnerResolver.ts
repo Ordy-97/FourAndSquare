@@ -1,6 +1,7 @@
 import type { Grid, PlayerId } from '../grid/index.js';
 import type { LevelConfig } from '../config/index.js';
 import type { Square } from '../squares/index.js';
+import { isSquareMatchingShape } from '../squares/index.js';
 import { getGoldDots, computeCapturedGold } from '../modifiers/index.js';
 import { hasPotentialSquares } from './potentialSquares.js';
 
@@ -56,6 +57,18 @@ function resolveStandardDuel(scores: Readonly<Record<PlayerId, number>>): {
   return { winner: 'draw', isVictory: false };
 }
 
+function resolveSoloShapeWinner(
+  config: LevelConfig,
+  completedSquares?: readonly Square[],
+): { winner: PlayerId | null; isVictory: boolean } | null {
+  const shapeConfig = config.objective?.type === 'shape' ? config.objective : config.shape;
+  if (!shapeConfig || !config.only) return null;
+  const p1Squares = (completedSquares ?? []).filter((s) => s.completedBy === 'player1');
+  const p1Count = p1Squares.filter((s) => isSquareMatchingShape(s, shapeConfig.shape)).length;
+  const isVictory = p1Count >= shapeConfig.count;
+  return { winner: isVictory ? 'player1' : null, isVictory };
+}
+
 export function resolveWinner(
   scores: Readonly<Record<PlayerId, number>>,
   config: LevelConfig,
@@ -65,6 +78,8 @@ export function resolveWinner(
   if (config.objective?.type === 'capture' || Boolean(config.capture)) {
     return resolveWinnerCapture(config, completedSquares);
   }
+  const soloShape = resolveSoloShapeWinner(config, completedSquares);
+  if (soloShape) return soloShape;
   if (isSurviveOrNoConcede(config)) {
     return resolveWinnerNoConcede(scores, config, grid, completedSquares);
   }

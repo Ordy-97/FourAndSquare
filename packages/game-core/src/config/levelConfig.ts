@@ -87,6 +87,7 @@ export const levelConfigSchema = z.object({
     .optional(),
   doubleSquare: z.object({ count: z.number().int().positive().default(1) }).optional(),
   survive: z.object({ turns: z.number().int().positive() }).optional(),
+  allowTilted: z.boolean().optional(),
 });
 
 export type LevelConfigInput = z.input<typeof levelConfigSchema>;
