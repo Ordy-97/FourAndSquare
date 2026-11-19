@@ -1,4 +1,5 @@
-import type { EconomyData, LevelRecord } from './schema.js';
+import type { BonusId } from '@fourandsquare/game-core';
+import type { BonusInventory, EconomyData, LevelRecord } from './schema.js';
 
 export interface EconomyState {
   readonly xp: number;
@@ -12,6 +13,10 @@ export interface EconomyState {
   readonly isArenaUnlocked: boolean;
   readonly requiredArenaXp: number;
   readonly isLoaded: boolean;
+  readonly bonusInventory: BonusInventory;
+  readonly giftedLevelsCredited: readonly string[];
+  readonly claimedAttemptIds: readonly string[];
+  readonly claimedChests: readonly number[];
   readonly displayOverrides?: { readonly coins?: number; readonly stars?: number } | null;
   setDisplayOverrides(overrides: { readonly coins?: number; readonly stars?: number } | null): void;
   load(): Promise<void>;
@@ -22,6 +27,17 @@ export interface EconomyState {
   setXp(xp: number): Promise<void>;
   toggleDevXp(): Promise<void>;
   applyEconomyData(data: EconomyData): Promise<void>;
+  grantBonus(bonusId: BonusId, count: number): Promise<void>;
+  consumeBonus(bonusId: BonusId, count?: number): Promise<boolean>;
+  purchaseItem(item: { cost: number; bonusId?: BonusId; count?: number }): Promise<boolean>;
+  creditGifted(levelId: string, gifted: Partial<Record<BonusId, number>>): Promise<boolean>;
+  claimChest(chapterNumber: number, chapterStars: number): Promise<boolean>;
+  claimAttempt(input: {
+    readonly attemptId: string;
+    readonly level: { readonly pacing?: string };
+    readonly stars: number;
+    readonly isFirstClear: boolean;
+  }): Promise<{ rewardCoins: number; alreadyClaimed: boolean }>;
   reset(): Promise<void>;
 }
 
@@ -32,4 +48,4 @@ export interface LivesDisplayInfo {
   readonly remainingCooldownMs: number | null;
 }
 
-export type { EconomyData, LevelRecord };
+export type { BonusInventory, EconomyData, LevelRecord };

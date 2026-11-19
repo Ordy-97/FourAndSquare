@@ -10,3 +10,11 @@ export {
   ECONOMY_STORAGE_KEY,
   ECONOMY_SCHEMA_VERSION,
 } from './constants.js';
+
+export { REWARDS_CONFIG, type RewardsConfig } from './rewardsConfig.js';
+
+export {
+  CHAPTER_UNLOCK_CONFIG,
+  getChapterUnlockThreshold,
+  type ChapterUnlockThreshold,
+} from './chapterUnlockConfig.js';

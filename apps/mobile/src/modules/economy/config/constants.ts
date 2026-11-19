@@ -17,4 +17,4 @@ export const INITIAL_LIVES = MAX_LIVES;
 
 export const ECONOMY_STORAGE_KEY = 'fourandsquare_economy_v1';
 
-export const ECONOMY_SCHEMA_VERSION = 1;
+export const ECONOMY_SCHEMA_VERSION = 2;

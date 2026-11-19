@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LevelConfig } from '@fourandsquare/game-core';
 import { parseLevelConfig } from '@fourandsquare/game-core';
-import type { EconomyData } from '../../economy/index.js';
+import { defaultEconomyData, type EconomyData } from '../../economy/index.js';
 import { applyLevelResult } from './applyLevelResult.js';
 
 describe('applyLevelResult pure service victory & idempotency', () => {
@@ -13,13 +13,7 @@ describe('applyLevelResult pure service victory & idempotency', () => {
   });
 
   const baseEconomy: EconomyData = {
-    xp: 0,
-    coins: 0,
-    lives: 5,
-    lastLifeLostTimestamp: null,
-    completedLevels: {},
-    winStreak: 0,
-    arenaUnlockSeen: false,
+    ...defaultEconomyData,
   };
 
   it('rewards XP, 100 coins, stars and increments winStreak on first victory', () => {

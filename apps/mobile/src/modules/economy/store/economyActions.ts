@@ -1,5 +1,10 @@
 import { INITIAL_LIVES, ONLINE_UNLOCK_LEVEL, ONLINE_UNLOCK_XP } from '../config/index.js';
-import type { EconomyData, LevelRecord } from '../model/index.js';
+import {
+  defaultBonusInventory,
+  type BonusInventory,
+  type EconomyData,
+  type LevelRecord,
+} from '../model/index.js';
 import {
   applyDefeatLifeLoss,
   calculateCoinsGain,
@@ -51,6 +56,10 @@ export function buildVictoryState(
     completedLevels: nextLevels,
     winStreak: (state.winStreak ?? 0) + 1,
     arenaUnlockSeen: state.arenaUnlockSeen ?? false,
+    bonusInventory: state.bonusInventory ?? { ...defaultBonusInventory },
+    giftedLevelsCredited: state.giftedLevelsCredited ?? [],
+    claimedAttemptIds: state.claimedAttemptIds ?? [],
+    claimedChests: state.claimedChests ?? [],
   };
   const { data } = computeRegen(current, now);
   return { data, nextLevels };
@@ -65,6 +74,10 @@ export function buildDefeatData(state: EconomyData, gameMode: string, now: numbe
     lastLifeLostTimestamp: defeat.lastLostTimestamp,
     winStreak: 0,
     arenaUnlockSeen: state.arenaUnlockSeen ?? false,
+    bonusInventory: state.bonusInventory ?? { ...defaultBonusInventory },
+    giftedLevelsCredited: state.giftedLevelsCredited ?? [],
+    claimedAttemptIds: state.claimedAttemptIds ?? [],
+    claimedChests: state.claimedChests ?? [],
   };
 }
 
@@ -77,6 +90,10 @@ export function toEconomyData(
     readonly completedLevels: Record<string, LevelRecord>;
     readonly winStreak?: number;
     readonly arenaUnlockSeen?: boolean;
+    readonly bonusInventory?: BonusInventory;
+    readonly giftedLevelsCredited?: readonly string[];
+    readonly claimedAttemptIds?: readonly string[];
+    readonly claimedChests?: readonly number[];
   },
   overrides?: Partial<EconomyData>,
 ): EconomyData {
@@ -88,6 +105,10 @@ export function toEconomyData(
     completedLevels: state.completedLevels,
     winStreak: state.winStreak ?? 0,
     arenaUnlockSeen: state.arenaUnlockSeen ?? false,
+    bonusInventory: state.bonusInventory ?? { ...defaultBonusInventory },
+    giftedLevelsCredited: Array.from(state.giftedLevelsCredited ?? []),
+    claimedAttemptIds: Array.from(state.claimedAttemptIds ?? []),
+    claimedChests: Array.from(state.claimedChests ?? []),
     ...overrides,
   };
 }

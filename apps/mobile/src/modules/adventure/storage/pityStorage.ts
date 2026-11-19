@@ -3,6 +3,8 @@
  * Maintained as compatibility layer.
  */
 import type { StoragePort } from '../../../shared/storage/index.js';
+import type { BonusId } from '@fourandsquare/game-core';
+import { pityBonusOffer, type PityLevelContext } from '../../economy/index.js';
 import {
   getLevelStats,
   loadAdventureStats,
@@ -56,4 +58,12 @@ export async function recordLevelVictory(levelId: string): Promise<void> {
     movesCount: 0,
     durationMs: 0,
   });
+}
+
+export function getLevelPityBonusOffer(
+  levelId: string,
+  levelType: string | PityLevelContext,
+): BonusId | null {
+  const failures = getConsecutiveFailures(levelId);
+  return pityBonusOffer(levelType, failures);
 }

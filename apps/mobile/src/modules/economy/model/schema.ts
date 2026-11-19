@@ -1,9 +1,28 @@
+import type { BonusId } from '@fourandsquare/game-core';
 import { z } from 'zod';
 import { INITIAL_LIVES, MAX_LIVES } from '../config/index.js';
 
 export const levelRecordSchema = z.object({
   stars: z.number().int().min(0).max(3),
 });
+
+export const bonusInventorySchema = z.object({
+  hint: z.number().int().nonnegative().default(0),
+  undo: z.number().int().nonnegative().default(0),
+  hourglass: z.number().int().nonnegative().default(0),
+  lock: z.number().int().nonnegative().default(0),
+  replay: z.number().int().nonnegative().default(0),
+});
+
+export type BonusInventory = Record<BonusId, number>;
+
+export const defaultBonusInventory: BonusInventory = {
+  hint: 0,
+  undo: 0,
+  hourglass: 0,
+  lock: 0,
+  replay: 0,
+};
 
 export const economyDataSchema = z.object({
   xp: z.number().int().nonnegative(),
@@ -13,6 +32,10 @@ export const economyDataSchema = z.object({
   completedLevels: z.record(z.string(), levelRecordSchema),
   winStreak: z.number().int().nonnegative().optional().default(0),
   arenaUnlockSeen: z.boolean().optional().default(false),
+  bonusInventory: bonusInventorySchema.default(defaultBonusInventory),
+  giftedLevelsCredited: z.array(z.string()).default([]),
+  claimedAttemptIds: z.array(z.string()).default([]),
+  claimedChests: z.array(z.number().int()).default([]),
 });
 
 export type LevelRecord = z.infer<typeof levelRecordSchema>;
@@ -26,4 +49,8 @@ export const defaultEconomyData: EconomyData = {
   completedLevels: {},
   winStreak: 0,
   arenaUnlockSeen: false,
+  bonusInventory: { ...defaultBonusInventory },
+  giftedLevelsCredited: [],
+  claimedAttemptIds: [],
+  claimedChests: [],
 };

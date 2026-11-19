@@ -1,3 +1,17 @@
-export { levelRecordSchema, economyDataSchema, defaultEconomyData } from './schema.js';
+export {
+  levelRecordSchema,
+  bonusInventorySchema,
+  defaultBonusInventory,
+  economyDataSchema,
+  defaultEconomyData,
+} from './schema.js';
 
-export type { EconomyState, EconomyData, LevelRecord, LivesDisplayInfo } from './types.js';
+export { economyMigrations } from './migrations.js';
+
+export type {
+  EconomyState,
+  EconomyData,
+  LevelRecord,
+  BonusInventory,
+  LivesDisplayInfo,
+} from './types.js';
