@@ -12,7 +12,19 @@ export interface DrawDotsOptions {
   readonly palette: BoardPalette;
   readonly pressedPoint?: Point | null;
   readonly pointToHit?: Point | null;
+  readonly goldDots?: readonly Point[];
   readonly animations?: readonly (PointAnimation | PointShakeAnimation)[];
+}
+
+function isTargetDot(pt: Point, options: DrawDotsOptions): boolean {
+  if (
+    options.pointToHit &&
+    pt.row === options.pointToHit.row &&
+    pt.col === options.pointToHit.col
+  ) {
+    return true;
+  }
+  return Boolean(options.goldDots?.some((g) => g.row === pt.row && g.col === pt.col));
 }
 
 function drawPlayerDot(
@@ -70,11 +82,7 @@ function drawFreeDotsLayer(
       const basePix = pointToPixel(pt, layout);
       const offset = resolvePointOffset(pt, options.animations);
       const pix = { x: basePix.x + offset.x, y: basePix.y + offset.y };
-      const isTarget = Boolean(
-        options.pointToHit &&
-        pt.row === options.pointToHit.row &&
-        pt.col === options.pointToHit.col,
-      );
+      const isTarget = isTargetDot(pt, options);
       if (cell === 'empty') {
         if (isTarget) drawPointToHitEmpty(renderCtx, pix);
         else drawEmpty(renderCtx, pix);
@@ -101,11 +109,7 @@ function drawPlayerDotsLayer(
       const pix = { x: basePix.x + offset.x, y: basePix.y + offset.y };
       const scale = resolvePointScale(pt, options.animations);
       const radius = renderCtx.playerRadius * scale;
-      const isTarget = Boolean(
-        options.pointToHit &&
-        pt.row === options.pointToHit.row &&
-        pt.col === options.pointToHit.col,
-      );
+      const isTarget = isTargetDot(pt, options);
       if (cell === 'player1') {
         drawPlayerDot(renderCtx.ctx, pix, radius, renderCtx.palette.player1);
       } else {

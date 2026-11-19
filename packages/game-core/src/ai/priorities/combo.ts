@@ -27,7 +27,8 @@ export function findComboMoves(
       pointToHit: target.pointToHit,
     });
     const allCompleted = [...target.completedSquares, ...newSquares];
-    const nextScanned = scanGridSquares(nextGrid, target.player, allCompleted, target.pointToHit);
+    const options = target.pointToHit ? { pointToHit: target.pointToHit } : undefined;
+    const nextScanned = scanGridSquares(nextGrid, target.player, allCompleted, options);
     const followUpWins = findWinningMoves(nextScanned);
 
     if (followUpWins.length > 0) {

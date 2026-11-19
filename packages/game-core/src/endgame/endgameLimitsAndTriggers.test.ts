@@ -90,4 +90,60 @@ describe('endgame limits and triggers evaluation', () => {
     expect(fail.isVictory).toBe(false);
     expect(fail.winner).toBeNull();
   });
+
+  it('triggers targetScoreReached on capture objective for player1 and player2', () => {
+    const config = parseLevelConfig({
+      nbRow: 5,
+      nbCol: 5,
+      objective: { type: 'capture', goldCount: 2 },
+      modifiers: [
+        {
+          type: 'gold',
+          dots: [
+            { row: 1, col: 1 },
+            { row: 2, col: 2 },
+          ],
+        },
+      ],
+    });
+    const grid = createGrid(5, 5);
+
+    const p1Win = evaluateGameOver({
+      grid,
+      scores: { player1: 4, player2: 0 },
+      movesCount: 8,
+      completedSquares: [],
+      config,
+      capturedGold: {
+        player1: [
+          { row: 1, col: 1 },
+          { row: 2, col: 2 },
+        ],
+        player2: [],
+      },
+    });
+    expect(p1Win.isGameOver).toBe(true);
+    expect(p1Win.reason).toBe('targetScoreReached');
+    expect(p1Win.winner).toBe('player1');
+    expect(p1Win.isVictory).toBe(true);
+
+    const p2Win = evaluateGameOver({
+      grid,
+      scores: { player1: 0, player2: 4 },
+      movesCount: 8,
+      completedSquares: [],
+      config,
+      capturedGold: {
+        player1: [],
+        player2: [
+          { row: 1, col: 1 },
+          { row: 2, col: 2 },
+        ],
+      },
+    });
+    expect(p2Win.isGameOver).toBe(true);
+    expect(p2Win.reason).toBe('targetScoreReached');
+    expect(p2Win.winner).toBe('player2');
+    expect(p2Win.isVictory).toBe(false);
+  });
 });

@@ -4,6 +4,7 @@ import type { Grid, Point } from '../grid/index.js';
 import { createGrid } from '../grid/index.js';
 import { evaluateGameOver } from '../endgame/index.js';
 import { detectNewSquares, type Square } from '../squares/index.js';
+import { computeSquareScore, computeCapturedGold, getGoldDots } from '../modifiers/index.js';
 import type { GameState } from './types.js';
 
 function detectInitialSquares(
@@ -34,16 +35,22 @@ export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState
   const config = parseLevelConfig(rawConfig);
   const grid = createGrid(config.nbRow, config.nbCol, config.inactiveDots, config.preList);
   const initialSquares = detectInitialSquares(grid, config.preList ?? [], config.pointToHit);
-  const p1Count = initialSquares.filter((s) => s.completedBy === 'player1').length;
-  const p2Count = initialSquares.filter((s) => s.completedBy === 'player2').length;
+  const p1Count = initialSquares
+    .filter((s) => s.completedBy === 'player1')
+    .reduce((sum, s) => sum + computeSquareScore(s, config), 0);
+  const p2Count = initialSquares
+    .filter((s) => s.completedBy === 'player2')
+    .reduce((sum, s) => sum + computeSquareScore(s, config), 0);
   const scores = Object.freeze({ player1: p1Count, player2: p2Count });
   const completedSquares = Object.freeze(initialSquares);
+  const capturedGold = computeCapturedGold(completedSquares, getGoldDots(config));
   const endResult = evaluateGameOver({
     grid,
     scores,
     movesCount: 0,
     completedSquares,
     config,
+    capturedGold,
   });
   return Object.freeze({
     config,
@@ -53,5 +60,6 @@ export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState
     scores,
     completedSquares,
     endResult,
+    capturedGold,
   });
 }

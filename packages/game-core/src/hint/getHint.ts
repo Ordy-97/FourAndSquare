@@ -10,6 +10,7 @@ import {
 } from '../ai/priorities/index.js';
 import { chooseMove } from '../ai/chooseMove.js';
 import { AI_PROFILE_HARD } from '../ai/profiles.js';
+import { getGoldDots } from '../modifiers/index.js';
 import type { HintIntent, HintResult } from './types.js';
 
 function getCenter(nbRow: number, nbCol: number): { r: number; c: number } {
@@ -78,8 +79,8 @@ function findBestMoveHint(state: GameState, player: PlayerId): Point | null {
 }
 
 function findTacticalHint(intent: HintIntent, scanned: readonly ScannedSquare[]): Point | null {
-  if (intent === 'complete') return findWinningMoves(scanned)[0] ?? null;
-  if (intent === 'block') return findDefenseThreats(scanned, false)[0] ?? null;
+  if (intent === 'complete') return findWinningMoves(scanned, true)[0] ?? null;
+  if (intent === 'block') return findDefenseThreats(scanned, false, true)[0] ?? null;
   if (intent === 'fork') return findForkMoves(scanned, false)[0] ?? null;
   return null;
 }
@@ -109,12 +110,10 @@ function resolveIntentPoint(
 
 export function getHint(state: GameState, player: PlayerId, intent: HintIntent): HintResult | null {
   if (legalMoves(state).length === 0 || state.endResult.isGameOver) return null;
-  const scanned = scanGridSquares(
-    state.grid,
-    player,
-    state.completedSquares,
-    state.config.pointToHit,
-  );
+  const scanned = scanGridSquares(state.grid, player, state.completedSquares, {
+    pointToHit: state.config.pointToHit,
+    goldDots: getGoldDots(state.config),
+  });
   const point = resolveIntentPoint(state, player, intent, scanned);
   return point ? { point, reason: intent } : null;
 }

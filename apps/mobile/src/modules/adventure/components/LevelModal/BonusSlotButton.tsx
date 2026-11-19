@@ -15,9 +15,39 @@ export interface BonusSlotButtonProps {
   readonly onClick: () => void;
 }
 
+function EquippedSlotContent({
+  bonusId,
+  count,
+}: {
+  readonly bonusId: BonusId;
+  readonly count: number;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Box sx={{ color: 'primary.main', display: 'flex' }}>{getBonusIcon(bonusId, 'small')}</Box>
+      <Typography variant="caption" sx={{ fontWeight: 700 }}>
+        {t(getBonusNameKey(bonusId))}
+      </Typography>
+      <Chip size="small" label={`×${count}`} variant="filled" color="primary" sx={{ height: 20 }} />
+    </>
+  );
+}
+
+function EmptySlotContent(): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <>
+      <AddIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+      <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+        {t('adventure.bonuses.slotEmpty')}
+      </Typography>
+    </>
+  );
+}
+
 export function BonusSlotButton(props: BonusSlotButtonProps): ReactNode {
   const { slotIndex, bonusId, count, onClick } = props;
-  const { t } = useTranslation();
 
   return (
     <ButtonBase
@@ -37,30 +67,7 @@ export function BonusSlotButton(props: BonusSlotButtonProps): ReactNode {
         gap: 1,
       }}
     >
-      {bonusId ? (
-        <>
-          <Box sx={{ color: 'primary.main', display: 'flex' }}>
-            {getBonusIcon(bonusId, 'small')}
-          </Box>
-          <Typography variant="caption" sx={{ fontWeight: 700 }}>
-            {t(getBonusNameKey(bonusId))}
-          </Typography>
-          <Chip
-            size="small"
-            label={`×${count}`}
-            variant="filled"
-            color="primary"
-            sx={{ height: 20 }}
-          />
-        </>
-      ) : (
-        <>
-          <AddIcon fontSize="small" sx={{ color: 'text.secondary' }} />
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-            {t('adventure.bonuses.slotEmpty')}
-          </Typography>
-        </>
-      )}
+      {bonusId ? <EquippedSlotContent bonusId={bonusId} count={count} /> : <EmptySlotContent />}
     </ButtonBase>
   );
 }

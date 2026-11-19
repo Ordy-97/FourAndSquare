@@ -1,6 +1,7 @@
 import { enAdventureLevels } from './adventureLevels.js';
 import { enAdventureObjectives, enAdventureObjectivesShort } from './adventureObjectives.js';
 import { adventureBonusesEn } from './adventureBonuses.js';
+import { enAdventureTutorial } from './adventureTutorial.js';
 
 export const enAdventure = {
   chapterBadge: 'Chapter {{number}}',
@@ -12,6 +13,7 @@ export const enAdventure = {
     1: { title: 'The Awakening of Squares' },
     2: { title: "The Strategist's Trial" },
     3: { title: 'The Elements Crossing' },
+    4: { title: "The Strategist's Counter" },
   },
   levels: enAdventureLevels,
   objectives: enAdventureObjectives,
@@ -84,6 +86,8 @@ export const enAdventure = {
     pointToHitSquares: 'Golden dot · {{p1}}/{{total}} squares',
     obstaclesSquares: 'Blocked dots · {{p1}}/{{total}} squares',
     squaresProgress: '{{p1}}/{{total}} squares',
+    captureProgress: 'Gold: {{p1}}/{{total}} (AI: {{p2}})',
+    captureWithMoves: 'Gold: {{p1}}/{{total}} · {{moves}}',
   },
   anchor: {
     backToCurrent: 'Back to current level',
@@ -128,22 +132,7 @@ export const enAdventure = {
     discoverButton: 'Discover Arena',
     laterButton: 'Later',
   },
-  tutorial: {
-    level1: 'Connect 4 dots into a square',
-    level2: 'Make more squares than them',
-    level3: 'Form two squares',
-    level4: 'Block their square!',
-    level5: 'Closed square: play again',
-    level6: 'No more help: your turn!',
-    level14: 'Grey dots are blocked',
-    level14Fork: 'Two threats at once',
-    level15: 'Use the golden point',
-    introHint: 'Magnifier reveals the best move',
-    introUndo: 'Undo rewinds your last move',
-    introHourglass: 'Hourglass adds ten extra seconds',
-    introLock: 'Lock shuts down a dot',
-    introReplay: 'Replay gives an extra move',
-  },
+  tutorial: enAdventureTutorial,
   bonuses: adventureBonusesEn,
   comingSoon: {
     title: 'You made it to the end!',

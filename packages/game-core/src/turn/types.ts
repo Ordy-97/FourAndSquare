@@ -1,4 +1,4 @@
-import type { Grid, PlayerId } from '../grid/index.js';
+import type { Grid, PlayerId, Point } from '../grid/index.js';
 import type { LevelConfig } from '../config/index.js';
 import type { Square } from '../squares/index.js';
 import type { GameEndResult } from '../endgame/index.js';
@@ -12,6 +12,7 @@ export interface GameState {
   readonly completedSquares: readonly Square[];
   readonly endResult: GameEndResult;
   readonly elapsedMs?: number;
+  readonly capturedGold?: Readonly<Record<PlayerId, readonly Point[]>>;
 }
 
 export interface ApplyMoveOptions {

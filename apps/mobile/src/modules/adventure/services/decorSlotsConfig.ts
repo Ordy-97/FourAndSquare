@@ -81,6 +81,24 @@ export const CHAPTER_DECOR_SLOTS: Record<number, readonly DecorSlotConfig[]> = {
       associatedLevelIndex: 8,
     },
   ],
+  4: [
+    {
+      fileKey: 'chapter-4',
+      id: '4',
+      targetIndex: 2,
+      isRight: false,
+      yOffsetDelta: -8,
+      associatedLevelIndex: 2,
+    },
+    {
+      fileKey: 'chapter-4-bis',
+      id: '4-bis',
+      targetIndex: 6,
+      isRight: true,
+      yOffsetDelta: 0,
+      associatedLevelIndex: 6,
+    },
+  ],
 };
 
 export function computeSlotTop(

@@ -1,6 +1,7 @@
 import type { Grid, PlayerId } from '../grid/index.js';
 import type { LevelConfig } from '../config/index.js';
 import type { Square } from '../squares/index.js';
+import { getGoldDots, computeCapturedGold } from '../modifiers/index.js';
 import { hasPotentialSquares } from './potentialSquares.js';
 
 function resolveWinnerNoConcede(
@@ -22,12 +23,28 @@ function resolveWinnerNoConcede(
   return { winner: isVictory ? 'player1' : 'player2', isVictory };
 }
 
+function resolveWinnerCapture(
+  config: LevelConfig,
+  completedSquares?: readonly Square[],
+): { winner: PlayerId | 'draw' | null; isVictory: boolean } {
+  const goldDots = getGoldDots(config);
+  const captured = computeCapturedGold(completedSquares ?? [], goldDots);
+  const p1 = captured.player1.length;
+  const p2 = captured.player2.length;
+  if (p1 > p2) return { winner: 'player1', isVictory: true };
+  if (p2 > p1) return { winner: 'player2', isVictory: false };
+  return { winner: 'draw', isVictory: false };
+}
+
 export function resolveWinner(
   scores: Readonly<Record<PlayerId, number>>,
   config: LevelConfig,
   grid?: Grid,
   completedSquares?: readonly Square[],
 ): { winner: PlayerId | 'draw' | null; isVictory: boolean } {
+  if (config.objective?.type === 'capture' || Boolean(config.capture)) {
+    return resolveWinnerCapture(config, completedSquares);
+  }
   if (config.victoryCondition === 'noConcede') {
     return resolveWinnerNoConcede(scores, config, grid, completedSquares);
   }

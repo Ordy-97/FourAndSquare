@@ -1,6 +1,7 @@
 import { frAdventureLevels } from './adventureLevels.js';
 import { frAdventureObjectives, frAdventureObjectivesShort } from './adventureObjectives.js';
 import { adventureBonusesFr } from './adventureBonuses.js';
+import { frAdventureTutorial } from './adventureTutorial.js';
 
 export const frAdventure = {
   chapterBadge: 'Chapitre {{number}}',
@@ -12,6 +13,7 @@ export const frAdventure = {
     1: { title: "L'Éveil des Carrés" },
     2: { title: "L'Épreuve du Stratège" },
     3: { title: 'La Traversée des Éléments' },
+    4: { title: 'Le Comptoir du Stratège' },
   },
   levels: frAdventureLevels,
   objectives: frAdventureObjectives,
@@ -84,6 +86,8 @@ export const frAdventure = {
     pointToHitSquares: 'Point doré · {{p1}}/{{total}} carrés',
     obstaclesSquares: 'Points bloqués · {{p1}}/{{total}} carrés',
     squaresProgress: '{{p1}}/{{total}} carrés',
+    captureProgress: 'Dorés : {{p1}}/{{total}} (IA : {{p2}})',
+    captureWithMoves: 'Dorés : {{p1}}/{{total}} · {{moves}}',
   },
   anchor: {
     backToCurrent: 'Revenir au niveau actuel',
@@ -129,22 +133,7 @@ export const frAdventure = {
     discoverButton: "Découvrir l'Arène",
     laterButton: 'Plus tard',
   },
-  tutorial: {
-    level1: 'Relie 4 points en carré',
-    level2: 'Fais plus de carrés que lui',
-    level3: 'Forme deux carrés',
-    level4: 'Bloque son carré !',
-    level5: 'Carré fermé : tu rejoues',
-    level6: "Plus d'aide : à toi !",
-    level14: 'Les points gris sont bloqués',
-    level14Fork: 'Deux menaces à la fois',
-    level15: 'Utilise le point doré',
-    introHint: 'La Loupe montre le coup idéal',
-    introUndo: 'Annuler efface ton dernier coup',
-    introHourglass: 'Le Sablier offre dix secondes',
-    introLock: 'Le Cadenas bloque un point',
-    introReplay: 'Rejouer offre un second tour',
-  },
+  tutorial: frAdventureTutorial,
   bonuses: adventureBonusesFr,
   comingSoon: {
     title: 'Tu es allé au bout !',

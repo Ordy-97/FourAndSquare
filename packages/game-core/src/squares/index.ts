@@ -6,6 +6,7 @@ export {
   createSquareCorners,
   createSquare,
   squareContainsCorner,
+  isPointInSquare,
 } from './squareUtils.js';
 
 export { detectNewSquares } from './detection.js';

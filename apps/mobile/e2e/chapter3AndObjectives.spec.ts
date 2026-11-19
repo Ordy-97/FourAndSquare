@@ -21,7 +21,7 @@ test.describe('Chapter 3, Objectives & Star Calibration E2E', () => {
     await expect(page.getByText('La Traversée des Éléments')).toBeVisible();
 
     // Verify Chapter 3 Portal is locked and displays requirement
-    const portal = page.getByTestId('chapter-portal-locked');
+    const portal = page.getByTestId('chapter-section-3').getByTestId('chapter-portal-locked');
     await portal.scrollIntoViewIfNeeded();
     await expect(portal).toBeVisible();
     await expect(portal.getByText('Portail du Chapitre 3')).toBeVisible();

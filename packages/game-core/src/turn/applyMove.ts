@@ -2,6 +2,7 @@ import type { PlayerId, Point } from '../grid/index.js';
 import { isCellFree, setCell } from '../grid/index.js';
 import { detectNewSquares, type Square } from '../squares/index.js';
 import { evaluateGameOver } from '../endgame/index.js';
+import { computeSquareScore, computeCapturedGold, getGoldDots } from '../modifiers/index.js';
 import { computeExtraTurn } from './bonusTurnPolicy.js';
 import type { ApplyMoveOptions, GameState, MoveResult } from './types.js';
 
@@ -38,13 +39,15 @@ interface NextTurnDetails {
 function buildNextGameState(state: GameState, details: NextTurnDetails): GameState {
   const { newGrid, nextPlayer, newSquares, elapsedMs } = details;
   const player = state.activePlayer;
+  const addedScore = newSquares.reduce((sum, s) => sum + computeSquareScore(s, state.config), 0);
   const newScores = Object.freeze({
     ...state.scores,
-    [player]: (state.scores[player] ?? 0) + newSquares.length,
+    [player]: (state.scores[player] ?? 0) + addedScore,
   });
   const newCompleted = Object.freeze([...state.completedSquares, ...newSquares]);
   const newMovesCount = player === 'player1' ? state.movesCount + 1 : state.movesCount;
   const currentElapsedMs = elapsedMs ?? state.elapsedMs;
+  const capturedGold = computeCapturedGold(newCompleted, getGoldDots(state.config));
   const endResult = evaluateGameOver({
     grid: newGrid,
     scores: newScores,
@@ -52,6 +55,7 @@ function buildNextGameState(state: GameState, details: NextTurnDetails): GameSta
     completedSquares: newCompleted,
     config: state.config,
     elapsedMs: currentElapsedMs,
+    capturedGold,
   });
   return Object.freeze({
     config: state.config,
@@ -62,6 +66,7 @@ function buildNextGameState(state: GameState, details: NextTurnDetails): GameSta
     completedSquares: newCompleted,
     endResult,
     elapsedMs: currentElapsedMs,
+    capturedGold,
   });
 }
 

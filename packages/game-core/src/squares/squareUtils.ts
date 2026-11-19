@@ -29,3 +29,15 @@ export function createSquare(topLeft: Point, size: number, player: PlayerId): Sq
 export function squareContainsCorner(square: Square, point: Point): boolean {
   return square.corners.some((corner) => pointsEqual(corner, point));
 }
+
+export function isPointInSquare(
+  square: { readonly topLeft: Point; readonly size: number },
+  point: Point,
+): boolean {
+  return (
+    point.row >= square.topLeft.row &&
+    point.row <= square.topLeft.row + square.size &&
+    point.col >= square.topLeft.col &&
+    point.col <= square.topLeft.col + square.size
+  );
+}

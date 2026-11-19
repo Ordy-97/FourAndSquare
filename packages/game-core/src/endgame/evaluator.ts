@@ -1,7 +1,8 @@
-import type { Grid, PlayerId } from '../grid/index.js';
+import type { Grid, PlayerId, Point } from '../grid/index.js';
 import type { LevelConfig } from '../config/index.js';
 import { FAT_SQUARES_TO_WIN } from '../config/index.js';
 import type { Square } from '../squares/index.js';
+import { getGoldDots, computeCapturedGold } from '../modifiers/index.js';
 import type { GameEndReason, GameEndResult } from './types.js';
 import { canAnyPlayerFormSquare } from './potentialSquares.js';
 import { resolveWinner } from './winnerResolver.js';
@@ -13,6 +14,7 @@ export interface EvaluateGameOverParams {
   readonly completedSquares: readonly Square[];
   readonly config: LevelConfig;
   readonly elapsedMs?: number;
+  readonly capturedGold?: Readonly<Record<PlayerId, readonly Point[]>>;
 }
 
 export function isGridFull(grid: Grid): boolean {
@@ -77,9 +79,30 @@ function checkLimitTrigger(params: EvaluateGameOverParams): GameEndResult | null
   return null;
 }
 
+function getCaptureTarget(config: LevelConfig): number | null {
+  if (config.objective?.type === 'capture') return config.objective.goldCount;
+  if (config.capture) return config.capture.goldCount;
+  return null;
+}
+
+function checkCaptureTrigger(params: EvaluateGameOverParams): GameEndResult | null {
+  const target = getCaptureTarget(params.config);
+  if (target === null) return null;
+  const goldDots = getGoldDots(params.config);
+  const captured = params.capturedGold ?? computeCapturedGold(params.completedSquares, goldDots);
+  if (captured.player1.length >= target) {
+    return { isGameOver: true, reason: 'targetScoreReached', winner: 'player1', isVictory: true };
+  }
+  if (!params.config.only && captured.player2.length >= target) {
+    return { isGameOver: true, reason: 'targetScoreReached', winner: 'player2', isVictory: false };
+  }
+  return null;
+}
+
 function checkEarlyTriggers(params: EvaluateGameOverParams): GameEndResult | null {
   return (
     checkFatTrigger(params.scores, params.config) ??
+    checkCaptureTrigger(params) ??
     checkScoreTrigger(params.scores, params.config) ??
     checkLimitTrigger(params)
   );

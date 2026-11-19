@@ -52,11 +52,19 @@ export {
   createSquare,
   createSquareCorners,
   squareContainsCorner,
+  isPointInSquare,
   detectNewSquares,
   getVisualAids,
   computeCellOwnership,
 } from './squares/index.js';
 export type { Square, VisualAid, CellOwner, CellOwnershipGrid } from './squares/index.js';
+
+export {
+  getGoldDots,
+  squareContainsGoldDot,
+  computeSquareScore,
+  computeCapturedGold,
+} from './modifiers/index.js';
 
 export {
   hasPotentialSquares,
@@ -93,16 +101,9 @@ export {
   resolveAiProfile,
   AI_PROFILES,
   AI_PROFILE_KEYS,
-  AI_PROFILE_BEGINNER,
-  AI_PROFILE_BEGINNER_EASY,
-  AI_PROFILE_EASY_BEGINNER,
-  AI_PROFILE_EASY,
-  AI_PROFILE_EASY_MOYEN,
-  AI_PROFILE_MOYEN,
-  AI_PROFILE_MOYEN_HARD,
-  AI_PROFILE_HARD,
   computeAdaptiveTuning,
 } from './ai/index.js';
+export { shouldAiPrioritizeGold, pickGoldCandidate } from './ai/goldAi.js';
 export type {
   AiInstance,
   AiProfile,

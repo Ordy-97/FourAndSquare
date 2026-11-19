@@ -2,27 +2,39 @@ import type { Point } from '../../grid/index.js';
 import { pointToKey } from '../../grid/index.js';
 import type { ScannedSquare } from './squareScanner.js';
 
-export function findWinningMoves(scannedSquares: readonly ScannedSquare[]): readonly Point[] {
+function isCompletableSquare(sq: ScannedSquare): boolean {
+  return (
+    sq.ownedCorners.length === 3 &&
+    sq.emptyCorners.length === 1 &&
+    sq.opponentCorners.length === 0 &&
+    sq.inactiveCorners.length === 0
+  );
+}
+
+export function findWinningMoves(
+  scannedSquares: readonly ScannedSquare[],
+  prioritizeGold = false,
+): readonly Point[] {
   const seen = new Set<string>();
-  const winning: Point[] = [];
+  const goldWinning: Point[] = [];
+  const normalWinning: Point[] = [];
 
   for (const sq of scannedSquares) {
-    if (
-      sq.ownedCorners.length === 3 &&
-      sq.emptyCorners.length === 1 &&
-      sq.opponentCorners.length === 0 &&
-      sq.inactiveCorners.length === 0
-    ) {
+    if (isCompletableSquare(sq)) {
       const target = sq.emptyCorners[0];
       if (target) {
         const key = pointToKey(target);
         if (!seen.has(key)) {
           seen.add(key);
-          winning.push(target);
+          if (prioritizeGold && sq.containsGold) {
+            goldWinning.push(target);
+          } else {
+            normalWinning.push(target);
+          }
         }
       }
     }
   }
 
-  return winning;
+  return Object.freeze([...goldWinning, ...normalWinning]);
 }

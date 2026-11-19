@@ -61,41 +61,44 @@ function computeSlots(params: ComputeSlotsParams): [BonusId | null, BonusId | nu
   return [valid0, valid1];
 }
 
+async function runInitForLevel(
+  level: AdventureLevel,
+  get: () => BonusEquipmentState,
+  set: (state: Partial<BonusEquipmentState>) => void,
+): Promise<void> {
+  await loadAdventureStats();
+  const econ = useEconomyStore.getState();
+  const failures = getConsecutiveFailures(level.id);
+  const pity = getPityBonusForLevel(level, failures);
+  const { introBonus, giftedToCredit } = resolveEquipmentOnIntro(level, econ.giftedLevelsCredited);
+
+  if (giftedToCredit) {
+    void econ.creditGifted(level.id, giftedToCredit);
+  }
+  if (pity && (econ.bonusInventory[pity] ?? 0) <= 0) {
+    void econ.grantBonus(pity, 1);
+  }
+
+  const nextSlots = computeSlots({
+    current: get().equippedSlots,
+    intro: introBonus,
+    pity,
+    level,
+    inventory: econ.bonusInventory,
+  });
+  set({
+    equippedSlots: nextSlots,
+    pityBonusOffered: pity,
+    introBonusOffered: introBonus,
+  });
+}
+
 export const useBonusEquipmentStore = create<BonusEquipmentState>((set, get) => ({
   equippedSlots: [null, null],
   pityBonusOffered: null,
   introBonusOffered: null,
 
-  initForLevel: async (level: AdventureLevel) => {
-    await loadAdventureStats();
-    const econ = useEconomyStore.getState();
-    const failures = getConsecutiveFailures(level.id);
-    const pity = getPityBonusForLevel(level, failures);
-    const { introBonus, giftedToCredit } = resolveEquipmentOnIntro(
-      level,
-      econ.giftedLevelsCredited,
-    );
-
-    if (giftedToCredit) {
-      void econ.creditGifted(level.id, giftedToCredit);
-    }
-    if (pity && (econ.bonusInventory[pity] ?? 0) <= 0) {
-      void econ.grantBonus(pity, 1);
-    }
-
-    const nextSlots = computeSlots({
-      current: get().equippedSlots,
-      intro: introBonus,
-      pity,
-      level,
-      inventory: econ.bonusInventory,
-    });
-    set({
-      equippedSlots: nextSlots,
-      pityBonusOffered: pity,
-      introBonusOffered: introBonus,
-    });
-  },
+  initForLevel: (level: AdventureLevel) => runInitForLevel(level, get, set),
 
   equipSlot: (slotIndex: 0 | 1, bonusId: BonusId | null) => {
     const [s0, s1] = get().equippedSlots;
