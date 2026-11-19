@@ -1,5 +1,6 @@
 import { frAdventureLevels } from './adventureLevels.js';
 import { frAdventureObjectives, frAdventureObjectivesShort } from './adventureObjectives.js';
+import { adventureBonusesFr } from './adventureBonuses.js';
 
 export const frAdventure = {
   chapterBadge: 'Chapitre {{number}}',
@@ -138,7 +139,13 @@ export const frAdventure = {
     level14: 'Les points gris sont bloqués',
     level14Fork: 'Deux menaces à la fois',
     level15: 'Utilise le point doré',
+    introHint: 'La Loupe montre le coup idéal',
+    introUndo: 'Annuler efface ton dernier coup',
+    introHourglass: 'Le Sablier offre dix secondes',
+    introLock: 'Le Cadenas bloque un point',
+    introReplay: 'Rejouer offre un second tour',
   },
+  bonuses: adventureBonusesFr,
   comingSoon: {
     title: 'Tu es allé au bout !',
     subtitle: 'Les prochains chapitres arrivent bientôt.',

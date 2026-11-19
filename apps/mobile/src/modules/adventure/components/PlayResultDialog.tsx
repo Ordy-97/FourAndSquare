@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
+import type { BonusId } from '@fourandsquare/game-core';
 import type { useAdventurePlayLoop } from '../hooks/useAdventurePlayLoop.js';
 import type { useResultSequence } from '../hooks/useResultSequence.js';
 import type { AdventureLevel } from '../model/types.js';
@@ -27,17 +28,18 @@ function extractResultStats(playResult: ReturnType<typeof useAdventurePlayLoop>[
     : { isVictory: false, starsEarned: 0, xpGained: 0, coinsGained: 0, defeatReason: undefined };
 }
 
+const NON_DIALOG_PHASES = new Set(['illuminate', 'idle', 'flight', 'pawn', 'objective', 'done']);
+
 function shouldShowDialog(playResult: unknown, isDismissed: boolean, phase: string): boolean {
-  return (
-    Boolean(playResult) &&
-    !isDismissed &&
-    phase !== 'illuminate' &&
-    phase !== 'idle' &&
-    phase !== 'flight' &&
-    phase !== 'pawn' &&
-    phase !== 'objective' &&
-    phase !== 'done'
-  );
+  return Boolean(playResult) && !isDismissed && !NON_DIALOG_PHASES.has(phase);
+}
+
+function resolveBonusesOffered(level: AdventureLevel) {
+  const gifted = level.config.bonusPolicy?.gifted;
+  if (!gifted) return undefined;
+  return Object.entries(gifted)
+    .filter(([, count]) => (count ?? 0) > 0)
+    .map(([id, count]) => ({ id: id as BonusId, count: count as number }));
 }
 
 function usePlayResultDialogHandlers(
@@ -60,7 +62,6 @@ function usePlayResultDialogHandlers(
     sequence.reset();
     onExit();
   };
-
   const handleBackToMap = () => {
     sequence.reset();
     onExit();
@@ -106,6 +107,7 @@ function buildResultDialogProps(
   return {
     levelId: level.id,
     ...stats,
+    bonusesOffered: resolveBonusesOffered(level),
     animatedStars: sequence.displayedStars,
     animatedXp: sequence.displayedXp,
     animatedCoins: sequence.displayedCoins,

@@ -1,60 +1,20 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
 import TouchAppOutlinedIcon from '@mui/icons-material/TouchAppOutlined';
 import type { LevelConfig } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
+import { useTotalTimeCountdown } from './useTotalTimeCountdown.js';
 
 export interface PlayConstraintBarProps {
   readonly config: LevelConfig;
   readonly movesCount: number;
   readonly isGameOver: boolean;
   readonly paused?: boolean;
+  readonly addedSeconds?: number;
+  readonly showHourglassBonus?: boolean;
   readonly onTimeUp?: () => void;
-}
-
-function useTotalTimeCountdown(
-  totalTime: number,
-  isGameOver: boolean,
-  paused = false,
-  onTimeUp?: () => void,
-) {
-  const [remainingSec, setRemainingSec] = useState(totalTime);
-  const elapsedAccumulatedRef = useRef(0);
-  const resumeTimeRef = useRef(Date.now());
-  const hasEndedRef = useRef(false);
-
-  useEffect(() => {
-    elapsedAccumulatedRef.current = 0;
-    resumeTimeRef.current = Date.now();
-    hasEndedRef.current = false;
-    setRemainingSec(totalTime);
-  }, [totalTime]);
-
-  useEffect(() => {
-    if (paused) {
-      elapsedAccumulatedRef.current += Date.now() - resumeTimeRef.current;
-      return;
-    }
-    resumeTimeRef.current = Date.now();
-  }, [paused]);
-
-  useEffect(() => {
-    if (totalTime <= 0 || isGameOver || paused) return;
-    const interval = setInterval(() => {
-      const currentMs = elapsedAccumulatedRef.current + (Date.now() - resumeTimeRef.current);
-      const remaining = Math.max(0, totalTime - Math.floor(currentMs / 1000));
-      setRemainingSec(remaining);
-      if (remaining <= 0 && !hasEndedRef.current) {
-        hasEndedRef.current = true;
-        onTimeUp?.();
-      }
-    }, 250);
-    return () => clearInterval(interval);
-  }, [totalTime, isGameOver, paused, onTimeUp]);
-
-  return remainingSec;
 }
 
 function MovesChip({
@@ -98,11 +58,40 @@ function TimeChip({ remainingSec }: { readonly remainingSec: number }): ReactNod
   );
 }
 
+function TotalTimeGroup({
+  remainingSec,
+  showHourglassBonus,
+}: {
+  readonly remainingSec: number;
+  readonly showHourglassBonus?: boolean;
+}): ReactNode {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+      <TimeChip remainingSec={remainingSec} />
+      {showHourglassBonus && (
+        <Chip
+          label="+10 s"
+          color="success"
+          size="small"
+          data-testid="hourglass-bonus-feedback"
+          sx={{ fontWeight: 700 }}
+        />
+      )}
+    </Box>
+  );
+}
+
 export function PlayConstraintBar(props: PlayConstraintBarProps): ReactNode {
-  const { config, movesCount, isGameOver, onTimeUp } = props;
+  const { config, movesCount, isGameOver, onTimeUp, addedSeconds = 0, showHourglassBonus } = props;
   const maxCoups = config.coups ?? 0;
   const totalTime = config.totalTime ?? 0;
-  const remainingSec = useTotalTimeCountdown(totalTime, isGameOver, props.paused, onTimeUp);
+  const remainingSec = useTotalTimeCountdown({
+    totalTime,
+    isGameOver,
+    paused: props.paused,
+    addedSeconds,
+    onTimeUp,
+  });
 
   if (maxCoups <= 0 && totalTime <= 0) return null;
 
@@ -119,7 +108,9 @@ export function PlayConstraintBar(props: PlayConstraintBarProps): ReactNode {
       }}
     >
       {maxCoups > 0 && <MovesChip maxCoups={maxCoups} movesCount={movesCount} />}
-      {totalTime > 0 && <TimeChip remainingSec={remainingSec} />}
+      {totalTime > 0 && (
+        <TotalTimeGroup remainingSec={remainingSec} showHourglassBonus={showHourglassBonus} />
+      )}
     </Box>
   );
 }

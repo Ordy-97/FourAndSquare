@@ -1,5 +1,6 @@
 import { enAdventureLevels } from './adventureLevels.js';
 import { enAdventureObjectives, enAdventureObjectivesShort } from './adventureObjectives.js';
+import { adventureBonusesEn } from './adventureBonuses.js';
 
 export const enAdventure = {
   chapterBadge: 'Chapter {{number}}',
@@ -137,7 +138,13 @@ export const enAdventure = {
     level14: 'Grey dots are blocked',
     level14Fork: 'Two threats at once',
     level15: 'Use the golden point',
+    introHint: 'Magnifier reveals the best move',
+    introUndo: 'Undo rewinds your last move',
+    introHourglass: 'Hourglass adds ten extra seconds',
+    introLock: 'Lock shuts down a dot',
+    introReplay: 'Replay gives an extra move',
   },
+  bonuses: adventureBonusesEn,
   comingSoon: {
     title: 'You made it to the end!',
     subtitle: 'More chapters are coming soon.',

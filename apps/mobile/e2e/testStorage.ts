@@ -48,7 +48,7 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
       ],
     };
     for (const [k, v] of Object.entries({
-      fourandsquare_economy_v1: { version: 1, data: eco },
+      fourandsquare_economy_v1: { version: 2, data: eco },
       fas_tutorial_v1: { version: 1, data: tut },
       'fourandsquare:tour:v1': { version: 1, data: tour },
     })) {
@@ -109,7 +109,7 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): vo
       ],
     };
     for (const [k, v] of Object.entries({
-      fourandsquare_economy_v1: { version: 1, data: eco },
+      fourandsquare_economy_v1: { version: 2, data: eco },
       fas_tutorial_v1: { version: 1, data: tut },
       'fourandsquare:tour:v1': { version: 1, data: tour },
     })) {

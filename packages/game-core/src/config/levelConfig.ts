@@ -76,7 +76,7 @@ export const levelConfigSchema = z.object({
   victoryCondition: victoryConditionSchema.default('maxSquares'),
   mode: gameModeSchema.default('normal'),
   modifiers: z.array(boardModifierSchema).default([]),
-  bonusPolicy: bonusPolicySchema.default({ allowed: 'none' }),
+  bonusPolicy: bonusPolicySchema.optional(),
   objective: customObjectiveSchema.optional(),
   capture: z.object({ goldCount: z.number().int().positive() }).optional(),
   shape: z

@@ -14,3 +14,6 @@ export * from './objectiveShort.js';
 export * from './mapScrollUtils.js';
 export * from './decorSlotsConfig.js';
 export * from './starCriteriaShort.js';
+export * from './bonusEquipmentService.js';
+export * from './bonusEquipmentStore.js';
+export * from './bonusUi.js';

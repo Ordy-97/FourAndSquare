@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import type { BonusId } from '@fourandsquare/game-core';
 import { GameModal, StarRating, StreakBadge, type EarnedStars } from '@fourandsquare/ui';
 import { VictoryHeader } from './VictoryHeader.js';
 import { VictoryActions } from './VictoryActions.js';
@@ -24,6 +25,7 @@ export interface VictoryModalProps {
   readonly winStreak?: number;
   readonly xpGained?: number;
   readonly coinsGained?: number;
+  readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly hasNextLevel?: boolean;
   readonly isLastLevel?: boolean;
   readonly onViewProgress?: () => void;
@@ -42,11 +44,13 @@ function VictoryBodyContent({
   earnedStars,
   xp,
   coins,
+  bonusesOffered,
   streak,
 }: {
   readonly earnedStars: EarnedStars;
   readonly xp?: number;
   readonly coins?: number;
+  readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly streak: number;
 }): ReactNode {
   return (
@@ -57,7 +61,7 @@ function VictoryBodyContent({
       >
         <StarRating earned={earnedStars} animate />
       </Box>
-      <VictoryRewards xp={xp} coins={coins} />
+      <VictoryRewards xp={xp} coins={coins} bonusesOffered={bonusesOffered} />
       {streak > 0 ? (
         <Box
           data-testid="result-streak-chip"
@@ -117,6 +121,7 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
         earnedStars={earnedStars}
         xp={props.xpGained}
         coins={props.coinsGained}
+        bonusesOffered={props.bonusesOffered}
         streak={effectiveStreak}
       />
       <VictoryActions

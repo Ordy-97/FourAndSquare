@@ -95,6 +95,12 @@ export {
   scrollToLevelElement,
 } from './hooks/index.js';
 export { useResultSequenceStore } from './store/index.js';
+export {
+  useBonusEquipmentStore,
+  isBonusAllowedForLevel,
+  getPityBonusForLevel,
+  getIntroBonusForLevel,
+} from './services/index.js';
 
 export {
   MapScreen,
@@ -116,6 +122,7 @@ export {
   ArenaUnlockDialog,
   ResultDialog,
   ActiveGameBoard,
+  InGameBonusBar,
   MapSidebar,
   ObjectiveReminderLine,
   DevStatsScreen,

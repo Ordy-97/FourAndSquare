@@ -15,7 +15,7 @@ export const giftedBonusesSchema = z.object({
 export type GiftedBonuses = z.infer<typeof giftedBonusesSchema>;
 
 export const bonusPolicySchema = z.object({
-  allowed: z.union([z.array(bonusIdSchema), z.literal('none')]).default('none'),
+  allowed: z.union([z.array(bonusIdSchema), z.literal('all'), z.literal('none')]).default('all'),
   gifted: giftedBonusesSchema.optional(),
   pure: z.boolean().default(false).optional(),
   starsRequireNoBonus: z.boolean().default(false).optional(),

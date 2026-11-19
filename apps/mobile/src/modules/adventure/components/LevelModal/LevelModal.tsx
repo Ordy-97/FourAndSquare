@@ -12,6 +12,8 @@ import type { AdventureLevel } from '../../model/types.js';
 import { LevelModalFooter } from './LevelModalFooter.js';
 import { LevelModalObjectiveBox } from './LevelModalObjectiveBox.js';
 import { LevelModalStarsBlock } from './LevelModalStarsBlock.js';
+import { LevelModalBonusSection } from './LevelModalBonusSection.js';
+import { useBonusEquipmentStore } from '../../services/bonusEquipmentStore.js';
 
 export interface LevelModalProps {
   readonly level: AdventureLevel | null;
@@ -96,6 +98,12 @@ export function LevelModal(props: LevelModalProps): ReactNode {
     }
   }, [open]);
 
+  useEffect(() => {
+    if (open && level) {
+      useBonusEquipmentStore.getState().initForLevel(level);
+    }
+  }, [open, level]);
+
   if (!level) return null;
 
   return (
@@ -111,6 +119,7 @@ export function LevelModal(props: LevelModalProps): ReactNode {
       <LevelModalHeader level={level} onClose={onClose} />
       <LevelModalObjectiveBox level={level} />
       <LevelModalStarsBlock level={level} />
+      <LevelModalBonusSection level={level} />
       <LevelModalFooter
         level={level}
         lives={lives}

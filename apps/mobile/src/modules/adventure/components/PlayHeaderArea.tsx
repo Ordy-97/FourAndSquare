@@ -12,28 +12,36 @@ export interface PlayHeaderAreaProps {
   readonly session: ReturnType<typeof useActiveGameBoard>['session'];
   readonly coach: ReturnType<typeof useActiveGameBoard>['coach'];
   readonly isEntranceAnimating: boolean;
+  readonly showHourglassBonus?: boolean;
+}
+
+function triggerTimeExhausted(
+  session: PlayHeaderAreaProps['session'],
+  onGameOver: ActiveGameBoardProps['onGameOver'],
+) {
+  onGameOver({
+    ...session.state,
+    endResult: { isGameOver: true, isVictory: false, reason: 'timeExhausted' },
+  });
 }
 
 function PlayTimerSection({
   level,
   session,
   isEntranceAnimating,
+  showHourglassBonus,
   onGameOver,
 }: {
   readonly level: ActiveGameBoardProps['level'];
   readonly session: PlayHeaderAreaProps['session'];
   readonly isEntranceAnimating: boolean;
+  readonly showHourglassBonus?: boolean;
   readonly onGameOver: ActiveGameBoardProps['onGameOver'];
 }): ReactNode {
   const isOver = session.state.endResult.isGameOver;
   const isAiActive = session.state.activePlayer !== 'player1' || session.aiThinking;
   const isClockPaused = isEntranceAnimating || isAiActive;
-  const handleTimeUp = () => {
-    onGameOver({
-      ...session.state,
-      endResult: { isGameOver: true, isVictory: false, reason: 'timeExhausted' },
-    });
-  };
+
   return (
     <>
       <PlayConstraintBar
@@ -41,7 +49,9 @@ function PlayTimerSection({
         movesCount={session.state.movesCount}
         isGameOver={isOver}
         paused={isClockPaused}
-        onTimeUp={handleTimeUp}
+        addedSeconds={session.bonusState.addedTimeSeconds}
+        showHourglassBonus={showHourglassBonus}
+        onTimeUp={() => triggerTimeExhausted(session, onGameOver)}
       />
       <TurnTimer
         activePlayer={session.state.activePlayer}
@@ -49,7 +59,7 @@ function PlayTimerSection({
         movesCount={session.state.movesCount}
         isChrono={level.config.mode === 'chronoTurn'}
         isGameOver={isOver}
-        isPaused={isEntranceAnimating}
+        isPaused={isEntranceAnimating || session.bonusState.turnTimerDisabled}
       />
     </>
   );
@@ -60,6 +70,7 @@ export function PlayHeaderArea({
   session,
   coach,
   isEntranceAnimating,
+  showHourglassBonus,
 }: PlayHeaderAreaProps): ReactNode {
   const { level, onBack, onGameOver } = props;
   const isOver = session.state.endResult.isGameOver;
@@ -77,6 +88,7 @@ export function PlayHeaderArea({
         level={level}
         session={session}
         isEntranceAnimating={isEntranceAnimating}
+        showHourglassBonus={showHourglassBonus}
         onGameOver={onGameOver}
       />
       <ObjectiveReminderLine
