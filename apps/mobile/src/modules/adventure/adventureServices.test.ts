@@ -4,10 +4,10 @@ import { describeObjective } from './services/objective.js';
 import { LocalLevelRepository, validateChapterJson } from './services/levelRepository.js';
 
 describe('Adventure Services - Repository & Node Positions', () => {
-  it('loads and caches default chapters 1, 2, 3, 4 and 5', async () => {
+  it('loads and caches default chapters 1 through 6', async () => {
     const repo = new LocalLevelRepository();
     const chapters = await repo.getChapters();
-    expect(chapters).toHaveLength(5);
+    expect(chapters).toHaveLength(6);
     const summary = chapters.map((c) => ({ id: c.id, count: c.levels.length }));
     expect(summary).toEqual([
       { id: 'chapter-1', count: 6 },
@@ -15,6 +15,7 @@ describe('Adventure Services - Repository & Node Positions', () => {
       { id: 'chapter-3', count: 10 },
       { id: 'chapter-4', count: 10 },
       { id: 'chapter-5', count: 10 },
+      { id: 'chapter-6', count: 10 },
     ]);
 
     const level4 = await repo.getLevel('level-4');

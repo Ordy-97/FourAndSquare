@@ -2,6 +2,7 @@ import type { Grid, PlayerId, Point } from '../grid/index.js';
 import type { LevelConfig } from '../config/index.js';
 import type { Square } from '../squares/index.js';
 import type { GameEndResult } from '../endgame/index.js';
+import type { SubmergedPlayerDot } from '../modifiers/index.js';
 
 export interface GameState {
   readonly config: LevelConfig;
@@ -15,6 +16,10 @@ export interface GameState {
   readonly capturedGold?: Readonly<Record<PlayerId, readonly Point[]>>;
   readonly iceDots?: readonly Point[];
   readonly pendingThawCount?: number;
+  readonly tideTurnCount?: number;
+  readonly tideLevel?: number;
+  readonly submergedDots?: readonly Point[];
+  readonly submergedPlayerDots?: readonly SubmergedPlayerDot[];
 }
 
 export interface ApplyMoveOptions {
@@ -30,4 +35,5 @@ export interface MoveResult {
   readonly comboExtraTurn?: boolean;
   readonly replayConsumed?: boolean;
   readonly thawedDots?: readonly Point[];
+  readonly tideExtinguished?: boolean;
 }

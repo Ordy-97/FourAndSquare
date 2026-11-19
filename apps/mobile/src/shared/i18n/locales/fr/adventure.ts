@@ -15,6 +15,7 @@ export const frAdventure = {
     3: { title: 'La Traversée des Éléments' },
     4: { title: 'Le Comptoir du Stratège' },
     5: { title: 'Les Terres de Givre' },
+    6: { title: 'La Marée Montante' },
   },
   levels: frAdventureLevels,
   objectives: frAdventureObjectives,
@@ -73,6 +74,7 @@ export const frAdventure = {
   play: {
     movesCount: 'Coups : {{count}} / {{max}}',
     totalTime: 'Temps restant : {{time}}',
+    tideTurns: 'Marée : {{count}} tour(s)',
   },
   reminder: {
     viewObjectiveAria: "Voir l'objectif du niveau",

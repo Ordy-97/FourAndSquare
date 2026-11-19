@@ -1,0 +1,427 @@
+{
+  "id": "chapter-6",
+  "number": 6,
+  "titleKey": "adventure.chapters.6.title",
+  "colorKey": "chapter-6",
+  "unlockRequirement": {
+    "starsRequired": 74,
+    "coinsPrice": 1900
+  },
+  "levels": [
+    {
+      "id": "level-43",
+      "number": 43,
+      "chapterId": "chapter-6",
+      "nameKey": "adventure.levels.43.name",
+      "introBubbleKey": "adventure.tutorial.level43",
+      "pacing": "rest",
+      "showAids": false,
+      "consumesLife": true,
+      "adaptiveStart": 2,
+      "calibrationBand": {
+        "expert": [80, 95],
+        "casual": [65, 80]
+      },
+      "config": {
+        "nbRow": 7,
+        "nbCol": 7,
+        "only": false,
+        "iaLevel": 4,
+        "aiStyle": "balanced",
+        "totalPoint": 3,
+        "victoryCondition": "targetScore",
+        "modifiers": [
+          {
+            "type": "tide",
+            "everyTurns": 8,
+            "warnTurns": 1
+          }
+        ],
+        "bonusPolicy": {
+          "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
+        },
+        "stars": {
+          "metric": "moves",
+          "two": 15,
+          "three": 12
+        }
+      }
+    },
+    {
+      "id": "level-44",
+      "number": 44,
+      "chapterId": "chapter-6",
+      "nameKey": "adventure.levels.44.name",
+      "introBubbleKey": "adventure.tutorial.level44",
+      "pacing": "rise",
+      "showAids": false,
+      "consumesLife": true,
+      "adaptiveStart": 2,
+      "calibrationBand": {
+        "expert": [75, 90],
+        "casual": [55, 75]
+      },
+      "config": {
+        "nbRow": 7,
+        "nbCol": 7,
+        "only": false,
+        "iaLevel": 5,
+        "aiStyle": "racer",
+        "totalPoint": 4,
+        "victoryCondition": "targetScore",
+        "modifiers": [
+          {
+            "type": "tide",
+            "everyTurns": 6,
+            "warnTurns": 1
+          }
+        ],
+        "bonusPolicy": {
+          "allowed": ["hint", "undo", "hourglass", "lock", "replay"],
+          "gifted": { "replay": 2 }
+        },
+        "stars": {
+          "metric": "moves",
+          "two": 17,
+          "three": 14
+        }
+      }
+    },
+    {
+      "id": "level-45",
+      "number": 45,
+      "chapterId": "chapter-6",
+      "nameKey": "adventure.levels.45.name",
+      "pacing": "puzzle",
+      "showAids": false,
+      "consumesLife": true,
+      "adaptiveStart": 2,
+      "calibrationBand": {
+        "expert": [70, 90],
+        "casual": [50, 75]
+      },
+      "config": {
+        "nbRow": 7,
+        "nbCol": 7,
+        "only": true,
+        "totalPoint": 3,
+        "victoryCondition": "targetScore",
+        "coups": 5,
+        "modifiers": [
+          {
+            "type": "tide",
+            "everyTurns": 2,
+            "warnTurns": 1
+          }
+        ],
+        "preList": [
+          { "point": { "row": 0, "col": 0 }, "player": "player1" },
+          { "point": { "row": 0, "col": 3 }, "player": "player1" },
+          { "point": { "row": 1, "col": 0 }, "player": "player1" },
+          { "point": { "row": 2, "col": 1 }, "player": "player1" },
+          { "point": { "row": 2, "col": 2 }, "player": "player1" },
+          { "point": { "row": 2, "col": 4 }, "player": "player1" },
+          { "point": { "row": 3, "col": 0 }, "player": "player1" },
+          { "point": { "row": 4, "col": 1 }, "player": "player1" },
+          { "point": { "row": 4, "col": 2 }, "player": "player1" }
+        ],
+        "bonusPolicy": {
+          "allowed": ["hint"]
+        },
+        "stars": {
+          "metric": "moves",
+          "two": 4,
+          "three": 3
+        }
+      }
+    },
+    {
+      "id": "level-46",
+      "number": 46,
+      "chapterId": "chapter-6",
+      "nameKey": "adventure.levels.46.name",
+      "pacing": "rise",
+      "showAids": false,
+      "consumesLife": true,
+      "adaptiveStart": 2,
+      "calibrationBand": {
+        "expert": [60, 80],
+        "casual": [40, 65]
+      },
+      "config": {
+        "nbRow": 8,
+        "nbCol": 8,
+        "only": false,
+        "iaLevel": 5,
+        "aiStyle": "balanced",
+        "victoryCondition": "maxSquares",
+        "coups": 30,
+        "modifiers": [
+          {
+            "type": "tide",
+            "everyTurns": 8,
+            "warnTurns": 1
+          }
+        ],
+        "bonusPolicy": {
+          "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
+        },
+        "stars": {
+          "metric": "margin",
+          "two": 6,
+          "three": 12
+        }
+      }
+    },
+    {
+      "id": "level-47",
+      "number": 47,
+      "chapterId": "chapter-6",
+      "nameKey": "adventure.levels.47.name",
+      "pacing": "peak",
+      "showAids": false,
+      "consumesLife": true,
+      "adaptiveStart": 1,
+      "calibrationBand": {
+        "expert": [40, 65],
+        "casual": [20, 45]
+      },
+      "config": {
+        "nbRow": 7,
+        "nbCol": 7,
+        "only": false,
+        "iaLevel": 5,
+        "aiStyle": "blocker",
+        "victoryCondition": "maxSquares",
+        "turnTimer": 8,
+        "coups": 24,
+        "modifiers": [
+          {
+            "type": "tide",
+            "everyTurns": 6,
+            "warnTurns": 1
+          }
+        ],
+        "bonusPolicy": {
+          "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
+        },
+        "stars": {
+          "metric": "margin",
+          "two": 4,
+          "three": 8
+        }
+      }
+    },
+    {
+      "id": "level-48",
+      "number": 48,
+      "chapterId": "chapter-6",
+      "nameKey": "adventure.levels.48.name",
+      "pacing": "rest",
+      "showAids": false,
+      "consumesLife": true,
+      "adaptiveStart": 2,
+      "calibrationBand": {
+        "expert": [80, 95],
+        "casual": [65, 80]
+      },
+      "config": {
+        "nbRow": 6,
+        "nbCol": 6,
+        "only": true,
+        "totalPoint": 3,
+        "victoryCondition": "targetScore",
+        "coups": 8,
+        "modifiers": [
+          {
+            "type": "tide",
+            "everyTurns": 4,
+            "warnTurns": 1
+          }
+        ],
+        "bonusPolicy": {
+          "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
+        },
+        "stars": {
+          "metric": "moves",
+          "two": 7,
+          "three": 6
+        }
+      }
+    },
+    {
+      "id": "level-49",
+      "number": 49,
+      "chapterId": "chapter-6",
+      "nameKey": "adventure.levels.49.name",
+      "pacing": "rise",
+      "showAids": false,
+      "consumesLife": true,
+      "adaptiveStart": 2,
+      "calibrationBand": {
+        "expert": [55, 75],
+        "casual": [35, 55]
+      },
+      "config": {
+        "nbRow": 8,
+        "nbCol": 8,
+        "only": false,
+        "iaLevel": 6,
+        "aiStyle": "balanced",
+        "totalPoint": 5,
+        "victoryCondition": "targetScore",
+        "coups": 26,
+        "modifiers": [
+          {
+            "type": "tide",
+            "everyTurns": 6,
+            "warnTurns": 1
+          },
+          {
+            "type": "gold",
+            "dots": [
+              { "row": 0, "col": 2 },
+              { "row": 7, "col": 5 }
+            ]
+          }
+        ],
+        "bonusPolicy": {
+          "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
+        },
+        "stars": {
+          "metric": "moves",
+          "two": 23,
+          "three": 20
+        }
+      }
+    },
+    {
+      "id": "level-50",
+      "number": 50,
+      "chapterId": "chapter-6",
+      "nameKey": "adventure.levels.50.name",
+      "pacing": "puzzle",
+      "showAids": false,
+      "consumesLife": true,
+      "adaptiveStart": 2,
+      "calibrationBand": {
+        "expert": [60, 80],
+        "casual": [40, 60]
+      },
+      "config": {
+        "nbRow": 7,
+        "nbCol": 7,
+        "only": false,
+        "iaLevel": 5,
+        "aiStyle": "blocker",
+        "victoryCondition": "noConcede",
+        "objective": {
+          "type": "survive",
+          "turns": 5
+        },
+        "coups": 5,
+        "modifiers": [
+          {
+            "type": "tide",
+            "everyTurns": 2,
+            "warnTurns": 1
+          }
+        ],
+        "preList": [
+          { "point": { "row": 2, "col": 2 }, "player": "player2" },
+          { "point": { "row": 2, "col": 4 }, "player": "player2" },
+          { "point": { "row": 4, "col": 2 }, "player": "player2" },
+          { "point": { "row": 1, "col": 1 }, "player": "player1" },
+          { "point": { "row": 1, "col": 3 }, "player": "player1" }
+        ],
+        "bonusPolicy": {
+          "allowed": ["lock", "hint"]
+        },
+        "stars": {
+          "metric": "margin",
+          "two": 0,
+          "three": 1
+        }
+      }
+    },
+    {
+      "id": "level-51",
+      "number": 51,
+      "chapterId": "chapter-6",
+      "nameKey": "adventure.levels.51.name",
+      "pacing": "peak",
+      "showAids": false,
+      "consumesLife": true,
+      "adaptiveStart": 1,
+      "calibrationBand": {
+        "expert": [35, 60],
+        "casual": [15, 35]
+      },
+      "config": {
+        "nbRow": 8,
+        "nbCol": 8,
+        "only": false,
+        "iaLevel": 6,
+        "aiStyle": "racer",
+        "totalPoint": 6,
+        "victoryCondition": "targetScore",
+        "totalTime": 90,
+        "modifiers": [
+          {
+            "type": "tide",
+            "everyTurns": 5,
+            "warnTurns": 1
+          }
+        ],
+        "bonusPolicy": {
+          "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
+        },
+        "stars": {
+          "metric": "seconds",
+          "two": 65,
+          "three": 45
+        }
+      }
+    },
+    {
+      "id": "level-52",
+      "number": 52,
+      "chapterId": "chapter-6",
+      "nameKey": "adventure.levels.52.name",
+      "pacing": "boss",
+      "showAids": false,
+      "consumesLife": true,
+      "adaptiveStart": 1,
+      "calibrationBand": {
+        "expert": [30, 50],
+        "casual": [10, 22]
+      },
+      "config": {
+        "nbRow": 9,
+        "nbCol": 9,
+        "only": false,
+        "iaLevel": 7,
+        "aiStyle": "balanced",
+        "totalPoint": 8,
+        "victoryCondition": "targetScore",
+        "coups": 34,
+        "modifiers": [
+          {
+            "type": "tide",
+            "everyTurns": 5,
+            "warnTurns": 1
+          }
+        ],
+        "preList": [{ "point": { "row": 4, "col": 4 }, "player": "player1" }],
+        "bonusPolicy": {
+          "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
+        },
+        "stars": {
+          "metric": "moves",
+          "two": 30,
+          "three": 26
+        }
+      }
+    }
+  ]
+}

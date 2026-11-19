@@ -10,6 +10,7 @@ import {
   pickRandomMove,
 } from './priorities/index.js';
 import { pickGoldCandidate } from './goldAi.js';
+import { findTideUrgentWinningMoves, pickTideCandidate } from './tideAi.js';
 
 export interface MoveContext {
   readonly state: GameState;
@@ -19,10 +20,17 @@ export interface MoveContext {
   readonly options?: ChooseMoveOptions;
   readonly goldDots: readonly Point[];
   readonly shouldPrioritizeGold: boolean;
+  readonly warningDots?: readonly Point[];
+  readonly shouldPrioritizeTide?: boolean;
 }
 
 export function selectCandidate(candidates: readonly Point[], ctx: MoveContext): Point | null {
   if (candidates.length === 0) return null;
+  if (ctx.shouldPrioritizeTide && ctx.warningDots && ctx.warningDots.length > 0) {
+    const urgentMoves = findTideUrgentWinningMoves(ctx.scanned, ctx.warningDots);
+    const tideCandidate = pickTideCandidate(candidates, urgentMoves);
+    if (tideCandidate) return tideCandidate;
+  }
   if (ctx.shouldPrioritizeGold) {
     const goldCandidate = pickGoldCandidate(candidates, ctx.goldDots);
     if (goldCandidate) return goldCandidate;

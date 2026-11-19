@@ -86,7 +86,7 @@ describe('Adventure Progression Logic', () => {
 
     // All levels completed
     const compAll: Record<string, { stars: number }> = {};
-    for (let i = 1; i <= 42; i++) compAll[String(i)] = { stars: 3 };
+    for (let i = 1; i <= 52; i++) compAll[String(i)] = { stars: 3 };
     expect(resolveNextActiveLevel(levels, compAll)).toBeNull();
   });
 
@@ -97,23 +97,23 @@ describe('Adventure Progression Logic', () => {
     // Empty completion
     expect(isLastLevelCompleted(chapters, {})).toBe(false);
 
-    // Levels 1-41 completed, but not 42
-    const comp1To41: Record<string, { stars: number }> = {};
-    for (let i = 1; i <= 41; i++) comp1To41[String(i)] = { stars: 3 };
-    expect(isLastLevelCompleted(chapters, comp1To41)).toBe(false);
+    // Levels 1-51 completed, but not 52
+    const comp1To51: Record<string, { stars: number }> = {};
+    for (let i = 1; i <= 51; i++) comp1To51[String(i)] = { stars: 3 };
+    expect(isLastLevelCompleted(chapters, comp1To51)).toBe(false);
 
-    // Level 42 completed by number
-    const compAll: Record<string, { stars: number }> = { ...comp1To41, '42': { stars: 2 } };
+    // Level 52 completed by number
+    const compAll: Record<string, { stars: number }> = { ...comp1To51, '52': { stars: 2 } };
     expect(isLastLevelCompleted(chapters, compAll)).toBe(true);
 
-    // Level 42 completed by ID
-    const compById: Record<string, { stars: number }> = { ...comp1To41, 'level-42': { stars: 1 } };
+    // Level 52 completed by ID
+    const compById: Record<string, { stars: number }> = { ...comp1To51, 'level-52': { stars: 1 } };
     expect(isLastLevelCompleted(chapters, compById)).toBe(true);
 
-    // Level 42 with 0 stars
+    // Level 52 with 0 stars
     const compZeroStars: Record<string, { stars: number }> = {
-      ...comp1To41,
-      'level-42': { stars: 0 },
+      ...comp1To51,
+      'level-52': { stars: 0 },
     };
     expect(isLastLevelCompleted(chapters, compZeroStars)).toBe(false);
   });

@@ -32,9 +32,7 @@ function checkFatTrigger(
   config: LevelConfig,
 ): GameEndResult | null {
   const isFat = config.mode === 'fat' || config.victoryCondition === 'fat';
-  if (!isFat) {
-    return null;
-  }
+  if (!isFat) return null;
   if (scores.player1 >= FAT_SQUARES_TO_WIN || scores.player2 >= FAT_SQUARES_TO_WIN) {
     const isVictory = scores.player1 >= FAT_SQUARES_TO_WIN;
     return {
@@ -47,16 +45,35 @@ function checkFatTrigger(
   return null;
 }
 
+function checkSurviveTrigger(
+  scores: Readonly<Record<PlayerId, number>>,
+  config: LevelConfig,
+  movesCount: number,
+): GameEndResult | null {
+  const isSurvive = config.victoryCondition === 'survive' || config.objective?.type === 'survive';
+  if (!isSurvive) return null;
+  if (scores.player2 > 0) {
+    return { isGameOver: true, reason: 'opponentScored', winner: 'player2', isVictory: false };
+  }
+  const target =
+    config.objective?.type === 'survive' ? config.objective.turns : (config.coups ?? 0);
+  if (target > 0 && movesCount >= target) {
+    return { isGameOver: true, reason: 'targetScoreReached', winner: 'player1', isVictory: true };
+  }
+  return null;
+}
+
 function checkScoreTrigger(
   scores: Readonly<Record<PlayerId, number>>,
   config: LevelConfig,
+  movesCount: number,
 ): GameEndResult | null {
+  const surviveResult = checkSurviveTrigger(scores, config, movesCount);
+  if (surviveResult) return surviveResult;
   if (config.victoryCondition === 'noConcede' && scores.player2 > 0) {
     return { isGameOver: true, reason: 'opponentScored', winner: 'player2', isVictory: false };
   }
-  if (config.totalPoint <= 0) {
-    return null;
-  }
+  if (config.totalPoint <= 0) return null;
   if (scores.player1 >= config.totalPoint) {
     return { isGameOver: true, reason: 'targetScoreReached', winner: 'player1', isVictory: true };
   }
@@ -79,14 +96,11 @@ function checkLimitTrigger(params: EvaluateGameOverParams): GameEndResult | null
   return null;
 }
 
-function getCaptureTarget(config: LevelConfig): number | null {
-  if (config.objective?.type === 'capture') return config.objective.goldCount;
-  if (config.capture) return config.capture.goldCount;
-  return null;
-}
-
 function checkCaptureTrigger(params: EvaluateGameOverParams): GameEndResult | null {
-  const target = getCaptureTarget(params.config);
+  const target =
+    params.config.objective?.type === 'capture'
+      ? params.config.objective.goldCount
+      : (params.config.capture?.goldCount ?? null);
   if (target === null) return null;
   const goldDots = getGoldDots(params.config);
   const captured = params.capturedGold ?? computeCapturedGold(params.completedSquares, goldDots);
@@ -103,16 +117,14 @@ function checkEarlyTriggers(params: EvaluateGameOverParams): GameEndResult | nul
   return (
     checkFatTrigger(params.scores, params.config) ??
     checkCaptureTrigger(params) ??
-    checkScoreTrigger(params.scores, params.config) ??
+    checkScoreTrigger(params.scores, params.config, params.movesCount) ??
     checkLimitTrigger(params)
   );
 }
 
 export function evaluateGameOver(params: EvaluateGameOverParams): GameEndResult {
   const earlyResult = checkEarlyTriggers(params);
-  if (earlyResult) {
-    return earlyResult;
-  }
+  if (earlyResult) return earlyResult;
   let reason: GameEndReason | undefined;
   if (isGridFull(params.grid)) {
     reason = 'gridFull';
@@ -126,9 +138,7 @@ export function evaluateGameOver(params: EvaluateGameOverParams): GameEndResult 
   ) {
     reason = 'noPotentialSquares';
   }
-  if (!reason) {
-    return { isGameOver: false };
-  }
+  if (!reason) return { isGameOver: false };
   const { winner, isVictory } = resolveWinner(
     params.scores,
     params.config,

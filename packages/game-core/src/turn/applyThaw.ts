@@ -50,6 +50,43 @@ export function resolveAutoThaw(
   return { nextGrid: currentGrid, nextIceDots: currentIce, thawedDots: thawed };
 }
 
+export function determineGridAndIce(
+  state: GameState,
+  newGrid: GameState['grid'],
+  newSquares: readonly Square[],
+  options?: ApplyMoveOptions,
+): {
+  grid: GameState['grid'];
+  iceDots?: readonly Point[];
+  thawedDots: readonly Point[];
+  pending: number;
+} {
+  const initialIce = state.iceDots;
+  if (newSquares.length === 0 || !initialIce?.length) {
+    return {
+      grid: newGrid,
+      iceDots: initialIce,
+      thawedDots: [],
+      pending: state.pendingThawCount ?? 0,
+    };
+  }
+  if (options?.manualThaw && state.activePlayer === 'player1') {
+    return {
+      grid: newGrid,
+      iceDots: initialIce,
+      thawedDots: [],
+      pending: Math.min(newSquares.length, initialIce.length),
+    };
+  }
+  const thaw = resolveAutoThaw({ ...state, grid: newGrid }, newSquares, options);
+  return {
+    grid: thaw.nextGrid,
+    iceDots: thaw.nextIceDots,
+    thawedDots: thaw.thawedDots,
+    pending: 0,
+  };
+}
+
 function resolveTargetThaw(state: GameState, iceDots: readonly Point[], dot?: Point): Point {
   if (dot && iceDots.some((d) => pointsEqual(d, dot))) return dot;
   const lastSq = state.completedSquares[state.completedSquares.length - 1];
@@ -77,13 +114,14 @@ export function applyThaw(
     capturedGold: state.capturedGold,
   });
 
-  const nextState: GameState = Object.freeze({
-    ...state,
-    grid: nextGrid,
-    iceDots: nextIceDots,
-    pendingThawCount: nextPending,
-    endResult,
-  });
-
-  return { state: nextState, thawedDot: target };
+  return {
+    state: Object.freeze({
+      ...state,
+      grid: nextGrid,
+      iceDots: nextIceDots,
+      pendingThawCount: nextPending,
+      endResult,
+    }),
+    thawedDot: target,
+  };
 }

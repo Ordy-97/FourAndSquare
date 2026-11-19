@@ -2,18 +2,20 @@ import type { PlayerId, Point } from '../grid/index.js';
 import { isCellFree, setCell } from '../grid/index.js';
 import { detectNewSquares, type Square } from '../squares/index.js';
 import { evaluateGameOver } from '../endgame/index.js';
-import { computeSquareScore, computeCapturedGold, getGoldDots } from '../modifiers/index.js';
+import {
+  computeSquareScore,
+  computeCapturedGold,
+  getGoldDots,
+  type SubmergedPlayerDot,
+} from '../modifiers/index.js';
 import { computeExtraTurn } from './bonusTurnPolicy.js';
-import { resolveAutoThaw } from './applyThaw.js';
+import { determineGridAndIce } from './applyThaw.js';
+import { resolveTideStep } from './applyTideStep.js';
 import type { ApplyMoveOptions, GameState, MoveResult } from './types.js';
 
 function computeNextPlayer(current: PlayerId, extraTurn: boolean, isSolo: boolean): PlayerId {
-  if (extraTurn) {
-    return current;
-  }
-  if (isSolo) {
-    return 'player1';
-  }
+  if (extraTurn) return current;
+  if (isSolo) return 'player1';
   return current === 'player1' ? 'player2' : 'player1';
 }
 
@@ -37,6 +39,10 @@ interface NextTurnDetails {
   readonly elapsedMs?: number;
   readonly iceDots?: readonly Point[];
   readonly pendingThawCount?: number;
+  readonly tideTurnCount?: number;
+  readonly tideLevel?: number;
+  readonly submergedDots?: readonly Point[];
+  readonly submergedPlayerDots?: readonly SubmergedPlayerDot[];
 }
 
 function buildNextGameState(state: GameState, details: NextTurnDetails): GameState {
@@ -72,44 +78,11 @@ function buildNextGameState(state: GameState, details: NextTurnDetails): GameSta
     capturedGold,
     iceDots,
     pendingThawCount: pendingThawCount ?? 0,
+    tideTurnCount: details.tideTurnCount,
+    tideLevel: details.tideLevel,
+    submergedDots: details.submergedDots,
+    submergedPlayerDots: details.submergedPlayerDots,
   });
-}
-
-function determineGridAndIce(
-  state: GameState,
-  newGrid: GameState['grid'],
-  newSquares: readonly Square[],
-  options?: ApplyMoveOptions,
-): {
-  grid: GameState['grid'];
-  iceDots?: readonly Point[];
-  thawedDots: readonly Point[];
-  pending: number;
-} {
-  const initialIce = state.iceDots;
-  if (newSquares.length === 0 || !initialIce?.length) {
-    return {
-      grid: newGrid,
-      iceDots: initialIce,
-      thawedDots: [],
-      pending: state.pendingThawCount ?? 0,
-    };
-  }
-  if (options?.manualThaw && state.activePlayer === 'player1') {
-    return {
-      grid: newGrid,
-      iceDots: initialIce,
-      thawedDots: [],
-      pending: Math.min(newSquares.length, initialIce.length),
-    };
-  }
-  const thaw = resolveAutoThaw({ ...state, grid: newGrid }, newSquares, options);
-  return {
-    grid: thaw.nextGrid,
-    iceDots: thaw.nextIceDots,
-    thawedDots: thaw.thawedDots,
-    pending: 0,
-  };
 }
 
 function assertLegalMove(state: GameState, move: Point): void {
@@ -133,13 +106,18 @@ export function applyMove(
   });
   const turn = resolveTurnState(state, newSquares, options);
   const thaw = determineGridAndIce(state, initialNewGrid, newSquares, options);
+  const tide = resolveTideStep(state, thaw.grid, turn.extraTurn);
   const newState = buildNextGameState(state, {
-    newGrid: thaw.grid,
+    newGrid: tide.grid,
     nextPlayer: turn.nextPlayer,
     newSquares,
     elapsedMs,
     iceDots: thaw.iceDots,
     pendingThawCount: thaw.pending,
+    tideTurnCount: tide.tideTurnCount,
+    tideLevel: tide.tideLevel,
+    submergedDots: tide.submergedDots,
+    submergedPlayerDots: tide.submergedPlayerDots,
   });
   return Object.freeze({
     state: newState,
@@ -148,5 +126,6 @@ export function applyMove(
     comboExtraTurn: turn.comboExtraTurn,
     replayConsumed: turn.replayConsumed,
     thawedDots: thaw.thawedDots,
+    tideExtinguished: tide.tideExtinguished,
   });
 }

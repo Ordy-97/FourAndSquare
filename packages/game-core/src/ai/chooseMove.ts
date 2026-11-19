@@ -4,8 +4,9 @@ import type { GameState } from '../turn/index.js';
 import { legalMoves } from '../turn/index.js';
 import type { RandomPort } from '../types.js';
 import type { AiProfile, ChooseMoveOptions } from './types.js';
-import { getGoldDots } from '../modifiers/index.js';
+import { getGoldDots, computeTideStatus } from '../modifiers/index.js';
 import { shouldAiPrioritizeGold } from './goldAi.js';
+import { shouldAiPrioritizeTide } from './tideAi.js';
 import {
   findConstructionMoves,
   findDefenseThreats,
@@ -57,6 +58,11 @@ function createMoveContext(
     pointToHit: state.config.pointToHit,
     goldDots,
   });
+  const tideStatus = computeTideStatus(
+    state.config,
+    state.tideTurnCount ?? 0,
+    state.tideLevel ?? 0,
+  );
   return {
     state,
     scanned,
@@ -65,6 +71,8 @@ function createMoveContext(
     options,
     goldDots,
     shouldPrioritizeGold: shouldAiPrioritizeGold(profile),
+    warningDots: tideStatus?.warningDots ?? [],
+    shouldPrioritizeTide: shouldAiPrioritizeTide(profile),
   };
 }
 

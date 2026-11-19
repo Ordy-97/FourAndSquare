@@ -13,6 +13,9 @@ function resolveWinnerNoConcede(
   if (scores.player2 > 0) {
     return { winner: 'player2', isVictory: false };
   }
+  if (config.victoryCondition === 'survive' || config.objective?.type === 'survive') {
+    return { winner: 'player1', isVictory: true };
+  }
   if (config.totalPoint > 0) {
     const isVictory = scores.player1 >= config.totalPoint;
     return { winner: isVictory ? 'player1' : null, isVictory };
@@ -36,6 +39,23 @@ function resolveWinnerCapture(
   return { winner: 'draw', isVictory: false };
 }
 
+function isSurviveOrNoConcede(config: LevelConfig): boolean {
+  return (
+    config.victoryCondition === 'noConcede' ||
+    config.victoryCondition === 'survive' ||
+    config.objective?.type === 'survive'
+  );
+}
+
+function resolveStandardDuel(scores: Readonly<Record<PlayerId, number>>): {
+  winner: PlayerId | 'draw' | null;
+  isVictory: boolean;
+} {
+  if (scores.player1 > scores.player2) return { winner: 'player1', isVictory: true };
+  if (scores.player2 > scores.player1) return { winner: 'player2', isVictory: false };
+  return { winner: 'draw', isVictory: false };
+}
+
 export function resolveWinner(
   scores: Readonly<Record<PlayerId, number>>,
   config: LevelConfig,
@@ -45,7 +65,7 @@ export function resolveWinner(
   if (config.objective?.type === 'capture' || Boolean(config.capture)) {
     return resolveWinnerCapture(config, completedSquares);
   }
-  if (config.victoryCondition === 'noConcede') {
+  if (isSurviveOrNoConcede(config)) {
     return resolveWinnerNoConcede(scores, config, grid, completedSquares);
   }
   if (config.only) {
@@ -53,11 +73,5 @@ export function resolveWinner(
       config.totalPoint > 0 ? scores.player1 >= config.totalPoint : scores.player1 > 0;
     return { winner: isVictory ? 'player1' : null, isVictory };
   }
-  if (scores.player1 > scores.player2) {
-    return { winner: 'player1', isVictory: true };
-  }
-  if (scores.player2 > scores.player1) {
-    return { winner: 'player2', isVictory: false };
-  }
-  return { winner: 'draw', isVictory: false };
+  return resolveStandardDuel(scores);
 }

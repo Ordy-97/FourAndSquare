@@ -91,3 +91,48 @@ export function drawIceDot(
   ctx.stroke();
   ctx.restore();
 }
+
+export function drawSubmergedDot(renderCtx: DotRenderContext, pix: PixelPoint): void {
+  const { ctx, playerRadius } = renderCtx;
+  ctx.save();
+  ctx.fillStyle = 'rgba(13, 148, 136, 0.2)';
+  ctx.beginPath();
+  ctx.arc(pix.x, pix.y, playerRadius * 1.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#0d9488';
+  ctx.beginPath();
+  ctx.arc(pix.x, pix.y, playerRadius * 0.45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawSubmergedPlayerDot(
+  renderCtx: DotRenderContext,
+  pix: PixelPoint,
+  radius: number,
+): void {
+  const { ctx } = renderCtx;
+  ctx.save();
+  ctx.fillStyle = 'rgba(100, 116, 139, 0.45)';
+  ctx.beginPath();
+  ctx.arc(pix.x, pix.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#0d9488';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(pix.x, pix.y, radius * 1.15, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawTideWarningHalo(renderCtx: DotRenderContext, pix: PixelPoint): void {
+  const { ctx, playerRadius } = renderCtx;
+  ctx.save();
+  ctx.fillStyle = 'rgba(13, 148, 136, 0.35)';
+  ctx.beginPath();
+  ctx.arc(pix.x, pix.y, playerRadius * 1.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}

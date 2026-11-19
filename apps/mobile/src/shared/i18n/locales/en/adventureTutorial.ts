@@ -14,6 +14,8 @@ export const enAdventureTutorial = {
   level27: 'The Hourglass adds more time',
   level33: 'A square melts frozen dots',
   level35: 'Lock a point to block',
+  level43: 'The tide shrinks the grid',
+  level44: 'Play another move right away',
   introHint: 'Magnifier shows the best move',
   introUndo: 'Undo cancels your last move',
   introHourglass: 'Hourglass adds ten extra seconds',

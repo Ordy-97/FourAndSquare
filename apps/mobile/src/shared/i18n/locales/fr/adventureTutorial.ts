@@ -14,6 +14,8 @@ export const frAdventureTutorial = {
   level27: 'Le Sablier ajoute du temps',
   level33: 'Un carré fait fondre un gelé',
   level35: 'Verrouille un point pour bloquer',
+  level43: 'La marée rétrécit la grille',
+  level44: 'Rejoue immédiatement un autre coup',
   introHint: 'La Loupe montre le coup idéal',
   introUndo: 'Annuler efface ton dernier coup',
   introHourglass: 'Le Sablier offre dix secondes',

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { computeTideStatus } from '@fourandsquare/game-core';
 import { TurnTimer } from '../../board/index.js';
 import type { ActiveGameBoardProps } from './ActiveGameBoard.js';
 import { CoachStrip } from './CoachStrip.js';
@@ -25,22 +26,29 @@ function triggerTimeExhausted(
   });
 }
 
+interface PlayTimerSectionProps {
+  readonly level: ActiveGameBoardProps['level'];
+  readonly session: PlayHeaderAreaProps['session'];
+  readonly isEntranceAnimating: boolean;
+  readonly showHourglassBonus?: boolean;
+  readonly onGameOver: ActiveGameBoardProps['onGameOver'];
+}
+
 function PlayTimerSection({
   level,
   session,
   isEntranceAnimating,
   showHourglassBonus,
   onGameOver,
-}: {
-  readonly level: ActiveGameBoardProps['level'];
-  readonly session: PlayHeaderAreaProps['session'];
-  readonly isEntranceAnimating: boolean;
-  readonly showHourglassBonus?: boolean;
-  readonly onGameOver: ActiveGameBoardProps['onGameOver'];
-}): ReactNode {
+}: PlayTimerSectionProps): ReactNode {
   const isOver = session.state.endResult.isGameOver;
   const isAiActive = session.state.activePlayer !== 'player1' || session.aiThinking;
   const isClockPaused = isEntranceAnimating || isAiActive;
+  const tideStatus = computeTideStatus(
+    level.config,
+    session.state.tideTurnCount ?? 0,
+    session.state.tideLevel ?? 0,
+  );
 
   return (
     <>
@@ -51,6 +59,7 @@ function PlayTimerSection({
         paused={isClockPaused}
         addedSeconds={session.bonusState.addedTimeSeconds}
         showHourglassBonus={showHourglassBonus}
+        tideTurnsUntilNext={tideStatus?.turnsUntilNext}
         onTimeUp={() => triggerTimeExhausted(session, onGameOver)}
       />
       <TurnTimer

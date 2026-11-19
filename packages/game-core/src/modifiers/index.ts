@@ -13,3 +13,13 @@ export {
   thawIceDot,
 } from './ice.js';
 export type { ChooseThawParams } from './ice.js';
+
+export {
+  getTideModifier,
+  getMaxTideLevel,
+  getCrownDots,
+  computeTideStatus,
+  extinguishCrown,
+  isDotSubmerged,
+} from './tide.js';
+export type { SubmergedPlayerDot, TideStatus } from './tide.js';
