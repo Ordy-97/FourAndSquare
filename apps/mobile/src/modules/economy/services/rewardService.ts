@@ -1,5 +1,5 @@
 import type { BonusId } from '@fourandsquare/game-core';
-import { REWARDS_CONFIG } from '../config/index.js';
+import { MAX_LIVES, REWARDS_CONFIG } from '../config/index.js';
 import type { BonusInventory, EconomyData } from '../model/index.js';
 
 export interface LevelRewardContext {
@@ -11,6 +11,14 @@ export interface ClaimAttemptInput {
   readonly level: LevelRewardContext;
   readonly stars: number;
   readonly isFirstClear: boolean;
+}
+
+export interface PurchaseItemInput {
+  readonly cost: number;
+  readonly bonusId?: BonusId;
+  readonly count?: number;
+  readonly livesGain?: number;
+  readonly refillLives?: boolean;
 }
 
 export function computeLevelReward(
@@ -63,13 +71,34 @@ export function consumeBonus(
   return { success: true, inventory: { ...inventory, [bonusId]: current - count } };
 }
 
+function computePurchasedLives(
+  currentLives: number | undefined,
+  item: PurchaseItemInput,
+): { valid: boolean; lives: number | undefined } {
+  if (item.refillLives) {
+    const isFull = currentLives !== undefined && currentLives >= MAX_LIVES;
+    return isFull ? { valid: false, lives: currentLives } : { valid: true, lives: MAX_LIVES };
+  }
+  if (item.livesGain && item.livesGain > 0) {
+    const isFull = currentLives !== undefined && currentLives >= MAX_LIVES;
+    return isFull
+      ? { valid: false, lives: currentLives }
+      : { valid: true, lives: Math.min(MAX_LIVES, (currentLives ?? 0) + item.livesGain) };
+  }
+  return { valid: true, lives: currentLives };
+}
+
 export function purchase(
-  wallet: { readonly coins: number },
+  wallet: { readonly coins: number; readonly lives?: number },
   inventory: BonusInventory,
-  item: { readonly cost: number; readonly bonusId?: BonusId; readonly count?: number },
-): { success: boolean; coins: number; inventory: BonusInventory } {
+  item: PurchaseItemInput,
+): { success: boolean; coins: number; inventory: BonusInventory; lives?: number } {
   if (wallet.coins < item.cost || item.cost < 0) {
-    return { success: false, coins: wallet.coins, inventory };
+    return { success: false, coins: wallet.coins, inventory, lives: wallet.lives };
+  }
+  const livesResult = computePurchasedLives(wallet.lives, item);
+  if (!livesResult.valid) {
+    return { success: false, coins: wallet.coins, inventory, lives: wallet.lives };
   }
   const nextInventory =
     item.bonusId && item.count && item.count > 0
@@ -79,6 +108,7 @@ export function purchase(
     success: true,
     coins: wallet.coins - item.cost,
     inventory: nextInventory,
+    lives: livesResult.lives,
   };
 }
 

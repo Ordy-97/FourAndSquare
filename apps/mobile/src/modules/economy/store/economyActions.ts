@@ -60,6 +60,7 @@ export function buildVictoryState(
     giftedLevelsCredited: state.giftedLevelsCredited ?? [],
     claimedAttemptIds: state.claimedAttemptIds ?? [],
     claimedChests: state.claimedChests ?? [],
+    shopUnlocked: state.shopUnlocked ?? false,
   };
   const { data } = computeRegen(current, now);
   return { data, nextLevels };
@@ -78,6 +79,7 @@ export function buildDefeatData(state: EconomyData, gameMode: string, now: numbe
     giftedLevelsCredited: state.giftedLevelsCredited ?? [],
     claimedAttemptIds: state.claimedAttemptIds ?? [],
     claimedChests: state.claimedChests ?? [],
+    shopUnlocked: state.shopUnlocked ?? false,
   };
 }
 
@@ -94,6 +96,7 @@ export function toEconomyData(
     readonly giftedLevelsCredited?: readonly string[];
     readonly claimedAttemptIds?: readonly string[];
     readonly claimedChests?: readonly number[];
+    readonly shopUnlocked?: boolean;
   },
   overrides?: Partial<EconomyData>,
 ): EconomyData {
@@ -109,6 +112,7 @@ export function toEconomyData(
     giftedLevelsCredited: Array.from(state.giftedLevelsCredited ?? []),
     claimedAttemptIds: Array.from(state.claimedAttemptIds ?? []),
     claimedChests: Array.from(state.claimedChests ?? []),
+    shopUnlocked: state.shopUnlocked ?? false,
     ...overrides,
   };
 }

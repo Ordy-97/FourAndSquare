@@ -50,7 +50,7 @@ describe('DevStatsScreen component', () => {
 
     await waitFor(() => {
       expect(writeTextMock).toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: /copié !/i })).toBeTruthy();
     });
-    expect(screen.getByRole('button', { name: /copié !/i })).toBeTruthy();
   });
 });

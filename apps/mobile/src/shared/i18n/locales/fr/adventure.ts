@@ -113,6 +113,7 @@ export const frAdventure = {
     viewProgressButton: 'Voir ma progression',
     backToMapButton: 'Retour à la carte',
     newLevelsSoon: 'Nouveaux niveaux bientôt',
+    needBonus: 'Il te manque un bonus ?',
     close: 'Fermer',
   },
   arenaUnlock: {

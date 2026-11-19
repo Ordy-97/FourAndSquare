@@ -1,5 +1,6 @@
 import { lazy, type ReactNode } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router';
+import { useEconomy } from '../../modules/economy/index.js';
 import { AppLayout } from './AppLayout.js';
 
 const MapScreen = lazy(() =>
@@ -36,6 +37,15 @@ const DevStatsScreen = lazy(() =>
   import('../../modules/adventure/index.js').then((m) => ({ default: m.DevStatsScreen })),
 );
 
+function ShopRoute(): ReactNode {
+  const { isShopUnlocked, isLoaded } = useEconomy();
+  if (!isLoaded) return null;
+  if (import.meta.env.DEV || isShopUnlocked) {
+    return <ShopScreen />;
+  }
+  return <Navigate to="/" replace />;
+}
+
 export function AppRouter(): ReactNode {
   return (
     <HashRouter>
@@ -49,9 +59,9 @@ export function AppRouter(): ReactNode {
           <Route path="/arena" element={<ArenaScreen />} />
           <Route path="/lounge" element={<LoungeScreen />} />
           <Route path="/salon" element={<Navigate to="/lounge" replace />} />
-          {/* Release 1: Accès Saison et Boutique masqué pour les joueurs (prévus en Release 2) */}
+          {/* Release 1: Accès Saison masqué (prévu en Release 2) */}
           <Route path="/season" element={<Navigate to="/" replace />} />
-          <Route path="/shop" element={<Navigate to="/" replace />} />
+          <Route path="/shop" element={<ShopRoute />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/parametres" element={<Navigate to="/settings" replace />} />
           <Route path="/theme" element={<ThemeDevScreen />} />

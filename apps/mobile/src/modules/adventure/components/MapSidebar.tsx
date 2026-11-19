@@ -9,7 +9,11 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import CardGiftcardOutlinedIcon from '@mui/icons-material/CardGiftcardOutlined';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useEconomy } from '../../economy/index.js';
+import { CHIP_CONTAINER_SX, SIDEBAR_SX, SOON_CHIP_SX } from './mapSidebarStyles.js';
 
 interface SidebarItemProps {
   readonly title: string;
@@ -32,45 +36,6 @@ function SidebarItem({ title, icon, onClick }: SidebarItemProps): ReactNode {
     </Tooltip>
   );
 }
-
-const SIDEBAR_SX = {
-  position: 'fixed' as const,
-  top: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 72px)',
-  right: { xs: 12, sm: 'calc(50% - 220px + 12px)' },
-  zIndex: 1000,
-  display: 'flex',
-  flexDirection: 'column' as const,
-  gap: 0.5,
-  p: 0.5,
-  borderRadius: 3,
-  bgcolor: 'background.paper',
-  border: '1px solid',
-  borderColor: 'divider',
-};
-
-const CHIP_CONTAINER_SX = {
-  position: 'absolute' as const,
-  right: 'calc(100% + 8px)',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  pointerEvents: 'none' as const,
-  zIndex: 10,
-};
-
-const SOON_CHIP_SX = {
-  height: 22,
-  px: 0.5,
-  fontSize: '0.68rem',
-  fontWeight: 500,
-  color: 'text.secondary',
-  bgcolor: 'background.paper',
-  borderColor: 'divider',
-  opacity: 0.9,
-  boxShadow: 'none',
-  whiteSpace: 'nowrap',
-  '& .MuiChip-label': { px: 0.75 },
-  '& .MuiChip-icon': { ml: 0.5, mr: -0.25 },
-};
 
 function useComingSoonChip(delayMs = 2400) {
   const [showSoon, setShowSoon] = useState(false);
@@ -120,13 +85,41 @@ function SidebarSoonChip({
   );
 }
 
-export function MapSidebar(): ReactNode {
+function MapShopSidebarItem(): ReactNode {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  return (
+    <Tooltip title={t('shop.title')} placement="left" arrow>
+      <IconButton
+        size="small"
+        aria-label={t('shop.title')}
+        onClick={(e) => {
+          e.stopPropagation();
+          void navigate('/shop');
+        }}
+        data-testid="map-shop-button"
+        sx={{ color: 'primary.main', minWidth: 32, minHeight: 32 }}
+      >
+        <StorefrontOutlinedIcon fontSize="small" />
+      </IconButton>
+    </Tooltip>
+  );
+}
+
+export interface MapSidebarProps {
+  readonly isShopUnlocked?: boolean;
+}
+
+export function MapSidebar({ isShopUnlocked }: MapSidebarProps): ReactNode {
+  const { t } = useTranslation();
+  const economy = useEconomy();
   const { showSoon, trigger } = useComingSoonChip();
+  const shopActive = isShopUnlocked ?? economy.isShopUnlocked;
 
   return (
     <Paper elevation={2} sx={SIDEBAR_SX} onClick={trigger} data-testid="map-sidebar">
       <SidebarSoonChip showSoon={showSoon} label={t('adventure.sidebar.availableSoon')} />
+      {shopActive && <MapShopSidebarItem />}
       <SidebarItem
         title={t('adventure.sidebar.starChest')}
         icon={<Inventory2OutlinedIcon fontSize="small" />}

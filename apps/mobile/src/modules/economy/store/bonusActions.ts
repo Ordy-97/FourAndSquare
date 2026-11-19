@@ -1,4 +1,5 @@
 import type { BonusId } from '@fourandsquare/game-core';
+import { MAX_LIVES } from '../config/index.js';
 import type { EconomyData, EconomyState } from '../model/index.js';
 import {
   claimAttemptReward,
@@ -8,6 +9,7 @@ import {
   grantBonus,
   purchase,
   type ClaimAttemptInput,
+  type PurchaseItemInput,
 } from '../services/index.js';
 import { getEconomyStorage, toEconomyData } from './economyActions.js';
 
@@ -44,19 +46,40 @@ export async function executeConsumeBonus(
 
 export async function executePurchaseItem(
   ctx: BonusStoreContext,
-  item: { readonly cost: number; readonly bonusId?: BonusId; readonly count?: number },
+  item: PurchaseItemInput,
 ): Promise<boolean> {
   const current = toEconomyData(ctx.get());
-  const result = purchase({ coins: current.coins }, current.bonusInventory, item);
+  const result = purchase(
+    { coins: current.coins, lives: current.lives },
+    current.bonusInventory,
+    item,
+  );
   if (!result.success) return false;
+  const nextLives = result.lives ?? current.lives;
+  const lastLifeLostTimestamp = nextLives >= MAX_LIVES ? null : current.lastLifeLostTimestamp;
   const nextData: EconomyData = {
     ...current,
     coins: result.coins,
     bonusInventory: result.inventory,
+    lives: nextLives,
+    lastLifeLostTimestamp,
   };
-  ctx.set({ coins: result.coins, bonusInventory: result.inventory });
+  ctx.set({
+    coins: result.coins,
+    bonusInventory: result.inventory,
+    lives: nextLives,
+    lastLifeLostTimestamp,
+  });
   await getEconomyStorage().save(nextData);
   return true;
+}
+
+export async function executeMarkShopUnlocked(ctx: BonusStoreContext): Promise<void> {
+  const current = toEconomyData(ctx.get());
+  if (current.shopUnlocked) return;
+  const nextData: EconomyData = { ...current, shopUnlocked: true };
+  ctx.set({ shopUnlocked: true });
+  await getEconomyStorage().save(nextData);
 }
 
 export async function executeCreditGifted(

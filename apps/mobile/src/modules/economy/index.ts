@@ -54,6 +54,7 @@ export type {
   DefeatLifeLossResult,
   LevelRewardContext,
   ClaimAttemptInput,
+  PurchaseItemInput,
   PityLevelContext,
 } from './services/index.js';
 

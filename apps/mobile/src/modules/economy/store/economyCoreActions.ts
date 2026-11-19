@@ -1,4 +1,5 @@
 import { defaultBonusInventory, type EconomyData, type EconomyState } from '../model/index.js';
+import { computeIsShopUnlocked } from '../services/index.js';
 import {
   buildDefeatData,
   buildVictoryState,
@@ -34,6 +35,8 @@ export async function executeLoad(set: (partial: Partial<EconomyState>) => void)
     giftedLevelsCredited: data.giftedLevelsCredited ?? [],
     claimedAttemptIds: data.claimedAttemptIds ?? [],
     claimedChests: data.claimedChests ?? [],
+    shopUnlocked: data.shopUnlocked ?? false,
+    isShopUnlocked: computeIsShopUnlocked(data),
     isArenaUnlocked: computeIsArenaUnlocked(data.xp, data.completedLevels),
     isLoaded: true,
   });
@@ -62,6 +65,8 @@ export async function executeApplyEconomy(ctx: StoreContext, data: EconomyData):
     giftedLevelsCredited: data.giftedLevelsCredited ?? [],
     claimedAttemptIds: data.claimedAttemptIds ?? [],
     claimedChests: data.claimedChests ?? [],
+    shopUnlocked: data.shopUnlocked ?? false,
+    isShopUnlocked: computeIsShopUnlocked(data),
     isArenaUnlocked: computeIsArenaUnlocked(data.xp, data.completedLevels),
   });
   await getEconomyStorage().save(data);

@@ -36,6 +36,7 @@ export const economyDataSchema = z.object({
   giftedLevelsCredited: z.array(z.string()).default([]),
   claimedAttemptIds: z.array(z.string()).default([]),
   claimedChests: z.array(z.number().int()).default([]),
+  shopUnlocked: z.boolean().default(false),
 });
 
 export type LevelRecord = z.infer<typeof levelRecordSchema>;
@@ -53,4 +54,5 @@ export const defaultEconomyData: EconomyData = {
   giftedLevelsCredited: [],
   claimedAttemptIds: [],
   claimedChests: [],
+  shopUnlocked: false,
 };

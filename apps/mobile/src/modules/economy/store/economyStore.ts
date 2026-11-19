@@ -7,6 +7,7 @@ import {
   executeConsumeBonus,
   executeCreditGifted,
   executeGrantBonus,
+  executeMarkShopUnlocked,
   executePurchaseItem,
 } from './bonusActions.js';
 import {
@@ -35,6 +36,7 @@ function createActions(ctx: StoreContext) {
       executeVictory(ctx, lvl, stars, now),
     recordDefeat: (mode: string, now?: number) => executeDefeat(ctx, mode, now),
     markArenaUnlockSeen: () => executeMarkArenaUnlockSeen(ctx),
+    markShopUnlocked: () => executeMarkShopUnlocked(ctx),
     setXp: (xp: number) => executeSetXp(ctx, xp),
     applyEconomyData: (data: EconomyData) => executeApplyEconomy(ctx, data),
     toggleDevXp: async () => {
@@ -76,12 +78,14 @@ export const useEconomyStore = create<EconomyState>((set, get) => {
     winStreak: 0,
     arenaUnlockSeen: false,
     isArenaUnlocked: false,
+    isShopUnlocked: false,
     requiredArenaXp: ONLINE_UNLOCK_XP,
     isLoaded: false,
     bonusInventory: { ...defaultBonusInventory },
     giftedLevelsCredited: [],
     claimedAttemptIds: [],
     claimedChests: [],
+    shopUnlocked: false,
     displayOverrides: null,
     ...createActions(ctx),
   };

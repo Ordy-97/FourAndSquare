@@ -13,6 +13,7 @@ export {
   claimChapterChest,
   type LevelRewardContext,
   type ClaimAttemptInput,
+  type PurchaseItemInput,
 } from './rewardService.js';
 
 export { creditGiftedBonuses } from './giftedBonusService.js';
@@ -22,3 +23,5 @@ export {
   PITY_FAILURES_THRESHOLD,
   type PityLevelContext,
 } from './pityBonusService.js';
+
+export { computeIsShopUnlocked } from './shopUnlockService.js';

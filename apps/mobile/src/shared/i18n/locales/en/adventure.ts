@@ -113,6 +113,7 @@ export const enAdventure = {
     viewProgressButton: 'View my progress',
     backToMapButton: 'Back to Map',
     newLevelsSoon: 'New levels coming soon',
+    needBonus: 'Need a bonus?',
     close: 'Close',
   },
   arenaUnlock: {

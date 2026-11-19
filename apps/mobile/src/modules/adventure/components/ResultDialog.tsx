@@ -28,6 +28,8 @@ export interface ResultDialogProps {
   readonly onViewProgress?: () => void;
   readonly onBackToMap?: () => void;
   readonly onClose?: () => void;
+  readonly isShopUnlocked?: boolean;
+  readonly onOpenShop?: () => void;
 }
 
 function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
@@ -67,6 +69,8 @@ function renderDefeat(props: ResultDialogProps, close: () => void): ReactNode {
       reason={props.defeatReason}
       consumesLife={props.consumesLife}
       isTutorial={props.isTutorial}
+      isShopUnlocked={props.isShopUnlocked}
+      onOpenShop={props.onOpenShop}
     />
   );
 }
