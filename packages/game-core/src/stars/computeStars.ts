@@ -1,4 +1,4 @@
-import type { LevelConfig } from '../config/index.js';
+import type { BonusId, LevelConfig } from '../config/index.js';
 import {
   STAR_RATING_ONE,
   STAR_RATING_THREE,
@@ -11,6 +11,7 @@ export interface StarComputationContext {
   readonly movesUsed?: number;
   readonly playerSeconds?: number;
   readonly margin?: number;
+  readonly bonusUsed?: readonly (string | BonusId)[];
 }
 
 function computeThresholdStars(
@@ -49,5 +50,10 @@ export function computeStars(
   const { metric, two, three } = config.stars;
   const ctx = typeof context === 'number' ? { movesUsed: context } : context;
   const val = extractMetricValue(metric, ctx);
-  return computeThresholdStars(val, two, three, metric !== 'margin');
+  const rawStars = computeThresholdStars(val, two, three, metric !== 'margin');
+
+  if (config.bonusPolicy?.starsRequireNoBonus && ctx.bonusUsed && ctx.bonusUsed.length > 0) {
+    return Math.min(rawStars, STAR_RATING_TWO);
+  }
+  return rawStars;
 }

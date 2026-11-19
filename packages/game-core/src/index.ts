@@ -67,7 +67,21 @@ export {
 export type { GameEndReason, GameEndResult, EvaluateGameOverParams } from './endgame/index.js';
 
 export { createGame, legalMoves, applyMove, skipTurn, computeExtraTurn } from './turn/index.js';
-export type { GameState, MoveResult } from './turn/index.js';
+export type { GameState, MoveResult, ApplyMoveOptions } from './turn/index.js';
+
+export {
+  initBonusSession,
+  validateBonusPreconditions,
+  isLockTargetValid,
+  executeBonus,
+} from './bonuses/index.js';
+export type {
+  BonusSlotState,
+  BonusSessionState,
+  BonusRejectionReason,
+  BonusCommandResult,
+  BonusExecuteOptions,
+} from './bonuses/index.js';
 
 export { computeStars } from './stars/index.js';
 export type { StarComputationContext } from './stars/index.js';

@@ -9,6 +9,7 @@ import { CHRONO_DEFAULT_SECONDS } from '../config/index.js';
 import type { GameSessionOptions, GameSessionPorts, GameSessionReturn } from './types.js';
 import { useSessionActions } from './useSessionActions.js';
 import { useSessionAi } from './useSessionAi.js';
+import { useSessionBonusAction } from './useSessionBonusAction.js';
 import { useSessionLifecycle } from './useSessionLifecycle.js';
 import { useSessionMoveHandler } from './useSessionMoveHandler.js';
 import { useSessionRefs, useSessionState } from './useSessionState.js';
@@ -34,11 +35,12 @@ function useSessionContext(config: LevelConfig | LevelConfigInput, options: Game
     defenseDelta,
     onEvent,
     chronoSeconds = CHRONO_DEFAULT_SECONDS,
+    equippedBonuses,
   } = options;
   const ports = useResolvedPorts(options.ports);
   const turnDurationMs = chronoSeconds * 1000;
-  const s = useSessionState(config, turnDurationMs);
-  const refs = useSessionRefs(s.state, s.status, ports.clock.now());
+  const s = useSessionState(config, turnDurationMs, equippedBonuses);
+  const refs = useSessionRefs(s.state, s.status, s.bonusState, ports.clock.now());
   const controllers = useMemo(
     () => ({
       player1: options.controllers?.player1 ?? 'human',
@@ -57,6 +59,7 @@ function useSessionContext(config: LevelConfig | LevelConfigInput, options: Game
     onEvent,
     ports,
     turnDurationMs,
+    equippedBonuses,
     s,
     refs,
   };
@@ -66,7 +69,7 @@ function useSessionHandlers(
   ctx: ReturnType<typeof useSessionContext>,
   config: LevelConfig | LevelConfigInput,
 ) {
-  const { s, refs, ports, turnDurationMs, vsAi, controllers, onEvent } = ctx;
+  const { s, refs, ports, turnDurationMs, vsAi, controllers, onEvent, equippedBonuses } = ctx;
   const moveCtx = { ...refs, ...s, turnDurationMs, ports, controllers, onEvent };
   const { handleMove, handleSkip } = useSessionMoveHandler(moveCtx);
   const scheduleAi = useSessionAi({
@@ -84,7 +87,18 @@ function useSessionHandlers(
     scheduleAi,
     handleSkip,
   });
-  return useSessionActions({ config, vsAi, turnDurationMs, ...s, ...refs, ports, handleMove });
+  const useBonus = useSessionBonusAction({ ...refs, ...s, ports, isChrono: s.isChrono });
+  const actions = useSessionActions({
+    config,
+    vsAi,
+    turnDurationMs,
+    ...s,
+    ...refs,
+    ports,
+    handleMove,
+    equippedBonuses,
+  });
+  return { ...actions, useBonus };
 }
 
 export function useGameSession(
@@ -92,7 +106,7 @@ export function useGameSession(
   options: GameSessionOptions = {},
 ): GameSessionReturn {
   const ctx = useSessionContext(config, options);
-  const { play, restart } = useSessionHandlers(ctx, config);
+  const { play, restart, useBonus } = useSessionHandlers(ctx, config);
   const { s, controllers } = ctx;
 
   return {
@@ -106,5 +120,7 @@ export function useGameSession(
     isBonusTurn: s.isBonusTurn,
     controllers,
     lastAiMove: s.lastAiMove,
+    bonusState: s.bonusState,
+    useBonus,
   };
 }

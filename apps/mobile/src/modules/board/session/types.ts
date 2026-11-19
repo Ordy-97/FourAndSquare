@@ -1,6 +1,9 @@
 import type {
   AiProfileKey,
   AiStyle,
+  BonusCommandResult,
+  BonusId,
+  BonusSessionState,
   GameEndResult,
   GameState,
   PlayerId,
@@ -56,6 +59,7 @@ export interface GameSessionOptions {
   readonly onEvent?: (event: GameSessionEvent) => void;
   readonly ports?: Partial<GameSessionPorts>;
   readonly chronoSeconds?: number;
+  readonly equippedBonuses?: readonly (BonusId | null)[];
 }
 
 export interface GameSessionReturn {
@@ -69,4 +73,6 @@ export interface GameSessionReturn {
   readonly isBonusTurn: boolean;
   readonly controllers: Record<PlayerId, PlayerController>;
   readonly lastAiMove: Point | null;
+  readonly bonusState: BonusSessionState;
+  readonly useBonus: (bonusId: BonusId, targetPoint?: Point) => BonusCommandResult;
 }

@@ -1,4 +1,4 @@
-export type { GameState, MoveResult } from './types.js';
+export type { GameState, MoveResult, ApplyMoveOptions } from './types.js';
 
 export { legalMoves } from './legalMoves.js';
 export { applyMove } from './applyMove.js';

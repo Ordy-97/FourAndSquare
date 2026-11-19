@@ -106,4 +106,40 @@ describe('computeStars', () => {
     expect(computeStars(victoryResult, movesCfg, {})).toBe(3);
     expect(computeStars(victoryResult, secCfg, {})).toBe(3);
   });
+
+  describe('starsRequireNoBonus rule', () => {
+    const configWithRestriction: LevelConfig = parseLevelConfig({
+      nbRow: 5,
+      nbCol: 5,
+      stars: { metric: 'moves', two: 10, three: 6 },
+      bonusPolicy: {
+        allowed: ['hint', 'undo'],
+        starsRequireNoBonus: true,
+      },
+    });
+
+    it('caps stars at 2 if bonus was used, even when achieving 3-star threshold', () => {
+      const resultWithBonus = computeStars(victoryResult, configWithRestriction, {
+        movesUsed: 4,
+        bonusUsed: ['hint'],
+      });
+      expect(resultWithBonus).toBe(2);
+    });
+
+    it('awards 3 stars if no bonus was used', () => {
+      const resultWithoutBonus = computeStars(victoryResult, configWithRestriction, {
+        movesUsed: 4,
+        bonusUsed: [],
+      });
+      expect(resultWithoutBonus).toBe(3);
+    });
+
+    it('still awards 1 star if performance was only 1-star worthy', () => {
+      const resultOneStar = computeStars(victoryResult, configWithRestriction, {
+        movesUsed: 12,
+        bonusUsed: ['undo'],
+      });
+      expect(resultOneStar).toBe(1);
+    });
+  });
 });

@@ -14,8 +14,14 @@ export interface GameState {
   readonly elapsedMs?: number;
 }
 
+export interface ApplyMoveOptions {
+  readonly replayActive?: boolean;
+}
+
 export interface MoveResult {
   readonly state: GameState;
   readonly newSquares: readonly Square[];
   readonly extraTurn: boolean;
+  readonly comboExtraTurn?: boolean;
+  readonly replayConsumed?: boolean;
 }
