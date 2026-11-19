@@ -12,6 +12,8 @@ export const frAdventureTutorial = {
   level24: 'Le point doré double les points',
   level25: 'Le Retour annule ton coup',
   level27: 'Le Sablier ajoute du temps',
+  level33: 'Un carré fait fondre un gelé',
+  level35: 'Verrouille un point pour bloquer',
   introHint: 'La Loupe montre le coup idéal',
   introUndo: 'Annuler efface ton dernier coup',
   introHourglass: 'Le Sablier offre dix secondes',

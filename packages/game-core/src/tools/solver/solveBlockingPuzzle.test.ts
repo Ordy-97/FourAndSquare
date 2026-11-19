@@ -41,4 +41,31 @@ describe('Blocking Puzzle Solver (Level 4)', () => {
     expect(val.reasons).toEqual([]);
     expect(val.optimum).toBe(1);
   });
+
+  it('solves a double threat puzzle with 1 move and 1 lock bonus', () => {
+    const doubleThreatConfig: LevelConfig = parseLevelConfig({
+      nbRow: 4,
+      nbCol: 4,
+      only: false,
+      iaLevel: 0,
+      coups: 1,
+      victoryCondition: 'noConcede',
+      bonusPolicy: { allowed: ['hint', 'lock'], gifted: { lock: 2 } },
+      stars: { metric: 'moves', two: 2, three: 1 },
+      preList: [
+        { point: { row: 0, col: 0 }, player: 'player2' },
+        { point: { row: 0, col: 2 }, player: 'player2' },
+        { point: { row: 2, col: 0 }, player: 'player2' },
+        { point: { row: 1, col: 1 }, player: 'player2' },
+        { point: { row: 1, col: 3 }, player: 'player2' },
+        { point: { row: 3, col: 1 }, player: 'player2' },
+      ],
+    });
+
+    const res = solvePuzzle(doubleThreatConfig);
+    expect(res.isPlayable).toBe(true);
+    expect(res.optimum).toBe(1);
+    expect(res.greedyMoves).toBe(2);
+    expect(res.optimalSolutions.length).toBeGreaterThan(0);
+  });
 });

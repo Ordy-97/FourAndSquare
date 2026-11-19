@@ -2,6 +2,7 @@ import type { Grid, Point } from '../../grid/index.js';
 import { setCell } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
 import { detectNewSquares } from '../../squares/index.js';
+import { findClosestIceDot } from '../../modifiers/index.js';
 import { computeMinPointsForSquares } from '../validator/minPoints.js';
 
 export interface OptimalSolverOptions {
@@ -10,6 +11,7 @@ export interface OptimalSolverOptions {
   readonly target: number;
   readonly initialSquares?: readonly Square[];
   readonly pointToHit?: Point | null;
+  readonly iceDots?: readonly Point[];
 }
 
 function countPlayer1Cells(grid: Grid): number {
@@ -27,19 +29,38 @@ interface TargetEvalContext {
   readonly target: number;
   readonly baseSquares: readonly Square[];
   readonly pointToHit: Point | null;
+  readonly iceDots?: readonly Point[];
+}
+
+function thawIceList(squares: readonly Square[], ice: readonly Point[]): Point[] {
+  let currentIce = [...ice];
+  for (const sq of squares) {
+    if (currentIce.length === 0) break;
+    const closest = findClosestIceDot(sq, currentIce);
+    if (!closest) break;
+    currentIce = currentIce.filter((d) => !(d.row === closest.row && d.col === closest.col));
+  }
+  return currentIce;
 }
 
 function evaluatesToTarget(ctx: TargetEvalContext, combination: readonly Point[]): boolean {
   let grid = ctx.baseGrid;
+  let remainingIce = ctx.iceDots ? [...ctx.iceDots] : [];
   const squares: Square[] = [...ctx.baseSquares];
 
   for (const pt of combination) {
+    if (remainingIce.some((d) => d.row === pt.row && d.col === pt.col)) {
+      return false;
+    }
     grid = setCell(grid, pt, 'player1');
     const newly = detectNewSquares(grid, pt, 'player1', {
       existingSquares: squares,
       pointToHit: ctx.pointToHit ?? undefined,
     });
     squares.push(...newly);
+    if (newly.length > 0 && remainingIce.length > 0) {
+      remainingIce = thawIceList(newly, remainingIce);
+    }
     if (squares.length >= ctx.target) return true;
   }
   return false;
@@ -87,12 +108,13 @@ export function findOptimalSolutions(options: OptimalSolverOptions): {
   optimum: number;
   solutions: readonly (readonly Point[])[];
 } {
-  const { startGrid, freeCells, target, initialSquares = [], pointToHit = null } = options;
+  const { startGrid, freeCells, target, initialSquares = [], pointToHit = null, iceDots } = options;
   const evalCtx: TargetEvalContext = {
     baseGrid: startGrid,
     target,
     baseSquares: initialSquares,
     pointToHit,
+    iceDots,
   };
   const hitMandatory = isHitMandatory(startGrid, pointToHit);
   const candidateCells = hitMandatory

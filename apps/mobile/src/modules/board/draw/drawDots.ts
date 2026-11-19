@@ -5,7 +5,13 @@ import { getEmptyDotRadius, getPlayerDotRadius } from '../config/index.js';
 import type { BoardLayout, PixelPoint } from '../geometry/index.js';
 import { pointToPixel } from '../geometry/index.js';
 import { resolvePointOffset, resolvePointScale } from './dotAnimations.js';
-import { drawInactive, drawPointToHitEmpty, drawPointToHitRing } from './dotSpecialDraw.js';
+import {
+  drawEmpty,
+  drawIceDot,
+  drawInactive,
+  drawPointToHitEmpty,
+  drawPointToHitRing,
+} from './dotSpecialDraw.js';
 import type { BoardPalette, DotRenderContext } from './types.js';
 
 export interface DrawDotsOptions {
@@ -13,6 +19,8 @@ export interface DrawDotsOptions {
   readonly pressedPoint?: Point | null;
   readonly pointToHit?: Point | null;
   readonly goldDots?: readonly Point[];
+  readonly iceDots?: readonly Point[];
+  readonly pendingThaw?: boolean;
   readonly animations?: readonly (PointAnimation | PointShakeAnimation)[];
 }
 
@@ -37,21 +45,6 @@ function drawPlayerDot(
   ctx.beginPath();
   ctx.arc(pix.x, pix.y, r, 0, Math.PI * 2);
   ctx.fill();
-}
-
-function drawEmpty(renderCtx: DotRenderContext, pix: PixelPoint): void {
-  const { ctx, emptyRadius, palette } = renderCtx;
-  ctx.save();
-  ctx.fillStyle = palette.dotEmptyBorder;
-  ctx.beginPath();
-  ctx.arc(pix.x, pix.y, emptyRadius + 1, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = palette.dotEmpty;
-  ctx.beginPath();
-  ctx.arc(pix.x, pix.y, emptyRadius, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
 }
 
 function drawCandidateHalo(
@@ -87,7 +80,11 @@ function drawFreeDotsLayer(
         if (isTarget) drawPointToHitEmpty(renderCtx, pix);
         else drawEmpty(renderCtx, pix);
       } else {
-        drawInactive(renderCtx, pix);
+        const isIce = Boolean(
+          options.iceDots?.some((ic) => ic.row === pt.row && ic.col === pt.col),
+        );
+        if (isIce) drawIceDot(renderCtx, pix, Boolean(options.pendingThaw));
+        else drawInactive(renderCtx, pix);
       }
     }
   }

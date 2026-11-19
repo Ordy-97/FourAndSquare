@@ -4,7 +4,12 @@ import type { Grid, Point } from '../grid/index.js';
 import { createGrid } from '../grid/index.js';
 import { evaluateGameOver } from '../endgame/index.js';
 import { detectNewSquares, type Square } from '../squares/index.js';
-import { computeSquareScore, computeCapturedGold, getGoldDots } from '../modifiers/index.js';
+import {
+  computeSquareScore,
+  computeCapturedGold,
+  getGoldDots,
+  getIceDots,
+} from '../modifiers/index.js';
 import type { GameState } from './types.js';
 
 function detectInitialSquares(
@@ -33,7 +38,10 @@ function detectInitialSquares(
 
 export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState {
   const config = parseLevelConfig(rawConfig);
-  const grid = createGrid(config.nbRow, config.nbCol, config.inactiveDots, config.preList);
+  const iceDots = getIceDots(config);
+  const allInactive =
+    iceDots.length > 0 ? [...config.inactiveDots, ...iceDots] : config.inactiveDots;
+  const grid = createGrid(config.nbRow, config.nbCol, allInactive, config.preList);
   const initialSquares = detectInitialSquares(grid, config.preList ?? [], config.pointToHit);
   const p1Count = initialSquares
     .filter((s) => s.completedBy === 'player1')
@@ -61,5 +69,7 @@ export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState
     completedSquares,
     endResult,
     capturedGold,
+    iceDots,
+    pendingThawCount: 0,
   });
 }

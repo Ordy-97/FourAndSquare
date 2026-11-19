@@ -7,6 +7,7 @@ import chapter1Data from './data/chapter-1.json';
 import chapter2Data from './data/chapter-2.json';
 import chapter3Data from './data/chapter-3.json';
 import chapter4Data from './data/chapter-4.json';
+import chapter5Data from './data/chapter-5.json';
 import { describeObjective } from './services/objective.js';
 import '../../shared/i18n/index.js';
 
@@ -53,7 +54,7 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
   });
 
   it('runs LevelValidator on all chapter JSONs and passes with zero defects', () => {
-    const chapters = [chapter1Data, chapter2Data, chapter3Data, chapter4Data];
+    const chapters = [chapter1Data, chapter2Data, chapter3Data, chapter4Data, chapter5Data];
 
     for (const chapter of chapters) {
       const allIssues = chapter.levels.flatMap((lvl) => {

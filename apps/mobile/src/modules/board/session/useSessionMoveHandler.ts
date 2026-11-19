@@ -1,10 +1,5 @@
-import {
-  useCallback,
-  useRef,
-  type Dispatch,
-  type MutableRefObject,
-  type SetStateAction,
-} from 'react';
+import { useCallback, useRef } from 'react';
+import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type {
   BonusSessionState,
   GameState,
@@ -12,14 +7,14 @@ import type {
   PlayerId,
   Point,
 } from '@fourandsquare/game-core';
-import { applyMove, skipTurn } from '@fourandsquare/game-core';
+import { applyMove, applyThaw, skipTurn } from '@fourandsquare/game-core';
 import type {
   GameSessionEvent,
   GameSessionPorts,
   PlayerController,
   SessionStatus,
 } from './types.js';
-import { clearSessionTimers, type TimerRefs } from './sessionTimers.js';
+import { clearSessionTimers, clearThawTimer, type TimerRefs } from './sessionTimers.js';
 import { emitApplyMoveEvents, emitSkipTurnEvents } from './sessionEvents.js';
 
 interface MoveHandlerParams {
@@ -41,13 +36,35 @@ interface MoveHandlerParams {
   readonly turnStartTimeRef: MutableRefObject<number>;
 }
 
+function scheduleThawTimer(params: MoveHandlerParams): void {
+  const thawRef = params.timerRefs.thawTimerRef;
+  if (!thawRef) return;
+  clearThawTimer(params.timerRefs, params.ports.scheduler);
+  thawRef.current = params.ports.scheduler.setTimeout(() => {
+    thawRef.current = null;
+    params.setState(applyThaw(params.stateRef.current).state);
+  }, 3000);
+}
+
 function finalizeMoveOutcome(params: MoveHandlerParams, res: MoveResult): void {
   params.turnStartTimeRef.current = params.ports.clock.now();
   if (params.isChrono) params.setRemainingMs(params.turnDurationMs);
   if (res.state.endResult.isGameOver) {
     params.setStatus('game_over');
     clearSessionTimers(params.timerRefs, params.ports.scheduler);
+    return;
   }
+  if ((res.state.pendingThawCount ?? 0) > 0) scheduleThawTimer(params);
+}
+
+function updateSessionAiBonus(
+  params: MoveHandlerParams,
+  isExtra: boolean,
+  aiPt: Point | null,
+): void {
+  params.lastExtraTurnRef.current = isExtra;
+  params.setIsBonusTurn?.(isExtra);
+  params.setLastAiMove?.(aiPt);
 }
 
 function applyMoveAndAdvance(
@@ -57,19 +74,17 @@ function applyMoveAndAdvance(
 ): void {
   const { stateRef, bonusStateRef, ports, controllers, onEvent, turnStartTimeRef, setBonusState } =
     params;
-  const cur = stateRef.current;
-  const bonus = bonusStateRef.current;
+  const raw = stateRef.current;
+  const cur = (raw.pendingThawCount ?? 0) > 0 ? applyThaw(raw).state : raw;
+  clearThawTimer(params.timerRefs, ports.scheduler);
   const isHuman = controllers[cur.activePlayer] === 'human';
   const delta = isHuman ? ports.clock.now() - turnStartTimeRef.current : 0;
-  const elapsed = (cur.elapsedMs ?? 0) + delta;
-  const res = applyMove(cur, point, elapsed, {
-    replayActive: isHuman ? bonus.replayActive : false,
+  const res = applyMove(cur, point, (cur.elapsedMs ?? 0) + delta, {
+    replayActive: isHuman && bonusStateRef.current.replayActive,
+    manualThaw: isHuman && (cur.iceDots?.length ?? 0) > 0,
   });
 
-  params.lastExtraTurnRef.current = res.extraTurn;
-  params.setIsBonusTurn?.(res.extraTurn);
-  const isAi = controllers[cur.activePlayer] === 'ai';
-  params.setLastAiMove?.(isAi ? point : null);
+  updateSessionAiBonus(params, res.extraTurn, isHuman ? null : point);
   params.setState(res.state);
 
   setBonusState((prev) => ({

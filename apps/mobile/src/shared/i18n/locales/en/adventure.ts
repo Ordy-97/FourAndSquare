@@ -14,6 +14,7 @@ export const enAdventure = {
     2: { title: "The Strategist's Trial" },
     3: { title: 'The Elements Crossing' },
     4: { title: "The Strategist's Counter" },
+    5: { title: 'The Frost Lands' },
   },
   levels: enAdventureLevels,
   objectives: enAdventureObjectives,

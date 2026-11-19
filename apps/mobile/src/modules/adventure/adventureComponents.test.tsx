@@ -115,7 +115,7 @@ describe('Adventure Map Components', () => {
     });
     expect(screen.queryByTestId('coming-soon-banner')).toBeNull();
 
-    await useEconomyStore.getState().recordVictory(32, 3);
+    await useEconomyStore.getState().recordVictory(42, 3);
     renderMap();
     await waitFor(() => {
       expect(screen.getByTestId('coming-soon-banner')).toBeTruthy();

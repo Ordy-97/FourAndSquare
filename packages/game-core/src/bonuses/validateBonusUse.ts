@@ -12,15 +12,15 @@ function isAllowedByConfig(config: LevelConfig, bonusId: BonusId): boolean {
   return true;
 }
 
+function isModifierDot(mod: NonNullable<LevelConfig['modifiers']>[number], target: Point): boolean {
+  if (mod.type === 'ice' || !('dots' in mod) || !Array.isArray(mod.dots)) return false;
+  return mod.dots.some((p) => pointsEqual(p, target));
+}
+
 function isSpecialDot(config: LevelConfig, target: Point): boolean {
   if (config.pointToHit && pointsEqual(target, config.pointToHit)) return true;
   if (config.inactiveDots?.some((p) => pointsEqual(p, target))) return true;
-  for (const mod of config.modifiers ?? []) {
-    if ('dots' in mod && Array.isArray(mod.dots) && mod.dots.some((p) => pointsEqual(p, target))) {
-      return true;
-    }
-  }
-  return false;
+  return (config.modifiers ?? []).some((m) => isModifierDot(m, target));
 }
 
 export function isLockTargetValid(

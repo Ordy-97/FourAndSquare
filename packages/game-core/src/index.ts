@@ -64,7 +64,13 @@ export {
   squareContainsGoldDot,
   computeSquareScore,
   computeCapturedGold,
+  getIceDots,
+  findClosestIceDot,
+  scoreIceDotForPlayer,
+  chooseIceDotToThaw,
+  thawIceDot,
 } from './modifiers/index.js';
+export type { ChooseThawParams } from './modifiers/index.js';
 
 export {
   hasPotentialSquares,
@@ -74,7 +80,14 @@ export {
 } from './endgame/index.js';
 export type { GameEndReason, GameEndResult, EvaluateGameOverParams } from './endgame/index.js';
 
-export { createGame, legalMoves, applyMove, skipTurn, computeExtraTurn } from './turn/index.js';
+export {
+  createGame,
+  legalMoves,
+  applyMove,
+  applyThaw,
+  skipTurn,
+  computeExtraTurn,
+} from './turn/index.js';
 export type { GameState, MoveResult, ApplyMoveOptions } from './turn/index.js';
 
 export {

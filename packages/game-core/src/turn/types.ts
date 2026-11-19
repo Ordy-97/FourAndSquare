@@ -13,10 +13,14 @@ export interface GameState {
   readonly endResult: GameEndResult;
   readonly elapsedMs?: number;
   readonly capturedGold?: Readonly<Record<PlayerId, readonly Point[]>>;
+  readonly iceDots?: readonly Point[];
+  readonly pendingThawCount?: number;
 }
 
 export interface ApplyMoveOptions {
   readonly replayActive?: boolean;
+  readonly thawDots?: readonly Point[];
+  readonly manualThaw?: boolean;
 }
 
 export interface MoveResult {
@@ -25,4 +29,5 @@ export interface MoveResult {
   readonly extraTurn: boolean;
   readonly comboExtraTurn?: boolean;
   readonly replayConsumed?: boolean;
+  readonly thawedDots?: readonly Point[];
 }

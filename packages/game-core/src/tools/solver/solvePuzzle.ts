@@ -3,7 +3,8 @@ import type { Grid, Point } from '../../grid/index.js';
 import { createGrid, createPoint, isCellFree, setCell } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
 import { detectNewSquares } from '../../squares/index.js';
-import type { PuzzleSolverResult, PuzzleValidationResult } from './types.js';
+import { getIceDots } from '../../modifiers/index.js';
+import type { PuzzleSolverResult } from './types.js';
 import { solveGreedy } from './greedySolver.js';
 import { findOptimalSolutions } from './optimalSolver.js';
 
@@ -11,8 +12,11 @@ function buildPuzzleGrid(config: LevelConfig): {
   grid: Grid;
   freeCells: Point[];
   initialSquares: Square[];
+  iceDots: Point[];
 } {
-  const grid = createGrid(config.nbRow, config.nbCol, config.inactiveDots, config.preList);
+  const iceDots = [...getIceDots(config)];
+  const inactive = [...(config.inactiveDots ?? []), ...iceDots];
+  const grid = createGrid(config.nbRow, config.nbCol, inactive, config.preList);
   const initialSquares: Square[] = [];
   for (const pre of config.preList ?? []) {
     if (pre.player === 'player1') {
@@ -34,25 +38,50 @@ function buildPuzzleGrid(config: LevelConfig): {
     }
   }
 
-  return { grid, freeCells, initialSquares };
+  return { grid, freeCells, initialSquares, iceDots };
 }
 
-function solveBlockingPuzzle(grid: Grid, freeCells: Point[]): PuzzleSolverResult {
+function checkOpponentCannotComplete(grid: Grid, freeCells: Point[]): boolean {
+  for (const oppMove of freeCells) {
+    const gridAfterOpp = setCell(grid, oppMove, 'player2');
+    if (detectNewSquares(gridAfterOpp, oppMove, 'player2').length > 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function findLockSolutions(grid: Grid, freeCells: Point[], humanMove: Point): Point[][] {
+  const solutions: Point[][] = [];
+  const gridAfterHuman = setCell(grid, humanMove, 'player1');
+  for (const lockTarget of freeCells) {
+    if (lockTarget.row === humanMove.row && lockTarget.col === humanMove.col) continue;
+    const gridAfterLock = setCell(gridAfterHuman, lockTarget, 'inactive');
+    const remaining = freeCells.filter(
+      (p) =>
+        !(p.row === humanMove.row && p.col === humanMove.col) &&
+        !(p.row === lockTarget.row && p.col === lockTarget.col),
+    );
+    if (checkOpponentCannotComplete(gridAfterLock, remaining)) {
+      solutions.push([humanMove, lockTarget]);
+    }
+  }
+  return solutions;
+}
+
+function solveBlockingPuzzle(grid: Grid, freeCells: Point[], hasLock = false): PuzzleSolverResult {
   const solutions: Point[][] = [];
   for (const humanMove of freeCells) {
-    const gridAfterHuman = setCell(grid, humanMove, 'player1');
-    let oppCanComplete = false;
-    for (const oppMove of freeCells) {
-      if (oppMove.row === humanMove.row && oppMove.col === humanMove.col) continue;
-      const gridAfterOpp = setCell(gridAfterHuman, oppMove, 'player2');
-      const newly = detectNewSquares(gridAfterOpp, oppMove, 'player2');
-      if (newly.length > 0) {
-        oppCanComplete = true;
-        break;
+    if (hasLock) {
+      solutions.push(...findLockSolutions(grid, freeCells, humanMove));
+    } else {
+      const gridAfterHuman = setCell(grid, humanMove, 'player1');
+      const remaining = freeCells.filter(
+        (p) => !(p.row === humanMove.row && p.col === humanMove.col),
+      );
+      if (checkOpponentCannotComplete(gridAfterHuman, remaining)) {
+        solutions.push([humanMove]);
       }
-    }
-    if (!oppCanComplete) {
-      solutions.push([humanMove]);
     }
   }
 
@@ -62,30 +91,34 @@ function solveBlockingPuzzle(grid: Grid, freeCells: Point[]): PuzzleSolverResult
     optimum: isPlayable ? 1 : 0,
     optimalCount: solutions.length,
     optimalSolutions: solutions,
-    greedyMoves: solutions.length === 1 && freeCells.length > 1 ? 2 : 1,
+    greedyMoves: isPlayable ? 2 : 1,
   };
 }
 
 export function solvePuzzle(config: LevelConfig): PuzzleSolverResult {
-  const { grid, freeCells, initialSquares } = buildPuzzleGrid(config);
+  const { grid, freeCells, initialSquares, iceDots } = buildPuzzleGrid(config);
   if (config.victoryCondition === 'noConcede') {
-    return solveBlockingPuzzle(grid, freeCells);
+    const hasLock = Boolean(config.bonusPolicy && (config.bonusPolicy.gifted?.lock ?? 0) > 0);
+    return solveBlockingPuzzle(grid, freeCells, hasLock);
   }
 
   const target = config.totalPoint;
+  const allCandidateCells = [...freeCells, ...iceDots];
   const { optimum, solutions } = findOptimalSolutions({
     startGrid: grid,
-    freeCells,
+    freeCells: allCandidateCells,
     target,
     initialSquares,
     pointToHit: config.pointToHit,
+    iceDots,
   });
   const greedyMoves = solveGreedy({
     startGrid: grid,
-    freeCells,
+    freeCells: allCandidateCells,
     targetSquares: target,
     initialSquares,
     pointToHit: config.pointToHit,
+    iceDots,
   });
   const isPlayable = Number.isFinite(optimum);
 
@@ -98,30 +131,4 @@ export function solvePuzzle(config: LevelConfig): PuzzleSolverResult {
   };
 }
 
-export function validatePuzzle(config: LevelConfig): PuzzleValidationResult {
-  const solverRes = solvePuzzle(config);
-  const reasons: string[] = [];
-
-  if (!solverRes.isPlayable) {
-    reasons.push('Puzzle is unplayable: target cannot be reached');
-  }
-  if (!config.stars || config.stars.three !== solverRes.optimum) {
-    reasons.push(
-      `stars.three (${config.stars?.three}) does not match optimum (${solverRes.optimum})`,
-    );
-  }
-  if (solverRes.optimum >= solverRes.greedyMoves) {
-    reasons.push(
-      `optimum (${solverRes.optimum}) must be strictly less than greedy moves (${solverRes.greedyMoves})`,
-    );
-  }
-  if (solverRes.optimalCount > 6) {
-    reasons.push(`Too many optimal solutions (${solverRes.optimalCount} > 6)`);
-  }
-
-  return {
-    ...solverRes,
-    isValid: reasons.length === 0,
-    reasons,
-  };
-}
+export { validatePuzzle } from './validatePuzzle.js';

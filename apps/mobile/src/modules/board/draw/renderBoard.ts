@@ -1,5 +1,5 @@
 import type { CellOwnershipGrid, GameState, Point, VisualAid } from '@fourandsquare/game-core';
-import { computeCellOwnership, getGoldDots } from '@fourandsquare/game-core';
+import { computeCellOwnership, getGoldDots, getIceDots } from '@fourandsquare/game-core';
 import type {
   BoardAnimation,
   ComboAnimation,
@@ -97,6 +97,8 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
     pressedPoint,
     pointToHit: state.config.pointToHit,
     goldDots: getGoldDots(state.config),
+    iceDots: state.iceDots ?? getIceDots(state.config),
+    pendingThaw: (state.pendingThawCount ?? 0) > 0,
     animations: pointAnims,
   });
 

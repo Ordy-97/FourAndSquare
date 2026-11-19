@@ -22,6 +22,7 @@ describe('decorSlotsConfig', () => {
     expect(CHAPTER_DECOR_SLOTS[2]).toHaveLength(2);
     expect(CHAPTER_DECOR_SLOTS[3]).toHaveLength(4);
     expect(CHAPTER_DECOR_SLOTS[4]).toHaveLength(2);
+    expect(CHAPTER_DECOR_SLOTS[5]).toHaveLength(2);
   });
 
   it('computes slot top offset for integer and interpolated node positions', () => {

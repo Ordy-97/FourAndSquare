@@ -16,6 +16,14 @@ export function computeAiDelay(isBonusTurn: boolean, random: RandomPort): number
 export interface TimerRefs {
   readonly aiTimerRef: { current: number | null };
   readonly chronoTimerRef: { current: number | null };
+  readonly thawTimerRef?: { current: number | null };
+}
+
+export function clearThawTimer(refs: TimerRefs, scheduler: SchedulerPort): void {
+  if (refs.thawTimerRef?.current !== null && refs.thawTimerRef?.current !== undefined) {
+    scheduler.clearTimeout(refs.thawTimerRef.current);
+    refs.thawTimerRef.current = null;
+  }
 }
 
 export function clearSessionTimers(refs: TimerRefs, scheduler: SchedulerPort): void {
@@ -26,5 +34,9 @@ export function clearSessionTimers(refs: TimerRefs, scheduler: SchedulerPort): v
   if (refs.chronoTimerRef.current !== null) {
     scheduler.clearTimeout(refs.chronoTimerRef.current);
     refs.chronoTimerRef.current = null;
+  }
+  if (refs.thawTimerRef?.current !== null && refs.thawTimerRef?.current !== undefined) {
+    scheduler.clearTimeout(refs.thawTimerRef.current);
+    refs.thawTimerRef.current = null;
   }
 }

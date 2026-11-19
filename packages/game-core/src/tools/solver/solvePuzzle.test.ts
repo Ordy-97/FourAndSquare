@@ -127,4 +127,27 @@ describe('Puzzle Solver and Validator', () => {
     expect(res.optimalCount).toBe(2);
     expect(res.greedyMoves).toBe(5);
   });
+
+  it('solves a puzzle with ice dots where thawing enables the subsequent square', () => {
+    const icePuzzle = parseLevelConfig({
+      nbRow: 5,
+      nbCol: 5,
+      only: true,
+      totalPoint: 2,
+      coups: 3,
+      modifiers: [{ type: 'ice', dots: [{ row: 1, col: 3 }] }],
+      preList: [
+        { point: { row: 0, col: 0 }, player: 'player1' },
+        { point: { row: 0, col: 2 }, player: 'player1' },
+        { point: { row: 2, col: 0 }, player: 'player1' },
+        { point: { row: 1, col: 1 }, player: 'player1' },
+        { point: { row: 3, col: 1 }, player: 'player1' },
+        { point: { row: 3, col: 3 }, player: 'player1' },
+      ],
+      stars: { metric: 'moves', two: 3, three: 2 },
+    });
+    const res = solvePuzzle(icePuzzle);
+    expect(res.isPlayable).toBe(true);
+    expect(res.optimum).toBe(2);
+  });
 });

@@ -14,6 +14,7 @@ export const frAdventure = {
     2: { title: "L'Épreuve du Stratège" },
     3: { title: 'La Traversée des Éléments' },
     4: { title: 'Le Comptoir du Stratège' },
+    5: { title: 'Les Terres de Givre' },
   },
   levels: frAdventureLevels,
   objectives: frAdventureObjectives,

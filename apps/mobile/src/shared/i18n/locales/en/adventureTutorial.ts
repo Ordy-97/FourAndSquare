@@ -12,6 +12,8 @@ export const enAdventureTutorial = {
   level24: 'Golden dot doubles your points',
   level25: 'Undo cancels your last move',
   level27: 'The Hourglass adds more time',
+  level33: 'A square melts frozen dots',
+  level35: 'Lock a point to block',
   introHint: 'Magnifier shows the best move',
   introUndo: 'Undo cancels your last move',
   introHourglass: 'Hourglass adds ten extra seconds',
