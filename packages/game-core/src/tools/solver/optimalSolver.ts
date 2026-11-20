@@ -1,15 +1,14 @@
-import type { Grid, Point } from '../../grid/index.js';
-import { setCell } from '../../grid/index.js';
+import type { CellState, Grid, Point } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
-import { detectNewSquares, isSquareMatchingShape } from '../../squares/index.js';
 import { computeMinPointsForSquares } from '../validator/minPoints.js';
 import type { CombinationSearchState } from './solverUtils.js';
 import {
   filterRelevantCandidateCells,
   searchCombinations,
   sortCellsByProximity,
-  thawIceList,
 } from './solverUtils.js';
+import type { TargetEvalContext } from './targetEvaluator.js';
+import { tryEvaluateOrder } from './targetEvaluator.js';
 
 export interface OptimalSolverOptions {
   readonly startGrid: Grid;
@@ -34,67 +33,6 @@ function countUsableCells(grid: Grid): number {
   return count;
 }
 
-interface TargetEvalContext {
-  readonly baseGrid: Grid;
-  readonly target: number;
-  readonly baseSquares: readonly Square[];
-  readonly pointToHit: Point | null;
-  readonly iceDots?: readonly Point[];
-  readonly shape?: 'tilted' | 'size3';
-  readonly shapeCount?: number;
-  readonly doubleSquare?: boolean;
-  readonly allowTilted?: boolean;
-}
-
-function checkTargetAchieved(
-  ctx: TargetEvalContext,
-  squares: Square[],
-  hadDouble: boolean,
-): boolean {
-  if (ctx.doubleSquare && !hadDouble) return false;
-  if (ctx.shape) {
-    const matching = squares.filter((s) =>
-      isSquareMatchingShape(s, ctx.shape as 'tilted' | 'size3'),
-    );
-    const req = ctx.shapeCount ?? 1;
-    return matching.length >= req && squares.length >= ctx.target;
-  }
-  return squares.length >= ctx.target;
-}
-
-function evaluatesToTarget(ctx: TargetEvalContext, combination: readonly Point[]): boolean {
-  let grid = ctx.baseGrid;
-  let remainingIce = ctx.iceDots ? [...ctx.iceDots] : [];
-  const squares: Square[] = [...ctx.baseSquares];
-  let hadDouble = false;
-
-  for (const pt of combination) {
-    if (remainingIce.some((d) => d.row === pt.row && d.col === pt.col)) {
-      return false;
-    }
-    grid = setCell(grid, pt, 'player1');
-    const newly = detectNewSquares(grid, pt, 'player1', {
-      existingSquares: squares,
-      pointToHit: ctx.pointToHit ?? undefined,
-      allowTilted: ctx.allowTilted,
-    });
-    if (newly.length >= 2) hadDouble = true;
-    squares.push(...newly);
-    if (newly.length > 0 && remainingIce.length > 0) {
-      remainingIce = thawIceList(newly, remainingIce);
-    }
-  }
-  return checkTargetAchieved(ctx, squares, hadDouble);
-}
-
-function tryEvaluateOrder(ctx: TargetEvalContext, comb: readonly Point[]): boolean {
-  if (evaluatesToTarget(ctx, comb)) return true;
-  if (comb.length === 2 && comb[0] && comb[1]) {
-    return evaluatesToTarget(ctx, [comb[1], comb[0]]);
-  }
-  return false;
-}
-
 function prepareCandidateCells(
   grid: Grid,
   free: readonly Point[],
@@ -109,31 +47,36 @@ function prepareCandidateCells(
   return { cells: sortCellsByProximity(relevant, hit), hitMandatory };
 }
 
-export function findOptimalSolutions(options: OptimalSolverOptions): {
-  optimum: number;
-  solutions: readonly (readonly Point[])[];
-} {
-  const { startGrid, freeCells, target, initialSquares = [], pointToHit = null, iceDots } = options;
-  const evalCtx: TargetEvalContext = {
-    baseGrid: startGrid,
-    target,
-    baseSquares: initialSquares,
-    pointToHit,
-    iceDots,
+function createTargetEvalContext(options: OptimalSolverOptions): TargetEvalContext {
+  const mutableCells: CellState[][] = options.startGrid.cells.map((row) => [...row]);
+  return {
+    baseGrid: options.startGrid,
+    mutableCells,
+    target: options.target,
+    baseSquares: options.initialSquares ?? [],
+    pointToHit: options.pointToHit ?? null,
+    iceDots: options.iceDots,
     shape: options.shape,
     shapeCount: options.shapeCount,
     doubleSquare: options.doubleSquare,
     allowTilted: options.allowTilted,
   };
+}
+
+export function findOptimalSolutions(options: OptimalSolverOptions): {
+  optimum: number;
+  solutions: readonly (readonly Point[])[];
+} {
+  const { startGrid, freeCells, target, pointToHit = null } = options;
+  const evalCtx = createTargetEvalContext(options);
   const { cells: sortedCells, hitMandatory } = prepareCandidateCells(
     startGrid,
     freeCells,
     pointToHit,
     options.allowTilted,
   );
-  const currentUsable = countUsableCells(startGrid);
-  const minPoints = computeMinPointsForSquares(target, startGrid.nbRow, startGrid.nbCol);
-  const startK = Math.max(1, minPoints - currentUsable);
+  const minRequired = computeMinPointsForSquares(target, startGrid.nbRow, startGrid.nbCol);
+  const startK = Math.max(1, minRequired - countUsableCells(startGrid));
 
   for (let k = startK; k <= freeCells.length; k += 1) {
     const solutions: (readonly Point[])[] = [];

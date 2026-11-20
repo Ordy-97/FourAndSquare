@@ -123,6 +123,9 @@ export type {
 export { computeStars } from './stars/index.js';
 export type { StarComputationContext } from './stars/index.js';
 
+export { computeLevelReward, BASE_REWARDS_TABLE } from './economy/index.js';
+export type { LevelRewardContext, RewardsTable } from './economy/index.js';
+
 export {
   createAi,
   chooseMove,

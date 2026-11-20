@@ -400,3 +400,45 @@ L'implémentation repose sur une séparation stricte entre logique pure, orchest
 - **[adventureStorage.ts](file:///c:/Users/John%20Doe/Desktop/FourAndSquare/apps/mobile/src/modules/adventure/storage/adventureStorage.ts) :** Persiste la progression (niveaux débloqués, étoiles obtenues, chapitres achetés).
 - **[statsStorage.ts](file:///c:/Users/John%20Doe/Desktop/FourAndSquare/apps/mobile/src/modules/adventure/storage/statsStorage.ts) :** Mémorise pour chaque niveau le nombre de tentatives, de victoires, les coups totaux et la durée cumulée.
 - **[pityStorage.ts](file:///c:/Users/John%20Doe/Desktop/FourAndSquare/apps/mobile/src/modules/adventure/storage/pityStorage.ts) :** Trace le compteur d'échecs consécutifs pour alimenter la régulation adaptative.
+
+---
+
+## 6. Release 2 : Extension Complète (72 Niveaux, 8 Chapitres)
+
+### 6.1 Structure des 8 Chapitres
+
+| Chapitre | Titre            | Niveaux | Nouveauté & Archétype                       |         Boss          |  Seuil d'accès   |
+| :------- | :--------------- | :-----: | :------------------------------------------ | :-------------------: | :--------------: |
+| **Ch 1** | Plaine Paisible  |   1–6   | Tutos, bases, carré inclinés                |      Lvl 6 (FAT)      | Départ (0★ / 0p) |
+| **Ch 2** | Colline Venteuse |  7–12   | Sprint chronomètre, perception              |   Lvl 12 (Blocker)    |    10★ / 500p    |
+| **Ch 3** | Marais Mystique  |  13–22  | InactiveDots, Point doré (pointToHit)       |  Lvl 22 (Racer 9x9)   |    20★ / 800p    |
+| **Ch 4** | Forêt Sombre     |  23–32  | Rythme soutenu, chronos par tour            | Lvl 32 (Blocker 7x7)  |   34★ / 1100p    |
+| **Ch 5** | Canyon Gelé      |  33–42  | Points de givre (iceDots) dégelables        | Lvl 42 (Blocker 8x8)  |   52★ / 1500p    |
+| **Ch 6** | Côte Océane      |  43–52  | Marée dynamique (tide) tous les 6 à 8 tours | Lvl 52 (Balanced 9x9) |   74★ / 1900p    |
+| **Ch 7** | Volcan Actif     |  53–62  | Pierres communes (neutral dots) partagées   | Lvl 62 (Blocker 8x8)  |   98★ / 2300p    |
+| **Ch 8** | Citadelle Finale |  63–72  | Synthèse de tous les modificateurs          |  Lvl 72 (Ultime 9x9)  |   122★ / 2800p   |
+
+### 6.2 Bonus & Boutique (5 types)
+
+1. **Loupe (`hint`) :** Détecte et suggère le coup optimal / fourchette. (40 pièces / pack 3 à 102p)
+2. **Annuler (`undo`) :** Annule le dernier coup joué. (50 pièces / pack 3 à 127p)
+3. **Sablier (`hourglass`) :** Ajoute +15 s de réflexion au chronomètre. (50 pièces / pack 3 à 127p)
+4. **Verrou (`lock`) :** Bloque un point clé contre l'IA pendant 1 tour. (70 pièces / pack 3 à 178p)
+5. **Rejouer (`replay`) :** Accorde immédiatement un tour supplémentaire. (90 pièces / pack 3 à 229p)
+
+### 6.3 Économie Validée
+
+- **Table de récompense de niveau (`BASE_REWARDS_TABLE`) :** 1★ = 20p, 2★ = 30p, 3★ = 45p.
+  - Multiplicateurs de pacing : `peak` = x1.5, `boss` = x2.0.
+  - Ratio de replay : 25 %.
+- **Coffre de chapitre (`chapterChest`) :** 24★ requises par chapitre $\rightarrow$ 150 pièces + 1 bonus gratuit.
+- **Bilan joueur Occasionnel (simulateEconomy) :** +144★ gagnées sur le parcours (seuil final 122★ atteint naturellement). Solde de pièces toujours positif (> 500p à partir du Ch 3, ~1704p en fin d'aventure), garantissant zéro blocage par pénurie et un pouvoir d'achat stimulant en boutique sans inflation.
+
+### 6.4 Calibration & Vérification Zuma
+
+- 72/72 niveaux conformes au validateur statique (0 erreur).
+- Courbe Zuma vérifiée sans aucune violation :
+  - Chaque boss est le niveau le plus difficile de son chapitre.
+  - La transition entre chapitres assure que le premier niveau duel du chapitre $N+1$ est plus accessible que le boss du chapitre $N$.
+- Performance 60 fps validée sous Playwright avec bridage CPU x6 sur grille 9x9 (0 tâche longue > 50 ms).
+- Suite e2e Playwright : 66/66 tests au vert.

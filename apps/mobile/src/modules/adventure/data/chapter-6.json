@@ -190,15 +190,15 @@
         "nbRow": 7,
         "nbCol": 7,
         "only": false,
-        "iaLevel": 5,
-        "aiStyle": "blocker",
+        "iaLevel": 4,
+        "aiStyle": "racer",
         "victoryCondition": "maxSquares",
         "turnTimer": 8,
         "coups": 24,
         "modifiers": [
           {
             "type": "tide",
-            "everyTurns": 6,
+            "everyTurns": 8,
             "warnTurns": 1
           }
         ],

@@ -1,0 +1,103 @@
+import type { CellState, Grid, Point } from '../../grid/index.js';
+import type { Square } from '../../squares/index.js';
+import { detectNewSquares, isSquareMatchingShape } from '../../squares/index.js';
+import { thawIceList } from './solverUtils.js';
+
+export interface TargetEvalContext {
+  readonly baseGrid: Grid;
+  readonly mutableCells: CellState[][];
+  readonly target: number;
+  readonly baseSquares: readonly Square[];
+  readonly pointToHit: Point | null;
+  readonly iceDots?: readonly Point[];
+  readonly shape?: 'tilted' | 'size3';
+  readonly shapeCount?: number;
+  readonly doubleSquare?: boolean;
+  readonly allowTilted?: boolean;
+}
+
+export function checkTargetAchieved(
+  ctx: TargetEvalContext,
+  squares: Square[],
+  hadDouble: boolean,
+): boolean {
+  if (ctx.doubleSquare && !hadDouble) return false;
+  if (ctx.shape) {
+    const matching = squares.filter((s) =>
+      isSquareMatchingShape(s, ctx.shape as 'tilted' | 'size3'),
+    );
+    const req = ctx.shapeCount ?? 1;
+    return matching.length >= req && squares.length >= ctx.target;
+  }
+  return squares.length >= ctx.target;
+}
+
+interface EvalStepState {
+  remainingIce: readonly Point[];
+  squares: Square[];
+  hadDouble: boolean;
+}
+
+function applyEvalStep(
+  ctx: TargetEvalContext,
+  gridView: Grid,
+  pt: Point,
+  state: EvalStepState,
+): boolean {
+  if (state.remainingIce.some((d) => d.row === pt.row && d.col === pt.col)) {
+    return false;
+  }
+  const r = ctx.mutableCells[pt.row];
+  if (r) r[pt.col] = 'player1';
+  const newly = detectNewSquares(gridView, pt, 'player1', {
+    existingSquares: state.squares,
+    pointToHit: ctx.pointToHit ?? undefined,
+    allowTilted: ctx.allowTilted,
+  });
+  if (newly.length >= 2) state.hadDouble = true;
+  state.squares.push(...newly);
+  if (newly.length > 0 && state.remainingIce.length > 0) {
+    state.remainingIce = thawIceList(newly, state.remainingIce);
+  }
+  return true;
+}
+
+function resetCombination(mutableCells: CellState[][], comb: readonly Point[]): void {
+  for (const pt of comb) {
+    const r = mutableCells[pt.row];
+    if (r) r[pt.col] = 'empty';
+  }
+}
+
+export function evaluatesToTarget(ctx: TargetEvalContext, combination: readonly Point[]): boolean {
+  const state: EvalStepState = {
+    remainingIce: ctx.iceDots ? [...ctx.iceDots] : [],
+    squares: [...ctx.baseSquares],
+    hadDouble: false,
+  };
+  const gridView: Grid = {
+    nbRow: ctx.baseGrid.nbRow,
+    nbCol: ctx.baseGrid.nbCol,
+    cells: ctx.mutableCells,
+  };
+
+  try {
+    for (let idx = 0; idx < combination.length; idx += 1) {
+      const pt = combination[idx];
+      if (!pt || !applyEvalStep(ctx, gridView, pt, state)) return false;
+      const remainingMoves = combination.length - 1 - idx;
+      if (state.squares.length + remainingMoves * 2 < ctx.target) break;
+    }
+    return checkTargetAchieved(ctx, state.squares, state.hadDouble);
+  } finally {
+    resetCombination(ctx.mutableCells, combination);
+  }
+}
+
+export function tryEvaluateOrder(ctx: TargetEvalContext, comb: readonly Point[]): boolean {
+  if (evaluatesToTarget(ctx, comb)) return true;
+  if (comb.length === 2 && comb[0] && comb[1]) {
+    return evaluatesToTarget(ctx, [comb[1], comb[0]]);
+  }
+  return false;
+}

@@ -1,10 +1,12 @@
-import type { BonusId } from '@fourandsquare/game-core';
+import {
+  type BonusId,
+  computeLevelReward as coreComputeLevelReward,
+  type LevelRewardContext,
+} from '@fourandsquare/game-core';
 import { MAX_LIVES, REWARDS_CONFIG } from '../config/index.js';
 import type { BonusInventory, EconomyData } from '../model/index.js';
 
-export interface LevelRewardContext {
-  readonly pacing?: string;
-}
+export type { LevelRewardContext };
 
 export interface ClaimAttemptInput {
   readonly attemptId: string;
@@ -26,12 +28,7 @@ export function computeLevelReward(
   stars: number,
   isFirstClear: boolean,
 ): number {
-  if (stars <= 0) return 0;
-  const starKey = String(Math.min(3, Math.max(1, stars))) as '1' | '2' | '3';
-  const baseCoins = REWARDS_CONFIG.victoryCoins[starKey] ?? 0;
-  const multiplier = level.pacing ? (REWARDS_CONFIG.pacingMultipliers[level.pacing] ?? 1.0) : 1.0;
-  const rawReward = baseCoins * multiplier;
-  return isFirstClear ? Math.round(rawReward) : Math.floor(rawReward * REWARDS_CONFIG.replayRatio);
+  return coreComputeLevelReward(level, stars, isFirstClear, REWARDS_CONFIG);
 }
 
 export function claimAttemptReward(

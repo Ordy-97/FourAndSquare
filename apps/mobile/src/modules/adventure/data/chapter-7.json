@@ -139,7 +139,7 @@
         "nbRow": 7,
         "nbCol": 7,
         "only": false,
-        "iaLevel": 6,
+        "iaLevel": 5,
         "aiStyle": "balanced",
         "totalPoint": 4,
         "victoryCondition": "targetScore",
@@ -181,7 +181,8 @@
         "iaLevel": 6,
         "aiStyle": "racer",
         "turnTimer": 8,
-        "victoryCondition": "maxSquares",
+        "totalPoint": 3,
+        "victoryCondition": "targetScore",
         "preList": [
           { "point": { "row": 2, "col": 3 }, "player": "neutral" },
           { "point": { "row": 3, "col": 5 }, "player": "neutral" },
@@ -193,9 +194,9 @@
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
         },
         "stars": {
-          "metric": "margin",
-          "two": 7,
-          "three": 12
+          "metric": "moves",
+          "two": 18,
+          "three": 14
         }
       }
     },
@@ -253,13 +254,13 @@
         "nbRow": 8,
         "nbCol": 8,
         "only": false,
-        "iaLevel": 6,
-        "aiStyle": "blocker",
-        "totalPoint": 5,
+        "iaLevel": 5,
+        "aiStyle": "balanced",
+        "totalPoint": 4,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 3, "col": 3 }, "player": "player2" },
-          { "point": { "row": 3, "col": 4 }, "player": "player2" }
+          { "point": { "row": 3, "col": 3 }, "player": "neutral" },
+          { "point": { "row": 3, "col": 4 }, "player": "neutral" }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -331,10 +332,10 @@
         "nbCol": 8,
         "mode": "fat",
         "only": false,
-        "iaLevel": 7,
+        "iaLevel": 6,
         "aiStyle": "racer",
-        "totalPoint": 5,
-        "coups": 18,
+        "totalPoint": 3,
+        "coups": 24,
         "victoryCondition": "targetScore",
         "preList": [
           { "point": { "row": 2, "col": 2 }, "player": "neutral" },
@@ -347,8 +348,8 @@
         },
         "stars": {
           "metric": "moves",
-          "two": 17,
-          "three": 15
+          "two": 20,
+          "three": 16
         }
       }
     },
@@ -371,7 +372,8 @@
         "only": false,
         "iaLevel": 7,
         "aiStyle": "blocker",
-        "victoryCondition": "maxSquares",
+        "totalPoint": 5,
+        "victoryCondition": "targetScore",
         "preList": [
           { "point": { "row": 1, "col": 2 }, "player": "neutral" },
           { "point": { "row": 1, "col": 5 }, "player": "neutral" },
@@ -380,19 +382,15 @@
           { "point": { "row": 2, "col": 1 }, "player": "neutral" },
           { "point": { "row": 2, "col": 6 }, "player": "neutral" },
           { "point": { "row": 5, "col": 1 }, "player": "neutral" },
-          { "point": { "row": 5, "col": 6 }, "player": "neutral" },
-          { "point": { "row": 3, "col": 3 }, "player": "neutral" },
-          { "point": { "row": 3, "col": 4 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 3 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 4 }, "player": "neutral" }
+          { "point": { "row": 5, "col": 6 }, "player": "neutral" }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
         },
         "stars": {
-          "metric": "margin",
-          "two": 10,
-          "three": 18
+          "metric": "moves",
+          "two": 28,
+          "three": 24
         }
       }
     }
