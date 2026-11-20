@@ -14,6 +14,7 @@ export interface GameState {
   readonly endResult: GameEndResult;
   readonly elapsedMs?: number;
   readonly capturedGold?: Readonly<Record<PlayerId, readonly Point[]>>;
+  readonly activeGoldDots?: readonly Point[];
   readonly iceDots?: readonly Point[];
   readonly pendingThawCount?: number;
   readonly tideTurnCount?: number;
@@ -37,4 +38,5 @@ export interface MoveResult {
   readonly replayConsumed?: boolean;
   readonly thawedDots?: readonly Point[];
   readonly tideExtinguished?: boolean;
+  readonly newGoldDots?: readonly Point[];
 }

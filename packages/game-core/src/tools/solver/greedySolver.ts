@@ -12,6 +12,7 @@ export interface GreedySolverOptions {
   readonly pointToHit?: Point | null;
   readonly iceDots?: readonly Point[];
   readonly shape?: 'tilted' | 'size3';
+  readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
   readonly allowTilted?: boolean;
 }
@@ -26,6 +27,7 @@ interface StepContext {
   readonly pointToHit: Point | null;
   readonly remainingIce: readonly Point[];
   readonly shape?: 'tilted' | 'size3';
+  readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
   readonly allowTilted?: boolean;
 }
@@ -105,7 +107,8 @@ function isGreedyTargetAchieved(
     const matching = state.squares.filter((s) =>
       isSquareMatchingShape(s, options.shape as 'tilted' | 'size3'),
     );
-    return matching.length >= options.targetSquares;
+    const req = options.shapeCount ?? 1;
+    return matching.length >= req && state.squares.length >= options.targetSquares;
   }
   return state.squares.length >= options.targetSquares;
 }

@@ -25,3 +25,10 @@ export {
 export type { SubmergedPlayerDot, TideStatus } from './tide.js';
 
 export { getNeutralDots, isNeutralDot } from './neutral.js';
+
+export {
+  getActiveGoldDots,
+  resolveInitialGoldDots,
+  updateGoldDotsAtTurn,
+  computeLevelPhase,
+} from './phasedModifiers.js';

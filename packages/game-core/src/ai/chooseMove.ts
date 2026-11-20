@@ -4,7 +4,7 @@ import type { GameState } from '../turn/index.js';
 import { legalMoves } from '../turn/index.js';
 import type { RandomPort } from '../types.js';
 import type { AiProfile, ChooseMoveOptions } from './types.js';
-import { getGoldDots, computeTideStatus } from '../modifiers/index.js';
+import { getActiveGoldDots, computeTideStatus } from '../modifiers/index.js';
 import { isTiltedAllowed } from '../squares/index.js';
 import { shouldAiPrioritizeGold } from './goldAi.js';
 import { shouldAiPrioritizeTide } from './tideAi.js';
@@ -54,7 +54,7 @@ function createMoveContext(
   random: RandomPort,
   options?: ChooseMoveOptions,
 ): MoveContext {
-  const goldDots = getGoldDots(state.config);
+  const goldDots = getActiveGoldDots(state);
   const scanned = scanGridSquares(state.grid, state.activePlayer, state.completedSquares, {
     pointToHit: state.config.pointToHit,
     goldDots,
@@ -64,6 +64,7 @@ function createMoveContext(
     state.config,
     state.tideTurnCount ?? 0,
     state.tideLevel ?? 0,
+    state.movesCount + 1,
   );
   return {
     state,

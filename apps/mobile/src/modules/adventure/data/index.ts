@@ -5,6 +5,7 @@ import chapter4Raw from './chapter-4.json';
 import chapter5Raw from './chapter-5.json';
 import chapter6Raw from './chapter-6.json';
 import chapter7Raw from './chapter-7.json';
+import chapter8Raw from './chapter-8.json';
 
 export const DEFAULT_CHAPTERS_RAW: readonly unknown[] = Object.freeze([
   chapter1Raw,
@@ -14,6 +15,7 @@ export const DEFAULT_CHAPTERS_RAW: readonly unknown[] = Object.freeze([
   chapter5Raw,
   chapter6Raw,
   chapter7Raw,
+  chapter8Raw,
 ]);
 
 export {
@@ -24,4 +26,5 @@ export {
   chapter5Raw,
   chapter6Raw,
   chapter7Raw,
+  chapter8Raw,
 };

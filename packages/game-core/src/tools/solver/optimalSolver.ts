@@ -4,7 +4,12 @@ import type { Square } from '../../squares/index.js';
 import { detectNewSquares, isSquareMatchingShape } from '../../squares/index.js';
 import { computeMinPointsForSquares } from '../validator/minPoints.js';
 import type { CombinationSearchState } from './solverUtils.js';
-import { searchCombinations, sortCellsByProximity, thawIceList } from './solverUtils.js';
+import {
+  filterRelevantCandidateCells,
+  searchCombinations,
+  sortCellsByProximity,
+  thawIceList,
+} from './solverUtils.js';
 
 export interface OptimalSolverOptions {
   readonly startGrid: Grid;
@@ -14,6 +19,7 @@ export interface OptimalSolverOptions {
   readonly pointToHit?: Point | null;
   readonly iceDots?: readonly Point[];
   readonly shape?: 'tilted' | 'size3';
+  readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
   readonly allowTilted?: boolean;
 }
@@ -35,6 +41,7 @@ interface TargetEvalContext {
   readonly pointToHit: Point | null;
   readonly iceDots?: readonly Point[];
   readonly shape?: 'tilted' | 'size3';
+  readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
   readonly allowTilted?: boolean;
 }
@@ -49,7 +56,8 @@ function checkTargetAchieved(
     const matching = squares.filter((s) =>
       isSquareMatchingShape(s, ctx.shape as 'tilted' | 'size3'),
     );
-    return matching.length >= ctx.target;
+    const req = ctx.shapeCount ?? 1;
+    return matching.length >= req && squares.length >= ctx.target;
   }
   return squares.length >= ctx.target;
 }
@@ -91,12 +99,14 @@ function prepareCandidateCells(
   grid: Grid,
   free: readonly Point[],
   hit: Point | null,
+  allowTilted?: boolean,
 ): { cells: readonly Point[]; hitMandatory: boolean } {
   const hitMandatory = Boolean(hit && grid.cells[hit.row]?.[hit.col] !== 'player1');
   const candidate = hitMandatory
     ? free.filter((p) => p.row !== hit?.row || p.col !== hit?.col)
     : free;
-  return { cells: sortCellsByProximity(candidate, hit), hitMandatory };
+  const relevant = filterRelevantCandidateCells(candidate, grid, allowTilted);
+  return { cells: sortCellsByProximity(relevant, hit), hitMandatory };
 }
 
 export function findOptimalSolutions(options: OptimalSolverOptions): {
@@ -111,6 +121,7 @@ export function findOptimalSolutions(options: OptimalSolverOptions): {
     pointToHit,
     iceDots,
     shape: options.shape,
+    shapeCount: options.shapeCount,
     doubleSquare: options.doubleSquare,
     allowTilted: options.allowTilted,
   };
@@ -118,6 +129,7 @@ export function findOptimalSolutions(options: OptimalSolverOptions): {
     startGrid,
     freeCells,
     pointToHit,
+    options.allowTilted,
   );
   const currentUsable = countUsableCells(startGrid);
   const minPoints = computeMinPointsForSquares(target, startGrid.nbRow, startGrid.nbCol);

@@ -7,7 +7,7 @@ import { detectNewSquares, type Square } from '../squares/index.js';
 import {
   computeSquareScore,
   computeCapturedGold,
-  getGoldDots,
+  resolveInitialGoldDots,
   getIceDots,
   getNeutralDots,
   getTideModifier,
@@ -66,6 +66,11 @@ function computeInitialScores(
   return Object.freeze({ player1: p1, player2: p2 });
 }
 
+function buildInitialTideFields(hasTide: boolean) {
+  if (!hasTide) return {};
+  return { tideTurnCount: 0, tideLevel: 0, submergedDots: [], submergedPlayerDots: [] };
+}
+
 export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState {
   const config = parseLevelConfig(rawConfig);
   const iceDots = getIceDots(config);
@@ -76,9 +81,9 @@ export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState
   const initialSquares = detectInitialSquares(grid, preList, config.pointToHit);
   const scores = computeInitialScores(initialSquares, config);
   const completedSquares = Object.freeze(initialSquares);
-  const capturedGold = computeCapturedGold(completedSquares, getGoldDots(config));
+  const activeGoldDots = resolveInitialGoldDots(config, grid);
+  const capturedGold = computeCapturedGold(completedSquares, activeGoldDots);
   const doubleSquareMoves = Object.freeze({ player1: 0, player2: 0 });
-  const hasTide = Boolean(getTideModifier(config));
   const endResult = evaluateGameOver({
     grid,
     scores,
@@ -97,12 +102,10 @@ export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState
     completedSquares,
     endResult,
     capturedGold,
+    activeGoldDots,
     iceDots,
     pendingThawCount: 0,
     doubleSquareMoves,
-    tideTurnCount: hasTide ? 0 : undefined,
-    tideLevel: hasTide ? 0 : undefined,
-    submergedDots: hasTide ? [] : undefined,
-    submergedPlayerDots: hasTide ? [] : undefined,
+    ...buildInitialTideFields(Boolean(getTideModifier(config))),
   });
 }

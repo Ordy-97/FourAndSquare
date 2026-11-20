@@ -8,6 +8,8 @@ export const baseModifierSchema = z.object({
 export const goldModifierSchema = baseModifierSchema.extend({
   type: z.literal('gold'),
   dots: z.array(pointSchema).default([]),
+  candidates: z.array(pointSchema).optional(),
+  count: z.number().int().positive().optional(),
 });
 
 export const iceModifierSchema = baseModifierSchema.extend({

@@ -1,6 +1,31 @@
-import type { Point } from '../../grid/index.js';
+import type { Grid, Point } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
 import { findClosestIceDot } from '../../modifiers/index.js';
+import { scanGridSquares } from '../../ai/priorities/squareScanner.js';
+
+export function filterRelevantCandidateCells(
+  free: readonly Point[],
+  grid: Grid,
+  allowTilted?: boolean,
+): readonly Point[] {
+  const scanned = scanGridSquares(grid, 'player1', [], { allowTilted });
+  const weights = new Map<string, number>();
+  for (const sq of scanned) {
+    if (sq.ownedCorners.length >= 2) {
+      const w = sq.ownedCorners.length >= 3 ? 10 : 1;
+      for (const pt of sq.corners) {
+        const k = `${pt.row},${pt.col}`;
+        weights.set(k, (weights.get(k) ?? 0) + w);
+      }
+    }
+  }
+  const candidate =
+    weights.size > 0 ? free.filter((p) => (weights.get(`${p.row},${p.col}`) ?? 0) > 0) : free;
+  if (candidate.length === 0) return free;
+  return [...candidate].sort(
+    (a, b) => (weights.get(`${b.row},${b.col}`) ?? 0) - (weights.get(`${a.row},${a.col}`) ?? 0),
+  );
+}
 
 export function thawIceList(squares: readonly Square[], ice: readonly Point[]): Point[] {
   let currentIce = [...ice];

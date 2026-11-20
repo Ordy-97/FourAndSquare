@@ -76,6 +76,8 @@ export const enAdventure = {
   play: {
     movesCount: 'Turns: {{count}} / {{max}}',
     totalTime: 'Time remaining: {{time}}',
+    tideTurns: 'Tide in {{count}}',
+    phase: 'Phase {{number}}',
   },
   reminder: {
     viewObjectiveAria: 'View level objective',

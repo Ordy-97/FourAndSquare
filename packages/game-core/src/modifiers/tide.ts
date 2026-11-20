@@ -46,28 +46,37 @@ export function getCrownDots(nbRow: number, nbCol: number, depth: number): reado
   return Object.freeze(dots);
 }
 
+function buildInactiveTideStatus(
+  everyTurns: number,
+  warnTurns: number,
+  maxTideLevel: number,
+  isMaxReached: boolean,
+): TideStatus {
+  return {
+    everyTurns,
+    warnTurns,
+    maxTideLevel,
+    isMaxReached,
+    turnsUntilNext: null,
+    isWarning: false,
+    warningDots: [],
+  };
+}
+
 export function computeTideStatus(
   config: LevelConfig,
   tideTurnCount: number,
   tideLevel: number,
+  currentTurn = 1,
 ): TideStatus | null {
   const mod = getTideModifier(config);
   if (!mod) return null;
-  const everyTurns = mod.everyTurns;
-  const warnTurns = mod.warnTurns ?? 1;
+  const { everyTurns, warnTurns = 1, startsAtTurn = 1 } = mod;
   const maxTideLevel = getMaxTideLevel(config.nbRow, config.nbCol);
   const isMaxReached = tideLevel >= maxTideLevel;
 
-  if (isMaxReached) {
-    return {
-      everyTurns,
-      warnTurns,
-      maxTideLevel,
-      isMaxReached: true,
-      turnsUntilNext: null,
-      isWarning: false,
-      warningDots: [],
-    };
+  if (currentTurn < startsAtTurn || isMaxReached) {
+    return buildInactiveTideStatus(everyTurns, warnTurns, maxTideLevel, isMaxReached);
   }
 
   const targetTurn = (tideLevel + 1) * everyTurns;

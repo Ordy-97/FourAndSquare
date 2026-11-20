@@ -10,6 +10,7 @@ import chapter4Data from './data/chapter-4.json';
 import chapter5Data from './data/chapter-5.json';
 import chapter6Data from './data/chapter-6.json';
 import chapter7Data from './data/chapter-7.json';
+import chapter8Data from './data/chapter-8.json';
 import { describeObjective } from './services/objective.js';
 import '../../shared/i18n/index.js';
 
@@ -64,6 +65,7 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
       chapter5Data,
       chapter6Data,
       chapter7Data,
+      chapter8Data,
     ];
 
     for (const chapter of chapters) {

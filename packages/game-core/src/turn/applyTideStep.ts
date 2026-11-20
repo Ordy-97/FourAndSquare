@@ -63,6 +63,9 @@ export function resolveTideStep(
   if (!mod || extraTurn) {
     return makeUnchangedResult(currentGrid, state);
   }
+  if (state.movesCount + 1 < (mod.startsAtTurn ?? 1)) {
+    return makeUnchangedResult(currentGrid, state);
+  }
 
   const currentTurns = state.tideTurnCount ?? 0;
   const currentLevel = state.tideLevel ?? 0;

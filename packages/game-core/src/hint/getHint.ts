@@ -10,7 +10,7 @@ import {
 } from '../ai/priorities/index.js';
 import { chooseMove } from '../ai/chooseMove.js';
 import { AI_PROFILE_HARD } from '../ai/profiles.js';
-import { getGoldDots } from '../modifiers/index.js';
+import { getActiveGoldDots } from '../modifiers/index.js';
 import { isTiltedAllowed } from '../squares/index.js';
 import type { HintIntent, HintResult } from './types.js';
 
@@ -113,7 +113,7 @@ export function getHint(state: GameState, player: PlayerId, intent: HintIntent):
   if (legalMoves(state).length === 0 || state.endResult.isGameOver) return null;
   const scanned = scanGridSquares(state.grid, player, state.completedSquares, {
     pointToHit: state.config.pointToHit,
-    goldDots: getGoldDots(state.config),
+    goldDots: getActiveGoldDots(state),
     allowTilted: isTiltedAllowed(state.config),
   });
   const point = resolveIntentPoint(state, player, intent, scanned);

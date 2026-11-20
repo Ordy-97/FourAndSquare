@@ -19,9 +19,13 @@ export function squareContainsGoldDot(square: Square, goldDots: readonly Point[]
   return goldDots.some((goldDot) => isPointInSquare(square, goldDot));
 }
 
-export function computeSquareScore(square: Square, config: LevelConfig): number {
-  const goldDots = getGoldDots(config);
-  return squareContainsGoldDot(square, goldDots) ? 2 : 1;
+export function computeSquareScore(
+  square: Square,
+  config: LevelConfig,
+  goldDots?: readonly Point[],
+): number {
+  const dots = goldDots ?? getGoldDots(config);
+  return squareContainsGoldDot(square, dots) ? 2 : 1;
 }
 
 export function computeCapturedGold(

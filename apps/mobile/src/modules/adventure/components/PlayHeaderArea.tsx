@@ -48,6 +48,7 @@ function PlayTimerSection({
     level.config,
     session.state.tideTurnCount ?? 0,
     session.state.tideLevel ?? 0,
+    session.state.movesCount + 1,
   );
 
   return (

@@ -76,6 +76,8 @@ export const frAdventure = {
   play: {
     movesCount: 'Coups : {{count}} / {{max}}',
     totalTime: 'Temps restant : {{time}}',
+    tideTurns: 'Marée dans {{count}}',
+    phase: 'Phase {{number}}',
   },
   reminder: {
     viewObjectiveAria: "Voir l'objectif du niveau",

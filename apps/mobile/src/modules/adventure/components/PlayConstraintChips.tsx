@@ -86,3 +86,16 @@ export function TotalTimeGroup({
     </Box>
   );
 }
+
+export function PhaseChip({ phaseNumber }: { readonly phaseNumber: number }): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Chip
+      color="primary"
+      size="small"
+      data-testid="phase-counter"
+      label={t('adventure.play.phase', { number: phaseNumber })}
+      sx={{ fontWeight: 700 }}
+    />
+  );
+}

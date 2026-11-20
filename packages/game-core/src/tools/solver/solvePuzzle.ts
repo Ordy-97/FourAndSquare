@@ -60,28 +60,38 @@ function hasLockBonus(config: LevelConfig): boolean {
   );
 }
 
+function resolvePuzzleShape(config: LevelConfig): {
+  shape?: 'tilted' | 'size3';
+  shapeCount?: number;
+} {
+  if (config.shape) {
+    return { shape: config.shape.shape, shapeCount: config.shape.count };
+  }
+  if (config.objective?.type === 'shape') {
+    return { shape: config.objective.shape, shapeCount: config.objective.count };
+  }
+  return {};
+}
+
 function solveEfficiencyPuzzle(
   config: LevelConfig,
   puzzle: ReturnType<typeof buildPuzzleGrid>,
 ): PuzzleSolverResult {
   const { grid, freeCells, initialSquares, iceDots } = puzzle;
   const target = config.totalPoint;
-  const allCandidateCells = [...freeCells, ...iceDots];
-  const shape =
-    config.shape?.shape ??
-    (config.objective?.type === 'shape' ? config.objective.shape : undefined);
+  const { shape, shapeCount } = resolvePuzzleShape(config);
   const doubleSquare = Boolean(config.doubleSquare || config.objective?.type === 'doubleSquare');
-  const allowTilted = isTiltedAllowed(config);
   const solverOpts = {
     startGrid: grid,
-    freeCells: allCandidateCells,
+    freeCells: [...freeCells, ...iceDots],
     target,
     initialSquares,
     pointToHit: config.pointToHit,
     iceDots,
     shape,
+    shapeCount,
     doubleSquare,
-    allowTilted,
+    allowTilted: isTiltedAllowed(config),
   };
   const { optimum, solutions } = findOptimalSolutions(solverOpts);
   const greedyMoves = solveGreedy({
