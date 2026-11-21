@@ -27,9 +27,13 @@ test.describe('Bottom Navigation and i18n Verification', () => {
     await expect(page.getByRole('heading', { name: /Local|Salon/i })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('{{');
 
-    // 4. Verify Season and Shop tabs are masked in Release 1 (deferred to Release 2)
+    // 4. Verify Shop tab is visible and navigates to shop; Season remains masked
+    const shopTab = page.getByTestId('bottom-nav-shop');
+    await expect(shopTab).toBeVisible();
+    await shopTab.click();
+    await expect(page).toHaveURL(/.*#\/shop/);
+    await expect(page.getByTestId('shop-screen-locked')).toBeVisible();
     await expect(page.getByTestId('bottom-nav-season')).not.toBeVisible();
-    await expect(page.getByTestId('bottom-nav-shop')).not.toBeVisible();
 
     // 5. Return to Map tab
     const mapTab = page.getByTestId('bottom-nav-map');

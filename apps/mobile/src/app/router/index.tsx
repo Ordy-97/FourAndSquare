@@ -24,6 +24,9 @@ const SeasonScreen = lazy(() =>
 const ShopScreen = lazy(() =>
   import('../../modules/shop/index.js').then((m) => ({ default: m.ShopScreen })),
 );
+const ShopLockedView = lazy(() =>
+  import('../../modules/shop/index.js').then((m) => ({ default: m.ShopLockedView })),
+);
 const SettingsScreen = lazy(() =>
   import('../../modules/settings/index.js').then((m) => ({ default: m.SettingsScreen })),
 );
@@ -40,10 +43,10 @@ const DevStatsScreen = lazy(() =>
 function ShopRoute(): ReactNode {
   const { isShopUnlocked, isLoaded } = useEconomy();
   if (!isLoaded) return null;
-  if (import.meta.env.DEV || isShopUnlocked) {
+  if (isShopUnlocked) {
     return <ShopScreen />;
   }
-  return <Navigate to="/" replace />;
+  return <ShopLockedView />;
 }
 
 export function AppRouter(): ReactNode {

@@ -1,4 +1,5 @@
 export { ShopScreen } from './components/ShopScreen.js';
+export { ShopLockedView } from './components/ShopLockedView.js';
 export {
   SHOP_CATALOG,
   getShopItemsByCategory,

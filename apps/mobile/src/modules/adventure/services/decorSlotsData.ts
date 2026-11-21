@@ -32,25 +32,29 @@ function makeRight(key: string, idx: number, lvl?: number, always?: boolean): De
   };
 }
 
-export const CHAPTER_DECOR_SLOTS: Record<number, readonly DecorSlotConfig[]> = {
-  1: [makeLeft(1, 1, undefined, true), makeRight('chapter-1-bis', 3.5, undefined, true)],
-  2: [makeLeft(2, 1, 1), makeRight('chapter-2-bis', 3.5, 3)],
-  3: [
-    makeLeft(3, 1, 1),
-    makeRight('chapter-31-bis', 3.5, 3),
+function makeFourSlots(ch: number): readonly DecorSlotConfig[] {
+  return [
+    makeLeft(ch, 1, 1),
+    makeRight(`chapter-${ch}1-bis`, 3.5, 3),
     {
-      fileKey: 'chapter-32-bis',
-      id: '32-bis',
+      fileKey: `chapter-${ch}2-bis`,
+      id: `${ch}2-bis`,
       targetIndex: 6,
       isRight: false,
       yOffsetDelta: -8,
       associatedLevelIndex: 6,
     },
-    makeRight('chapter-33-bis', 8.5, 8),
-  ],
-  4: [makeLeft(4, 2, 2), makeRight('chapter-4-bis', 6, 6)],
-  5: [makeLeft(5, 2, 2), makeRight('chapter-5-bis', 6, 6)],
-  6: [makeLeft(6, 2, 2), makeRight('chapter-6-bis', 6, 6)],
-  7: [makeLeft(7, 2, 2), makeRight('chapter-7-bis', 6, 6)],
-  8: [makeLeft(8, 2, 2), makeRight('chapter-8-bis', 6, 6)],
+    makeRight(`chapter-${ch}3-bis`, 8.5, 8),
+  ];
+}
+
+export const CHAPTER_DECOR_SLOTS: Record<number, readonly DecorSlotConfig[]> = {
+  1: [makeLeft(1, 1, undefined, true), makeRight('chapter-1-bis', 3.5, undefined, true)],
+  2: [makeLeft(2, 1, 1), makeRight('chapter-2-bis', 3.5, 3)],
+  3: makeFourSlots(3),
+  4: makeFourSlots(4),
+  5: makeFourSlots(5),
+  6: makeFourSlots(6),
+  7: makeFourSlots(7),
+  8: makeFourSlots(8),
 };

@@ -12,6 +12,10 @@ export const enShop = {
   insufficientFunds: 'Insufficient coins',
   maxLivesReached: 'Lives already full (5/5)',
   backButton: 'Back',
+  lockedTitle: 'Shop locked',
+  lockedDescription:
+    'Complete Chapter 3 (level 22) to unlock The Counter and its strategic bonuses.',
+  lockedBackButton: 'Back to map',
   items: {
     hint: {
       title: 'Magnifier',

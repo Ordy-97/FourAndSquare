@@ -7,6 +7,7 @@ import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useEconomy } from '../../modules/economy/index.js';
@@ -20,9 +21,19 @@ interface TabConfig {
 }
 
 function getActiveTab(pathname: string): string {
+  if (pathname.startsWith('/shop')) return '/shop';
   if (pathname.startsWith('/arena')) return '/arena';
   if (pathname.startsWith('/lounge')) return '/lounge';
   return '/';
+}
+
+function buildShopIcon(isUnlocked: boolean): ReactNode {
+  if (isUnlocked) return <StorefrontOutlinedIcon />;
+  return (
+    <Badge badgeContent={<LockOutlinedIcon sx={{ fontSize: 12 }} />} color="warning">
+      <StorefrontOutlinedIcon />
+    </Badge>
+  );
 }
 
 function buildArenaIcon(isUnlocked: boolean): ReactNode {
@@ -34,10 +45,15 @@ function buildArenaIcon(isUnlocked: boolean): ReactNode {
   );
 }
 
-// Release 1 : onglets Carte, Arène et Salon (Saison et Boutique masqués, prévus en Release 2)
-function buildTabs(isArenaUnlocked: boolean): readonly TabConfig[] {
+function buildTabs(isArenaUnlocked: boolean, isShopUnlocked: boolean): readonly TabConfig[] {
   return [
     { value: '/', labelKey: 'nav.map', icon: <MapOutlinedIcon />, testId: 'bottom-nav-map' },
+    {
+      value: '/shop',
+      labelKey: 'nav.shop',
+      icon: buildShopIcon(isShopUnlocked),
+      testId: 'bottom-nav-shop',
+    },
     {
       value: '/arena',
       labelKey: 'nav.arena',
@@ -68,14 +84,14 @@ export function BottomNavBar(): ReactNode {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isArenaUnlocked } = useEconomy();
+  const { isArenaUnlocked, isShopUnlocked } = useEconomy();
   const navRef = useBottomNavHeight();
 
   if (location.pathname.startsWith('/adventure/play') || location.pathname === '/settings') {
     return null;
   }
   const activeTab = getActiveTab(location.pathname);
-  const tabs = buildTabs(isArenaUnlocked);
+  const tabs = buildTabs(isArenaUnlocked, isShopUnlocked);
 
   return (
     <Paper
