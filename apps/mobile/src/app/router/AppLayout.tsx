@@ -32,7 +32,8 @@ const TOP_BAR_INNER_SX = {
   alignItems: 'center',
   justifyContent: 'space-between',
   width: '100%',
-  gap: 0.5,
+  gap: { xs: 0.25, sm: 0.5 },
+  flexWrap: 'nowrap' as const,
 };
 
 function StickyTopBar(): ReactNode {
@@ -43,7 +44,7 @@ function StickyTopBar(): ReactNode {
 
   return (
     <Box sx={STICKY_TOP_BOX_SX}>
-      <Container maxWidth="md" disableGutters sx={{ px: { xs: 1, sm: 2 } }}>
+      <Container maxWidth="md" disableGutters sx={{ px: { xs: 0.5, sm: 2 } }}>
         <TopStatusBar>
           <Box sx={TOP_BAR_INNER_SX}>
             <TopBarBrand onNavigateHome={() => void navigate('/')} />

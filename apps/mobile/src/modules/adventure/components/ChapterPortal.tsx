@@ -37,21 +37,30 @@ function PortalActionButtons(props: ActionButtonsProps): ReactNode {
   const { t } = useTranslation();
 
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, flexWrap: 'wrap' }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
       <Chip
         icon={<StarIcon sx={{ fontSize: 16 }} />}
         label={`${totalStars}/${starsNeeded}`}
         color={totalStars >= starsNeeded ? 'success' : 'default'}
         size="small"
+        sx={{ fontWeight: 700, fontSize: '0.75rem', height: 28 }}
       />
       <Button
         size="small"
         variant="outlined"
         color="warning"
-        startIcon={<MonetizationOnIcon />}
+        startIcon={<MonetizationOnIcon sx={{ fontSize: 16 }} />}
         disabled={!canAfford}
         onClick={onBuy}
         data-testid="buy-chapter-button"
+        sx={{
+          textTransform: 'none',
+          fontSize: '0.75rem',
+          py: 0.25,
+          px: 1,
+          height: 28,
+          whiteSpace: 'nowrap',
+        }}
       >
         {t('adventure.portal.buyButton', { coins: coinsNeeded })}
       </Button>
@@ -60,22 +69,23 @@ function PortalActionButtons(props: ActionButtonsProps): ReactNode {
 }
 
 const cardSx = {
-  p: 2,
-  my: 2,
+  p: 1.5,
+  my: 1.5,
   mx: 'auto',
-  maxWidth: 320,
+  maxWidth: 300,
   textAlign: 'center' as const,
   border: '1px solid',
   borderColor: 'warning.light',
+  borderRadius: 2,
   bgcolor: 'background.paper',
 };
 
 function PortalLockedHeader({ chapterNumber }: { readonly chapterNumber: number }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 1 }}>
-      <LockOutlinedIcon color="warning" />
-      <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.75, mb: 1 }}>
+      <LockOutlinedIcon color="warning" sx={{ fontSize: 20 }} />
+      <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.9rem' }}>
         {t('adventure.portal.title', { chapter: chapterNumber })}
       </Typography>
     </Box>
@@ -84,7 +94,6 @@ function PortalLockedHeader({ chapterNumber }: { readonly chapterNumber: number 
 
 function PortalLockedView(props: ChapterPortalProps): ReactNode {
   const { chapter, totalStars, coins, completedLevels, onBuy, onSelectLevel } = props;
-  const { t } = useTranslation();
   const req = chapter.unlockRequirement;
   const starsNeeded = req?.starsRequired ?? 0;
   const coinsNeeded = req?.coinsPrice ?? 0;
@@ -92,13 +101,6 @@ function PortalLockedView(props: ChapterPortalProps): ReactNode {
   return (
     <Card data-testid="chapter-portal-locked" sx={cardSx}>
       <PortalLockedHeader chapterNumber={chapter.number} />
-      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
-        {t('adventure.portal.requirement', {
-          stars: starsNeeded,
-          current: totalStars,
-          coins: coinsNeeded,
-        })}
-      </Typography>
       <PortalActionButtons
         totalStars={totalStars}
         starsNeeded={starsNeeded}

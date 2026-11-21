@@ -30,7 +30,7 @@ export function EconomyBar({ overrideCoins, overrideStars }: EconomyBarProps = {
         justifyContent: 'space-between',
         flex: 1,
         minWidth: 0,
-        gap: { xs: 0.5, sm: 0.75 },
+        gap: { xs: 0.25, sm: 0.75 },
       }}
     >
       <XpIndicator xp={xp} />
@@ -38,7 +38,7 @@ export function EconomyBar({ overrideCoins, overrideStars }: EconomyBarProps = {
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: { xs: 0.5, sm: 0.75 },
+          gap: { xs: 0.25, sm: 0.75 },
           flexShrink: 0,
         }}
       >

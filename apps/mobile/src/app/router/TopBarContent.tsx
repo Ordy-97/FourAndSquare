@@ -18,7 +18,14 @@ export function TopBarActions({
   label,
 }: TopBarActionsProps): ReactNode {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: { xs: 0.25, sm: 0.5 },
+        flexShrink: 0,
+      }}
+    >
       <OfflineChip compact />
       {!isSettings && (
         <IconButton
@@ -26,9 +33,14 @@ export function TopBarActions({
           onClick={onOpenSettings}
           aria-label={label}
           data-testid="top-bar-settings-button"
-          sx={{ color: 'text.secondary', p: 0.5, minWidth: 32, minHeight: 32 }}
+          sx={{
+            color: 'text.secondary',
+            p: { xs: 0.25, sm: 0.5 },
+            minWidth: { xs: 26, sm: 32 },
+            minHeight: { xs: 26, sm: 32 },
+          }}
         >
-          <SettingsOutlinedIcon fontSize="small" />
+          <SettingsOutlinedIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
         </IconButton>
       )}
     </Box>
@@ -41,15 +53,28 @@ export function TopBarBrand({
   readonly onNavigateHome: () => void;
 }): ReactNode {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flex: 1, minWidth: 0 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: { xs: 0.25, sm: 0.5 },
+        flex: 1,
+        minWidth: 0,
+      }}
+    >
       <IconButton
         size="small"
         onClick={onNavigateHome}
         aria-label="FourAndSquare"
         data-testid="app-global-logo"
-        sx={{ p: 0.25, minWidth: 32, minHeight: 32, flexShrink: 0 }}
+        sx={{
+          p: { xs: 0.15, sm: 0.25 },
+          minWidth: { xs: 26, sm: 32 },
+          minHeight: { xs: 26, sm: 32 },
+          flexShrink: 0,
+        }}
       >
-        <Logo size={28} />
+        <Logo size={24} />
       </IconButton>
       <EconomyBar />
     </Box>
