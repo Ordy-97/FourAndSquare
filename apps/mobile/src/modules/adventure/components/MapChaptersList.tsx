@@ -1,16 +1,20 @@
 import type { ReactNode } from 'react';
 import type { useAdventure } from '../hooks/useAdventure.js';
+import type { Chapter } from '../model/types.js';
 import { ChapterSection } from './ChapterSection.js';
 
 export interface MapChaptersListProps {
   readonly adventure: ReturnType<typeof useAdventure>;
+  readonly visibleChapters?: readonly Chapter[];
 }
 
-export function MapChaptersList({ adventure }: MapChaptersListProps): ReactNode {
+export function MapChaptersList({ adventure, visibleChapters }: MapChaptersListProps): ReactNode {
+  const chaptersToRender = visibleChapters ?? adventure.chapters;
+
   return (
     <>
-      {adventure.chapters.map((chapter, idx) => {
-        const previousLevels = adventure.chapters.slice(0, idx).flatMap((c) => c.levels);
+      {chaptersToRender.map((chapter, idx) => {
+        const previousLevels = chaptersToRender.slice(0, idx).flatMap((c) => c.levels);
         const improvableLevels = previousLevels.length > 0 ? previousLevels : chapter.levels;
 
         return (

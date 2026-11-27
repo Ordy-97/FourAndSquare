@@ -2,6 +2,7 @@ import { enAdventureLevels } from './adventureLevels.js';
 import { enAdventureObjectives, enAdventureObjectivesShort } from './adventureObjectives.js';
 import { adventureBonusesEn } from './adventureBonuses.js';
 import { enAdventureTutorial } from './adventureTutorial.js';
+import { enAdventureChapters } from './adventureChapters.js';
 
 export const enAdventure = {
   chapterBadge: 'Chapter {{number}}',
@@ -9,16 +10,7 @@ export const enAdventure = {
   playLevelButton: 'PLAY LEVEL {{number}}',
   backToMap: 'Back to map',
   // TODO(spec): Provisional chapter names
-  chapters: {
-    1: { title: 'The Awakening of Squares' },
-    2: { title: "The Strategist's Trial" },
-    3: { title: 'The Elements Crossing' },
-    4: { title: "The Strategist's Counter" },
-    5: { title: 'The Frostlands' },
-    6: { title: 'The Rising Tide' },
-    7: { title: 'The Shared Lands' },
-    8: { title: 'The Peak of Masters' },
-  },
+  chapters: enAdventureChapters,
   levels: enAdventureLevels,
   objectives: enAdventureObjectives,
   objectivesShort: enAdventureObjectivesShort,
@@ -144,5 +136,11 @@ export const enAdventure = {
     title: 'You made it to the end!',
     subtitle: 'More chapters are coming soon.',
     replayButton: 'Replay a chapter',
+  },
+  cloudHorizon: {
+    title: 'More chapters lie beyond the clouds',
+    remaining_one: '+1 chapter to discover',
+    remaining_other: '+{{count}} chapters to discover',
+    hint: 'Reach Chapter {{chapter}} to clear the mist.',
   },
 } as const;

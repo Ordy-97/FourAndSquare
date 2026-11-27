@@ -1,0 +1,48 @@
+:root {
+  --fas-shop-dot-grid: rgb(46 49 146 / 10%);
+  --fas-shop-surface-muted: #eef3fa;
+  --fas-shop-card-shadow: 0 4px 0 #d8e2f0, 0 8px 18px rgb(15 23 42 / 6%);
+  --fas-shop-card-shadow-hover: 0 6px 0 #c7d6ea, 0 12px 24px rgb(46 49 146 / 12%);
+  --fas-shop-hero-bg: linear-gradient(135deg, #2e3192 0%, #3949ab 55%, #1e40af 100%);
+  --fas-shop-hero-shadow: 0 5px 0 #1b1e66, 0 12px 24px rgb(46 49 146 / 28%);
+  --fas-shop-switch-track: rgb(9 20 66 / 36%);
+  --fas-shop-hero-badge-bg: rgb(255 255 255 / 16%);
+  --fas-shop-hero-badge-border: rgb(255 255 255 / 28%);
+  --fas-shop-hero-subtext: rgb(238 242 255 / 94%);
+  --fas-shop-hero-decor-fill: rgb(255 255 255 / 12%);
+  --fas-shop-hero-decor-gold: rgb(250 204 21 / 30%);
+  --fas-shop-btn-primary-bg: linear-gradient(180deg, #3b40b8 0%, #2e3192 100%);
+  --fas-shop-btn-primary-shadow: 0 4px 0 #1b1e66;
+  --fas-shop-btn-primary-shadow-active: 0 1px 0 #1b1e66;
+  --fas-shop-btn-gold-bg: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+  --fas-shop-btn-gold-text: #2b1500;
+  --fas-shop-btn-gold-shadow: 0 4px 0 #a16207;
+  --fas-shop-btn-gold-shadow-active: 0 1px 0 #a16207;
+  --fas-shop-btn-coral-bg: linear-gradient(180deg, #ff6b5e 0%, #f2594b 100%);
+  --fas-shop-btn-coral-shadow: 0 4px 0 #b91c1c;
+  --fas-shop-btn-coral-shadow-active: 0 1px 0 #b91c1c;
+  --fas-shop-btn-confirm-bg: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  --fas-shop-btn-confirm-shadow: 0 4px 0 #047857;
+  --fas-shop-btn-confirm-shadow-active: 0 1px 0 #047857;
+  --fas-shop-btn-disabled-shadow: 0 3px 0 #cbd5e1;
+  --fas-shop-confirm-bar: rgb(255 255 255 / 78%);
+  --fas-shop-medallion-dots: rgb(255 255 255 / 35%);
+  --fas-shop-ring-pulse: 0 0 0 8px rgb(46 49 146 / 35%);
+  --fas-shop-ring-pulse-fade: 0 0 0 0 rgb(46 49 146 / 0%);
+  --fas-shop-gold-badge-bg: #facc15;
+  --fas-shop-gold-badge-text: #2b1500;
+  --fas-shop-emerald-soft: rgb(16 185 129 / 14%);
+  --fas-shop-emerald-text: #047857;
+  --fas-shop-coral-soft: #fff1f0;
+  --fas-shop-coral-border: rgb(242 89 75 / 35%);
+  --fas-shop-spark-shadow: 0 4px 12px rgb(15 23 42 / 25%);
+  --fas-cloud-veil-bg: linear-gradient(
+    180deg,
+    rgb(253 253 248 / 0%) 0%,
+    rgb(241 245 252 / 88%) 38%,
+    rgb(232 239 250 / 96%) 100%
+  );
+  --fas-cloud-shadow: rgb(148 163 184 / 32%);
+  --fas-cloud-fill: rgb(255 255 255 / 92%);
+  --fas-cloud-fill-back: rgb(241 245 252 / 85%);
+}

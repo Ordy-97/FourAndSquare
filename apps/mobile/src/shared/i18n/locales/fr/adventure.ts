@@ -2,6 +2,7 @@ import { frAdventureLevels } from './adventureLevels.js';
 import { frAdventureObjectives, frAdventureObjectivesShort } from './adventureObjectives.js';
 import { adventureBonusesFr } from './adventureBonuses.js';
 import { frAdventureTutorial } from './adventureTutorial.js';
+import { frAdventureChapters } from './adventureChapters.js';
 
 export const frAdventure = {
   chapterBadge: 'Chapitre {{number}}',
@@ -9,16 +10,7 @@ export const frAdventure = {
   playLevelButton: 'JOUER NIVEAU {{number}}',
   backToMap: 'Retour à la carte',
   // TODO(spec): Noms de chapitres provisoires
-  chapters: {
-    1: { title: "L'Éveil des Carrés" },
-    2: { title: "L'Épreuve du Stratège" },
-    3: { title: 'La Traversée des Éléments' },
-    4: { title: 'Le Comptoir du Stratège' },
-    5: { title: 'Les Terres de Givre' },
-    6: { title: 'La Marée Montante' },
-    7: { title: 'Les Terres Partagées' },
-    8: { title: 'Le Sommet des Maîtres' },
-  },
+  chapters: frAdventureChapters,
   levels: frAdventureLevels,
   objectives: frAdventureObjectives,
   objectivesShort: frAdventureObjectivesShort,
@@ -145,5 +137,11 @@ export const frAdventure = {
     title: 'Tu es allé au bout !',
     subtitle: 'Les prochains chapitres arrivent bientôt.',
     replayButton: 'Rejouer un chapitre',
+  },
+  cloudHorizon: {
+    title: 'La suite se cache dans les nuages',
+    remaining_one: '+1 chapitre à découvrir',
+    remaining_other: '+{{count}} chapitres à découvrir',
+    hint: 'Atteignez le Chapitre {{chapter}} pour dissiper la brume.',
   },
 } as const;
