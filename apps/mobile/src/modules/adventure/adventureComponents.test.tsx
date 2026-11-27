@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { ThemeProvider } from '@mui/material/styles';
@@ -11,6 +11,17 @@ import { MapScreen } from './components/MapScreen.js';
 import { LocalLevelRepository } from './services/levelRepository.js';
 import { setAdventureStoragePort } from './storage/adventureStorage.js';
 import { markFirstLaunchDone, setTutorialStoragePort } from './storage/tutorialStorage.js';
+
+vi.mock('lottie-web/build/player/lottie_light.min.js', () => ({
+  default: {
+    loadAnimation: () => ({
+      play: vi.fn(),
+      pause: vi.fn(),
+      goToAndStop: vi.fn(),
+      destroy: vi.fn(),
+    }),
+  },
+}));
 
 describe('Adventure Map Components', () => {
   beforeEach(async () => {

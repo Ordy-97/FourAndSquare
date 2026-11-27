@@ -113,10 +113,8 @@ export type {
   BonusCommandResult,
   BonusExecuteOptions,
 } from './bonuses/index.js';
-export { computeStars } from './stars/index.js';
-export type { StarComputationContext } from './stars/index.js';
-export { computeLevelReward, BASE_REWARDS_TABLE } from './economy/index.js';
-export type { LevelRewardContext, RewardsTable } from './economy/index.js';
+export * from './stars/index.js';
+export * from './economy/index.js';
 export {
   createAi,
   chooseMove,
@@ -135,8 +133,7 @@ export type {
   ConstructionStrategy,
   AdaptiveTuning,
 } from './ai/index.js';
-export { getHint } from './hint/index.js';
-export type { HintIntent, HintResult } from './hint/index.js';
+export * from './hint/index.js';
 export {
   solvePuzzle,
   validatePuzzle,

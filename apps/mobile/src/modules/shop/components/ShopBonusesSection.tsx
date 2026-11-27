@@ -22,18 +22,29 @@ export interface ShopBonusesSectionProps {
   readonly onPurchase: (item: ShopItemConfig, rect: DOMRect | null) => void;
 }
 
+const HEADER_ROW_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  mb: 1.25,
+  px: 0.25,
+} as const;
+const BADGE_SX = {
+  fontSize: '0.68rem',
+  fontWeight: 700,
+  px: 1,
+  py: 0.25,
+  borderRadius: 999,
+  bgcolor: 'background.paper',
+  border: '1px solid',
+  borderColor: 'divider',
+  color: 'text.secondary',
+} as const;
+
 function BonusesSectionHeader({ count }: { readonly count: number }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        mb: 1.25,
-        px: 0.25,
-      }}
-    >
+    <Box sx={HEADER_ROW_SX}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
         <ExtensionOutlinedIcon sx={{ fontSize: 19, color: 'primary.main' }} />
         <Typography
@@ -44,20 +55,7 @@ function BonusesSectionHeader({ count }: { readonly count: number }): ReactNode 
           {t('shop.secBonusesTitle')}
         </Typography>
       </Box>
-      <Box
-        component="span"
-        sx={{
-          fontSize: '0.68rem',
-          fontWeight: 700,
-          px: 1,
-          py: 0.25,
-          borderRadius: 999,
-          bgcolor: 'background.paper',
-          border: '1px solid',
-          borderColor: 'divider',
-          color: 'text.secondary',
-        }}
-      >
+      <Box component="span" sx={BADGE_SX}>
         {t('shop.secBonusesBadge', { count })}
       </Box>
     </Box>
@@ -72,9 +70,6 @@ export function ShopBonusesSection(props: ShopBonusesSectionProps): ReactNode {
       <BonusesSectionHeader count={entries.length} />
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
         {entries.map((entry) => {
-          const ownedCount = props.bonusInventory[entry.bonusId] ?? 0;
-          const isArmed = props.pendingConfirmKey === entry.item.id;
-          const isHighlighted = props.highlightedBonusId === entry.bonusId;
           const Card = entry.isFeatured ? ShopFeaturedBonusCard : ShopBonusCard;
           return (
             <Card
@@ -82,9 +77,9 @@ export function ShopBonusesSection(props: ShopBonusesSectionProps): ReactNode {
               entry={entry}
               bundleMode={props.bundleMode}
               walletCoins={props.walletCoins}
-              ownedCount={ownedCount}
-              isArmed={isArmed}
-              isHighlighted={isHighlighted}
+              ownedCount={props.bonusInventory[entry.bonusId] ?? 0}
+              isArmed={props.pendingConfirmKey === entry.item.id}
+              isHighlighted={props.highlightedBonusId === entry.bonusId}
               isPurchasing={props.isPurchasing}
               onPurchase={props.onPurchase}
             />

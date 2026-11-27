@@ -5,6 +5,18 @@ import Chip from '@mui/material/Chip';
 import { useTranslation } from 'react-i18next';
 import { useEconomyStore } from '../../economy/index.js';
 
+const TOOLBAR_SX = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: 0.75,
+  px: 1.5,
+  py: 0.75,
+  bgcolor: 'background.paper',
+  borderBottom: '1px dashed',
+  borderColor: 'warning.main',
+} as const;
+
 function addCoins(delta: number): void {
   useEconomyStore.setState((s) => ({ coins: Math.max(0, s.coins + delta) }));
 }
@@ -18,31 +30,9 @@ function setLivesForTest(lives: number): void {
   useEconomyStore.setState({ lives, lastLifeLostTimestamp });
 }
 
-export function ShopDevToolbar(): ReactNode {
-  const { t } = useTranslation();
-  if (!import.meta.env.DEV) return null;
-
+function DevToolbarButtons(): ReactNode {
   return (
-    <Box
-      data-testid="shop-dev-toolbar"
-      sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 0.75,
-        px: 1.5,
-        py: 0.75,
-        bgcolor: 'background.paper',
-        borderBottom: '1px dashed',
-        borderColor: 'warning.main',
-      }}
-    >
-      <Chip
-        label={t('shop.devToolbarLabel')}
-        size="small"
-        color="warning"
-        sx={{ fontWeight: 800, fontSize: '0.68rem' }}
-      />
+    <>
       <Button
         size="small"
         variant="outlined"
@@ -77,6 +67,23 @@ export function ShopDevToolbar(): ReactNode {
       >
         5/5 ♥
       </Button>
+    </>
+  );
+}
+
+export function ShopDevToolbar(): ReactNode {
+  const { t } = useTranslation();
+  if (!import.meta.env.DEV) return null;
+
+  return (
+    <Box data-testid="shop-dev-toolbar" sx={TOOLBAR_SX}>
+      <Chip
+        label={t('shop.devToolbarLabel')}
+        size="small"
+        color="warning"
+        sx={{ fontWeight: 800, fontSize: '0.68rem' }}
+      />
+      <DevToolbarButtons />
     </Box>
   );
 }

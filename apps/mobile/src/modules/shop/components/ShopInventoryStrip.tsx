@@ -18,6 +18,36 @@ export interface ShopInventoryStripProps {
   readonly onFocusBonus: (bonusId: BonusId) => void;
 }
 
+const STRIP_SX = {
+  mt: 1,
+  display: 'flex',
+  alignItems: 'center',
+  gap: 0.65,
+  px: 0.9,
+  py: 0.6,
+  borderRadius: '14px',
+  bgcolor: 'var(--fas-shop-surface-muted)',
+  border: '1px solid',
+  borderColor: 'divider',
+} as const;
+const LABEL_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 0.4,
+  pr: 0.65,
+  borderRight: '1px solid',
+  borderColor: 'divider',
+  flexShrink: 0,
+} as const;
+const PILLS_ROW_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 0.45,
+  flex: 1,
+  overflowX: 'auto',
+} as const;
+
 function getBagPillSx(bonusId: BonusId, qty: number) {
   return {
     display: 'inline-flex',
@@ -38,17 +68,7 @@ function getBagPillSx(bonusId: BonusId, qty: number) {
 function BagHeaderLabel(): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 0.4,
-        pr: 0.65,
-        borderRight: '1px solid',
-        borderColor: 'divider',
-        flexShrink: 0,
-      }}
-    >
+    <Box sx={LABEL_SX}>
       <BackpackOutlinedIcon sx={{ fontSize: 15, color: 'primary.main' }} />
       <Typography
         variant="caption"
@@ -102,32 +122,9 @@ function BagBonusPill({
 
 export function ShopInventoryStrip(props: ShopInventoryStripProps): ReactNode {
   return (
-    <Box
-      data-testid="shop-inventory-strip"
-      sx={{
-        mt: 1,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 0.65,
-        px: 0.9,
-        py: 0.6,
-        borderRadius: '14px',
-        bgcolor: 'var(--fas-shop-surface-muted)',
-        border: '1px solid',
-        borderColor: 'divider',
-      }}
-    >
+    <Box data-testid="shop-inventory-strip" sx={STRIP_SX}>
       <BagHeaderLabel />
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 0.45,
-          flex: 1,
-          overflowX: 'auto',
-        }}
-      >
+      <Box sx={PILLS_ROW_SX}>
         {props.bonuses.map((item) => {
           const bid = item.bonusId;
           if (!bid) return null;
