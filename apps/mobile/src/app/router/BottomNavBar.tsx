@@ -82,6 +82,14 @@ const paperSx = {
   pb: 'calc(env(safe-area-inset-bottom, 0px) + 4px)',
 };
 
+function shouldHideNav(pathname: string): boolean {
+  return (
+    pathname.startsWith('/adventure/play') ||
+    pathname.startsWith('/arena/play') ||
+    pathname === '/settings'
+  );
+}
+
 export function BottomNavBar(): ReactNode {
   const { t } = useTranslation();
   const location = useLocation();
@@ -89,9 +97,7 @@ export function BottomNavBar(): ReactNode {
   const { isArenaUnlocked, isShopUnlocked } = useEconomy();
   const navRef = useBottomNavHeight();
 
-  if (location.pathname.startsWith('/adventure/play') || location.pathname === '/settings') {
-    return null;
-  }
+  if (shouldHideNav(location.pathname)) return null;
   const activeTab = getActiveTab(location.pathname);
   const tabs = buildTabs(isArenaUnlocked, isShopUnlocked);
 

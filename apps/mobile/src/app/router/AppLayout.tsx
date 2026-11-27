@@ -78,7 +78,8 @@ const getOutletSx = (isPlayScreen: boolean) => ({
 
 export function AppLayout(): ReactNode {
   const location = useLocation();
-  const isPlayScreen = location.pathname.startsWith('/adventure/play');
+  const isPlayScreen =
+    location.pathname.startsWith('/adventure/play') || location.pathname.startsWith('/arena/play');
   const pwa = usePwaInstall();
 
   return (

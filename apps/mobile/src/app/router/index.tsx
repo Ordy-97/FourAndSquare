@@ -15,6 +15,9 @@ const FirstLaunchSplashScreen = lazy(() =>
 const ArenaScreen = lazy(() =>
   import('../../modules/arena/index.js').then((m) => ({ default: m.ArenaScreen })),
 );
+const ArenaPlayScreen = lazy(() =>
+  import('../../modules/arena/index.js').then((m) => ({ default: m.ArenaPlayScreen })),
+);
 const LoungeScreen = lazy(() =>
   import('../../modules/salon/index.js').then((m) => ({ default: m.SalonScreen })),
 );
@@ -60,6 +63,7 @@ export function AppRouter(): ReactNode {
           <Route path="/adventure" element={<Navigate to="/" replace />} />
           <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
           <Route path="/arena" element={<ArenaScreen />} />
+          <Route path="/arena/play/:code" element={<ArenaPlayScreen />} />
           <Route path="/lounge" element={<LoungeScreen />} />
           <Route path="/salon" element={<Navigate to="/lounge" replace />} />
           {/* Release 1: Accès Saison masqué (prévu en Release 2) */}
