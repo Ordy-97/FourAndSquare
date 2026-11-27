@@ -33,7 +33,16 @@ describe('LevelModalBonusSection', () => {
     await useEconomyStore.getState().reset();
   });
 
-  it('renders Pure Trial chip when level is pure', () => {
+  it('hides bonus section completely before level 18 when shop is locked', () => {
+    const level1 = createMockLevel({ id: 'level-1', number: 1 });
+    const { container } = render(<LevelModalBonusSection level={level1} />);
+    expect(container.firstChild).toBeNull();
+    expect(screen.queryByTestId('level-modal-bonus-slot-0')).toBeNull();
+    expect(screen.queryByTestId('pure-trial-chip')).toBeNull();
+  });
+
+  it('renders Pure Trial chip when level is pure and shop is unlocked', () => {
+    useEconomyStore.setState({ isShopUnlocked: true });
     const pureLvl = createMockLevel({
       config: parseLevelConfig({
         nbRow: 4,
@@ -47,6 +56,7 @@ describe('LevelModalBonusSection', () => {
   });
 
   it('renders two bonus slots and opens picker on click', () => {
+    useEconomyStore.setState({ isShopUnlocked: true });
     const level = createMockLevel();
     render(<LevelModalBonusSection level={level} />);
 
@@ -60,6 +70,7 @@ describe('LevelModalBonusSection', () => {
   });
 
   it('renders pity bonus chip when offered', () => {
+    useEconomyStore.setState({ isShopUnlocked: true });
     useBonusEquipmentStore.setState({ pityBonusOffered: 'hint' });
     const level = createMockLevel();
     render(<LevelModalBonusSection level={level} />);

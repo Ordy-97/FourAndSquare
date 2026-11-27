@@ -31,7 +31,7 @@ export const frShop = {
   backButton: 'Retour',
   lockedTitle: 'Boutique verrouillée',
   lockedDescription:
-    'Terminez le Chapitre 3 (niveau 22) pour débloquer Le Comptoir et ses bonus stratégiques.',
+    'Terminez le niveau 17 (Chapitre 3) pour débloquer Le Comptoir et ses bonus stratégiques.',
   lockedBackButton: 'Retour à la carte',
   devPreviewButton: 'Aperçu Boutique (DEV)',
   devToolbarLabel: 'Mode Aperçu DEV',

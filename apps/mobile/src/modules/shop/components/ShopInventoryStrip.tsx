@@ -19,7 +19,8 @@ export interface ShopInventoryStripProps {
 }
 
 const STRIP_SX = {
-  mt: 1,
+  mt: 0,
+  mb: 1.5,
   display: 'flex',
   alignItems: 'center',
   gap: 0.65,

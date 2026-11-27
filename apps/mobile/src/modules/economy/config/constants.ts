@@ -12,6 +12,10 @@ export const ONLINE_UNLOCK_LEVEL = 12;
 
 export const ONLINE_UNLOCK_XP = 780;
 
+export const SHOP_UNLOCK_LEVEL = 18;
+
+export const SHOP_UNLOCK_PREVIOUS_LEVEL = 17;
+
 // TODO(spec): Le nombre de vies au départ n'est pas précisé dans le cahier des charges : démarrer à 5 (MAX_LIVES).
 export const INITIAL_LIVES = MAX_LIVES;
 

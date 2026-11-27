@@ -16,8 +16,9 @@ test.describe('Shop Screen E2E', () => {
     await page.waitForTimeout(400);
 
     await expect(page.getByText('Le Comptoir')).toBeVisible();
-    await expect(page.getByTestId('shop-coins-balance')).toHaveText('100');
-    await expect(page.getByTestId('shop-lives-balance')).toHaveText('3/5');
+    await expect(page.getByTestId('shop-back-button')).toBeVisible();
+    await expect(page.getByTestId('economy-coins-indicator')).toHaveText('100');
+    await expect(page.getByTestId('economy-lives-indicator')).toContainText('3/5');
     await expect(page.getByTestId('shop-inventory-strip')).toBeVisible();
     await expect(page.getByText('Bonus Tactiques')).toBeVisible();
     await expect(page.getByText('Vies Aventure')).toBeVisible();
@@ -41,7 +42,7 @@ test.describe('Shop Screen E2E', () => {
     await buyHintBtn.click();
 
     await expect(page.getByTestId('shop-success-snackbar')).toBeVisible();
-    await expect(page.getByTestId('shop-coins-balance')).toHaveText('60');
+    await expect(page.getByTestId('economy-coins-indicator')).toHaveText('60');
     await expect(page.getByTestId('shop-owned-bonus_hint')).toHaveText('×1');
     await expect(page.getByTestId('shop-bag-hint')).toContainText('×1');
 
@@ -51,7 +52,7 @@ test.describe('Shop Screen E2E', () => {
     // Persist after page reload
     await page.reload();
     await page.waitForTimeout(400);
-    await expect(page.getByTestId('shop-coins-balance')).toHaveText('60');
+    await expect(page.getByTestId('economy-coins-indicator')).toHaveText('60');
     await expect(page.getByTestId('shop-owned-bonus_hint')).toHaveText('×1');
   });
 

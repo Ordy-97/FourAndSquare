@@ -13,6 +13,7 @@ test.describe('Bonuses Pity and Intro Credits E2E', () => {
           lastLifeLostTimestamp: null,
           completedLevels: {},
           winStreak: 0,
+          shopUnlocked: true,
           bonusInventory: { hint: 0, undo: 0, hourglass: 0, lock: 0, replay: 0 },
         };
         const stats = {

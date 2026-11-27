@@ -34,7 +34,7 @@ describe('ShopLockedView', () => {
     expect(screen.getByText('Boutique verrouillée')).toBeTruthy();
     expect(
       screen.getByText(
-        'Terminez le Chapitre 3 (niveau 22) pour débloquer Le Comptoir et ses bonus stratégiques.',
+        'Terminez le niveau 17 (Chapitre 3) pour débloquer Le Comptoir et ses bonus stratégiques.',
       ),
     ).toBeTruthy();
     expect(screen.getByTestId('shop-locked-back-btn')).toBeTruthy();

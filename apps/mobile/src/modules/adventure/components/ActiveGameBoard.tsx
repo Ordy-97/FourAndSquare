@@ -133,7 +133,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         entranceAnimation={entranceAnimation}
         illumination={props.illumination}
       />
-      <ActiveBonusBar game={game} />
+      {game.areBonusesEnabled && <ActiveBonusBar game={game} />}
       <ActiveAbandonDialog props={props} session={game.session} />
     </Box>
   );

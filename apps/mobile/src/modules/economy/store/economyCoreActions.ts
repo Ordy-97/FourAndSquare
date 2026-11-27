@@ -121,6 +121,8 @@ export async function executeReset(set: (partial: Partial<EconomyState>) => void
     giftedLevelsCredited: [],
     claimedAttemptIds: [],
     claimedChests: [],
+    shopUnlocked: false,
+    isShopUnlocked: false,
     isArenaUnlocked: false,
     isLoaded: true,
   });

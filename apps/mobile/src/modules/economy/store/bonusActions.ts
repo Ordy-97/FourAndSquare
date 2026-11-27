@@ -76,9 +76,12 @@ export async function executePurchaseItem(
 
 export async function executeMarkShopUnlocked(ctx: BonusStoreContext): Promise<void> {
   const current = toEconomyData(ctx.get());
-  if (current.shopUnlocked) return;
+  if (current.shopUnlocked) {
+    ctx.set({ isShopUnlocked: true });
+    return;
+  }
   const nextData: EconomyData = { ...current, shopUnlocked: true };
-  ctx.set({ shopUnlocked: true });
+  ctx.set({ shopUnlocked: true, isShopUnlocked: true });
   await getEconomyStorage().save(nextData);
 }
 

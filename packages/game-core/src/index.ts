@@ -134,19 +134,12 @@ export type {
   AdaptiveTuning,
 } from './ai/index.js';
 export * from './hint/index.js';
-export {
-  solvePuzzle,
-  validatePuzzle,
-  solveGreedy,
-  findOptimalSolutions,
-} from './tools/solver/index.js';
+export { solvePuzzle, validatePuzzle, solveGreedy } from './tools/solver/index.js';
+export { findOptimalSolutions } from './tools/solver/index.js';
 export type { PuzzleSolverResult, PuzzleValidationResult } from './tools/solver/index.js';
 export { validateLevel, computeMinPointsForSquares } from './tools/validator/index.js';
-export type {
-  LevelValidationIssue,
-  LevelValidationResult,
-  ValidationRule,
-} from './tools/validator/index.js';
+export type { LevelValidationIssue, LevelValidationResult } from './tools/validator/index.js';
+export type { ValidationRule } from './tools/validator/index.js';
 export { searchPerceptionPuzzle } from './tools/puzzleSearch/index.js';
 export type { PerceptionPuzzleResult } from './tools/puzzleSearch/index.js';
 export type { RandomPort, ClockPort } from './types.js';

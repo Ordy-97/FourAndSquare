@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { BonusId } from '@fourandsquare/game-core';
-import { useEconomyStore } from '../../economy/index.js';
+import { SHOP_UNLOCK_LEVEL, useEconomyStore } from '../../economy/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { getConsecutiveFailures } from '../storage/pityStorage.js';
 import { loadAdventureStats } from '../storage/statsStorage.js';
@@ -66,8 +66,12 @@ async function runInitForLevel(
   get: () => BonusEquipmentState,
   set: (state: Partial<BonusEquipmentState>) => void,
 ): Promise<void> {
-  await loadAdventureStats();
   const econ = useEconomyStore.getState();
+  if (!econ.isShopUnlocked && level.number < SHOP_UNLOCK_LEVEL) {
+    set({ equippedSlots: [null, null], pityBonusOffered: null, introBonusOffered: null });
+    return;
+  }
+  await loadAdventureStats();
   const failures = getConsecutiveFailures(level.id);
   const pity = getPityBonusForLevel(level, failures);
   const { introBonus, giftedToCredit } = resolveEquipmentOnIntro(level, econ.giftedLevelsCredited);

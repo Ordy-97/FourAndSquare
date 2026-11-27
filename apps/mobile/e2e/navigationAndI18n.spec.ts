@@ -5,7 +5,7 @@ test.describe('Bottom Navigation and i18n Verification', () => {
   test('Bottom navigation bar navigates to all screens without {{...}} placeholders', async ({
     page,
   }) => {
-    await page.addInitScript(setupUnlockedLevels, { upToLevel: 22, stars: 3 });
+    await page.addInitScript(setupUnlockedLevels, { upToLevel: 15, stars: 3 });
     await page.goto('/#/');
     await page.waitForSelector('[data-testid="adventure-map"]');
 

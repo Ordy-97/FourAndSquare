@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { getBoardAudio } from '../../board/index.js';
-import { useEconomy } from '../../economy/index.js';
+import { SHOP_UNLOCK_LEVEL, useEconomy } from '../../economy/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { useAdventureData } from './useAdventureData.js';
@@ -15,7 +15,7 @@ function useObjectiveOpener(markShopUnlocked: () => Promise<void>) {
       if (useSettingsStore.getState().soundEnabled) {
         getBoardAudio().play('levelClick');
       }
-      if (level.number >= 23) {
+      if (level.number >= SHOP_UNLOCK_LEVEL) {
         void markShopUnlocked();
       }
       setSelectedLevel(level);

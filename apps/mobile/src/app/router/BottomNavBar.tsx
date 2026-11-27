@@ -18,6 +18,7 @@ interface TabConfig {
   readonly labelKey: string;
   readonly icon: ReactNode;
   readonly testId: string;
+  readonly dataTour?: string;
 }
 
 function getActiveTab(pathname: string): string {
@@ -49,12 +50,6 @@ function buildTabs(isArenaUnlocked: boolean, isShopUnlocked: boolean): readonly 
   return [
     { value: '/', labelKey: 'nav.map', icon: <MapOutlinedIcon />, testId: 'bottom-nav-map' },
     {
-      value: '/shop',
-      labelKey: 'nav.shop',
-      icon: buildShopIcon(isShopUnlocked),
-      testId: 'bottom-nav-shop',
-    },
-    {
       value: '/arena',
       labelKey: 'nav.arena',
       icon: buildArenaIcon(isArenaUnlocked),
@@ -65,6 +60,13 @@ function buildTabs(isArenaUnlocked: boolean, isShopUnlocked: boolean): readonly 
       labelKey: 'nav.lounge',
       icon: <GroupsOutlinedIcon />,
       testId: 'bottom-nav-lounge',
+    },
+    {
+      value: '/shop',
+      labelKey: 'nav.shop',
+      icon: buildShopIcon(isShopUnlocked),
+      testId: 'bottom-nav-shop',
+      dataTour: 'shop-unlock-tab',
     },
   ];
 }
@@ -112,6 +114,7 @@ export function BottomNavBar(): ReactNode {
           <BottomNavigationAction
             key={tab.value}
             data-testid={tab.testId}
+            data-tour={tab.dataTour}
             value={tab.value}
             label={t(tab.labelKey)}
             icon={tab.icon}

@@ -28,8 +28,7 @@ describe('ShopScreen', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText('Le Comptoir')).toBeTruthy();
-    expect(screen.getByTestId('shop-coins-balance').textContent).toBe('200');
-    expect(screen.getByTestId('shop-lives-balance').textContent).toBe('3/5');
+    expect(screen.getByTestId('shop-back-button')).toBeTruthy();
     expect(screen.getByTestId('shop-inventory-strip')).toBeTruthy();
     expect(screen.getByText('Bonus Tactiques')).toBeTruthy();
     expect(screen.getByText('Vies Aventure')).toBeTruthy();

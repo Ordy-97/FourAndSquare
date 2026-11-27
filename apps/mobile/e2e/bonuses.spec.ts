@@ -8,6 +8,7 @@ test.describe('In-Game Bonuses E2E', () => {
     await page.addInitScript(setupLocalStorage, {
       coins: 500,
       lives: 5,
+      shopUnlocked: true,
       bonusInventory: { hint: 2, undo: 0, hourglass: 0, lock: 0, replay: 0 },
     });
 

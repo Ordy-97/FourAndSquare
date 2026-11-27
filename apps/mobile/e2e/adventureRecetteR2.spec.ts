@@ -11,8 +11,8 @@ test.describe('Adventure R2 - Recette globale de bout en bout', () => {
     });
 
     await page.goto('/#/shop');
-    await page.waitForSelector('[data-testid="shop-coins-balance"]');
-    await expect(page.getByTestId('shop-coins-balance')).toHaveText('200');
+    await page.waitForSelector('[data-testid="economy-coins-indicator"]');
+    await expect(page.getByTestId('economy-coins-indicator')).toHaveText('200');
 
     // Achat d'une loupe (40 pièces) avec confirmation inline en 2 clics
     const buyBtn = page.getByTestId('shop-buy-bonus_hint');
@@ -22,7 +22,7 @@ test.describe('Adventure R2 - Recette globale de bout en bout', () => {
     await buyBtn.click();
 
     // Vérification déduction solde et inventaire
-    await expect(page.getByTestId('shop-coins-balance')).toHaveText('160');
+    await expect(page.getByTestId('economy-coins-indicator')).toHaveText('160');
     await expect(page.getByTestId('shop-owned-bonus_hint')).toContainText('1');
   });
 
@@ -30,6 +30,7 @@ test.describe('Adventure R2 - Recette globale de bout en bout', () => {
     await page.addInitScript(setupLocalStorage, {
       coins: 500,
       lives: 5,
+      shopUnlocked: true,
       bonusInventory: { hint: 1, undo: 1, hourglass: 1, lock: 1, replay: 1 },
     });
 

@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 import BlockIcon from '@mui/icons-material/Block';
 import type { BonusId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
-import { useEconomyStore } from '../../../economy/index.js';
+import { SHOP_UNLOCK_LEVEL, useEconomyStore } from '../../../economy/index.js';
 import type { AdventureLevel } from '../../model/types.js';
 import { useBonusEquipmentStore } from '../../services/bonusEquipmentStore.js';
 import { getBonusNameKey } from '../../services/bonusUi.js';
@@ -63,12 +63,44 @@ function BonusSectionHeader({
   );
 }
 
+function BonusSlotsRow({
+  equippedSlots,
+  inventory,
+  onSelectSlot,
+}: {
+  readonly equippedSlots: readonly [BonusId | null, BonusId | null];
+  readonly inventory: Record<BonusId, number>;
+  readonly onSelectSlot: (slot: 0 | 1) => void;
+}): ReactNode {
+  return (
+    <Box sx={{ display: 'flex', gap: 1 }}>
+      <BonusSlotButton
+        slotIndex={0}
+        bonusId={equippedSlots[0]}
+        count={equippedSlots[0] ? (inventory[equippedSlots[0]] ?? 0) : 0}
+        onClick={() => onSelectSlot(0)}
+      />
+      <BonusSlotButton
+        slotIndex={1}
+        bonusId={equippedSlots[1]}
+        count={equippedSlots[1] ? (inventory[equippedSlots[1]] ?? 0) : 0}
+        onClick={() => onSelectSlot(1)}
+      />
+    </Box>
+  );
+}
+
 export function LevelModalBonusSection({ level }: LevelModalBonusSectionProps): ReactNode {
   const [pickerSlot, setPickerSlot] = useState<0 | 1 | null>(null);
+  const isShopUnlocked = useEconomyStore((s) => s.isShopUnlocked);
   const inventory = useEconomyStore((s) => s.bonusInventory);
   const equippedSlots = useBonusEquipmentStore((s) => s.equippedSlots);
   const pityBonusOffered = useBonusEquipmentStore((s) => s.pityBonusOffered);
   const equipSlot = useBonusEquipmentStore((s) => s.equipSlot);
+
+  if (!isShopUnlocked && level.number < SHOP_UNLOCK_LEVEL) {
+    return null;
+  }
 
   if (level.config.bonusPolicy?.pure) {
     return <PureTrialView />;
@@ -77,20 +109,11 @@ export function LevelModalBonusSection({ level }: LevelModalBonusSectionProps): 
   return (
     <Box sx={{ my: 1.5 }} data-testid="level-modal-bonus-section">
       <BonusSectionHeader pityBonusOffered={pityBonusOffered} />
-      <Box sx={{ display: 'flex', gap: 1 }}>
-        <BonusSlotButton
-          slotIndex={0}
-          bonusId={equippedSlots[0]}
-          count={equippedSlots[0] ? (inventory[equippedSlots[0]] ?? 0) : 0}
-          onClick={() => setPickerSlot(0)}
-        />
-        <BonusSlotButton
-          slotIndex={1}
-          bonusId={equippedSlots[1]}
-          count={equippedSlots[1] ? (inventory[equippedSlots[1]] ?? 0) : 0}
-          onClick={() => setPickerSlot(1)}
-        />
-      </Box>
+      <BonusSlotsRow
+        equippedSlots={equippedSlots}
+        inventory={inventory}
+        onSelectSlot={setPickerSlot}
+      />
       {pickerSlot !== null && (
         <BonusPickerModal
           open={true}

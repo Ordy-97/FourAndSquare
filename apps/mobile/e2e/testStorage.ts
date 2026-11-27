@@ -66,9 +66,9 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): vo
     if (sessionStorage.getItem('__init_storage_done__')) return;
     sessionStorage.setItem('__init_storage_done__', '1');
     localStorage.clear();
-    const opts = typeof options === 'number' ? { upToLevel: options, stars: 3 } : options;
-    const max = opts?.upToLevel ?? 7;
-    const stars = opts?.stars ?? 3;
+    const opts = typeof options === 'number' ? { upToLevel: options } : (options ?? {});
+    const max = opts.upToLevel ?? 7;
+    const stars = opts.stars ?? 3;
     const completed: Record<string, { stars: number; firstWinBonusAwarded: boolean }> = {};
     for (let i = 1; i < max; i += 1) completed[String(i)] = { stars, firstWinBonusAwarded: true };
     const eco = {
@@ -94,13 +94,15 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): vo
       'adventure.tutorial.level15',
     ];
     const tut = { completedStepIds: [], seenIntroKeys: tutKeys, firstLaunchDone: true };
+    const completedTourIds = [
+      'level1-onboarding-v1',
+      'level1-reminder-v1',
+      'level1-aids-v1',
+      'level1-hint-v1',
+    ];
+    if (max >= 18) completedTourIds.push('shop-unlock-v1');
     const tour = {
-      completedTourIds: [
-        'level1-onboarding-v1',
-        'level1-reminder-v1',
-        'level1-aids-v1',
-        'level1-hint-v1',
-      ],
+      completedTourIds,
       skippedTourIds: [],
       completedStepIds: [
         'level1-onboarding-v1:step-1',

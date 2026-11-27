@@ -26,7 +26,7 @@ describe('BottomNavBar', () => {
     useEconomyStore.setState({ xp: 0, isArenaUnlocked: false, isShopUnlocked: false });
   });
 
-  it('renders navigation tabs (Map, Shop, Arena, Lounge) and masks Season', () => {
+  it('renders navigation tabs (Map, Arena, Lounge, Shop) with Shop last and masks Season', () => {
     render(
       <MemoryRouter>
         <ThemeProvider theme={theme}>
@@ -35,10 +35,14 @@ describe('BottomNavBar', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByTestId('bottom-nav-map')).toBeTruthy();
-    expect(screen.getByTestId('bottom-nav-shop')).toBeTruthy();
-    expect(screen.getByTestId('bottom-nav-arena')).toBeTruthy();
-    expect(screen.getByTestId('bottom-nav-lounge')).toBeTruthy();
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((b) => b.getAttribute('data-testid'))).toEqual([
+      'bottom-nav-map',
+      'bottom-nav-arena',
+      'bottom-nav-lounge',
+      'bottom-nav-shop',
+    ]);
+    expect(screen.getByTestId('bottom-nav-shop').getAttribute('data-tour')).toBe('shop-unlock-tab');
     expect(screen.queryByTestId('bottom-nav-season')).toBeNull();
   });
 

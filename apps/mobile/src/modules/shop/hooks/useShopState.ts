@@ -6,7 +6,6 @@ import { useEconomy, useLives } from '../../economy/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import { getShopItemsByCategory } from '../config/index.js';
 import type { ShopBundleMode } from '../services/index.js';
-import { useAnimatedCounter } from './useAnimatedCounter.js';
 import { useInlineConfirm } from './useInlineConfirm.js';
 import { usePurchaseEffects } from './usePurchaseEffects.js';
 import { useShopPurchaseAction } from './useShopPurchaseAction.js';
@@ -49,7 +48,6 @@ export function useShopState() {
   const confirm = useInlineConfirm();
   const effects = usePurchaseEffects();
   const { bundleMode, setBundleMode } = useBundleModeState(confirm.clear);
-  const animatedCoins = useAnimatedCounter(economy.coins);
   const { highlightedBonusId, focusBonusCard } = useFocusBonusCard();
   const action = useShopPurchaseAction({
     purchaseItem: economy.purchaseItem,
@@ -65,7 +63,6 @@ export function useShopState() {
   return {
     economy,
     livesInfo,
-    animatedCoins,
     bundleMode,
     setBundleMode,
     bonuses: getShopItemsByCategory('bonuses'),

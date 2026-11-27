@@ -31,7 +31,7 @@ export const enShop = {
   backButton: 'Back',
   lockedTitle: 'Shop locked',
   lockedDescription:
-    'Complete Chapter 3 (level 22) to unlock The Counter and its strategic bonuses.',
+    'Complete level 17 (Chapter 3) to unlock The Counter and its strategic bonuses.',
   lockedBackButton: 'Back to map',
   devPreviewButton: 'Shop Preview (DEV)',
   devToolbarLabel: 'DEV Preview Mode',

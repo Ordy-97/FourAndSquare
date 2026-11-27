@@ -9,6 +9,7 @@ import {
   useGameSession,
   type BoardAnimation,
 } from '../../board/index.js';
+import { SHOP_UNLOCK_LEVEL, useEconomyStore } from '../../economy/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import { useAdaptiveSilentHint } from '../hooks/useAdaptiveSilentHint.js';
 import { useCoach } from '../hooks/useCoach.js';
@@ -120,7 +121,13 @@ function useEffectiveCoach(
 }
 
 export function useActiveGameBoard(props: UseActiveGameBoardProps) {
-  const equippedBonuses = useBonusEquipmentStore((s) => s.equippedSlots);
+  const isShopUnlocked = useEconomyStore((s) => s.isShopUnlocked);
+  const areBonusesEnabled = isShopUnlocked || props.level.number >= SHOP_UNLOCK_LEVEL;
+  const storedBonuses = useBonusEquipmentStore((s) => s.equippedSlots);
+  const equippedBonuses = useMemo(
+    () => (areBonusesEnabled ? storedBonuses : ([null, null] as const)),
+    [areBonusesEnabled, storedBonuses],
+  );
   const [, setFrameTick] = useState(0);
   const triggerRender = useCallback(() => setFrameTick((t) => t + 1), []);
   const { animations, addAnimation } = useAnimationEngine(triggerRender);
@@ -142,5 +149,5 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
   useDebugGameOver(session.state, props.onGameOver);
   const handlePlay = useBoardPlayHandler(session, coach, silentHint, bonuses);
 
-  return { session, coach: effectiveCoach, animations, handlePlay, bonuses };
+  return { session, coach: effectiveCoach, animations, handlePlay, bonuses, areBonusesEnabled };
 }

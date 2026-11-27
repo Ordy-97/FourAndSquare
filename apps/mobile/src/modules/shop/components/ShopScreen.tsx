@@ -9,6 +9,7 @@ import { ShopBonusesSection } from './ShopBonusesSection.js';
 import { ShopDevToolbar } from './ShopDevToolbar.js';
 import { ShopHeader } from './ShopHeader.js';
 import { ShopHeroBanner } from './ShopHeroBanner.js';
+import { ShopInventoryStrip } from './ShopInventoryStrip.js';
 import { ShopLivesSection } from './ShopLivesSection.js';
 import { ShopPurchaseEffects } from './ShopPurchaseEffects.js';
 import styles from './ShopStyles.module.scss';
@@ -48,13 +49,15 @@ function ShopSuccessSnackbar({
   );
 }
 
-function scrollToLivesSection(): void {
-  document.getElementById('shop-sec-lives')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
 function ShopMainBody({ state }: { readonly state: ShopState }): ReactNode {
   return (
     <Container maxWidth="sm" sx={{ py: 2 }}>
+      <ShopInventoryStrip
+        bonuses={state.bonuses}
+        inventory={state.economy.bonusInventory}
+        bouncedTargets={state.effects.bouncedTargets}
+        onFocusBonus={state.focusBonusCard}
+      />
       <ShopHeroBanner bundleMode={state.bundleMode} onChangeMode={state.setBundleMode} />
       <ShopBonusesSection
         bonuses={state.bonuses}
@@ -94,17 +97,7 @@ export function ShopScreen({ isDevPreview = false }: ShopScreenProps): ReactNode
       }}
     >
       {isDevPreview && <ShopDevToolbar />}
-      <ShopHeader
-        coins={state.animatedCoins}
-        lives={state.livesInfo.lives}
-        countdown={state.livesInfo.formattedCountdown}
-        bonuses={state.bonuses}
-        inventory={state.economy.bonusInventory}
-        bouncedTargets={state.effects.bouncedTargets}
-        onBack={state.handleBack}
-        onFocusBonus={state.focusBonusCard}
-        onScrollToLives={scrollToLivesSection}
-      />
+      <ShopHeader onBack={state.handleBack} />
       <ShopMainBody state={state} />
       <ShopPurchaseEffects badges={state.effects.badges} sparks={state.effects.sparks} />
       <ShopSuccessSnackbar

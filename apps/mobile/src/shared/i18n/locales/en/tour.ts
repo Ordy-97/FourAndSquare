@@ -23,4 +23,9 @@ export const enTour = {
         'This pulsating ring suggests a recommended move when you hesitate. Tap this point!',
     },
   },
+  shopUnlock: {
+    title: 'The Shop is now open!',
+    description:
+      'Well done on clearing level 17! Visit The Counter here to buy tactical bonuses and refill your lives.',
+  },
 } as const;

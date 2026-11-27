@@ -138,4 +138,14 @@ describe('useBonusEquipmentStore', () => {
     await useBonusEquipmentStore.getState().initForLevel(pureLvl);
     expect(useBonusEquipmentStore.getState().equippedSlots).toEqual([null, null]);
   });
+
+  it('clears slots and skips bonus init before level 18 when shop is locked', async () => {
+    useBonusEquipmentStore.getState().equipSlot(0, 'hint');
+    const earlyLvl = createMockLevel({ id: 'level-17', number: 17 });
+    await useBonusEquipmentStore.getState().initForLevel(earlyLvl);
+
+    expect(useBonusEquipmentStore.getState().equippedSlots).toEqual([null, null]);
+    expect(useBonusEquipmentStore.getState().pityBonusOffered).toBeNull();
+    expect(useBonusEquipmentStore.getState().introBonusOffered).toBeNull();
+  });
 });
