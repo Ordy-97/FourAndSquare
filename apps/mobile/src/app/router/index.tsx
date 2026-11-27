@@ -71,7 +71,7 @@ export function AppRouter(): ReactNode {
           {import.meta.env.DEV ? (
             <>
               <Route path="/dev/season" element={<SeasonScreen />} />
-              <Route path="/dev/shop" element={<ShopScreen />} />
+              <Route path="/dev/shop" element={<ShopScreen isDevPreview />} />
               <Route path="/dev/board" element={<BoardPlaygroundScreen />} />
               <Route path="/dev/stats" element={<DevStatsScreen />} />
             </>

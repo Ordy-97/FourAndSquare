@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
+import type { SxProps, Theme } from '@mui/material/styles';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import UndoOutlinedIcon from '@mui/icons-material/UndoOutlined';
-import HourglassEmptyOutlinedIcon from '@mui/icons-material/HourglassEmptyOutlined';
+import HourglassTopOutlinedIcon from '@mui/icons-material/HourglassTopOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import ReplayOutlinedIcon from '@mui/icons-material/ReplayOutlined';
+import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined';
 import FavoriteOutlinedIcon from '@mui/icons-material/FavoriteOutlined';
 import VolunteerActivismOutlinedIcon from '@mui/icons-material/VolunteerActivismOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
@@ -11,26 +12,28 @@ import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 export function ShopItemIcon({
   name,
   fontSize = 'medium',
+  sx,
 }: {
   readonly name: string;
   readonly fontSize?: 'small' | 'medium' | 'large';
+  readonly sx?: SxProps<Theme>;
 }): ReactNode {
   switch (name) {
     case 'Search':
-      return <SearchOutlinedIcon fontSize={fontSize} />;
+      return <SearchOutlinedIcon fontSize={fontSize} sx={sx} />;
     case 'Undo':
-      return <UndoOutlinedIcon fontSize={fontSize} />;
+      return <UndoOutlinedIcon fontSize={fontSize} sx={sx} />;
     case 'Hourglass':
-      return <HourglassEmptyOutlinedIcon fontSize={fontSize} />;
+      return <HourglassTopOutlinedIcon fontSize={fontSize} sx={sx} />;
     case 'Lock':
-      return <LockOutlinedIcon fontSize={fontSize} />;
+      return <LockOutlinedIcon fontSize={fontSize} sx={sx} />;
     case 'Replay':
-      return <ReplayOutlinedIcon fontSize={fontSize} />;
+      return <BoltOutlinedIcon fontSize={fontSize} sx={sx} />;
     case 'Favorite':
-      return <FavoriteOutlinedIcon fontSize={fontSize} color="error" />;
+      return <FavoriteOutlinedIcon fontSize={fontSize} color="error" sx={sx} />;
     case 'VolunteerActivism':
-      return <VolunteerActivismOutlinedIcon fontSize={fontSize} color="error" />;
+      return <VolunteerActivismOutlinedIcon fontSize={fontSize} color="error" sx={sx} />;
     default:
-      return <HelpOutlineOutlinedIcon fontSize={fontSize} />;
+      return <HelpOutlineOutlinedIcon fontSize={fontSize} sx={sx} />;
   }
 }

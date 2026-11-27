@@ -52,4 +52,19 @@ describe('ShopLockedView', () => {
     fireEvent.click(screen.getByTestId('shop-locked-back-btn'));
     expect(mockNavigate).toHaveBeenCalledWith('/');
   });
+
+  it('navigates to /dev/shop when clicking dev preview button in dev mode', () => {
+    render(
+      <MemoryRouter>
+        <ThemeProvider theme={theme}>
+          <ShopLockedView />
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+
+    const devBtn = screen.getByTestId('dev-open-shop-btn');
+    expect(devBtn).toBeTruthy();
+    fireEvent.click(devBtn);
+    expect(mockNavigate).toHaveBeenCalledWith('/dev/shop');
+  });
 });

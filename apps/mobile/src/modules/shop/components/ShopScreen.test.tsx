@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ThemeProvider } from '@mui/material/styles';
+import { theme } from '../../../app/theme/index.js';
 import '../../../shared/i18n/index.js';
 import { useEconomyStore } from '../../economy/index.js';
 import { ShopScreen } from './ShopScreen.js';
@@ -17,39 +19,53 @@ describe('ShopScreen', () => {
     });
   });
 
-  it('renders header, title, and coins/lives balances', () => {
+  it('renders header, bag strip, hero banner, and both shop sections', () => {
     render(
       <MemoryRouter>
-        <ShopScreen />
+        <ThemeProvider theme={theme}>
+          <ShopScreen />
+        </ThemeProvider>
       </MemoryRouter>,
     );
-    expect(screen.getByText('Le Comptoir')).toBeDefined();
-    expect(screen.getByTestId('shop-coins-balance').textContent).toContain('200');
-    expect(screen.getByTestId('shop-lives-balance').textContent).toContain('3/5');
+    expect(screen.getByText('Le Comptoir')).toBeTruthy();
+    expect(screen.getByTestId('shop-coins-balance').textContent).toBe('200');
+    expect(screen.getByTestId('shop-lives-balance').textContent).toBe('3/5');
+    expect(screen.getByTestId('shop-inventory-strip')).toBeTruthy();
+    expect(screen.getByText('Bonus Tactiques')).toBeTruthy();
+    expect(screen.getByText('Vies Aventure')).toBeTruthy();
   });
 
-  it('renders all 3 category sections', () => {
+  it('switches between x1 and x3 strategist pack modes', () => {
     render(
       <MemoryRouter>
-        <ShopScreen />
+        <ThemeProvider theme={theme}>
+          <ShopScreen />
+        </ThemeProvider>
       </MemoryRouter>,
     );
-    expect(screen.getByText('Bonus unitaires')).toBeDefined();
-    expect(screen.getByText('Packs économiques (−15%)')).toBeDefined();
-    expect(screen.getByText('Vies')).toBeDefined();
+    expect(screen.getByTestId('shop-buy-bonus_hint')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('shop-mode-x3'));
+    expect(screen.getByTestId('shop-buy-pack_hint_3')).toBeTruthy();
+    expect(screen.getByText('102')).toBeTruthy();
   });
 
-  it('performs purchase and updates balance and inventory', async () => {
+  it('performs 2-step inline confirmation purchase and updates store', async () => {
     render(
       <MemoryRouter>
-        <ShopScreen />
+        <ThemeProvider theme={theme}>
+          <ShopScreen />
+        </ThemeProvider>
       </MemoryRouter>,
     );
     const buyHintBtn = screen.getByTestId('shop-buy-bonus_hint');
     fireEvent.click(buyHintBtn);
+    expect(screen.getByText(/Confirmer · 40/)).toBeTruthy();
+    expect(useEconomyStore.getState().coins).toBe(200);
 
-    const state = useEconomyStore.getState();
-    expect(state.coins).toBe(160);
-    expect(state.bonusInventory.hint).toBe(2);
+    fireEvent.click(screen.getByTestId('shop-buy-bonus_hint'));
+    await waitFor(() => {
+      expect(useEconomyStore.getState().coins).toBe(160);
+      expect(useEconomyStore.getState().bonusInventory.hint).toBe(2);
+    });
   });
 });

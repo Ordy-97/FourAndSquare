@@ -14,9 +14,11 @@ test.describe('Adventure R2 - Recette globale de bout en bout', () => {
     await page.waitForSelector('[data-testid="shop-coins-balance"]');
     await expect(page.getByTestId('shop-coins-balance')).toHaveText('200');
 
-    // Achat d'une loupe (40 pièces)
+    // Achat d'une loupe (40 pièces) avec confirmation inline en 2 clics
     const buyBtn = page.getByTestId('shop-buy-bonus_hint');
     await expect(buyBtn).toBeEnabled();
+    await buyBtn.click();
+    await expect(buyBtn).toContainText('Confirmer');
     await buyBtn.click();
 
     // Vérification déduction solde et inventaire

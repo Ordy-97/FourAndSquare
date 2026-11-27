@@ -5,8 +5,19 @@ import Container from '@mui/material/Container';
 import Snackbar from '@mui/material/Snackbar';
 import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 import { useShopState } from '../hooks/useShopState.js';
+import { ShopBonusesSection } from './ShopBonusesSection.js';
+import { ShopDevToolbar } from './ShopDevToolbar.js';
 import { ShopHeader } from './ShopHeader.js';
-import { ShopSection } from './ShopSection.js';
+import { ShopHeroBanner } from './ShopHeroBanner.js';
+import { ShopLivesSection } from './ShopLivesSection.js';
+import { ShopPurchaseEffects } from './ShopPurchaseEffects.js';
+import styles from './ShopStyles.module.scss';
+
+export interface ShopScreenProps {
+  readonly isDevPreview?: boolean;
+}
+
+type ShopState = ReturnType<typeof useShopState>;
 
 function ShopSuccessSnackbar({
   message,
@@ -22,6 +33,7 @@ function ShopSuccessSnackbar({
       autoHideDuration={2200}
       onClose={onClose}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      sx={{ bottom: { xs: 78, sm: 24 } }}
     >
       <Alert
         onClose={onClose}
@@ -36,52 +48,65 @@ function ShopSuccessSnackbar({
   );
 }
 
-function ShopContent({ state }: { readonly state: ReturnType<typeof useShopState> }): ReactNode {
+function scrollToLivesSection(): void {
+  document.getElementById('shop-sec-lives')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function ShopMainBody({ state }: { readonly state: ShopState }): ReactNode {
   return (
     <Container maxWidth="sm" sx={{ py: 2 }}>
-      <ShopSection
-        titleKey="shop.sectionBonuses"
-        items={state.bonuses}
+      <ShopHeroBanner bundleMode={state.bundleMode} onChangeMode={state.setBundleMode} />
+      <ShopBonusesSection
+        bonuses={state.bonuses}
+        packs={state.packs}
+        bundleMode={state.bundleMode}
         walletCoins={state.economy.coins}
-        currentLives={state.economy.lives}
         bonusInventory={state.economy.bonusInventory}
-        onPurchase={state.handlePurchase}
+        pendingConfirmKey={state.pendingConfirmKey}
+        highlightedBonusId={state.highlightedBonusId}
         isPurchasing={state.isPurchasing}
-      />
-      <ShopSection
-        titleKey="shop.sectionPacks"
-        items={state.packs}
-        walletCoins={state.economy.coins}
-        currentLives={state.economy.lives}
-        bonusInventory={state.economy.bonusInventory}
         onPurchase={state.handlePurchase}
-        isPurchasing={state.isPurchasing}
       />
-      <ShopSection
-        titleKey="shop.sectionLives"
+      <ShopLivesSection
         items={state.livesItems}
         walletCoins={state.economy.coins}
-        currentLives={state.economy.lives}
-        bonusInventory={state.economy.bonusInventory}
-        onPurchase={state.handlePurchase}
+        currentLives={state.livesInfo.lives}
+        maxLives={state.livesInfo.maxLives}
+        countdown={state.livesInfo.formattedCountdown}
+        pendingConfirmKey={state.pendingConfirmKey}
         isPurchasing={state.isPurchasing}
+        onPurchase={state.handlePurchase}
       />
     </Container>
   );
 }
 
-export function ShopScreen(): ReactNode {
+export function ShopScreen({ isDevPreview = false }: ShopScreenProps): ReactNode {
   useTrackScreen('shop');
   const state = useShopState();
 
   return (
-    <Box sx={{ minHeight: '100dvh', bgcolor: 'background.default', pb: 10 }}>
+    <Box
+      className={styles.shopRoot}
+      sx={{ pb: 11 }}
+      onClick={() => {
+        if (state.pendingConfirmKey !== null) state.clearPendingConfirm();
+      }}
+    >
+      {isDevPreview && <ShopDevToolbar />}
       <ShopHeader
-        coins={state.economy.coins}
-        lives={state.economy.lives}
+        coins={state.animatedCoins}
+        lives={state.livesInfo.lives}
+        countdown={state.livesInfo.formattedCountdown}
+        bonuses={state.bonuses}
+        inventory={state.economy.bonusInventory}
+        bouncedTargets={state.effects.bouncedTargets}
         onBack={state.handleBack}
+        onFocusBonus={state.focusBonusCard}
+        onScrollToLives={scrollToLivesSection}
       />
-      <ShopContent state={state} />
+      <ShopMainBody state={state} />
+      <ShopPurchaseEffects badges={state.effects.badges} sparks={state.effects.sparks} />
       <ShopSuccessSnackbar
         message={state.successMessage}
         onClose={() => state.setSuccessMessage(null)}

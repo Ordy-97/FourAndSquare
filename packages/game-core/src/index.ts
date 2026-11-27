@@ -30,7 +30,6 @@ export type {
   BonusId,
   CustomObjective,
 } from './config/index.js';
-
 export {
   createPoint,
   pointsEqual,
@@ -42,7 +41,6 @@ export {
   isCellFree,
 } from './grid/index.js';
 export type { PlayerId, Point, CellState, Grid } from './grid/index.js';
-
 export {
   makeSquareKey,
   makeTiltedSquareKey,
@@ -66,7 +64,6 @@ export type {
   CellOwnershipGrid,
   DetectSquaresOptions,
 } from './squares/index.js';
-
 export {
   getGoldDots,
   squareContainsGoldDot,
@@ -86,7 +83,6 @@ export {
   computeLevelPhase,
 } from './modifiers/index.js';
 export type { ChooseThawParams } from './modifiers/index.js';
-
 export {
   hasPotentialSquares,
   canAnyPlayerFormSquare,
@@ -95,7 +91,6 @@ export {
   getResult,
 } from './endgame/index.js';
 export type { GameEndReason, GameEndResult, EvaluateGameOverParams } from './endgame/index.js';
-
 export {
   createGame,
   legalMoves,
@@ -105,7 +100,6 @@ export {
   computeExtraTurn,
 } from './turn/index.js';
 export type { GameState, MoveResult, ApplyMoveOptions } from './turn/index.js';
-
 export {
   initBonusSession,
   validateBonusPreconditions,
@@ -119,13 +113,10 @@ export type {
   BonusCommandResult,
   BonusExecuteOptions,
 } from './bonuses/index.js';
-
 export { computeStars } from './stars/index.js';
 export type { StarComputationContext } from './stars/index.js';
-
 export { computeLevelReward, BASE_REWARDS_TABLE } from './economy/index.js';
 export type { LevelRewardContext, RewardsTable } from './economy/index.js';
-
 export {
   createAi,
   chooseMove,
@@ -144,10 +135,8 @@ export type {
   ConstructionStrategy,
   AdaptiveTuning,
 } from './ai/index.js';
-
 export { getHint } from './hint/index.js';
 export type { HintIntent, HintResult } from './hint/index.js';
-
 export {
   solvePuzzle,
   validatePuzzle,
@@ -155,15 +144,12 @@ export {
   findOptimalSolutions,
 } from './tools/solver/index.js';
 export type { PuzzleSolverResult, PuzzleValidationResult } from './tools/solver/index.js';
-
 export { validateLevel, computeMinPointsForSquares } from './tools/validator/index.js';
 export type {
   LevelValidationIssue,
   LevelValidationResult,
   ValidationRule,
 } from './tools/validator/index.js';
-
 export { searchPerceptionPuzzle } from './tools/puzzleSearch/index.js';
 export type { PerceptionPuzzleResult } from './tools/puzzleSearch/index.js';
-
 export type { RandomPort, ClockPort } from './types.js';

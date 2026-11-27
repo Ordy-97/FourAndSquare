@@ -20,12 +20,31 @@ export const CHAPTER_COLORS: Record<string, ChapterColors> = {
   'chapter-8': { bg: '#FDF4FF', border: '#F5D0FE', accent: '#9333EA' },
 };
 
+export interface BonusAccentColors {
+  readonly main: string;
+  readonly soft: string;
+  readonly border: string;
+}
+
+export const BONUS_COLORS: Record<
+  'hint' | 'undo' | 'hourglass' | 'lock' | 'replay',
+  BonusAccentColors
+> = {
+  hint: { main: '#2E3192', soft: '#EEF2FF', border: '#C7D2FE' },
+  undo: { main: '#7E57C2', soft: '#F3EEFA', border: '#D1C4E9' },
+  hourglass: { main: '#D97706', soft: '#FEF3C7', border: '#FDE68A' },
+  lock: { main: '#F2594B', soft: '#FFF1F0', border: '#FECDD3' },
+  replay: { main: '#0D9488', soft: '#F0FDFA', border: '#99F6E4' },
+};
+
 declare module '@mui/material/styles' {
   interface Palette {
     chapters: Record<string, ChapterColors>;
+    bonuses: Record<'hint' | 'undo' | 'hourglass' | 'lock' | 'replay', BonusAccentColors>;
   }
   interface PaletteOptions {
     chapters?: Record<string, ChapterColors>;
+    bonuses?: Record<'hint' | 'undo' | 'hourglass' | 'lock' | 'replay', BonusAccentColors>;
   }
 }
 
@@ -44,6 +63,7 @@ export const palette: PaletteOptions = {
     name: 'warning',
   }),
   chapters: CHAPTER_COLORS,
+  bonuses: BONUS_COLORS,
   background: {
     default: '#FDFDF8',
     paper: '#FFFFFF',
