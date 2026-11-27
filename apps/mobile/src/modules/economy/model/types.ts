@@ -30,6 +30,7 @@ export interface EconomyState {
   setXp(xp: number): Promise<void>;
   toggleDevXp(): Promise<void>;
   applyEconomyData(data: EconomyData): Promise<void>;
+  syncArenaWallet(coins: number, xp: number): Promise<void>;
   grantBonus(bonusId: BonusId, count: number): Promise<void>;
   consumeBonus(bonusId: BonusId, count?: number): Promise<boolean>;
   purchaseItem(item: {

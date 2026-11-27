@@ -100,6 +100,17 @@ export async function executeSetXp(ctx: StoreContext, xp: number): Promise<void>
   await getEconomyStorage().save(nextData);
 }
 
+export async function executeSyncArenaWallet(
+  ctx: StoreContext,
+  coins: number,
+  xp: number,
+): Promise<void> {
+  const safeCoins = Math.max(0, Math.floor(coins));
+  const safeXp = Math.max(ctx.get().xp, Math.floor(xp));
+  const nextData = toEconomyData(ctx.get(), { coins: safeCoins, xp: safeXp });
+  await executeApplyEconomy(ctx, nextData);
+}
+
 export async function executeMarkArenaUnlockSeen(ctx: StoreContext): Promise<void> {
   const nextData = toEconomyData(ctx.get(), { arenaUnlockSeen: true });
   ctx.set({ arenaUnlockSeen: true });

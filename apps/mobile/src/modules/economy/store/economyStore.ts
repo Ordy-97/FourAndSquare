@@ -24,6 +24,7 @@ import {
   executeReset,
   executeSetXp,
   executeSync,
+  executeSyncArenaWallet,
   executeVictory,
   type StoreContext,
 } from './economyCoreActions.js';
@@ -39,6 +40,7 @@ function createActions(ctx: StoreContext) {
     markShopUnlocked: () => executeMarkShopUnlocked(ctx),
     setXp: (xp: number) => executeSetXp(ctx, xp),
     applyEconomyData: (data: EconomyData) => executeApplyEconomy(ctx, data),
+    syncArenaWallet: (coins: number, xp: number) => executeSyncArenaWallet(ctx, coins, xp),
     toggleDevXp: async () => {
       const nextData = buildDevToggleEconomy(toEconomyData(ctx.get()));
       await executeApplyEconomy(ctx, nextData);
