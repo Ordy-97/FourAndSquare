@@ -1,0 +1,74 @@
+import type { ReactNode } from 'react';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import type { ArenaPlayerProfile } from '../model/index.js';
+import type { useArenaLobby } from '../hooks/useArenaLobby.js';
+import type { useArenaProfile } from '../hooks/useArenaProfile.js';
+import { ArenaHubView } from './ArenaHubView.js';
+import { ArenaProfileGate } from './ArenaProfileGate.js';
+import { ArenaWaitingLobby } from './ArenaWaitingLobby.js';
+
+export interface ArenaScreenContentProps {
+  readonly isOnline: boolean;
+  readonly initialJoinCode?: string;
+  readonly profileState: ReturnType<typeof useArenaProfile>;
+  readonly lobby: ReturnType<typeof useArenaLobby>;
+  readonly onResume: (code: string) => void;
+}
+
+function HubBody(p: ArenaScreenContentProps & { readonly profile: ArenaPlayerProfile }): ReactNode {
+  const { lobby, profileState, isOnline, initialJoinCode, onResume, profile } = p;
+  return (
+    <ArenaHubView
+      profile={profile}
+      activeRoom={profileState.activeRoom}
+      initialJoinCode={initialJoinCode}
+      busy={lobby.busy}
+      isOnline={isOnline}
+      preview={lobby.preview}
+      errorCode={lobby.errorCode}
+      onCreateRoom={async (input) => {
+        await lobby.createRoom(input);
+      }}
+      onLookupRoom={lobby.lookupRoom}
+      onJoinRoom={async (code) => {
+        await lobby.joinRoom(code);
+      }}
+      onClearPreview={lobby.clearPreview}
+      onResumeMatch={onResume}
+    />
+  );
+}
+
+export function ArenaScreenContent(p: ArenaScreenContentProps): ReactNode {
+  const { profileState, lobby, isOnline } = p;
+  if (profileState.isLoading)
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+        <CircularProgress />
+      </Box>
+    );
+  if (!profileState.profile) {
+    const submit = async (pseudo: string, avatarSeed: string) => {
+      await profileState.registerProfile(pseudo, avatarSeed);
+    };
+    return (
+      <ArenaProfileGate
+        busy={profileState.isLoading}
+        isOnline={isOnline}
+        errorCode={profileState.errorCode}
+        onSubmit={submit}
+      />
+    );
+  }
+  if (profileState.activeRoom?.status === 'waiting') {
+    return (
+      <ArenaWaitingLobby
+        room={profileState.activeRoom}
+        busy={lobby.busy}
+        onCancel={lobby.cancelRoom}
+      />
+    );
+  }
+  return <HubBody {...p} profile={profileState.profile} />;
+}

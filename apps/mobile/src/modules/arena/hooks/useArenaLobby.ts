@@ -55,12 +55,11 @@ function useRunLobbyAction() {
   return { busy, errorCode, setErrorCode, runAction };
 }
 
-export function useArenaLobby(options: UseArenaLobbyOptions) {
-  const { sessionToken, activeRoom, setActiveRoom, onPlayerUpdate, onMatchReady } = options;
-  const [preview, setPreview] = useState<ArenaRoomPreview | null>(null);
-  const { busy, errorCode, setErrorCode, runAction } = useRunLobbyAction();
-  useWaitingRoomSub(activeRoom, setActiveRoom, onMatchReady);
-
+function useRoomLifecycleActions(
+  opts: UseArenaLobbyOptions,
+  runAction: <T>(fn: () => Promise<T>, err: string) => Promise<T | null>,
+) {
+  const { sessionToken, activeRoom, setActiveRoom, onPlayerUpdate } = opts;
   const createRoom = useCallback(
     (input: ArenaCreateRoomInput) =>
       runAction(async () => {
@@ -82,6 +81,16 @@ export function useArenaLobby(options: UseArenaLobbyOptions) {
       setActiveRoom(null);
     }, 'CANCEL_FAILED');
   }, [activeRoom, onPlayerUpdate, runAction, sessionToken, setActiveRoom]);
+
+  return { createRoom, cancelRoom };
+}
+
+export function useArenaLobby(options: UseArenaLobbyOptions) {
+  const { sessionToken, setActiveRoom, onPlayerUpdate, onMatchReady } = options;
+  const [preview, setPreview] = useState<ArenaRoomPreview | null>(null);
+  const { busy, errorCode, setErrorCode, runAction } = useRunLobbyAction();
+  useWaitingRoomSub(options.activeRoom, setActiveRoom, onMatchReady);
+  const { createRoom, cancelRoom } = useRoomLifecycleActions(options, runAction);
 
   const lookupRoom = useCallback(
     (raw: string) =>

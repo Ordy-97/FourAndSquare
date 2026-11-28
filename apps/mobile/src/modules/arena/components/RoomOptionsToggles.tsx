@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
-import {
-  ARENA_GRID_SIZE_OPTIONS,
-  ARENA_TARGET_SCORE_OPTIONS,
-  ARENA_TURN_TIMER_OPTIONS,
-} from '@fourandsquare/game-core';
+import GridOnOutlinedIcon from '@mui/icons-material/GridOnOutlined';
+import { ARENA_GRID_SIZE_OPTIONS } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
+import {
+  OptionSectionLabel,
+  optionTileClass,
+  TargetRow,
+  TimerRow,
+} from './RoomOptionsExtraRows.js';
 
 export interface RoomOptionsTogglesProps {
   readonly gridSize: 5 | 6 | 8;
@@ -19,80 +20,67 @@ export interface RoomOptionsTogglesProps {
   readonly onTargetChange: (v: 0 | 3 | 5 | 10) => void;
 }
 
+const GRID_HINTS: Readonly<Record<5 | 6 | 8, string>> = {
+  5: 'arena.gridFastHint',
+  6: 'arena.gridStandardHint',
+  8: 'arena.gridTacticalHint',
+};
+
+function GridOptionButton({
+  sz,
+  active,
+  onClick,
+}: {
+  readonly sz: 5 | 6 | 8;
+  readonly active: boolean;
+  readonly onClick: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box
+      component="button"
+      type="button"
+      aria-pressed={active}
+      data-testid={`arena-grid-${sz}`}
+      onClick={onClick}
+      className={optionTileClass(active)}
+    >
+      <Typography variant="subtitle2" sx={{ fontWeight: 900, lineHeight: 1.1 }}>
+        {sz}×{sz}
+      </Typography>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ fontSize: '0.68rem', fontWeight: 700 }}
+      >
+        {t(GRID_HINTS[sz])}
+      </Typography>
+    </Box>
+  );
+}
+
 export function RoomOptionsToggles(props: RoomOptionsTogglesProps): ReactNode {
   const { t } = useTranslation();
-
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
       <Box>
-        <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
-          {t('arena.gridSizeLabel')}
-        </Typography>
-        <ToggleButtonGroup
-          exclusive
-          fullWidth
-          size="small"
-          value={props.gridSize}
-          onChange={(_, v: 5 | 6 | 8 | null) => v && props.onGridChange(v)}
-        >
+        <OptionSectionLabel
+          icon={<GridOnOutlinedIcon fontSize="small" color="primary" />}
+          text={t('arena.gridSizeLabel')}
+        />
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1 }}>
           {ARENA_GRID_SIZE_OPTIONS.map((sz) => (
-            <ToggleButton
+            <GridOptionButton
               key={sz}
-              value={sz}
-              data-testid={`arena-grid-${sz}`}
-              sx={{ minHeight: 44 }}
-            >
-              {sz}×{sz}
-            </ToggleButton>
+              sz={sz}
+              active={props.gridSize === sz}
+              onClick={() => props.onGridChange(sz)}
+            />
           ))}
-        </ToggleButtonGroup>
+        </Box>
       </Box>
-      <Box>
-        <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
-          {t('arena.turnTimerLabel')}
-        </Typography>
-        <ToggleButtonGroup
-          exclusive
-          fullWidth
-          size="small"
-          value={props.turnSeconds}
-          onChange={(_, v: 10 | 15 | 20 | null) => v && props.onTimerChange(v)}
-        >
-          {ARENA_TURN_TIMER_OPTIONS.map((sec) => (
-            <ToggleButton
-              key={sec}
-              value={sec}
-              data-testid={`arena-timer-${sec}`}
-              sx={{ minHeight: 44 }}
-            >
-              {sec} s
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-      </Box>
-      <Box>
-        <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
-          {t('arena.targetScoreLabel')}
-        </Typography>
-        <ToggleButtonGroup
-          exclusive
-          fullWidth
-          size="small"
-          value={props.targetScore}
-          onChange={(_, v: 0 | 3 | 5 | 10 | null) => v !== null && props.onTargetChange(v)}
-        >
-          {ARENA_TARGET_SCORE_OPTIONS.map((pt) => (
-            <ToggleButton
-              key={pt}
-              value={pt}
-              data-testid={`arena-target-${pt}`}
-              sx={{ minHeight: 44 }}
-            >
-              {pt === 0 ? t('arena.targetOpenGrid') : t('arena.targetPoints', { count: pt })}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-      </Box>
+      <TimerRow value={props.turnSeconds} onChange={props.onTimerChange} />
+      <TargetRow value={props.targetScore} onChange={props.onTargetChange} />
     </Box>
   );
 }

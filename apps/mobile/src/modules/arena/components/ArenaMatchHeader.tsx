@@ -44,12 +44,46 @@ function HeaderTitleChips({ room }: { readonly room: ArenaRoom }): ReactNode {
   );
 }
 
+function HeaderActions({
+  playing,
+  onOpenChat,
+  onRequestAbandon,
+}: {
+  readonly playing: boolean;
+  readonly onOpenChat: () => void;
+  readonly onRequestAbandon: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+      <IconButton
+        onClick={onOpenChat}
+        aria-label={t('arena.quickChatTitle')}
+        data-testid="arena-open-chat-btn"
+        sx={{ minWidth: 44, minHeight: 44 }}
+      >
+        <ChatBubbleOutlineIcon fontSize="small" />
+      </IconButton>
+      {playing && (
+        <IconButton
+          color="error"
+          onClick={onRequestAbandon}
+          aria-label={t('arena.abandonButton')}
+          data-testid="arena-abandon-btn"
+          sx={{ minWidth: 44, minHeight: 44 }}
+        >
+          <FlagOutlinedIcon fontSize="small" />
+        </IconButton>
+      )}
+    </Box>
+  );
+}
+
 export function ArenaMatchHeader({
   room,
   onOpenChat,
   onRequestAbandon,
 }: ArenaMatchHeaderProps): ReactNode {
-  const { t } = useTranslation();
   return (
     <Box
       sx={{
@@ -62,27 +96,11 @@ export function ArenaMatchHeader({
       }}
     >
       <HeaderTitleChips room={room} />
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
-        <IconButton
-          onClick={onOpenChat}
-          aria-label={t('arena.quickChatTitle')}
-          data-testid="arena-open-chat-btn"
-          sx={{ minWidth: 44, minHeight: 44 }}
-        >
-          <ChatBubbleOutlineIcon fontSize="small" />
-        </IconButton>
-        {room.status === 'playing' && (
-          <IconButton
-            color="error"
-            onClick={onRequestAbandon}
-            aria-label={t('arena.abandonButton')}
-            data-testid="arena-abandon-btn"
-            sx={{ minWidth: 44, minHeight: 44 }}
-          >
-            <FlagOutlinedIcon fontSize="small" />
-          </IconButton>
-        )}
-      </Box>
+      <HeaderActions
+        playing={room.status === 'playing'}
+        onOpenChat={onOpenChat}
+        onRequestAbandon={onRequestAbandon}
+      />
     </Box>
   );
 }

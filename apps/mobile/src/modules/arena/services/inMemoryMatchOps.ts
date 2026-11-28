@@ -1,6 +1,5 @@
 import {
   ARENA_MAX_CONSECUTIVE_TIMEOUTS,
-  ARENA_RECONNECT_GRACE_SECONDS,
   applyMove,
   roomToGameStateRaw,
   type PlayerId,
@@ -58,7 +57,6 @@ export function executeInMemoryMove(params: {
   if (room.processedMoveIds.includes(input.clientMoveId)) return room;
   if (room.status !== 'playing') throw new ArenaTransportError('ROOM_NOT_PLAYING');
   if (room.activePlayer !== role) throw new ArenaTransportError('NOT_YOUR_TURN');
-
   const moved = applyMove(roomToGameStateRaw(room), input.move);
   const cfg = {
     stakeTier: room.stakeTier,
@@ -67,7 +65,6 @@ export function executeInMemoryMove(params: {
     targetScore: room.targetScore,
   };
   const nextSerialized = serializeGameState(moved.state, cfg);
-
   if (nextSerialized.isGameOver && nextSerialized.endReason && nextSerialized.winner) {
     return settleInMemoryRoom({
       world,
@@ -84,16 +81,42 @@ export function executeInMemoryMove(params: {
   );
 }
 
-function isDcGraceExpired(room: InternalRoom, nowMs: number): boolean {
-  return Boolean(
-    room.disconnectedPlayer &&
-    room.disconnectDeadlineAt &&
-    nowMs >= Date.parse(room.disconnectDeadlineAt),
-  );
+function advanceTimedOutTurn(params: {
+  readonly world: InMemoryArenaWorld;
+  readonly room: InternalRoom;
+  readonly nextTimeouts: Readonly<Record<PlayerId, number>>;
+  readonly nowMs: number;
+}) {
+  const { world, room, nextTimeouts, nowMs } = params;
+  const nextActive: PlayerId = room.activePlayer === 'player1' ? 'player2' : 'player1';
+  const nextMoves = room.activePlayer === 'player1' ? room.movesCount + 1 : room.movesCount;
+  return saveRoom(world, {
+    ...room,
+    gameState: { ...room.gameState, activePlayer: nextActive, movesCount: nextMoves },
+    activePlayer: nextActive,
+    movesCount: nextMoves,
+    consecutiveTimeouts: nextTimeouts,
+    turnDeadlineAt: new Date(nowMs + room.turnSeconds * 1000).toISOString(),
+    stateVersion: room.stateVersion + 1,
+  });
 }
 
-function isTurnTimedOut(room: InternalRoom, nowMs: number): boolean {
-  return Boolean(room.turnDeadlineAt && nowMs >= Date.parse(room.turnDeadlineAt) - 250);
+function settleIfDisconnected(
+  world: InMemoryArenaWorld,
+  room: InternalRoom,
+  nowMs: number,
+): InternalRoom | null {
+  if (!room.disconnectedPlayer || !room.disconnectDeadlineAt) return null;
+  if (nowMs < Date.parse(room.disconnectDeadlineAt)) return null;
+  const winner: PlayerId = room.disconnectedPlayer === 'player1' ? 'player2' : 'player1';
+  return settleInMemoryRoom({
+    world,
+    room,
+    winner,
+    reason: 'forfeitDisconnect',
+    nextState: room.gameState,
+    timeouts: room.consecutiveTimeouts,
+  });
 }
 
 export function executeInMemoryTimeout(
@@ -102,19 +125,9 @@ export function executeInMemoryTimeout(
   nowMs: number,
 ): InternalRoom {
   if (room.status !== 'playing') return room;
-  if (isDcGraceExpired(room, nowMs)) {
-    const winner: PlayerId = room.disconnectedPlayer === 'player1' ? 'player2' : 'player1';
-    return settleInMemoryRoom({
-      world,
-      room,
-      winner,
-      reason: 'forfeitDisconnect',
-      nextState: room.gameState,
-      timeouts: room.consecutiveTimeouts,
-    });
-  }
-  if (!isTurnTimedOut(room, nowMs)) return room;
-
+  const dcSettled = settleIfDisconnected(world, room, nowMs);
+  if (dcSettled) return dcSettled;
+  if (!room.turnDeadlineAt || nowMs < Date.parse(room.turnDeadlineAt) - 250) return room;
   const timedOutRole = room.activePlayer;
   const nextCount = (room.consecutiveTimeouts[timedOutRole] ?? 0) + 1;
   const nextTimeouts = { ...room.consecutiveTimeouts, [timedOutRole]: nextCount };
@@ -128,57 +141,5 @@ export function executeInMemoryTimeout(
       timeouts: nextTimeouts,
     });
   }
-
-  const nextActive: PlayerId = timedOutRole === 'player1' ? 'player2' : 'player1';
-  const nextMoves = timedOutRole === 'player1' ? room.movesCount + 1 : room.movesCount;
-  return saveRoom(world, {
-    ...room,
-    gameState: { ...room.gameState, activePlayer: nextActive, movesCount: nextMoves },
-    activePlayer: nextActive,
-    movesCount: nextMoves,
-    consecutiveTimeouts: nextTimeouts,
-    turnDeadlineAt: new Date(nowMs + room.turnSeconds * 1000).toISOString(),
-    stateVersion: room.stateVersion + 1,
-  });
-}
-
-function resolveHeartbeatDisconnect(room: InternalRoom, role: PlayerId, nowMs: number) {
-  const oppRole: PlayerId = role === 'player1' ? 'player2' : 'player1';
-  const oppLastSeen = oppRole === 'player1' ? room.hostLastSeenMs : room.guestLastSeenMs;
-  const clearingSelf = room.disconnectedPlayer === role;
-  let dcPlayer = clearingSelf ? null : room.disconnectedPlayer;
-  let dcDeadline = clearingSelf ? null : room.disconnectDeadlineAt;
-  if (oppLastSeen !== null && nowMs - oppLastSeen >= 12000 && !dcPlayer) {
-    dcPlayer = oppRole;
-    dcDeadline = new Date(nowMs + ARENA_RECONNECT_GRACE_SECONDS * 1000).toISOString();
-  }
-  return { dcPlayer, dcDeadline };
-}
-
-export function executeInMemoryHeartbeat(
-  world: InMemoryArenaWorld,
-  room: InternalRoom,
-  role: PlayerId,
-  nowMs: number,
-): InternalRoom {
-  if (room.status !== 'playing') return room;
-  const { dcPlayer, dcDeadline } = resolveHeartbeatDisconnect(room, role, nowMs);
-  if (dcPlayer && dcDeadline && nowMs >= Date.parse(dcDeadline)) {
-    const winner: PlayerId = dcPlayer === 'player1' ? 'player2' : 'player1';
-    return settleInMemoryRoom({
-      world,
-      room,
-      winner,
-      reason: 'forfeitDisconnect',
-      nextState: room.gameState,
-      timeouts: room.consecutiveTimeouts,
-    });
-  }
-  return saveRoom(world, {
-    ...room,
-    hostLastSeenMs: role === 'player1' ? nowMs : room.hostLastSeenMs,
-    guestLastSeenMs: role === 'player2' ? nowMs : room.guestLastSeenMs,
-    disconnectedPlayer: dcPlayer,
-    disconnectDeadlineAt: dcDeadline,
-  });
+  return advanceTimedOutTurn({ world, room, nextTimeouts, nowMs });
 }

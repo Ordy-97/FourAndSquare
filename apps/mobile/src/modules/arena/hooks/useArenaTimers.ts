@@ -14,12 +14,12 @@ const HEARTBEAT_MS = 5000;
 
 function triggerClaimTimeout(
   roomId: string,
-  sessionToken: string | null,
-  onRoomSync: (r: ArenaRoom, now: number) => void,
+  token: string | null,
+  onSync: (r: ArenaRoom, now: number) => void,
 ) {
   void resolveArenaTransport()
-    .claimTimeout(roomId, sessionToken)
-    .then((res) => onRoomSync(res.room, res.serverNowMs))
+    .claimTimeout(roomId, token)
+    .then((res) => onSync(res.room, res.serverNowMs))
     .catch(() => undefined);
 }
 
@@ -35,6 +35,23 @@ function computeTickValues(room: ArenaRoom, serverOffsetMs: number) {
   return { turnRem, dcRem };
 }
 
+function useHeartbeatPoll(
+  room: ArenaRoom | null,
+  sessionToken: string | null,
+  onRoomSync: (r: ArenaRoom, now: number) => void,
+) {
+  useEffect(() => {
+    if (!room || room.status !== 'playing' || !sessionToken) return;
+    const id = setInterval(() => {
+      void resolveArenaTransport()
+        .heartbeat(room.id, sessionToken)
+        .then((res) => onRoomSync(res.room, res.serverNowMs))
+        .catch(() => undefined);
+    }, HEARTBEAT_MS);
+    return () => clearInterval(id);
+  }, [onRoomSync, room, sessionToken]);
+}
+
 export function useArenaTimers({
   room,
   sessionToken,
@@ -44,6 +61,7 @@ export function useArenaTimers({
   const [turnRemainingMs, setTurnRemainingMs] = useState(0);
   const [disconnectRemainingSeconds, setDisconnectRemainingSeconds] = useState<number | null>(null);
   const claimedKeyRef = useRef<string | null>(null);
+  useHeartbeatPoll(room, sessionToken, onRoomSync);
 
   useEffect(() => {
     if (!room || room.status !== 'playing') {
@@ -65,17 +83,6 @@ export function useArenaTimers({
     const id = setInterval(tick, TICK_MS);
     return () => clearInterval(id);
   }, [onRoomSync, room, serverOffsetMs, sessionToken]);
-
-  useEffect(() => {
-    if (!room || room.status !== 'playing' || !sessionToken) return;
-    const id = setInterval(() => {
-      void resolveArenaTransport()
-        .heartbeat(room.id, sessionToken)
-        .then((res) => onRoomSync(res.room, res.serverNowMs))
-        .catch(() => undefined);
-    }, HEARTBEAT_MS);
-    return () => clearInterval(id);
-  }, [onRoomSync, room, sessionToken]);
 
   return { turnRemainingMs, disconnectRemainingSeconds };
 }

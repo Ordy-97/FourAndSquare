@@ -19,6 +19,22 @@ export function resolvePlayerRole(room: InternalRoom, playerId: string): PlayerI
   throw new ArenaTransportError('FORBIDDEN');
 }
 
+const REMATCH_RESET_FIELDS = {
+  stateVersion: 1,
+  activePlayer: 'player1' as const,
+  movesCount: 0,
+  consecutiveTimeouts: { player1: 0, player2: 0 },
+  disconnectedPlayer: null,
+  disconnectDeadlineAt: null,
+  endReason: null,
+  winner: null,
+  settlement: null,
+  rematchHostReady: false,
+  rematchGuestReady: false,
+  rematchRoomCode: null,
+  processedMoveIds: [] as readonly string[],
+};
+
 function assembleRematchRoom(
   world: InMemoryArenaWorld,
   oldRoom: InternalRoom,
@@ -47,23 +63,11 @@ function assembleRematchRoom(
     hostAvatar: players.newHost.avatarSeed,
     guestPseudo: players.newGuest.pseudo,
     guestAvatar: players.newGuest.avatarSeed,
-    stateVersion: 1,
     gameState: buildInitialSerializedState(cfg),
-    activePlayer: 'player1',
-    movesCount: 0,
     turnDeadlineAt: new Date(meta.nowMs + oldRoom.turnSeconds * 1000).toISOString(),
-    consecutiveTimeouts: { player1: 0, player2: 0 },
-    disconnectedPlayer: null,
-    disconnectDeadlineAt: null,
-    endReason: null,
-    winner: null,
-    settlement: null,
-    rematchHostReady: false,
-    rematchGuestReady: false,
-    rematchRoomCode: null,
-    processedMoveIds: [],
     hostLastSeenMs: meta.nowMs,
     guestLastSeenMs: meta.nowMs,
+    ...REMATCH_RESET_FIELDS,
   };
 }
 
@@ -103,7 +107,6 @@ export function executeInMemoryRematch(params: {
   const role = resolvePlayerRole(room, playerId);
   if (room.status !== 'finished') throw new ArenaTransportError('ROOM_NOT_FINISHED');
   if (room.rematchRoomCode) return room;
-
   const hostReady = room.rematchHostReady || role === 'player1';
   const guestReady = room.rematchGuestReady || role === 'player2';
   if (!hostReady || !guestReady) {
@@ -117,7 +120,6 @@ export function executeInMemoryRematch(params: {
     world.roomsByCode.set(waiting.code, waiting);
     return waiting;
   }
-
   const nextRoom = buildNextRematchRoom(world, room, clock.now(), random);
   world.roomsById.set(nextRoom.id, nextRoom);
   world.roomsByCode.set(nextRoom.code, nextRoom);

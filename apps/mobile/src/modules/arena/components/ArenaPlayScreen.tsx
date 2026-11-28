@@ -9,11 +9,9 @@ import { roomToGameState } from '../model/index.js';
 import { useArenaMatch } from '../hooks/useArenaMatch.js';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
 import { updateArenaSession } from '../storage/arenaStorage.js';
-import { ArenaAbandonDialog } from './ArenaAbandonDialog.js';
 import { ArenaMatchHeader } from './ArenaMatchHeader.js';
-import { ArenaQuickChatDrawer } from './ArenaQuickChatDrawer.js';
+import { ArenaPlayOverlays } from './ArenaPlayOverlays.js';
 import { ArenaReconnectBanner } from './ArenaReconnectBanner.js';
-import { ArenaResultDialog } from './ArenaResultDialog.js';
 import { ArenaScoreHud } from './ArenaScoreHud.js';
 
 const PLAY_CONTAINER_SX = {
@@ -39,47 +37,28 @@ function MatchLoadingView({ errorCode }: { readonly errorCode: string | null }):
   );
 }
 
-function MatchPlayOverlays({
+function PlayBoardBody({
   match,
-  isChatOpen,
-  isAbandonOpen,
-  onCloseChat,
-  onCloseAbandon,
-  onBack,
+  isOnline,
 }: {
   readonly match: ReturnType<typeof useArenaMatch>;
-  readonly isChatOpen: boolean;
-  readonly isAbandonOpen: boolean;
-  readonly onCloseChat: () => void;
-  readonly onCloseAbandon: () => void;
-  readonly onBack: () => void;
+  readonly isOnline: boolean;
 }): ReactNode {
-  if (!match.room) return null;
+  const gameState = useMemo(() => (match.room ? roomToGameState(match.room) : null), [match.room]);
+  if (!match.room || !gameState) return null;
+  const disabled =
+    match.room.status !== 'playing' || !isOnline || match.room.activePlayer !== match.myRole;
   return (
-    <>
-      <ArenaQuickChatDrawer
-        open={isChatOpen}
-        cooldownSeconds={match.chat.cooldownSeconds}
-        onClose={onCloseChat}
-        onSend={match.chat.sendMessage}
+    <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
+      <BoardCanvas
+        key={match.room.code}
+        state={gameState}
+        onPlay={(pt) => void match.playMove(pt)}
+        showAids={true}
+        disabled={disabled}
+        animations={match.animations}
       />
-      <ArenaAbandonDialog
-        open={isAbandonOpen}
-        stakeAmount={match.room.stakeAmount}
-        onCancel={onCloseAbandon}
-        onConfirm={async () => {
-          onCloseAbandon();
-          await match.abandonMatch();
-        }}
-      />
-      <ArenaResultDialog
-        room={match.room}
-        myRole={match.myRole}
-        onRequestRematch={match.requestRematch}
-        onSendRelanceChat={() => match.chat.sendMessage('play_again')}
-        onBackToArena={onBack}
-      />
-    </>
+    </Box>
   );
 }
 
@@ -89,60 +68,47 @@ export function ArenaPlayScreen(): ReactNode {
   const isOnline = useOnlineStatus();
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isAbandonOpen, setIsAbandonOpen] = useState(false);
-  const handleNavigateRoom = useCallback(
-    (nextCode: string) => void navigate(`/arena/play/${nextCode}`, { replace: true }),
+  const handleNav = useCallback(
+    (c: string) => void navigate(`/arena/play/${c}`, { replace: true }),
     [navigate],
   );
-  const match = useArenaMatch(code, handleNavigateRoom);
-  const gameState = useMemo(() => (match.room ? roomToGameState(match.room) : null), [match.room]);
-
-  if (!match.room || !gameState) return <MatchLoadingView errorCode={match.errorCode} />;
-
-  const isMyTurn = match.myRole !== null && match.room.activePlayer === match.myRole;
-  const boardDisabled = match.room.status !== 'playing' || !isMyTurn || !isOnline;
-
+  const match = useArenaMatch(code, handleNav);
+  if (!match.room) return <MatchLoadingView errorCode={match.errorCode} />;
+  const { room, myRole, timers, chat, connectionStatus } = match;
+  const hudProps = {
+    room,
+    myRole,
+    turnRemainingMs: timers.turnRemainingMs,
+    bubbles: chat.bubbles,
+    isMuted: chat.isMuted,
+    onToggleMute: () => void chat.toggleMute(),
+  };
+  const overlayProps = {
+    match,
+    isChatOpen,
+    isAbandonOpen,
+    onCloseChat: () => setIsChatOpen(false),
+    onCloseAbandon: () => setIsAbandonOpen(false),
+    onBack: () =>
+      void updateArenaSession({ activeRoomCode: null }).then(() =>
+        navigate('/arena', { replace: true }),
+      ),
+  };
   return (
     <Container maxWidth="xs" disableGutters sx={PLAY_CONTAINER_SX} data-testid="arena-play-screen">
       <ArenaMatchHeader
-        room={match.room}
+        room={room}
         onOpenChat={() => setIsChatOpen(true)}
         onRequestAbandon={() => setIsAbandonOpen(true)}
       />
-      <ArenaScoreHud
-        room={match.room}
-        myRole={match.myRole}
-        turnRemainingMs={match.timers.turnRemainingMs}
-        bubbles={match.chat.bubbles}
-        isMuted={match.chat.isMuted}
-        onToggleMute={() => void match.chat.toggleMute()}
-      />
+      <ArenaScoreHud {...hudProps} />
       <ArenaReconnectBanner
         isOnline={isOnline}
-        connectionStatus={match.connectionStatus}
-        disconnectRemainingSeconds={match.timers.disconnectRemainingSeconds}
+        connectionStatus={connectionStatus}
+        disconnectRemainingSeconds={timers.disconnectRemainingSeconds}
       />
-      <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
-        <BoardCanvas
-          key={match.room.code}
-          state={gameState}
-          onPlay={(pt) => void match.playMove(pt)}
-          showAids={true}
-          disabled={boardDisabled}
-          animations={match.animations}
-        />
-      </Box>
-      <MatchPlayOverlays
-        match={match}
-        isChatOpen={isChatOpen}
-        isAbandonOpen={isAbandonOpen}
-        onCloseChat={() => setIsChatOpen(false)}
-        onCloseAbandon={() => setIsAbandonOpen(false)}
-        onBack={() => {
-          void updateArenaSession({ activeRoomCode: null }).then(() =>
-            navigate('/arena', { replace: true }),
-          );
-        }}
-      />
+      <PlayBoardBody match={match} isOnline={isOnline} />
+      <ArenaPlayOverlays {...overlayProps} />
     </Container>
   );
 }

@@ -15,6 +15,28 @@ import {
   type InternalRoom,
 } from './inMemoryWorld.js';
 
+const WAITING_ROOM_DEFAULTS = {
+  status: 'waiting' as const,
+  guestId: null,
+  guestPseudo: null,
+  guestAvatar: null,
+  stateVersion: 0,
+  activePlayer: 'player1' as const,
+  movesCount: 0,
+  turnDeadlineAt: null,
+  consecutiveTimeouts: { player1: 0, player2: 0 },
+  disconnectedPlayer: null,
+  disconnectDeadlineAt: null,
+  endReason: null,
+  winner: null,
+  settlement: null,
+  rematchHostReady: false,
+  rematchGuestReady: false,
+  rematchRoomCode: null,
+  processedMoveIds: [] as readonly string[],
+  guestLastSeenMs: null,
+};
+
 function assembleWaitingRoom(
   world: InMemoryArenaWorld,
   player: ArenaPlayerProfile,
@@ -24,7 +46,6 @@ function assembleWaitingRoom(
   return {
     id: `room-${world.idSeq++}`,
     code: meta.code,
-    status: 'waiting',
     stakeTier: input.stakeTier,
     stakeAmount: meta.stake,
     potAmount: meta.stake,
@@ -32,28 +53,11 @@ function assembleWaitingRoom(
     turnSeconds: input.turnSeconds,
     targetScore: input.targetScore,
     hostId: player.id,
-    guestId: null,
     hostPseudo: player.pseudo,
     hostAvatar: player.avatarSeed,
-    guestPseudo: null,
-    guestAvatar: null,
-    stateVersion: 0,
     gameState: buildInitialSerializedState(input),
-    activePlayer: 'player1',
-    movesCount: 0,
-    turnDeadlineAt: null,
-    consecutiveTimeouts: { player1: 0, player2: 0 },
-    disconnectedPlayer: null,
-    disconnectDeadlineAt: null,
-    endReason: null,
-    winner: null,
-    settlement: null,
-    rematchHostReady: false,
-    rematchGuestReady: false,
-    rematchRoomCode: null,
-    processedMoveIds: [],
     hostLastSeenMs: meta.nowMs,
-    guestLastSeenMs: null,
+    ...WAITING_ROOM_DEFAULTS,
   };
 }
 
@@ -65,17 +69,15 @@ export function opCreateRoom(
 ) {
   const player = resolveArenaPlayer(world, token);
   const check = canAffordArenaTier(input.stakeTier, player.coins, player.xp);
-  if (!check.allowed) {
+  if (!check.allowed)
     throw new ArenaTransportError(
       check.reason === 'insufficient_xp' ? 'INSUFFICIENT_XP' : 'INSUFFICIENT_COINS',
     );
-  }
   const tier = ARENA_STAKE_TIERS[input.stakeTier];
   const nextPlayer: ArenaPlayerProfile = { ...player, coins: player.coins - tier.stake };
   world.players.set(player.id, nextPlayer);
   let code = generateRoomCode(deps.random);
   while (world.roomsByCode.has(code)) code = generateRoomCode(deps.random);
-
   const room = assembleWaitingRoom(world, nextPlayer, input, {
     code,
     stake: tier.stake,
@@ -116,11 +118,10 @@ export function opJoinRoom(
   if (room.status !== 'waiting') throw new ArenaTransportError('ROOM_NOT_AVAILABLE');
   if (room.hostId === guest.id) throw new ArenaTransportError('CANNOT_JOIN_OWN_ROOM');
   const check = canAffordArenaTier(room.stakeTier, guest.coins, guest.xp);
-  if (!check.allowed) {
+  if (!check.allowed)
     throw new ArenaTransportError(
       check.reason === 'insufficient_xp' ? 'INSUFFICIENT_XP' : 'INSUFFICIENT_COINS',
     );
-  }
   const nextGuest: ArenaPlayerProfile = { ...guest, coins: guest.coins - room.stakeAmount };
   world.players.set(guest.id, nextGuest);
   const nowMs = clock.now();

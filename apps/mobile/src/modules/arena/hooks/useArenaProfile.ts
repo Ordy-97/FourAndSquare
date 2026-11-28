@@ -1,55 +1,56 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useEconomyStore } from '../../economy/index.js';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ArenaPlayerProfile, ArenaRoom } from '../model/index.js';
-import { resolveArenaTransport } from '../services/resolveTransport.js';
-import { loadArenaSession, updateArenaSession } from '../storage/arenaStorage.js';
+import {
+  handleProfileLoadError,
+  loadProfileSession,
+  performRegister,
+  syncWalletStore,
+} from './useArenaProfileOps.js';
 
-async function syncWalletStore(player: ArenaPlayerProfile): Promise<void> {
-  await useEconomyStore.getState().syncArenaWallet(player.coins, player.xp);
+interface ProfileSetters {
+  readonly setLoading: (b: boolean) => void;
+  readonly setErr: (c: string | null) => void;
+  readonly setToken: (t: string | null) => void;
+  readonly setProfile: (p: ArenaPlayerProfile | null) => void;
+  readonly setRoom: (r: ArenaRoom | null) => void;
 }
 
-async function performRegister(pseudo: string, avatarSeed: string) {
-  const eco = useEconomyStore.getState();
-  const res = await resolveArenaTransport().registerProfile({
-    pseudo,
-    avatarSeed,
-    localCoins: eco.coins,
-    localXp: eco.xp,
-  });
-  const token = res.sessionToken ?? null;
-  await updateArenaSession({
-    sessionToken: token,
-    playerId: res.player.id,
-    pseudo: res.player.pseudo,
-    avatarSeed: res.player.avatarSeed,
-  });
-  await syncWalletStore(res.player);
-  return { player: res.player, token };
+function useRefreshAction(isOnline: boolean, s: ProfileSetters) {
+  return useCallback(async () => {
+    s.setLoading(true);
+    s.setErr(null);
+    try {
+      const res = await loadProfileSession(isOnline);
+      s.setToken(res.token);
+      if (res.player) s.setProfile(res.player);
+      s.setRoom(res.activeRoom);
+    } catch (err) {
+      await handleProfileLoadError(err, s.setToken, s.setProfile, s.setErr);
+    } finally {
+      s.setLoading(false);
+    }
+  }, [isOnline, s]);
 }
 
-async function loadProfileSession(isOnline: boolean) {
-  const local = await loadArenaSession();
-  if (!local.sessionToken || !isOnline)
-    return { token: local.sessionToken, player: null, activeRoom: null };
-  const res = await resolveArenaTransport().getProfile(local.sessionToken);
-  await syncWalletStore(res.player);
-  return { token: local.sessionToken, player: res.player, activeRoom: res.activeRoom };
-}
-
-async function handleProfileLoadError(
-  err: unknown,
-  setSessionToken: (t: string | null) => void,
-  setProfile: (p: ArenaPlayerProfile | null) => void,
-  setErrorCode: (c: string | null) => void,
-) {
-  const code = err instanceof Error ? err.message : 'PROFILE_LOAD_ERROR';
-  if (code === 'UNAUTHORIZED') {
-    await updateArenaSession({ sessionToken: null, playerId: null, activeRoomCode: null });
-    setSessionToken(null);
-    setProfile(null);
-  } else {
-    setErrorCode(code);
-  }
+function useRegisterAction(s: Omit<ProfileSetters, 'setRoom'>) {
+  return useCallback(
+    async (pseudo: string, avatarSeed: string) => {
+      s.setLoading(true);
+      s.setErr(null);
+      try {
+        const { player, token } = await performRegister(pseudo, avatarSeed);
+        s.setToken(token);
+        s.setProfile(player);
+        return player;
+      } catch (err) {
+        s.setErr(err instanceof Error ? err.message : 'REGISTER_FAILED');
+        throw err;
+      } finally {
+        s.setLoading(false);
+      }
+    },
+    [s],
+  );
 }
 
 export function useArenaProfile(isOnline: boolean) {
@@ -58,47 +59,26 @@ export function useArenaProfile(isOnline: boolean) {
   const [activeRoom, setActiveRoom] = useState<ArenaRoom | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorCode, setErrorCode] = useState<string | null>(null);
-
-  const syncWalletToStore = useCallback(async (player: ArenaPlayerProfile) => {
-    setProfile(player);
-    await syncWalletStore(player);
+  const syncWalletToStore = useCallback(async (p: ArenaPlayerProfile) => {
+    setProfile(p);
+    await syncWalletStore(p);
   }, []);
-
-  const refreshProfile = useCallback(async () => {
-    setIsLoading(true);
-    setErrorCode(null);
-    try {
-      const res = await loadProfileSession(isOnline);
-      setSessionToken(res.token);
-      if (res.player) setProfile(res.player);
-      setActiveRoom(res.activeRoom);
-    } catch (err) {
-      await handleProfileLoadError(err, setSessionToken, setProfile, setErrorCode);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [isOnline]);
+  const setters = useMemo(
+    () => ({
+      setLoading: setIsLoading,
+      setErr: setErrorCode,
+      setToken: setSessionToken,
+      setProfile,
+      setRoom: setActiveRoom,
+    }),
+    [],
+  );
+  const refreshProfile = useRefreshAction(isOnline, setters);
+  const registerProfile = useRegisterAction(setters);
 
   useEffect(() => {
     void refreshProfile();
   }, [refreshProfile]);
-
-  const registerProfile = useCallback(async (pseudo: string, avatarSeed: string) => {
-    setIsLoading(true);
-    setErrorCode(null);
-    try {
-      const { player, token } = await performRegister(pseudo, avatarSeed);
-      setSessionToken(token);
-      setProfile(player);
-      return player;
-    } catch (err) {
-      setErrorCode(err instanceof Error ? err.message : 'REGISTER_FAILED');
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   return {
     profile,
     sessionToken,
