@@ -23,6 +23,14 @@ export interface ArenaResultDialogProps {
 }
 
 const RELANCE_SX = { minHeight: 46, flexShrink: 0, borderRadius: '14px', fontWeight: 800 } as const;
+const REMATCH_SX = tactileCtaSx('primary', 46);
+const DIALOG_CONTENT_SX = {
+  textAlign: 'center',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 1.5,
+  p: 3,
+} as const;
 
 function ResultActions(p: {
   readonly iReady: boolean;
@@ -32,27 +40,29 @@ function ResultActions(p: {
   readonly onBack: () => void;
 }): ReactNode {
   const { t } = useTranslation();
-  const rematchProps = {
-    variant: 'contained' as const,
-    fullWidth: true,
-    disabled: p.iReady,
-    startIcon: <ReplayIcon />,
-    'data-testid': 'arena-rematch-btn',
-    onClick: p.onRematch,
-    sx: tactileCtaSx('primary', 46),
-  };
-  const relanceProps = {
-    variant: 'outlined' as const,
-    startIcon: <ChatBubbleOutlineIcon />,
-    'data-testid': 'arena-relance-chat-btn',
-    onClick: p.onRelance,
-    sx: RELANCE_SX,
-  };
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 1 }}>
       <Box sx={{ display: 'flex', gap: 1 }}>
-        <Button {...rematchProps}>{p.rematchLabel}</Button>
-        <Button {...relanceProps}>{t('arena.rematchPromptChat')}</Button>
+        <Button
+          variant="contained"
+          fullWidth
+          disabled={p.iReady}
+          startIcon={<ReplayIcon />}
+          data-testid="arena-rematch-btn"
+          onClick={p.onRematch}
+          sx={REMATCH_SX}
+        >
+          {p.rematchLabel}
+        </Button>
+        <Button
+          variant="outlined"
+          startIcon={<ChatBubbleOutlineIcon />}
+          data-testid="arena-relance-chat-btn"
+          onClick={p.onRelance}
+          sx={RELANCE_SX}
+        >
+          {t('arena.rematchPromptChat')}
+        </Button>
       </Box>
       <Button
         variant="text"
@@ -67,6 +77,50 @@ function ResultActions(p: {
   );
 }
 
+function ResultSummary({
+  room,
+  v,
+}: {
+  readonly room: ArenaRoom;
+  readonly v: ReturnType<typeof computeArenaResultView>;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <>
+      <EmojiEventsOutlinedIcon color={v.iconColor} sx={{ fontSize: 48, mx: 'auto' }} />
+      <Typography variant="h5" sx={{ fontWeight: 900 }} data-testid="arena-result-title">
+        {t(v.titleKey)}
+      </Typography>
+      {room.endReason && (
+        <Typography variant="body2" color="text.secondary">
+          {t(ARENA_END_REASON_KEY[room.endReason])}
+        </Typography>
+      )}
+      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5 }}>
+        {v.scoreItems.map((s) => (
+          <Chip key={s.role} color={s.color} label={s.label} sx={{ fontWeight: 800 }} />
+        ))}
+      </Box>
+      <Typography
+        variant="subtitle2"
+        color={v.payoutColor}
+        data-testid="arena-result-payout"
+        sx={{ fontWeight: 700 }}
+      >
+        {v.payoutText}
+      </Typography>
+      {v.xpGain > 0 && (
+        <Chip
+          size="small"
+          variant="outlined"
+          label={t('arena.xpEarned', { xp: v.xpGain })}
+          sx={{ mx: 'auto' }}
+        />
+      )}
+    </>
+  );
+}
+
 export function ArenaResultDialog(props: ArenaResultDialogProps): ReactNode {
   const { t } = useTranslation();
   const { room, myRole } = props;
@@ -75,14 +129,6 @@ export function ArenaResultDialog(props: ArenaResultDialogProps): ReactNode {
   const paperProps = {
     paper: { sx: { borderRadius: 3, borderTop: '5px solid', borderColor: v.topColor } },
   } as const;
-  const contentProps = {
-    textAlign: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1.5,
-    p: 3,
-  } as const;
-
   return (
     <Dialog
       open={true}
@@ -91,37 +137,8 @@ export function ArenaResultDialog(props: ArenaResultDialogProps): ReactNode {
       data-testid="arena-result-dialog"
       slotProps={paperProps}
     >
-      <DialogContent sx={contentProps}>
-        <EmojiEventsOutlinedIcon color={v.iconColor} sx={{ fontSize: 48, mx: 'auto' }} />
-        <Typography variant="h5" sx={{ fontWeight: 900 }} data-testid="arena-result-title">
-          {t(v.titleKey)}
-        </Typography>
-        {room.endReason && (
-          <Typography variant="body2" color="text.secondary">
-            {t(ARENA_END_REASON_KEY[room.endReason])}
-          </Typography>
-        )}
-        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5 }}>
-          {v.scoreItems.map((s) => (
-            <Chip key={s.role} color={s.color} label={s.label} sx={{ fontWeight: 800 }} />
-          ))}
-        </Box>
-        <Typography
-          variant="subtitle2"
-          color={v.payoutColor}
-          data-testid="arena-result-payout"
-          sx={{ fontWeight: 700 }}
-        >
-          {v.payoutText}
-        </Typography>
-        {v.xpGain > 0 && (
-          <Chip
-            size="small"
-            variant="outlined"
-            label={t('arena.xpEarned', { xp: v.xpGain })}
-            sx={{ mx: 'auto' }}
-          />
-        )}
+      <DialogContent sx={DIALOG_CONTENT_SX}>
+        <ResultSummary room={room} v={v} />
         <ResultActions
           iReady={v.iReady}
           rematchLabel={v.rematchLabel}

@@ -19,30 +19,34 @@ export interface ArenaPlayerPillProps {
   readonly onToggleMute: () => void;
 }
 
+function buildPillPaperSx(isActive: boolean, color: 'primary' | 'secondary') {
+  return {
+    px: 1,
+    py: 0.75,
+    borderRadius: 2,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 0.75,
+    borderWidth: isActive ? 2 : 1.5,
+    borderColor: isActive ? `${color}.main` : 'divider',
+    bgcolor: isActive ? 'action.selected' : 'background.paper',
+    boxShadow: isActive ? 'var(--fas-arena-tile-shadow)' : 'none',
+    opacity: isActive ? 1 : 0.78,
+  } as const;
+}
+
 export function ArenaPlayerPill(p: ArenaPlayerPillProps): ReactNode {
   const color = p.role === 'player1' ? 'primary' : 'secondary';
-  const paperProps = {
-    variant: 'outlined' as const,
-    'data-testid': `arena-player-pill-${p.role}`,
-    'data-active': p.isActive ? 'true' : 'false',
-    sx: {
-      px: 1,
-      py: 0.75,
-      borderRadius: 2,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: 0.75,
-      borderWidth: p.isActive ? 2 : 1.5,
-      borderColor: p.isActive ? `${color}.main` : 'divider',
-      bgcolor: p.isActive ? 'action.selected' : 'background.paper',
-      boxShadow: p.isActive ? 'var(--fas-arena-tile-shadow)' : 'none',
-      opacity: p.isActive ? 1 : 0.78,
-    },
-  };
+  const paperSx = buildPillPaperSx(p.isActive, color);
   return (
     <Box sx={{ flex: 1, minWidth: 0, position: 'relative' }}>
-      <Paper {...paperProps}>
+      <Paper
+        variant="outlined"
+        data-testid={`arena-player-pill-${p.role}`}
+        data-active={p.isActive ? 'true' : 'false'}
+        sx={paperSx}
+      >
         <PillIdentity
           pseudo={p.pseudo}
           avatarSeed={p.avatarSeed}

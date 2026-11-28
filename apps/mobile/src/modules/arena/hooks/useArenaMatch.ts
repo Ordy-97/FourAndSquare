@@ -13,17 +13,13 @@ function resolveMyRole(room: ArenaRoom | null, playerId: string | null): PlayerI
   return room.hostId === playerId ? 'player1' : room.guestId === playerId ? 'player2' : null;
 }
 
-export function useArenaMatch(code: string, onNavigateRoom: (nextCode: string) => void) {
+function useRoomLoader(
+  code: string,
+  applyRoomUpdate: ReturnType<typeof useApplyRoomUpdate>['applyRoomUpdate'],
+) {
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
-  const [connectionStatus, setConnectionStatus] = useState<
-    'connected' | 'reconnecting' | 'disconnected'
-  >('connected');
   const [errorCode, setErrorCode] = useState<string | null>(null);
-  const { room, serverOffsetMs, animations, applyRoomUpdate } = useApplyRoomUpdate(
-    code,
-    onNavigateRoom,
-  );
 
   const syncNow = useCallback(async () => {
     const local = await loadArenaSession();
@@ -41,6 +37,21 @@ export function useArenaMatch(code: string, onNavigateRoom: (nextCode: string) =
   useEffect(() => {
     void syncNow();
   }, [syncNow]);
+  return { playerId, sessionToken, errorCode, setErrorCode, syncNow };
+}
+
+export function useArenaMatch(code: string, onNavigateRoom: (nextCode: string) => void) {
+  const [connectionStatus, setConnectionStatus] = useState<
+    'connected' | 'reconnecting' | 'disconnected'
+  >('connected');
+  const { room, serverOffsetMs, animations, applyRoomUpdate } = useApplyRoomUpdate(
+    code,
+    onNavigateRoom,
+  );
+  const { playerId, sessionToken, errorCode, setErrorCode, syncNow } = useRoomLoader(
+    code,
+    applyRoomUpdate,
+  );
   const myRole = useMemo(() => resolveMyRole(room, playerId), [playerId, room]);
   const chat = useArenaChat(room?.id ?? null, myRole, sessionToken);
   useRoomRealtimeSync({
@@ -65,7 +76,6 @@ export function useArenaMatch(code: string, onNavigateRoom: (nextCode: string) =
     onError: setErrorCode,
     onSyncFallback: syncNow,
   });
-
   return {
     room,
     myRole,

@@ -19,6 +19,8 @@ const CHEST_CHIP_SX = {
   color: 'var(--fas-arena-btn-gold-text)',
   '& .MuiChip-icon': { color: 'var(--fas-arena-btn-gold-text)' },
 } as const;
+const PSEUDO_INPUT_PROPS = { maxLength: 20, 'data-testid': 'arena-pseudo-input' } as const;
+const REGISTER_BTN_SX = tactileCtaSx('gold');
 
 function AvatarOption({
   seed,
@@ -89,24 +91,17 @@ export function ProfileGateHero(): ReactNode {
   );
 }
 
-export function ProfileForm(p: {
+export interface ProfileFormProps {
   readonly pseudo: string;
   readonly avatarSeed: string;
   readonly disabled: boolean;
   readonly onPseudo: (v: string) => void;
   readonly onAvatar: (v: string) => void;
   readonly onSubmit: (e: React.FormEvent) => void;
-}): ReactNode {
+}
+
+export function ProfileForm(p: ProfileFormProps): ReactNode {
   const { t } = useTranslation();
-  const inputProps = { maxLength: 20, 'data-testid': 'arena-pseudo-input' };
-  const btnProps = {
-    type: 'submit' as const,
-    variant: 'contained' as const,
-    size: 'large' as const,
-    disabled: p.disabled,
-    'data-testid': 'arena-register-btn',
-    sx: tactileCtaSx('gold'),
-  };
   return (
     <Box
       component="form"
@@ -118,7 +113,7 @@ export function ProfileForm(p: {
         placeholder={t('arena.pseudoPlaceholder')}
         value={p.pseudo}
         onChange={(e) => p.onPseudo(e.target.value)}
-        inputProps={inputProps}
+        inputProps={PSEUDO_INPUT_PROPS}
         size="small"
         fullWidth
       />
@@ -127,7 +122,14 @@ export function ProfileForm(p: {
           <AvatarOption key={s} seed={s} active={s === p.avatarSeed} onSelect={p.onAvatar} />
         ))}
       </Box>
-      <Button {...btnProps}>
+      <Button
+        type="submit"
+        variant="contained"
+        size="large"
+        disabled={p.disabled}
+        data-testid="arena-register-btn"
+        sx={REGISTER_BTN_SX}
+      >
         {t('arena.createProfileButton', { coins: ARENA_WELCOME_CHEST_COINS })}
       </Button>
     </Box>

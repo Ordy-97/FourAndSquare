@@ -44,6 +44,31 @@ function StakeAlerts(p: {
   );
 }
 
+function StakeLaunchButton(p: {
+  readonly stake: number;
+  readonly disabled: boolean;
+  readonly onLaunch: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  const label =
+    p.stake > 0 ? t('arena.createRoomWithStake', { stake: p.stake }) : t('arena.createRoomButton');
+  const sx = tactileCtaSx(p.stake > 0 ? 'gold' : 'primary');
+  return (
+    <Button
+      variant="contained"
+      size="large"
+      fullWidth
+      disabled={p.disabled}
+      startIcon={<PlayArrowIcon />}
+      data-testid="arena-create-room-btn"
+      onClick={p.onLaunch}
+      sx={sx}
+    >
+      {label}
+    </Button>
+  );
+}
+
 export interface CreateStakeStepProps extends CreateStepSharedProps {
   readonly coins: number;
   readonly xp: number;
@@ -60,26 +85,18 @@ export function CreateStakeStep(p: CreateStakeStepProps): ReactNode {
   const { t } = useTranslation();
   const tier = ARENA_STAKE_TIERS[p.stakeTier];
   const afford = canAffordArenaTier(p.stakeTier, p.coins, p.xp);
-  const label =
-    tier.stake > 0
-      ? t('arena.createRoomWithStake', { stake: tier.stake })
-      : t('arena.createRoomButton');
-  const launch = () =>
-    void p.onCreate({
-      stakeTier: p.stakeTier,
-      gridSize: p.gridSize,
-      turnSeconds: p.turnSeconds,
-      targetScore: p.targetScore,
-    });
-  const btnProps = {
-    variant: 'contained' as const,
-    size: 'large' as const,
-    fullWidth: true,
-    disabled: p.busy || !p.isOnline || !afford.allowed,
-    startIcon: <PlayArrowIcon />,
-    'data-testid': 'arena-create-room-btn',
-    onClick: launch,
-    sx: tactileCtaSx(tier.stake > 0 ? 'gold' : 'primary'),
+  const rulesProps = {
+    gridSize: p.gridSize,
+    turnSeconds: p.turnSeconds,
+    targetScore: p.targetScore,
+  };
+  const launch = () => void p.onCreate({ stakeTier: p.stakeTier, ...rulesProps });
+  const alertProps = {
+    allowed: afford.allowed,
+    reason: afford.reason,
+    stake: tier.stake,
+    minXp: tier.minXp,
+    errorCode: p.errorCode,
   };
   return (
     <Box
@@ -87,12 +104,7 @@ export function CreateStakeStep(p: CreateStakeStepProps): ReactNode {
       className={styles.stepSlideIn}
       sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}
     >
-      <RulesSummaryStrip
-        gridSize={p.gridSize}
-        turnSeconds={p.turnSeconds}
-        targetScore={p.targetScore}
-        onBack={p.onBack}
-      />
+      <RulesSummaryStrip {...rulesProps} onBack={p.onBack} />
       <StepHeading title={t('arena.stepStakeHeading')} />
       <StakeTierSelector
         stakeTier={p.stakeTier}
@@ -100,14 +112,12 @@ export function CreateStakeStep(p: CreateStakeStepProps): ReactNode {
         xp={p.xp}
         onSelect={p.onSelectTier}
       />
-      <StakeAlerts
-        allowed={afford.allowed}
-        reason={afford.reason}
+      <StakeAlerts {...alertProps} />
+      <StakeLaunchButton
         stake={tier.stake}
-        minXp={tier.minXp}
-        errorCode={p.errorCode}
+        disabled={p.busy || !p.isOnline || !afford.allowed}
+        onLaunch={launch}
       />
-      <Button {...btnProps}>{label}</Button>
     </Box>
   );
 }

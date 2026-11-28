@@ -15,6 +15,11 @@ const INPUT_STYLE = {
   textTransform: 'uppercase',
   textAlign: 'center',
 } as const;
+const CODE_INPUT_PROPS = {
+  maxLength: ARENA_CODE_LENGTH,
+  style: INPUT_STYLE,
+  'data-testid': 'arena-join-code-input',
+} as const;
 
 export function CodeTilesPreview({ code }: { readonly code: string }): ReactNode {
   return (
@@ -28,6 +33,27 @@ export function CodeTilesPreview({ code }: { readonly code: string }): ReactNode
   );
 }
 
+function LookupActionRow(p: {
+  readonly disabled: boolean;
+  readonly onLookup: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  const sx = tactileCtaSx('primary', 46);
+  return (
+    <Button
+      variant="contained"
+      disabled={p.disabled}
+      startIcon={<SearchIcon />}
+      data-testid="arena-lookup-btn"
+      onClick={p.onLookup}
+      sx={sx}
+      fullWidth
+    >
+      {t('arena.joinLookupButton')}
+    </Button>
+  );
+}
+
 export function JoinCodeLookupControls(p: {
   readonly codeInput: string;
   readonly disabled: boolean;
@@ -35,12 +61,6 @@ export function JoinCodeLookupControls(p: {
   readonly onLookup: () => void;
 }): ReactNode {
   const { t } = useTranslation();
-  const inputProps = {
-    maxLength: ARENA_CODE_LENGTH,
-    style: INPUT_STYLE,
-    'data-testid': 'arena-join-code-input',
-  };
-  const btnSx = tactileCtaSx('primary', 46);
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Typography
@@ -56,21 +76,11 @@ export function JoinCodeLookupControls(p: {
         value={p.codeInput}
         onChange={(e) => p.onChange(e.target.value)}
         placeholder="ABCD"
-        inputProps={inputProps}
+        inputProps={CODE_INPUT_PROPS}
         size="small"
         fullWidth
       />
-      <Button
-        variant="contained"
-        disabled={p.disabled}
-        startIcon={<SearchIcon />}
-        data-testid="arena-lookup-btn"
-        onClick={p.onLookup}
-        sx={btnSx}
-        fullWidth
-      >
-        {t('arena.joinLookupButton')}
-      </Button>
+      <LookupActionRow disabled={p.disabled} onLookup={p.onLookup} />
     </Box>
   );
 }

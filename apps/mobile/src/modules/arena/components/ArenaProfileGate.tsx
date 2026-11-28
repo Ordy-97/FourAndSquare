@@ -13,13 +13,32 @@ export interface ArenaProfileGateProps {
   readonly onSubmit: (pseudo: string, avatarSeed: string) => Promise<void>;
 }
 
+function ProfileAlerts({
+  isOnline,
+  errorCode,
+}: {
+  readonly isOnline: boolean;
+  readonly errorCode: string | null;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <>
+      {!isOnline && <Alert severity="warning">{t('arena.offlineBanner')}</Alert>}
+      {errorCode && (
+        <Alert severity="error">
+          {t(`arena.errors.${errorCode}`, { defaultValue: t('arena.errors.GENERIC') })}
+        </Alert>
+      )}
+    </>
+  );
+}
+
 export function ArenaProfileGate({
   busy,
   isOnline,
   errorCode,
   onSubmit,
 }: ArenaProfileGateProps): ReactNode {
-  const { t } = useTranslation();
   const [pseudo, setPseudo] = useState('');
   const [avatarSeed, setAvatarSeed] = useState<string>(ARENA_AVATAR_SEEDS[0]);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -30,7 +49,6 @@ export function ArenaProfileGate({
     setLocalError(null);
     void onSubmit(trimmed, avatarSeed);
   };
-  const err = localError ?? errorCode;
   return (
     <Box
       data-testid="arena-profile-gate"
@@ -41,12 +59,7 @@ export function ArenaProfileGate({
         className={styles.gameCard}
         sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}
       >
-        {!isOnline && <Alert severity="warning">{t('arena.offlineBanner')}</Alert>}
-        {err && (
-          <Alert severity="error">
-            {t(`arena.errors.${err}`, { defaultValue: t('arena.errors.GENERIC') })}
-          </Alert>
-        )}
+        <ProfileAlerts isOnline={isOnline} errorCode={localError ?? errorCode} />
         <ProfileForm
           pseudo={pseudo}
           avatarSeed={avatarSeed}

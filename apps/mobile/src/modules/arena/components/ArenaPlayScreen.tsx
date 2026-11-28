@@ -62,6 +62,35 @@ function PlayBoardBody({
   );
 }
 
+function PlayMatchBody(p: {
+  readonly match: ReturnType<typeof useArenaMatch>;
+  readonly isOnline: boolean;
+  readonly onOpenChat: () => void;
+  readonly onOpenAbandon: () => void;
+}): ReactNode {
+  const { room, myRole, timers, chat, connectionStatus } = p.match;
+  if (!room) return null;
+  return (
+    <>
+      <ArenaMatchHeader room={room} onOpenChat={p.onOpenChat} onRequestAbandon={p.onOpenAbandon} />
+      <ArenaScoreHud
+        room={room}
+        myRole={myRole}
+        turnRemainingMs={timers.turnRemainingMs}
+        bubbles={chat.bubbles}
+        isMuted={chat.isMuted}
+        onToggleMute={() => void chat.toggleMute()}
+      />
+      <ArenaReconnectBanner
+        isOnline={p.isOnline}
+        connectionStatus={connectionStatus}
+        disconnectRemainingSeconds={timers.disconnectRemainingSeconds}
+      />
+      <PlayBoardBody match={p.match} isOnline={p.isOnline} />
+    </>
+  );
+}
+
 export function ArenaPlayScreen(): ReactNode {
   const { code = '' } = useParams();
   const navigate = useNavigate();
@@ -74,41 +103,26 @@ export function ArenaPlayScreen(): ReactNode {
   );
   const match = useArenaMatch(code, handleNav);
   if (!match.room) return <MatchLoadingView errorCode={match.errorCode} />;
-  const { room, myRole, timers, chat, connectionStatus } = match;
-  const hudProps = {
-    room,
-    myRole,
-    turnRemainingMs: timers.turnRemainingMs,
-    bubbles: chat.bubbles,
-    isMuted: chat.isMuted,
-    onToggleMute: () => void chat.toggleMute(),
-  };
-  const overlayProps = {
-    match,
-    isChatOpen,
-    isAbandonOpen,
-    onCloseChat: () => setIsChatOpen(false),
-    onCloseAbandon: () => setIsAbandonOpen(false),
-    onBack: () =>
-      void updateArenaSession({ activeRoomCode: null }).then(() =>
-        navigate('/arena', { replace: true }),
-      ),
-  };
+  const onBack = () =>
+    void updateArenaSession({ activeRoomCode: null }).then(() =>
+      navigate('/arena', { replace: true }),
+    );
   return (
     <Container maxWidth="xs" disableGutters sx={PLAY_CONTAINER_SX} data-testid="arena-play-screen">
-      <ArenaMatchHeader
-        room={room}
-        onOpenChat={() => setIsChatOpen(true)}
-        onRequestAbandon={() => setIsAbandonOpen(true)}
-      />
-      <ArenaScoreHud {...hudProps} />
-      <ArenaReconnectBanner
+      <PlayMatchBody
+        match={match}
         isOnline={isOnline}
-        connectionStatus={connectionStatus}
-        disconnectRemainingSeconds={timers.disconnectRemainingSeconds}
+        onOpenChat={() => setIsChatOpen(true)}
+        onOpenAbandon={() => setIsAbandonOpen(true)}
       />
-      <PlayBoardBody match={match} isOnline={isOnline} />
-      <ArenaPlayOverlays {...overlayProps} />
+      <ArenaPlayOverlays
+        match={match}
+        isChatOpen={isChatOpen}
+        isAbandonOpen={isAbandonOpen}
+        onCloseChat={() => setIsChatOpen(false)}
+        onCloseAbandon={() => setIsAbandonOpen(false)}
+        onBack={onBack}
+      />
     </Container>
   );
 }
