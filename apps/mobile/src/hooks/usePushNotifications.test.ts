@@ -40,14 +40,16 @@ function mockPushEnv(opts: {
     configurable: true,
     writable: true,
   });
+  const reg = {
+    pushManager: {
+      getSubscription: vi.fn().mockResolvedValue(opts.sub ?? null),
+      subscribe: opts.subscribeMock ?? vi.fn().mockResolvedValue(opts.sub ?? null),
+    },
+  };
   Object.defineProperty(globalThis.navigator, 'serviceWorker', {
     value: {
-      ready: Promise.resolve({
-        pushManager: {
-          getSubscription: vi.fn().mockResolvedValue(opts.sub ?? null),
-          subscribe: opts.subscribeMock ?? vi.fn().mockResolvedValue(opts.sub ?? null),
-        },
-      }),
+      ready: Promise.resolve(reg),
+      getRegistration: vi.fn().mockResolvedValue(reg),
     },
     configurable: true,
     writable: true,
@@ -59,6 +61,7 @@ describe('usePushNotifications', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     vi.stubEnv('VITE_VAPID_PUBLIC_KEY', 'SGVsbG8=');
   });
 
@@ -67,7 +70,7 @@ describe('usePushNotifications', () => {
     globalThis.Notification = originalNotification;
   });
 
-  it('correctly converts ArrayBuffer to Base64 and VAPID key to Uint8Array', () => {
+  it('converts ArrayBuffer to Base64 and VAPID key to Uint8Array', () => {
     const raw = new Uint8Array([72, 101, 108, 108, 111]);
     expect(arrayBufferToBase64(raw.buffer)).toBe('SGVsbG8=');
     expect(arrayBufferToBase64(null)).toBe('');
@@ -81,17 +84,19 @@ describe('usePushNotifications', () => {
     expect(result.current.isSupported).toBe(false);
   });
 
-  it('checks subscription state on mount when supported', async () => {
+  it('checks subscription state on mount and defaults reminder hour to 17', async () => {
     const mockSub = { endpoint: 'https://push.example.com/sub/123' };
     mockPushEnv({ sub: mockSub });
     const { result } = renderHook(() => usePushNotifications());
     await act(async () => {
       await Promise.resolve();
+      await Promise.resolve();
     });
     expect(result.current.isSubscribed).toBe(true);
+    expect(result.current.preferredHour).toBe(17);
   });
 
-  it('handles requestPermission when user denies permission', async () => {
+  it('sets errorReason when permission is denied or VAPID key is missing', async () => {
     mockPushEnv({
       permission: 'default',
       requestPermission: vi.fn().mockResolvedValue('denied'),
@@ -102,10 +107,10 @@ describe('usePushNotifications', () => {
       granted = await result.current.requestPermission();
     });
     expect(granted).toBe(false);
-    expect(result.current.isSubscribed).toBe(false);
+    expect(result.current.errorReason).toBe('permission_denied');
   });
 
-  it('requests permission and saves subscription to Supabase when granted', async () => {
+  it('subscribes, saves metadata to Supabase, and updates preferred hour', async () => {
     const mockSub = {
       endpoint: 'https://push.example.com/sub/abc',
       getKey: vi.fn(() => new Uint8Array([10, 20]).buffer),
@@ -123,6 +128,11 @@ describe('usePushNotifications', () => {
     expect(success).toBe(true);
     expect(result.current.isSubscribed).toBe(true);
     expect(supabase.from).toHaveBeenCalledWith('push_subscriptions');
+
+    await act(async () => {
+      await result.current.updatePreferredHour(19);
+    });
+    expect(result.current.preferredHour).toBe(19);
   });
 
   it('unsubscribes and deletes subscription from Supabase', async () => {

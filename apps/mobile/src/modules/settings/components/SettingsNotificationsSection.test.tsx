@@ -5,61 +5,54 @@ import { i18n } from '../../../shared/i18n/index.js';
 import { SettingsNotificationsSection } from './SettingsNotificationsSection.js';
 import * as pushHook from '../../../hooks/usePushNotifications.js';
 
+function baseMock(overrides: Partial<pushHook.UsePushNotificationsResult> = {}) {
+  return {
+    isSupported: true,
+    isSubscribed: false,
+    isStandalone: false,
+    needsIosInstall: false,
+    permission: 'default' as const,
+    preferredHour: 17,
+    loading: false,
+    errorReason: null,
+    requestPermission: vi.fn().mockResolvedValue(true),
+    unsubscribe: vi.fn().mockResolvedValue(true),
+    updatePreferredHour: vi.fn().mockResolvedValue(undefined),
+    ...overrides,
+  };
+}
+
 describe('SettingsNotificationsSection Component', () => {
   it('renders unsupported message when push is not supported', () => {
-    vi.spyOn(pushHook, 'usePushNotifications').mockReturnValue({
-      isSupported: false,
-      isSubscribed: false,
-      permission: 'default',
-      loading: false,
-      requestPermission: vi.fn(),
-      unsubscribe: vi.fn(),
-    });
-
+    vi.spyOn(pushHook, 'usePushNotifications').mockReturnValue(baseMock({ isSupported: false }));
     render(
       <I18nextProvider i18n={i18n}>
         <SettingsNotificationsSection />
       </I18nextProvider>,
     );
-
     expect(screen.getByTestId('settings-notifications-section')).toBeDefined();
     expect(screen.getByText('Non supporté sur ce navigateur')).toBeDefined();
   });
 
-  it('renders enable button and triggers requestPermission when not subscribed', () => {
-    const requestPermissionMock = vi.fn().mockResolvedValue(true);
-    vi.spyOn(pushHook, 'usePushNotifications').mockReturnValue({
-      isSupported: true,
-      isSubscribed: false,
-      permission: 'default',
-      loading: false,
-      requestPermission: requestPermissionMock,
-      unsubscribe: vi.fn(),
-    });
-
+  it('triggers requestPermission and lets user change preferred reminder hour', () => {
+    const mock = baseMock();
+    vi.spyOn(pushHook, 'usePushNotifications').mockReturnValue(mock);
     render(
       <I18nextProvider i18n={i18n}>
         <SettingsNotificationsSection />
       </I18nextProvider>,
     );
 
-    const btn = screen.getByTestId('enable-push-notifications-btn');
-    expect(btn).toBeDefined();
-    fireEvent.click(btn);
-    expect(requestPermissionMock).toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('enable-push-notifications-btn'));
+    expect(mock.requestPermission).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('reminder-hour-19'));
+    expect(mock.updatePreferredHour).toHaveBeenCalledWith(19);
   });
 
   it('renders active badge and disable button when subscribed', () => {
-    const unsubscribeMock = vi.fn().mockResolvedValue(true);
-    vi.spyOn(pushHook, 'usePushNotifications').mockReturnValue({
-      isSupported: true,
-      isSubscribed: true,
-      permission: 'granted',
-      loading: false,
-      requestPermission: vi.fn(),
-      unsubscribe: unsubscribeMock,
-    });
-
+    const mock = baseMock({ isSubscribed: true, permission: 'granted' });
+    vi.spyOn(pushHook, 'usePushNotifications').mockReturnValue(mock);
     render(
       <I18nextProvider i18n={i18n}>
         <SettingsNotificationsSection />
@@ -67,9 +60,7 @@ describe('SettingsNotificationsSection Component', () => {
     );
 
     expect(screen.getByText('Rappels activés')).toBeDefined();
-    const disableBtn = screen.getByText('Désactiver');
-    expect(disableBtn).toBeDefined();
-    fireEvent.click(disableBtn);
-    expect(unsubscribeMock).toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Désactiver'));
+    expect(mock.unsubscribe).toHaveBeenCalled();
   });
 });

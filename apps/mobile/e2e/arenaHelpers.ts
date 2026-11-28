@@ -13,8 +13,9 @@ export function initArenaE2eTab(opts: {
   if (sessionStorage.getItem('__init_arena_done__')) return;
   sessionStorage.setItem('__init_arena_done__', '1');
 
-  const completed: Record<string, { stars: number }> = {};
-  for (let i = 1; i <= 22; i += 1) completed[String(i)] = { stars: 3 };
+  const completed = Object.fromEntries(
+    Array.from({ length: 22 }, (_, i) => [String(i + 1), { stars: 3 }]),
+  );
   const eco = {
     xp: 2600,
     coins: opts.seedCoins,
@@ -30,11 +31,18 @@ export function initArenaE2eTab(opts: {
     skippedTourIds: [],
     completedStepIds: [],
   };
-
+  const prompt = {
+    dismissedPermanently: true,
+    dismissCount: 2,
+    lastPromptedAt: Date.now(),
+    accepted: false,
+    preferredHour: 17,
+  };
   for (const [k, v] of Object.entries({
     fourandsquare_economy_v1: { version: 2, data: eco },
     fas_tutorial_v1: { version: 1, data: tut },
     'fourandsquare:tour:v1': { version: 1, data: tour },
+    fas_push_prompt_v1: prompt,
   })) {
     if (!localStorage.getItem(k)) {
       const s = JSON.stringify(v);

@@ -51,6 +51,13 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
       fourandsquare_economy_v1: { version: 2, data: eco },
       fas_tutorial_v1: { version: 1, data: tut },
       'fourandsquare:tour:v1': { version: 1, data: tour },
+      fas_push_prompt_v1: {
+        dismissedPermanently: true,
+        dismissCount: 2,
+        lastPromptedAt: Date.now(),
+        accepted: false,
+        preferredHour: 17,
+      },
     })) {
       const s = JSON.stringify(v);
       localStorage.setItem(k, s);
@@ -114,6 +121,13 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): vo
       fourandsquare_economy_v1: { version: 2, data: eco },
       fas_tutorial_v1: { version: 1, data: tut },
       'fourandsquare:tour:v1': { version: 1, data: tour },
+      fas_push_prompt_v1: {
+        dismissedPermanently: true,
+        dismissCount: 2,
+        lastPromptedAt: Date.now(),
+        accepted: false,
+        preferredHour: 17,
+      },
     })) {
       const s = JSON.stringify(v);
       localStorage.setItem(k, s);
