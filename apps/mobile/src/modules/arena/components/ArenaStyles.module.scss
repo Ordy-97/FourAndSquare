@@ -1,0 +1,363 @@
+.arenaRoot {
+  min-height: 100%;
+  background-image: radial-gradient(var(--fas-arena-dot-grid) 1.6px, transparent 1.6px);
+  background-size: 20px 20px;
+}
+
+.gameCard {
+  background-color: var(--mui-palette-background-paper);
+  border: 2px solid var(--mui-palette-divider);
+  border-radius: 20px;
+  box-shadow: var(--fas-arena-card-shadow);
+}
+
+.bannerHero {
+  position: relative;
+  border-radius: 20px;
+  background: var(--fas-arena-banner-bg);
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-arena-banner-shadow);
+  overflow: hidden;
+}
+
+.segmentedTrack {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background-color: var(--fas-arena-switch-track);
+  border: 1px solid var(--mui-palette-divider);
+}
+
+.segmentedOption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--mui-palette-text-secondary);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.segmentedOptionActive {
+  background: var(--fas-arena-btn-primary-bg);
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-arena-switch-active-shadow);
+}
+
+.tactileBtn {
+  position: relative;
+  border-radius: 14px;
+  border: 0;
+  font-weight: 800;
+  text-transform: none;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    filter 0.15s ease;
+
+  &:disabled {
+    background: var(--mui-palette-action-disabledBackground);
+    color: var(--mui-palette-action-disabled);
+    box-shadow: var(--fas-arena-btn-disabled-shadow);
+  }
+
+  &:not(:disabled):active {
+    transform: translateY(3px);
+  }
+}
+
+.tactilePrimary {
+  background: var(--fas-arena-btn-primary-bg);
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-arena-btn-primary-shadow);
+
+  &:not(:disabled):active {
+    box-shadow: var(--fas-arena-btn-primary-shadow-active);
+  }
+}
+
+.tactileGold {
+  background: var(--fas-arena-btn-gold-bg);
+  color: var(--fas-arena-btn-gold-text);
+  box-shadow: var(--fas-arena-btn-gold-shadow);
+
+  &:not(:disabled):active {
+    box-shadow: var(--fas-arena-btn-gold-shadow-active);
+  }
+}
+
+.tactileCoral {
+  background: var(--fas-arena-btn-coral-bg);
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-arena-btn-coral-shadow);
+
+  &:not(:disabled):active {
+    box-shadow: var(--fas-arena-btn-coral-shadow-active);
+  }
+}
+
+.optionTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 50px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  border: 2px solid var(--mui-palette-divider);
+  background-color: var(--mui-palette-background-paper);
+  color: var(--mui-palette-text-primary);
+  box-shadow: var(--fas-arena-tile-shadow);
+  cursor: pointer;
+  font: inherit;
+  transition:
+    transform 0.1s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:active {
+    transform: translateY(2px);
+  }
+}
+
+.optionTileActive {
+  border-color: var(--mui-palette-primary-main);
+  background-color: var(--fas-arena-tile-active-bg);
+  color: var(--mui-palette-primary-main);
+  box-shadow: var(--fas-arena-tile-active-shadow);
+}
+
+.tierCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 92px;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 16px;
+  border: 2px solid var(--mui-palette-divider);
+  background-color: var(--mui-palette-background-paper);
+  box-shadow: var(--fas-arena-tile-shadow);
+  cursor: pointer;
+  font: inherit;
+  transition:
+    transform 0.12s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+
+  &:active {
+    transform: translateY(2px);
+  }
+}
+
+.tierFriendly {
+  --tier-accent: var(--fas-arena-tier-friendly-accent);
+  --tier-border: var(--fas-arena-tier-friendly-border);
+  --tier-bg: var(--fas-arena-tier-friendly-bg);
+  --tier-shadow: var(--fas-arena-tier-friendly-shadow);
+}
+
+.tierDiscovery {
+  --tier-accent: var(--fas-arena-tier-discovery-accent);
+  --tier-border: var(--fas-arena-tier-discovery-border);
+  --tier-bg: var(--fas-arena-tier-discovery-bg);
+  --tier-shadow: var(--fas-arena-tier-discovery-shadow);
+}
+
+.tierClassic {
+  --tier-accent: var(--fas-arena-tier-classic-accent);
+  --tier-border: var(--fas-arena-tier-classic-border);
+  --tier-bg: var(--fas-arena-tier-classic-bg);
+  --tier-shadow: var(--fas-arena-tier-classic-shadow);
+}
+
+.tierElite {
+  --tier-accent: var(--fas-arena-tier-elite-accent);
+  --tier-border: var(--fas-arena-tier-elite-border);
+  --tier-bg: var(--fas-arena-tier-elite-bg);
+  --tier-shadow: var(--fas-arena-tier-elite-shadow);
+}
+
+.tierCardSelected {
+  border-color: var(--tier-border);
+  background-color: var(--tier-bg);
+  box-shadow: var(--tier-shadow);
+}
+
+.potBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--fas-arena-pot-bg);
+  border: 2px solid var(--fas-arena-pot-border);
+  color: var(--fas-arena-pot-text);
+  box-shadow: var(--fas-arena-pot-shadow);
+}
+
+.codeTile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 54px;
+  border-radius: 14px;
+  background-color: var(--fas-arena-code-tile-bg);
+  border: 2px solid var(--mui-palette-primary-main);
+  box-shadow: var(--fas-arena-code-tile-shadow);
+  color: var(--mui-palette-primary-main);
+  font-weight: 900;
+  font-size: 1.45rem;
+}
+
+.vsBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--fas-arena-btn-gold-bg);
+  color: var(--fas-arena-btn-gold-text);
+  font-weight: 900;
+  font-size: 0.68rem;
+  box-shadow: 0 2px 0 var(--fas-arena-pot-border);
+}
+
+.challengerPulse {
+  animation: challengerRing 1.8s ease-out infinite;
+}
+
+.stepSlideIn {
+  animation: stepEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chatBubbleDynamic {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: min(210px, 60vw);
+  padding: 5px 11px;
+  border-radius: 999px;
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-arena-bubble-shadow);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: arenaBubbleLife 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    border-width: 0 6px 6px;
+    border-style: solid;
+    border-color: transparent transparent var(--bubble-bg) transparent;
+  }
+}
+
+.chatBubbleLeft {
+  left: 8px;
+  transform-origin: top left;
+
+  &::before {
+    left: 14px;
+  }
+}
+
+.chatBubbleRight {
+  right: 8px;
+  transform-origin: top right;
+
+  &::before {
+    right: 14px;
+  }
+}
+
+.chatBubbleP1 {
+  --bubble-bg: var(--fas-arena-bubble-p1-bg);
+
+  background-color: var(--fas-arena-bubble-p1-bg);
+}
+
+.chatBubbleP2 {
+  --bubble-bg: var(--fas-arena-bubble-p2-bg);
+
+  background-color: var(--fas-arena-bubble-p2-bg);
+}
+
+@keyframes stepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes challengerRing {
+  0% {
+    box-shadow: var(--fas-arena-pulse-ring-start);
+  }
+
+  75% {
+    box-shadow: var(--fas-arena-pulse-ring);
+  }
+
+  100% {
+    box-shadow: var(--fas-arena-pulse-ring);
+  }
+}
+
+@keyframes arenaBubbleLife {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.8);
+  }
+
+  12% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.04);
+  }
+
+  20%,
+  84% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .challengerPulse,
+  .stepSlideIn,
+  .chatBubbleDynamic {
+    animation: none;
+  }
+}
