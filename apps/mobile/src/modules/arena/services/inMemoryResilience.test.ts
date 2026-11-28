@@ -43,6 +43,8 @@ describe('inMemoryArenaAdapter resilience (timeouts, disconnect grace, chat cool
       p1.sessionToken,
     );
     await api.joinRoom(room.code, p2.sessionToken);
+    await api.setReady(room.id, p1.sessionToken);
+    await api.setReady(room.id, p2.sessionToken);
 
     await api.sendChat(room.id, 'hello', p1.sessionToken);
     await expect(api.sendChat(room.id, 'oops', p1.sessionToken)).rejects.toThrow('CHAT_COOLDOWN');
@@ -77,6 +79,8 @@ describe('inMemoryArenaAdapter resilience (timeouts, disconnect grace, chat cool
       p1.sessionToken,
     );
     await api.joinRoom(room2.room.code, p2.sessionToken);
+    await api.setReady(room2.room.id, p1.sessionToken);
+    await api.setReady(room2.room.id, p2.sessionToken);
     clock.advance(13_000);
     const hb1 = await api.heartbeat(room2.room.id, p1.sessionToken);
     expect(hb1.room.disconnectedPlayer).toBe('player2');

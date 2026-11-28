@@ -72,9 +72,21 @@ describe('inMemoryArenaAdapter end-to-end rules, stakes, and resilience', () => 
     );
 
     const joined = await api.joinRoom(room2.room.code, bob.sessionToken);
-    expect(joined.room.status).toBe('playing');
+    expect(joined.room.status).toBe('ready');
+    expect(joined.room.turnDeadlineAt).toBeNull();
     expect(joined.room.potAmount).toBe(400);
     expect(joined.player?.coins).toBe(200);
+
+    const ready1 = await api.setReady(room2.room.id, alice.sessionToken);
+    expect(ready1.room.status).toBe('ready');
+    expect(ready1.room.readyHost).toBe(true);
+    expect(ready1.room.readyGuest).toBe(false);
+
+    const ready2 = await api.setReady(room2.room.id, bob.sessionToken);
+    expect(ready2.room.status).toBe('playing');
+    expect(ready2.room.readyHost).toBe(true);
+    expect(ready2.room.readyGuest).toBe(true);
+    expect(ready2.room.turnDeadlineAt).toBeTruthy();
   });
 
   it('enforces Elite XP gate, insufficient coins, move idempotence, and full match + rematch', async () => {
@@ -107,6 +119,8 @@ describe('inMemoryArenaAdapter end-to-end rules, stakes, and resilience', () => 
       alice.sessionToken,
     );
     await api.joinRoom(created.room.code, bob.sessionToken);
+    await api.setReady(created.room.id, alice.sessionToken);
+    await api.setReady(created.room.id, bob.sessionToken);
 
     // Wrong turn rejected
     await expect(

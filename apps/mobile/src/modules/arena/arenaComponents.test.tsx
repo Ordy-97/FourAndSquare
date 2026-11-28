@@ -52,6 +52,15 @@ describe('Arena pre-match UI components & i18n parity', () => {
     fireEvent.click(screen.getByTestId('arena-step-next-btn'));
 
     expect(screen.getByTestId('arena-create-pot-chip').textContent).toContain('50');
+    expect(screen.getByTestId('arena-rules-summary').textContent).toContain(
+      '5×5 · 15 s · 3 carrés',
+    );
+    for (const tier of ['friendly', 'discovery', 'classic', 'elite'] as const) {
+      fireEvent.click(screen.getByTestId(`arena-tier-${tier}`));
+      expect(screen.getByTestId('arena-create-pot-chip').getAttribute('data-tier')).toBe(tier);
+      expect(screen.getByTestId('arena-create-room-btn').getAttribute('data-tier')).toBe(tier);
+    }
+
     fireEvent.click(screen.getByTestId('arena-tier-elite'));
     expect(screen.getByTestId('arena-afford-warning')).toBeTruthy();
     expect((screen.getByTestId('arena-create-room-btn') as HTMLButtonElement).disabled).toBe(true);

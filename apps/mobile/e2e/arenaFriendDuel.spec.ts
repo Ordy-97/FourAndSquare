@@ -50,13 +50,32 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     await expect(guest.getByTestId('arena-room-preview')).toContainText('400');
     await guest.getByTestId('arena-join-confirm-btn').click();
 
-    // Both tabs auto-enter the synchronized play screen
+    // Both tabs auto-enter the synchronized Duel Ready screen first
     await expect(host).toHaveURL(new RegExp(`#/arena/play/${roomCode}`), { timeout: 10000 });
     await expect(guest).toHaveURL(new RegExp(`#/arena/play/${roomCode}`), { timeout: 10000 });
-    await expect(host.locator('canvas')).toBeVisible();
-    await expect(guest.locator('canvas')).toBeVisible();
+    await expect(host.getByTestId('arena-ready-duel-view')).toBeVisible();
+    await expect(guest.getByTestId('arena-ready-duel-view')).toBeVisible();
+    await expect(host.locator('canvas')).not.toBeVisible();
+
+    await host.getByTestId('arena-ready-btn').click();
+    await expect(guest.getByTestId('arena-ready-status-player1')).toContainText('Prêt');
+    await guest.getByTestId('arena-ready-btn').click();
+
+    await expect(host.locator('canvas')).toBeVisible({ timeout: 10000 });
+    await expect(guest.locator('canvas')).toBeVisible({ timeout: 10000 });
     await assertSelfPillFirst(host, 'player1');
     await assertSelfPillFirst(guest, 'player2');
+
+    // Floating chat button sits between player HUD and board canvas on the right
+    const hudBox = await host.getByTestId('arena-player-pill-player2').boundingBox();
+    const chatBtnBox = await host.getByTestId('arena-open-chat-btn').boundingBox();
+    const canvasBox = await host.locator('canvas').boundingBox();
+    expect(hudBox && chatBtnBox && canvasBox).toBeTruthy();
+    if (hudBox && chatBtnBox && canvasBox) {
+      expect(chatBtnBox.y).toBeGreaterThanOrEqual(hudBox.y + hudBox.height - 4);
+      expect(chatBtnBox.y + chatBtnBox.height).toBeLessThanOrEqual(canvasBox.y + 4);
+      expect(chatBtnBox.x).toBeGreaterThan(hudBox.x);
+    }
 
     // Host sends quick chat -> visible in speech bubble on Guest screen
     await host.getByTestId('arena-open-chat-btn').click();
@@ -96,6 +115,11 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     await expect(host.getByTestId('arena-result-payout')).toContainText('+200');
     await expect(guest.getByTestId('arena-result-title')).toHaveText('Défaite');
     await expect(guest.getByTestId('arena-result-payout')).toContainText('-200');
+
+    // Clicking "Relance ?" renders the chat bubble directly inside the open result modal
+    await host.getByTestId('arena-relance-chat-btn').click();
+    await expect(guest.getByTestId('arena-result-chat-bubble-player1')).toBeVisible();
+    await expect(guest.getByTestId('arena-result-chat-bubble-player1')).toContainText('Relance ?');
 
     // Instant rematch: both click Play again -> both transition to a new room code
     await host.getByTestId('arena-rematch-btn').click();
@@ -149,6 +173,9 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
 
     await expect(host).toHaveURL(new RegExp(`#/arena/play/${code}`), { timeout: 10000 });
     await expect(guest).toHaveURL(new RegExp(`#/arena/play/${code}`), { timeout: 10000 });
+    await host.getByTestId('arena-ready-btn').click();
+    await guest.getByTestId('arena-ready-btn').click();
+    await expect(guest.locator('canvas')).toBeVisible({ timeout: 10000 });
 
     // Guest abandons -> Host wins pot
     await guest.getByTestId('arena-abandon-btn').click();
