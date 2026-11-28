@@ -15,12 +15,12 @@ function resolveMyRole(room: ArenaRoom | null, playerId: string | null): PlayerI
 
 function useRoomLoader(
   code: string,
+  room: ArenaRoom | null,
   applyRoomUpdate: ReturnType<typeof useApplyRoomUpdate>['applyRoomUpdate'],
 ) {
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
-
   const syncNow = useCallback(async () => {
     const local = await loadArenaSession();
     setPlayerId(local.playerId);
@@ -37,49 +37,47 @@ function useRoomLoader(
   useEffect(() => {
     void syncNow();
   }, [syncNow]);
-  return { playerId, sessionToken, errorCode, setErrorCode, syncNow };
+  const myRole = useMemo(() => resolveMyRole(room, playerId), [playerId, room]);
+  return { myRole, sessionToken, errorCode, setErrorCode, syncNow };
 }
 
 export function useArenaMatch(code: string, onNavigateRoom: (nextCode: string) => void) {
   const [connectionStatus, setConnectionStatus] = useState<
     'connected' | 'reconnecting' | 'disconnected'
   >('connected');
-  const { room, serverOffsetMs, animations, applyRoomUpdate } = useApplyRoomUpdate(
+  const syncState = useApplyRoomUpdate(code, onNavigateRoom);
+  const { myRole, sessionToken, errorCode, setErrorCode, syncNow } = useRoomLoader(
     code,
-    onNavigateRoom,
+    syncState.room,
+    syncState.applyRoomUpdate,
   );
-  const { playerId, sessionToken, errorCode, setErrorCode, syncNow } = useRoomLoader(
-    code,
-    applyRoomUpdate,
-  );
-  const myRole = useMemo(() => resolveMyRole(room, playerId), [playerId, room]);
-  const chat = useArenaChat(room?.id ?? null, myRole, sessionToken);
+  const chat = useArenaChat(syncState.room?.id ?? null, myRole, sessionToken);
   useRoomRealtimeSync({
-    roomId: room?.id ?? null,
-    roomCode: room?.code ?? null,
-    onRoomUpdate: applyRoomUpdate,
+    roomId: syncState.room?.id ?? null,
+    roomCode: syncState.room?.code ?? null,
+    onRoomUpdate: syncState.applyRoomUpdate,
     onChat: chat.handleIncomingChat,
     onStatus: setConnectionStatus,
     syncNow,
   });
   const timers = useArenaTimers({
-    room,
+    room: syncState.room,
     sessionToken,
-    serverOffsetMs,
-    onRoomSync: applyRoomUpdate,
+    serverOffsetMs: syncState.serverOffsetMs,
+    onRoomSync: syncState.applyRoomUpdate,
   });
   const actions = useArenaMatchActions({
-    room,
+    room: syncState.room,
     myRole,
     sessionToken,
-    applyRoomUpdate,
+    applyRoomUpdate: syncState.applyRoomUpdate,
     onError: setErrorCode,
     onSyncFallback: syncNow,
   });
   return {
-    room,
+    room: syncState.room,
     myRole,
-    animations,
+    animations: syncState.animations,
     connectionStatus,
     errorCode,
     timers,

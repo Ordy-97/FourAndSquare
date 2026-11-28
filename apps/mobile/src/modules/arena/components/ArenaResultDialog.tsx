@@ -1,17 +1,14 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import Typography from '@mui/material/Typography';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
-import ReplayIcon from '@mui/icons-material/Replay';
 import type { PlayerId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
 import type { ArenaRoom } from '../model/index.js';
-import { tactileCtaSx } from './arenaButtonSx.js';
+import { ResultActions } from './ArenaResultActions.js';
 import { ARENA_END_REASON_KEY, computeArenaResultView } from './arenaResultModel.js';
 
 export interface ArenaResultDialogProps {
@@ -22,8 +19,6 @@ export interface ArenaResultDialogProps {
   readonly onBackToArena: () => void;
 }
 
-const RELANCE_SX = { minHeight: 46, flexShrink: 0, borderRadius: '14px', fontWeight: 800 } as const;
-const REMATCH_SX = tactileCtaSx('primary', 46);
 const DIALOG_CONTENT_SX = {
   textAlign: 'center',
   display: 'flex',
@@ -32,48 +27,36 @@ const DIALOG_CONTENT_SX = {
   p: 3,
 } as const;
 
-function ResultActions(p: {
-  readonly iReady: boolean;
-  readonly rematchLabel: string;
-  readonly onRematch: () => void;
-  readonly onRelance: () => void;
-  readonly onBack: () => void;
+function ResultPayoutRow({
+  v,
+}: {
+  readonly v: ReturnType<typeof computeArenaResultView>;
 }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 1 }}>
-      <Box sx={{ display: 'flex', gap: 1 }}>
-        <Button
-          variant="contained"
-          fullWidth
-          disabled={p.iReady}
-          startIcon={<ReplayIcon />}
-          data-testid="arena-rematch-btn"
-          onClick={p.onRematch}
-          sx={REMATCH_SX}
-        >
-          {p.rematchLabel}
-        </Button>
-        <Button
-          variant="outlined"
-          startIcon={<ChatBubbleOutlineIcon />}
-          data-testid="arena-relance-chat-btn"
-          onClick={p.onRelance}
-          sx={RELANCE_SX}
-        >
-          {t('arena.rematchPromptChat')}
-        </Button>
+    <>
+      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5 }}>
+        {v.scoreItems.map((s) => (
+          <Chip key={s.role} color={s.color} label={s.label} sx={{ fontWeight: 800 }} />
+        ))}
       </Box>
-      <Button
-        variant="text"
-        fullWidth
-        data-testid="arena-back-hub-btn"
-        onClick={p.onBack}
-        sx={{ minHeight: 44, fontWeight: 800 }}
+      <Typography
+        variant="subtitle2"
+        color={v.payoutColor}
+        data-testid="arena-result-payout"
+        sx={{ fontWeight: 700 }}
       >
-        {t('arena.backToArena')}
-      </Button>
-    </Box>
+        {v.payoutText}
+      </Typography>
+      {v.xpGain > 0 && (
+        <Chip
+          size="small"
+          variant="outlined"
+          label={t('arena.xpEarned', { xp: v.xpGain })}
+          sx={{ mx: 'auto' }}
+        />
+      )}
+    </>
   );
 }
 
@@ -96,27 +79,7 @@ function ResultSummary({
           {t(ARENA_END_REASON_KEY[room.endReason])}
         </Typography>
       )}
-      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5 }}>
-        {v.scoreItems.map((s) => (
-          <Chip key={s.role} color={s.color} label={s.label} sx={{ fontWeight: 800 }} />
-        ))}
-      </Box>
-      <Typography
-        variant="subtitle2"
-        color={v.payoutColor}
-        data-testid="arena-result-payout"
-        sx={{ fontWeight: 700 }}
-      >
-        {v.payoutText}
-      </Typography>
-      {v.xpGain > 0 && (
-        <Chip
-          size="small"
-          variant="outlined"
-          label={t('arena.xpEarned', { xp: v.xpGain })}
-          sx={{ mx: 'auto' }}
-        />
-      )}
+      <ResultPayoutRow v={v} />
     </>
   );
 }
