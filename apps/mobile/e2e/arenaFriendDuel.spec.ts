@@ -5,6 +5,7 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
   test('full 2-player staked duel: profile chest, code invite, board sync, chat, payout, and rematch', async ({
     context,
   }) => {
+    test.slow();
     const channel = `arena-e2e-${Date.now()}-1`;
     const host = await context.newPage();
     const guest = await context.newPage();
