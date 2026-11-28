@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { useTranslation } from 'react-i18next';
@@ -13,9 +12,10 @@ const SUMMARY_ROW_SX = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: 1,
+  flexWrap: 'nowrap',
+  gap: 0.75,
   px: 1.25,
-  py: 0.75,
+  py: 0.5,
   borderRadius: 2,
   bgcolor: 'action.hover',
 } as const;
@@ -69,20 +69,19 @@ export function RulesSummaryStrip(p: {
     p.targetScore === 0
       ? t('arena.targetOpenGrid')
       : t('arena.targetPoints', { count: p.targetScore });
+  const summaryText = `${p.gridSize}×${p.gridSize} · ${p.turnSeconds} s · ${target}`;
   return (
-    <Box sx={SUMMARY_ROW_SX}>
-      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
-        <Chip size="small" label={`${p.gridSize}×${p.gridSize}`} variant="outlined" />
-        <Chip size="small" label={`${p.turnSeconds} s`} variant="outlined" />
-        <Chip size="small" label={target} variant="outlined" />
-      </Box>
+    <Box sx={SUMMARY_ROW_SX} data-testid="arena-rules-summary">
+      <Typography variant="caption" noWrap sx={{ fontWeight: 800, minWidth: 0, flex: 1 }}>
+        {summaryText}
+      </Typography>
       <Button
         size="small"
         variant="text"
         startIcon={<EditOutlinedIcon fontSize="small" />}
         data-testid="arena-step-back-btn"
         onClick={p.onBack}
-        sx={{ minHeight: 36, fontWeight: 800, flexShrink: 0 }}
+        sx={{ minHeight: 36, px: 1, fontWeight: 800, flexShrink: 0, whiteSpace: 'nowrap' }}
       >
         {t('arena.editRulesButton')}
       </Button>

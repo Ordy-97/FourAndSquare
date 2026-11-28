@@ -9,8 +9,9 @@ import { roomToGameState } from '../model/index.js';
 import { useArenaMatch } from '../hooks/useArenaMatch.js';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
 import { updateArenaSession } from '../storage/arenaStorage.js';
-import { ArenaMatchHeader } from './ArenaMatchHeader.js';
+import { ArenaMatchHeader, FloatingChatLane } from './ArenaMatchHeader.js';
 import { ArenaPlayOverlays } from './ArenaPlayOverlays.js';
+import { ArenaReadyDuelView } from './ArenaReadyDuelView.js';
 import { ArenaReconnectBanner } from './ArenaReconnectBanner.js';
 import { ArenaScoreHud } from './ArenaScoreHud.js';
 
@@ -68,11 +69,19 @@ function PlayMatchBody(p: {
   readonly onOpenChat: () => void;
   readonly onOpenAbandon: () => void;
 }): ReactNode {
-  const { room, myRole, timers, chat, connectionStatus } = p.match;
+  const { room, myRole, timers, chat, connectionStatus, setReady } = p.match;
   if (!room) return null;
+  if (room.status === 'ready') {
+    return (
+      <>
+        <ArenaMatchHeader room={room} onRequestAbandon={p.onOpenAbandon} />
+        <ArenaReadyDuelView room={room} myRole={myRole} isOnline={p.isOnline} onReady={setReady} />
+      </>
+    );
+  }
   return (
     <>
-      <ArenaMatchHeader room={room} onOpenChat={p.onOpenChat} onRequestAbandon={p.onOpenAbandon} />
+      <ArenaMatchHeader room={room} onRequestAbandon={p.onOpenAbandon} />
       <ArenaScoreHud
         room={room}
         myRole={myRole}
@@ -86,6 +95,7 @@ function PlayMatchBody(p: {
         connectionStatus={connectionStatus}
         disconnectRemainingSeconds={timers.disconnectRemainingSeconds}
       />
+      {room.status === 'playing' && <FloatingChatLane onOpenChat={p.onOpenChat} />}
       <PlayBoardBody match={p.match} isOnline={p.isOnline} />
     </>
   );

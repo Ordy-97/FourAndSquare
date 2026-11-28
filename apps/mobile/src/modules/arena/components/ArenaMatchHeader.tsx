@@ -8,10 +8,10 @@ import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import MonetizationOnOutlinedIcon from '@mui/icons-material/MonetizationOnOutlined';
 import { useTranslation } from 'react-i18next';
 import type { ArenaRoom } from '../model/index.js';
+import styles from './ArenaStyles.module.scss';
 
 export interface ArenaMatchHeaderProps {
   readonly room: ArenaRoom;
-  readonly onOpenChat: () => void;
   readonly onRequestAbandon: () => void;
 }
 
@@ -44,27 +44,22 @@ function HeaderTitleChips({ room }: { readonly room: ArenaRoom }): ReactNode {
   );
 }
 
-function HeaderActions({
-  playing,
-  onOpenChat,
-  onRequestAbandon,
-}: {
-  readonly playing: boolean;
-  readonly onOpenChat: () => void;
-  readonly onRequestAbandon: () => void;
-}): ReactNode {
+export function ArenaMatchHeader({ room, onRequestAbandon }: ArenaMatchHeaderProps): ReactNode {
   const { t } = useTranslation();
+  const canAbandon = room.status === 'playing' || room.status === 'ready';
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
-      <IconButton
-        onClick={onOpenChat}
-        aria-label={t('arena.quickChatTitle')}
-        data-testid="arena-open-chat-btn"
-        sx={{ minWidth: 44, minHeight: 44 }}
-      >
-        <ChatBubbleOutlineIcon fontSize="small" />
-      </IconButton>
-      {playing && (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        px: 1,
+        py: 0.5,
+        gap: 1,
+      }}
+    >
+      <HeaderTitleChips room={room} />
+      {canAbandon && (
         <IconButton
           color="error"
           onClick={onRequestAbandon}
@@ -79,28 +74,28 @@ function HeaderActions({
   );
 }
 
-export function ArenaMatchHeader({
-  room,
-  onOpenChat,
-  onRequestAbandon,
-}: ArenaMatchHeaderProps): ReactNode {
+export function FloatingChatLane({ onOpenChat }: { readonly onOpenChat: () => void }): ReactNode {
+  const { t } = useTranslation();
   return (
     <Box
+      data-testid="arena-floating-chat-lane"
       sx={{
         display: 'flex',
+        justifyContent: 'flex-end',
         alignItems: 'center',
-        justifyContent: 'space-between',
         px: 1,
-        py: 0.5,
-        gap: 1,
+        py: 0.25,
+        flexShrink: 0,
       }}
     >
-      <HeaderTitleChips room={room} />
-      <HeaderActions
-        playing={room.status === 'playing'}
-        onOpenChat={onOpenChat}
-        onRequestAbandon={onRequestAbandon}
-      />
+      <IconButton
+        onClick={onOpenChat}
+        aria-label={t('arena.quickChatTitle')}
+        data-testid="arena-open-chat-btn"
+        className={styles.floatingChatFab}
+      >
+        <ChatBubbleOutlineIcon fontSize="small" />
+      </IconButton>
     </Box>
   );
 }

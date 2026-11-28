@@ -118,9 +118,11 @@ export function ArenaScoreHud(props: ArenaScoreHudProps): ReactNode {
         zIndex: 20,
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
         <HudSlotPill slot={leftSlot} side="left" props={props} />
-        <Box className={styles.vsBadge}>{t('arena.vsLabel')}</Box>
+        <Box className={styles.vsBadge} sx={{ width: 26, height: 26, fontSize: '0.64rem' }}>
+          {t('arena.vsLabel')}
+        </Box>
         <HudSlotPill slot={rightSlot} side="right" props={props} />
       </Box>
       <ArenaTurnBar room={props.room} turnRemainingMs={props.turnRemainingMs} />

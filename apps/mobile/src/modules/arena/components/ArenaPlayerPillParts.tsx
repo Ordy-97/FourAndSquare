@@ -5,112 +5,150 @@ import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
 import VolumeOffOutlinedIcon from '@mui/icons-material/VolumeOffOutlined';
 import VolumeUpOutlinedIcon from '@mui/icons-material/VolumeUpOutlined';
 import type { PlayerId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
-import type { ArenaChatMessage } from '../model/index.js';
 import { getArenaAvatarDataUri } from '../services/avatarService.js';
 import styles from './ArenaStyles.module.scss';
 
-export function DynamicChatBubble({
-  role,
-  side,
-  bubble,
-}: {
-  readonly role: PlayerId;
-  readonly side: 'left' | 'right';
-  readonly bubble: ArenaChatMessage | null;
-}): ReactNode {
-  const { t } = useTranslation();
-  if (!bubble) return null;
-  const cls = [
-    styles.chatBubbleDynamic,
-    side === 'left' ? styles.chatBubbleLeft : styles.chatBubbleRight,
-    role === 'player1' ? styles.chatBubbleP1 : styles.chatBubbleP2,
-  ].join(' ');
+function TimeoutDots({ timeouts, role }: { readonly timeouts: number; readonly role: PlayerId }) {
+  if (timeouts <= 0) return null;
   return (
-    <Box key={bubble.id} className={cls} data-testid={`arena-chat-bubble-${role}`} data-side={side}>
-      <ChatBubbleIcon sx={{ fontSize: 12, opacity: 0.9, flexShrink: 0 }} />
-      <Typography variant="caption" sx={{ fontWeight: 800, lineHeight: 1.2 }} noWrap>
-        {t(`arena.chat.${bubble.messageId}`)}
-      </Typography>
+    <Box
+      sx={{ display: 'inline-flex', gap: '2px', ml: 0.25 }}
+      data-testid={`arena-timeouts-${role}`}
+    >
+      {[1, 2, 3].map((step) => (
+        <Box
+          key={step}
+          className={`${styles.playerPillTimeoutDot ?? ''} ${timeouts >= step ? (styles.playerPillTimeoutDotActive ?? '') : ''}`.trim()}
+        />
+      ))}
     </Box>
   );
 }
 
-export function PillIdentity({
-  pseudo,
-  avatarSeed,
-  isMe,
-  timeouts,
-}: {
-  readonly pseudo: string;
-  readonly avatarSeed: string;
-  readonly isMe: boolean;
-  readonly timeouts: number;
-}): ReactNode {
+function SelfYouBadge({ role }: { readonly role: PlayerId }): ReactNode {
   const { t } = useTranslation();
-  const label = isMe ? `${pseudo} (${t('arena.youTag')})` : pseudo;
+  const tint =
+    role === 'player1' ? 'var(--fas-arena-pill-p1-tint)' : 'var(--fas-arena-pill-p2-tint)';
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
-      <Avatar src={getArenaAvatarDataUri(avatarSeed)} alt={pseudo} sx={{ width: 28, height: 28 }} />
-      <Box sx={{ minWidth: 0 }}>
-        <Typography variant="caption" sx={{ fontWeight: 900, display: 'block' }} noWrap>
-          {label}
-        </Typography>
-        {timeouts > 0 && (
-          <Typography
-            variant="caption"
-            color="warning.main"
-            sx={{ fontSize: '0.65rem', display: 'block' }}
-          >
-            {t('arena.timeoutsIndicator', { count: timeouts })}
-          </Typography>
+    <Box
+      component="span"
+      sx={{
+        px: 0.5,
+        py: 0.1,
+        borderRadius: 1,
+        bgcolor: tint,
+        color: `${role === 'player1' ? 'primary' : 'secondary'}.main`,
+        fontSize: '0.58rem',
+        fontWeight: 900,
+        lineHeight: 1.2,
+      }}
+    >
+      {t('arena.youTag')}
+    </Box>
+  );
+}
+
+function MuteChipBtn({
+  isMuted,
+  onToggle,
+}: {
+  readonly isMuted: boolean;
+  readonly onToggle: () => void;
+}) {
+  const { t } = useTranslation();
+  const label = isMuted ? t('arena.unmuteOpponent') : t('arena.muteOpponent');
+  return (
+    <Tooltip title={label}>
+      <IconButton
+        size="small"
+        onClick={onToggle}
+        aria-label={label}
+        data-testid="arena-mute-btn"
+        sx={{ p: 0.25, width: 22, height: 22 }}
+      >
+        {isMuted ? (
+          <VolumeOffOutlinedIcon sx={{ fontSize: 14 }} />
+        ) : (
+          <VolumeUpOutlinedIcon sx={{ fontSize: 14 }} />
         )}
-      </Box>
-    </Box>
+      </IconButton>
+    </Tooltip>
   );
 }
 
-export function PillActions(p: {
+export interface PillTopRowProps {
+  readonly avatarSeed: string;
+  readonly pseudo: string;
   readonly isMe: boolean;
   readonly isMuted: boolean;
+  readonly timeouts: number;
   readonly score: number;
   readonly color: 'primary' | 'secondary';
   readonly role: PlayerId;
   readonly onToggleMute: () => void;
-}): ReactNode {
-  const { t } = useTranslation();
-  const label = p.isMuted ? t('arena.unmuteOpponent') : t('arena.muteOpponent');
-  const icon = p.isMuted ? (
-    <VolumeOffOutlinedIcon fontSize="inherit" />
+}
+
+const TOP_ROW_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 0.5,
+  height: 22,
+} as const;
+
+function PillLeftCluster(p: PillTopRowProps): ReactNode {
+  const control = p.isMe ? (
+    <SelfYouBadge role={p.role} />
   ) : (
-    <VolumeUpOutlinedIcon fontSize="inherit" />
-  );
-  const btn = !p.isMe && (
-    <Tooltip title={label}>
-      <IconButton
-        size="small"
-        onClick={p.onToggleMute}
-        aria-label={label}
-        data-testid="arena-mute-btn"
-      >
-        {icon}
-      </IconButton>
-    </Tooltip>
+    <MuteChipBtn isMuted={p.isMuted} onToggle={p.onToggleMute} />
   );
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, flexShrink: 0 }}>
-      {btn}
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, minWidth: 0 }}>
+      <Avatar
+        src={getArenaAvatarDataUri(p.avatarSeed)}
+        alt={p.pseudo}
+        sx={{ width: 22, height: 22 }}
+      />
+      {control}
+      <TimeoutDots timeouts={p.timeouts} role={p.role} />
+    </Box>
+  );
+}
+
+export function PillTopRow(p: PillTopRowProps): ReactNode {
+  return (
+    <Box sx={TOP_ROW_SX}>
+      <PillLeftCluster {...p} />
       <Chip
         size="small"
         color={p.color}
         label={p.score}
         data-testid={`arena-score-${p.role}`}
-        sx={{ fontWeight: 900, minWidth: 28 }}
+        sx={{ fontWeight: 900, height: 21, minWidth: 26, '& .MuiChip-label': { px: 0.75 } }}
       />
     </Box>
+  );
+}
+
+export function PillNameRow({
+  pseudo,
+  role,
+}: {
+  readonly pseudo: string;
+  readonly role: PlayerId;
+}): ReactNode {
+  return (
+    <Typography
+      variant="caption"
+      data-testid={`arena-player-name-${role}`}
+      className={styles.playerPillName}
+      sx={{ fontSize: pseudo.length > 13 ? '0.66rem' : '0.75rem', display: 'block' }}
+    >
+      {pseudo}
+    </Typography>
   );
 }

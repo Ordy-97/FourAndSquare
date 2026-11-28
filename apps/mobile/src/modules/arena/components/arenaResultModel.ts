@@ -1,5 +1,7 @@
 import type { ArenaEndReason, PlayerId } from '@fourandsquare/game-core';
+import type { GameModalVariant } from '@fourandsquare/ui';
 import type { ArenaRoom } from '../model/index.js';
+import type { ArenaButtonTone } from './arenaButtonSx.js';
 
 export const ARENA_END_REASON_KEY: Readonly<Record<ArenaEndReason, string>> = {
   gridFull: 'arena.reasonGridFull',
@@ -9,6 +11,16 @@ export const ARENA_END_REASON_KEY: Readonly<Record<ArenaEndReason, string>> = {
   forfeitDisconnect: 'arena.reasonForfeitDisconnect',
   abandon: 'arena.reasonAbandon',
 };
+
+export interface ArenaResultScoreSlot {
+  readonly role: PlayerId;
+  readonly pseudo: string;
+  readonly avatarSeed: string;
+  readonly score: number;
+  readonly color: 'primary' | 'secondary';
+  readonly isWinner: boolean;
+  readonly isMe: boolean;
+}
 
 function resolvePayoutText(
   room: ArenaRoom,
@@ -27,39 +39,62 @@ function resolveRematchLabel(iReady: boolean, oppReady: boolean, t: (k: string) 
   return oppReady ? t('arena.rematchOpponentReady') : t('arena.rematchButton');
 }
 
-function resolveResultVisuals(isDraw: boolean, iWon: boolean) {
+function resolveResultVisuals(
+  isDraw: boolean,
+  iWon: boolean,
+): {
+  readonly titleKey: string;
+  readonly subtitleKey: string;
+  readonly modalVariant: GameModalVariant;
+  readonly rematchTone: ArenaButtonTone;
+  readonly payoutColor: string;
+} {
   if (isDraw)
     return {
       titleKey: 'arena.drawTitle',
-      iconColor: 'primary' as const,
+      subtitleKey: 'arena.resultDrawSubtitle',
+      modalVariant: 'default',
+      rematchTone: 'primary',
       payoutColor: 'text.primary',
-      topColor: 'primary.main',
     };
   if (iWon)
     return {
       titleKey: 'arena.victoryTitle',
-      iconColor: 'warning' as const,
+      subtitleKey: 'arena.resultVictorySubtitle',
+      modalVariant: 'victory',
+      rematchTone: 'gold',
       payoutColor: 'success.main',
-      topColor: 'warning.main',
     };
   return {
     titleKey: 'arena.defeatTitle',
-    iconColor: 'action' as const,
+    subtitleKey: 'arena.resultDefeatSubtitle',
+    modalVariant: 'defeat',
+    rematchTone: 'primary',
     payoutColor: 'error.main',
-    topColor: 'error.main',
   };
 }
 
-export function buildOrderedScoreItems(room: ArenaRoom, myRole: PlayerId) {
-  const p1 = {
-    role: 'player1' as const,
-    color: 'primary' as const,
-    label: `${room.hostPseudo}: ${room.gameState.scores.player1}`,
+export function buildOrderedScoreItems(
+  room: ArenaRoom,
+  myRole: PlayerId,
+): readonly ArenaResultScoreSlot[] {
+  const p1: ArenaResultScoreSlot = {
+    role: 'player1',
+    pseudo: room.hostPseudo,
+    avatarSeed: room.hostAvatar,
+    score: room.gameState.scores.player1,
+    color: 'primary',
+    isWinner: room.winner === 'player1',
+    isMe: myRole === 'player1',
   };
-  const p2 = {
-    role: 'player2' as const,
-    color: 'secondary' as const,
-    label: `${room.guestPseudo ?? '...'}: ${room.gameState.scores.player2}`,
+  const p2: ArenaResultScoreSlot = {
+    role: 'player2',
+    pseudo: room.guestPseudo ?? '...',
+    avatarSeed: room.guestAvatar ?? 'cobalt',
+    score: room.gameState.scores.player2,
+    color: 'secondary',
+    isWinner: room.winner === 'player2',
+    isMe: myRole === 'player2',
   };
   return myRole === 'player2' ? [p2, p1] : [p1, p2];
 }
@@ -80,6 +115,8 @@ export function computeArenaResultView(
   const oppReady = myRole === 'player1' ? room.rematchGuestReady : room.rematchHostReady;
   return {
     ...resolveResultVisuals(isDraw, iWon),
+    iWon,
+    isDraw,
     xpGain: mySet?.xpGain ?? 0,
     iReady,
     rematchLabel: resolveRematchLabel(iReady, oppReady, t),

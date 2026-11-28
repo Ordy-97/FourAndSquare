@@ -1,4 +1,13 @@
-export type ArenaButtonTone = 'primary' | 'gold' | 'coral';
+import type { ArenaStakeTierId } from '@fourandsquare/game-core';
+
+export type ArenaButtonTone = 'emerald' | 'primary' | 'gold' | 'coral';
+
+export const STAKE_TIER_BUTTON_TONE: Readonly<Record<ArenaStakeTierId, ArenaButtonTone>> = {
+  friendly: 'emerald',
+  discovery: 'primary',
+  classic: 'gold',
+  elite: 'coral',
+};
 
 export function tactileCtaSx(tone: ArenaButtonTone, minHeight = 50) {
   return {

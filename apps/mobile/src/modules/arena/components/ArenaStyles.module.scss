@@ -209,6 +209,93 @@
   border: 2px solid var(--fas-arena-pot-border);
   color: var(--fas-arena-pot-text);
   box-shadow: var(--fas-arena-pot-shadow);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.potBannerFriendly {
+  background: var(--fas-arena-pot-friendly-bg);
+  border-color: var(--fas-arena-pot-friendly-border);
+  color: var(--fas-arena-pot-friendly-text);
+  box-shadow: var(--fas-arena-pot-friendly-shadow);
+}
+
+.potBannerDiscovery {
+  background: var(--fas-arena-pot-discovery-bg);
+  border-color: var(--fas-arena-pot-discovery-border);
+  color: var(--fas-arena-pot-discovery-text);
+  box-shadow: var(--fas-arena-pot-discovery-shadow);
+}
+
+.potBannerClassic {
+  background: var(--fas-arena-pot-classic-bg);
+  border-color: var(--fas-arena-pot-classic-border);
+  color: var(--fas-arena-pot-classic-text);
+  box-shadow: var(--fas-arena-pot-classic-shadow);
+}
+
+.potBannerElite {
+  background: var(--fas-arena-pot-elite-bg);
+  border-color: var(--fas-arena-pot-elite-border);
+  color: var(--fas-arena-pot-elite-text);
+  box-shadow: var(--fas-arena-pot-elite-shadow);
+}
+
+.playerPillCard {
+  height: 54px;
+  min-height: 54px;
+  max-height: 54px;
+  padding: 5px 8px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.playerPillName {
+  width: 100%;
+  font-weight: 900;
+  line-height: 1.08;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.playerPillTimeoutDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--mui-palette-divider);
+}
+
+.playerPillTimeoutDotActive {
+  background-color: var(--mui-palette-warning-main);
+}
+
+.floatingChatFab {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: var(--fas-arena-btn-primary-bg);
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-arena-fab-shadow);
+  transition: transform 0.12s ease;
+
+  &:hover {
+    background: var(--fas-arena-btn-primary-bg);
+    filter: brightness(1.06);
+  }
+
+  &:active {
+    transform: translateY(2px);
+  }
 }
 
 .codeTile {

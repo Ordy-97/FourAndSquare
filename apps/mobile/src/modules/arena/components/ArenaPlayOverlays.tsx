@@ -37,6 +37,7 @@ export function ArenaPlayOverlays(p: ArenaPlayOverlaysProps): ReactNode {
       <ArenaResultDialog
         room={room}
         myRole={myRole}
+        bubbles={chat.bubbles}
         onRequestRematch={requestRematch}
         onSendRelanceChat={() => chat.sendMessage('play_again')}
         onBackToArena={p.onBack}

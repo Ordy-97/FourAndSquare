@@ -1,0 +1,203 @@
+.duelStage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 14px;
+  border-radius: 22px;
+  background-color: var(--mui-palette-background-paper);
+  border: 2px solid var(--mui-palette-divider);
+  box-shadow: var(--fas-arena-card-shadow);
+  overflow: hidden;
+}
+
+.duelFighterCard {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border-radius: 18px;
+  border: 2px solid var(--mui-palette-divider);
+  background-color: var(--mui-palette-background-default);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.duelFighterReady {
+  border-color: var(--fas-arena-ready-ok-border);
+  box-shadow: var(--fas-arena-tier-friendly-shadow);
+}
+
+.duelFighterLeft {
+  animation: duelSlideLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.duelFighterRight {
+  animation: duelSlideRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.duelVsClash {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--fas-arena-btn-gold-bg);
+  color: var(--fas-arena-btn-gold-text);
+  font-weight: 900;
+  font-size: 0.9rem;
+  box-shadow: var(--fas-arena-pot-classic-shadow);
+  animation: vsClashPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.readyBadgeOk {
+  background-color: var(--fas-arena-ready-ok-bg);
+  color: var(--fas-arena-ready-ok-text);
+  border: 1px solid var(--fas-arena-ready-ok-border);
+}
+
+.readyBadgeWait {
+  background-color: var(--fas-arena-switch-track);
+  color: var(--mui-palette-text-secondary);
+  border: 1px solid var(--mui-palette-divider);
+}
+
+.resultHero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 18px 16px;
+  border-bottom: 2px solid var(--mui-palette-divider);
+}
+
+.resultHeroVictory {
+  background: var(--fas-arena-hero-victory-bg);
+  color: var(--fas-arena-hero-victory-text);
+  border-bottom-color: var(--fas-arena-hero-victory-border);
+}
+
+.resultHeroDefeat {
+  background: var(--fas-arena-hero-defeat-bg);
+  color: var(--fas-arena-hero-defeat-text);
+  border-bottom-color: var(--fas-arena-hero-defeat-border);
+}
+
+.resultHeroDraw {
+  background: var(--fas-arena-hero-draw-bg);
+  color: var(--fas-arena-hero-draw-text);
+  border-bottom-color: var(--fas-arena-hero-draw-border);
+}
+
+.resultMedallion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: var(--mui-palette-background-paper);
+  box-shadow: var(--fas-arena-card-shadow);
+  animation: vsClashPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.resultPayoutBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background-color: var(--fas-arena-code-tile-bg);
+  border: 1px solid var(--mui-palette-divider);
+}
+
+.resultChatBubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-arena-bubble-shadow);
+  animation: resultBubblePop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.resultChatP1 {
+  background-color: var(--fas-arena-bubble-p1-bg);
+}
+
+.resultChatP2 {
+  background-color: var(--fas-arena-bubble-p2-bg);
+}
+
+@keyframes duelSlideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-28px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes duelSlideRight {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes vsClashPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-14deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes resultBubblePop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duelFighterLeft,
+  .duelFighterRight,
+  .duelVsClash,
+  .resultMedallion,
+  .resultChatBubble {
+    animation: none;
+  }
+}

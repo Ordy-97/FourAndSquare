@@ -39,7 +39,9 @@ function ResumeBanner({
   readonly onResume: (code: string) => void;
 }): ReactNode {
   const { t } = useTranslation();
-  if (!activeRoom || activeRoom.status !== 'playing') return null;
+  if (!activeRoom || (activeRoom.status !== 'playing' && activeRoom.status !== 'ready')) {
+    return null;
+  }
   return (
     <Alert
       severity="info"
