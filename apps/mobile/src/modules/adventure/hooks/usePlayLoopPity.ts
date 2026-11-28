@@ -20,7 +20,7 @@ function resolveTargetLevel(
   all: readonly AdventureLevel[],
   levelNumber: number,
 ): AdventureLevel | null {
-  if (levelNumber >= 22) return null;
+  if (levelNumber >= 72) return null;
   const comp = useEconomyStore.getState().completedLevels;
   return resolveNextActiveLevel(all, comp) ?? all.find((l) => l.number === levelNumber + 1) ?? null;
 }

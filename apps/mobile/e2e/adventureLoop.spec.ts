@@ -88,11 +88,11 @@ test.describe('Adventure Loop E2E', () => {
     await expect(page.getByTestId('economy-lives-indicator')).toContainText('5/5');
   });
 
-  test('4. Completing level 12 (end of Chapter 2) displays "Arène débloquée" once', async ({
+  test('4. Completing level 22 (end of Chapter 3) displays "Arène débloquée" once', async ({
     page,
   }) => {
-    await page.addInitScript(setupLocalStorage, { xp: 660, lives: 5, arenaUnlockSeen: false });
-    await page.goto('/#/adventure/play/level-12');
+    await page.addInitScript(setupLocalStorage, { xp: 2310, lives: 5, arenaUnlockSeen: false });
+    await page.goto('/#/adventure/play/level-22');
     await page.waitForSelector('canvas');
 
     await page.evaluate(() => {

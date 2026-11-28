@@ -49,19 +49,19 @@ describe('FourAndSquare Mobile Theme and Configuration', () => {
     expect(frStrings).toContain('œ');
   });
 
-  it('locks arena until Chapter 2 is finished or ONLINE_UNLOCK_XP (780) is reached', async () => {
+  it('locks arena until Chapter 3 is finished or ONLINE_UNLOCK_XP (2530) is reached', async () => {
     const store = useEconomyStore.getState();
     await store.reset();
     expect(store.requiredArenaXp).toBe(ONLINE_UNLOCK_XP);
-    expect(store.requiredArenaXp).toBe(780);
+    expect(store.requiredArenaXp).toBe(2530);
 
     await store.setXp(0);
     expect(useEconomyStore.getState().isArenaUnlocked).toBe(false);
 
-    await store.setXp(500);
+    await store.setXp(1500);
     expect(useEconomyStore.getState().isArenaUnlocked).toBe(false);
 
-    await store.setXp(780);
+    await store.setXp(2530);
     expect(useEconomyStore.getState().isArenaUnlocked).toBe(true);
 
     await store.toggleDevXp();

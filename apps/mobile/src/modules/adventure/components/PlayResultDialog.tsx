@@ -60,12 +60,10 @@ function usePlayResultDialogHandlers(
 
   const handleClose = () => {
     sequence.reset();
-    onExit();
+    if (loop.showArenaUnlock) loop.dismissResultDialog();
+    else onExit();
   };
-  const handleBackToMap = () => {
-    sequence.reset();
-    onExit();
-  };
+  const handleBackToMap = handleClose;
 
   useEffect(() => {
     const isPostResultPhase =
@@ -102,8 +100,8 @@ function buildResultDialogProps(
   const { loop, level, sequence } = props;
   const stats = extractResultStats(loop.playResult);
   const nextLevelId =
-    loop.nextLevel?.id ?? (level.number < 22 ? `level-${level.number + 1}` : null);
-  const isLastLevel = Boolean(level.number >= 22 || !loop.nextLevel);
+    loop.nextLevel?.id ?? (level.number < 72 ? `level-${level.number + 1}` : null);
+  const isLastLevel = Boolean(level.number >= 72 || !loop.nextLevel);
   return {
     levelId: level.id,
     ...stats,
@@ -115,7 +113,7 @@ function buildResultDialogProps(
     onSkip: sequence.skip,
     consumesLife: level.consumesLife,
     isTutorial: !level.consumesLife,
-    hasNextLevel: Boolean(loop.nextLevel ?? level.number < 22),
+    hasNextLevel: Boolean(loop.nextLevel ?? level.number < 72),
     isLastLevel,
     nextLevelId,
     isShopUnlocked,

@@ -71,6 +71,8 @@ function buildResult(
   return { prev, res };
 }
 
+const MAX_ADVENTURE_LEVEL = 72;
+
 function startSeq(
   res: ApplyLevelResultOutput,
   prev: EconomyData,
@@ -78,7 +80,9 @@ function startSeq(
   next?: AdventureLevel | null,
 ) {
   const nextLevelNumber =
-    lvl.number >= 22 ? null : (next?.number ?? (lvl.number < 22 ? lvl.number + 1 : null));
+    lvl.number >= MAX_ADVENTURE_LEVEL
+      ? null
+      : (next?.number ?? (lvl.number < MAX_ADVENTURE_LEVEL ? lvl.number + 1 : null));
   useResultSequenceStore.getState().startSequence({
     sequenceId: `seq_${lvl.id}_${Date.now()}`,
     isVictory: res.isVictory,
@@ -115,7 +119,7 @@ function processGameOverCommit(
     state: gameState,
   });
   const resolved =
-    level.number >= 22
+    level.number >= MAX_ADVENTURE_LEVEL
       ? null
       : allLevels
         ? resolveNextActiveLevel(allLevels, res.nextEconomy.completedLevels)

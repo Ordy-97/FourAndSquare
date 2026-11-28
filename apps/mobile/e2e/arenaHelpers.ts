@@ -14,9 +14,9 @@ export function initArenaE2eTab(opts: {
   sessionStorage.setItem('__init_arena_done__', '1');
 
   const completed: Record<string, { stars: number }> = {};
-  for (let i = 1; i <= 12; i += 1) completed[String(i)] = { stars: 3 };
+  for (let i = 1; i <= 22; i += 1) completed[String(i)] = { stars: 3 };
   const eco = {
-    xp: 850,
+    xp: 2600,
     coins: opts.seedCoins,
     lives: 5,
     lastLifeLostTimestamp: null,

@@ -8,9 +8,9 @@ export const COINS_PER_FIRST_WIN = 100;
 
 export const XP_PER_LEVEL_FACTOR = 10;
 
-export const ONLINE_UNLOCK_LEVEL = 12;
+export const ONLINE_UNLOCK_LEVEL = 22;
 
-export const ONLINE_UNLOCK_XP = 780;
+export const ONLINE_UNLOCK_XP = 2530;
 
 export const SHOP_UNLOCK_LEVEL = 18;
 

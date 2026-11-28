@@ -123,10 +123,10 @@ export const frAdventure = {
     title: 'Arène débloquée !',
     subtitle: "Le mode compétitif t'attend.",
     description:
-      'Félicitations ! Vous avez terminé le Chapitre 2 et débloqué l’accès à l’Arène en ligne.',
+      'Félicitations ! Vous avez terminé le Chapitre 3 et débloqué l’accès à l’Arène en ligne.',
     button: 'Fermer',
     message:
-      'Félicitations ! Vous avez terminé le Chapitre 2 et débloqué l’accès à l’Arène en ligne.',
+      'Félicitations ! Vous avez terminé le Chapitre 3 et débloqué l’accès à l’Arène en ligne.',
     confirmButton: 'Fermer',
     discoverButton: "Découvrir l'Arène",
     laterButton: 'Plus tard',
