@@ -5,6 +5,7 @@ import Container from '@mui/material/Container';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PwaInstallDialog, usePwaInstall } from '../../shared/pwa/index.js';
+import { PushNotificationPromptOverlay } from '../../modules/notifications/index.js';
 import { TopStatusBar } from '../../shared/ui/TopStatusBar.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { TopBarActions, TopBarBrand } from './TopBarContent.js';
@@ -108,6 +109,7 @@ export function AppLayout(): ReactNode {
         canPromptNative={pwa.canPromptNative}
         onPromptNative={() => void pwa.promptInstall()}
       />
+      <PushNotificationPromptOverlay />
     </Box>
   );
 }

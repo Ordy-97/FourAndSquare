@@ -1,5 +1,13 @@
-import { supabase } from '../../../services/supabaseClient.js';
-import { obtainPushSubscription, saveSubscription } from '../../../hooks/usePushNotifications.js';
+import {
+  ensurePushServiceWorker,
+  invokeTargetedTestPush,
+  obtainPushSubscription,
+  pickClientPushMessage,
+  saveSubscription,
+  type PushGameSnapshot,
+  type PushScenario,
+} from '../../notifications/index.js';
+import { i18n } from '../../../shared/i18n/index.js';
 
 export interface TestNotificationResult {
   readonly success: boolean;
@@ -7,33 +15,53 @@ export interface TestNotificationResult {
   readonly message: string;
 }
 
+const DEFAULT_SNAPSHOT: PushGameSnapshot = {
+  currentLevel: 1,
+  winStreak: 0,
+  lives: 5,
+  isArenaUnlocked: false,
+  completedLevelsCount: 0,
+};
+
 async function ensureNotificationPermission(): Promise<boolean> {
   if (typeof Notification === 'undefined') return false;
   if (Notification.permission === 'granted') return true;
-  const perm = await Notification.requestPermission();
-  return perm === 'granted';
+  return (await Notification.requestPermission()) === 'granted';
 }
 
-async function syncSubscription(): Promise<void> {
+async function syncSubscription(snapshot: PushGameSnapshot): Promise<void> {
   try {
     const sub = await obtainPushSubscription();
-    if (sub) {
-      await saveSubscription(sub);
-    }
+    if (sub) await saveSubscription(sub, snapshot);
   } catch (err) {
     console.warn('[Push Test] Subscription sync warning:', err);
   }
 }
 
-async function triggerLocalNotification(): Promise<boolean> {
-  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return false;
+async function triggerLocalNotification(
+  scenario: PushScenario,
+  snapshot: PushGameSnapshot,
+): Promise<boolean> {
+  const reg = await ensurePushServiceWorker();
+  if (!reg) return false;
+  const preview = pickClientPushMessage(
+    {
+      locale: i18n.language.startsWith('en') ? 'en' : 'fr',
+      currentLevel: snapshot.currentLevel,
+      winStreak: snapshot.winStreak,
+      lives: snapshot.lives,
+      isArenaUnlocked: snapshot.isArenaUnlocked,
+      daysInactive: 2,
+    },
+    { scenario },
+  );
   try {
-    const reg = await navigator.serviceWorker.ready;
-    await reg.showNotification('FourAndSquare (Test Direct)', {
-      body: 'Notification de test reçue en direct sur le Service Worker ! 🎮',
-      icon: '/faslogo.png',
-      badge: '/faslogo.png',
-      data: { url: '/#/' },
+    await reg.showNotification(preview.title, {
+      body: preview.body,
+      icon: './logo.png',
+      badge: './logo.png',
+      tag: 'fas-test',
+      data: { url: preview.url },
     });
     return true;
   } catch {
@@ -41,19 +69,10 @@ async function triggerLocalNotification(): Promise<boolean> {
   }
 }
 
-async function invokeSendPush(): Promise<number> {
-  const { data, error } = await supabase.functions.invoke<{ sent?: number }>('send-push', {
-    body: {
-      title: 'FourAndSquare (Test Dev)',
-      body: 'Bravo ! Votre système de notification Web Push fonctionne parfaitement 🎮',
-      url: '/#/',
-    },
-  });
-  if (error || !data) return 0;
-  return data.sent ?? 0;
-}
-
-export async function sendTestNotification(): Promise<TestNotificationResult> {
+export async function sendTestNotification(
+  scenario: PushScenario = 'auto',
+  snapshot: PushGameSnapshot = DEFAULT_SNAPSHOT,
+): Promise<TestNotificationResult> {
   const hasPermission = await ensureNotificationPermission();
   if (!hasPermission) {
     return {
@@ -62,34 +81,29 @@ export async function sendTestNotification(): Promise<TestNotificationResult> {
       message: 'Permission de notification non accordée dans le navigateur.',
     };
   }
-
-  await syncSubscription();
-
+  await syncSubscription(snapshot);
   try {
-    const sent = await invokeSendPush();
-    if (sent > 0) {
+    const remote = await invokeTargetedTestPush(scenario, snapshot);
+    if (remote.sent > 0) {
       return {
         success: true,
         method: 'edge-function',
-        message: `Notification reçue avec succès sur votre ordinateur (${sent} envoyée) ! 🎮`,
+        message: 'Notification Web Push ciblée envoyée sur cet appareil !',
       };
     }
   } catch {
-    // Fallback to local notification
+    // Fallback to local Service Worker notification
   }
-
-  const shown = await triggerLocalNotification();
-  if (shown) {
+  if (await triggerLocalNotification(scenario, snapshot)) {
     return {
       success: true,
       method: 'local',
-      message: 'Notification de test affichée directement via le Service Worker !',
+      message: 'Notification affichée directement via le Service Worker !',
     };
   }
-
   return {
     success: false,
     method: 'none',
-    message: 'Impossible de déclencher la notification (service worker non actif).',
+    message: 'Impossible de déclencher la notification (Service Worker indisponible).',
   };
 }
