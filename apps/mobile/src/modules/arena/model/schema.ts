@@ -67,9 +67,17 @@ export const arenaPlayerRowSchema = z.object({
   welcome_chest_claimed: z.boolean().default(false),
 });
 
+export const arenaRoomStatusSchema = z.enum([
+  'waiting',
+  'ready',
+  'playing',
+  'finished',
+  'cancelled',
+]);
+
 export const arenaRoomPreviewRowSchema = z.object({
   code: z.string(),
-  status: z.enum(['waiting', 'playing', 'finished', 'cancelled']),
+  status: arenaRoomStatusSchema,
   stake_tier: z.enum(ARENA_STAKE_TIER_IDS),
   stake_amount: z.number().int().nonnegative(),
   pot_amount: z.number().int().nonnegative(),
@@ -97,7 +105,7 @@ export const arenaSerializedStateSchema = z.object({
 export const arenaRoomRowSchema = z.object({
   id: z.string(),
   code: z.string(),
-  status: z.enum(['waiting', 'playing', 'finished', 'cancelled']),
+  status: arenaRoomStatusSchema,
   stake_tier: z.enum(ARENA_STAKE_TIER_IDS),
   stake_amount: z.number().int().nonnegative(),
   pot_amount: z.number().int().nonnegative(),
@@ -110,6 +118,8 @@ export const arenaRoomRowSchema = z.object({
   host_avatar: z.string(),
   guest_pseudo: z.string().nullable(),
   guest_avatar: z.string().nullable(),
+  ready_host: z.boolean().default(false),
+  ready_guest: z.boolean().default(false),
   state_version: z.number().int().nonnegative(),
   game_state: arenaSerializedStateSchema,
   active_player: playerIdSchema,

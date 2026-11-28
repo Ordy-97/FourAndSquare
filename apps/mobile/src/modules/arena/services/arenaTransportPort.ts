@@ -48,6 +48,7 @@ export interface ArenaTransportPort {
   createRoom(input: ArenaCreateRoomInput, sessionToken?: string | null): Promise<ArenaRoomResponse>;
   cancelRoom(roomId: string, sessionToken?: string | null): Promise<ArenaRoomResponse>;
   joinRoom(code: string, sessionToken?: string | null): Promise<ArenaRoomResponse>;
+  setReady(roomId: string, sessionToken?: string | null): Promise<ArenaRoomResponse>;
   getRoom(code: string, sessionToken?: string | null): Promise<ArenaRoomResponse>;
   submitMove(input: ArenaSubmitMoveInput, sessionToken?: string | null): Promise<ArenaRoomResponse>;
   claimTimeout(roomId: string, sessionToken?: string | null): Promise<ArenaRoomResponse>;

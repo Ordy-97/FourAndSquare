@@ -1,6 +1,7 @@
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { requirePlayer } from './auth.ts';
 import { ArenaApiError, jsonResponse } from './http.ts';
+import { fetchPlayerById } from './matchHelpers.ts';
 import type { RoomRow } from './types.ts';
 
 export function normalizeCode(raw: unknown): string {
@@ -54,6 +55,26 @@ export async function handleGetRoom(
     room: room as RoomRow,
     player,
     recentChat: chat ?? [],
+    serverNow: new Date().toISOString(),
+  });
+}
+
+export async function handleSetReady(
+  req: Request,
+  body: Record<string, unknown>,
+  supabase: SupabaseClient,
+): Promise<Response> {
+  const player = await requirePlayer(req, body, supabase);
+  const roomId = typeof body.roomId === 'string' ? body.roomId : '';
+  if (!roomId) throw new ArenaApiError('MISSING_ROOM_ID', 400);
+  const { data, error } = await supabase.rpc('arena_set_ready_tx', {
+    p_room_id: roomId,
+    p_player_id: player.id,
+  });
+  if (error || !data) throw new ArenaApiError(error?.message ?? 'READY_FAILED', 400);
+  return jsonResponse({
+    room: data as RoomRow,
+    player: await fetchPlayerById(player.id, supabase),
     serverNow: new Date().toISOString(),
   });
 }

@@ -25,7 +25,9 @@ export async function handleAbandonMatch(
   const role = resolveRole(room, player.id);
 
   if (room.status === 'finished') return respondRoom(supabase, room, player.id);
-  if (room.status !== 'playing') throw new ArenaApiError('ROOM_NOT_PLAYING', 409);
+  if (room.status !== 'playing' && room.status !== 'ready') {
+    throw new ArenaApiError('ROOM_NOT_PLAYING', 409);
+  }
 
   const settled = await settleRoom({
     room,

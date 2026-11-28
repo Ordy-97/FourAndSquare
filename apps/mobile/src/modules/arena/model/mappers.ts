@@ -42,6 +42,13 @@ export function mapRoomPreviewRow(raw: unknown): ArenaRoomPreview {
   };
 }
 
+function mapSerializedGameState(gs: z.infer<typeof arenaRoomRowSchema>['game_state']) {
+  return {
+    ...gs,
+    completedSquares: gs.completedSquares.map((s) => ({ ...s, isTilted: s.isTilted ?? false })),
+  };
+}
+
 export function mapRoomRow(raw: unknown): ArenaRoom {
   const row = arenaRoomRowSchema.parse(raw);
   return {
@@ -60,14 +67,10 @@ export function mapRoomRow(raw: unknown): ArenaRoom {
     hostAvatar: row.host_avatar,
     guestPseudo: row.guest_pseudo,
     guestAvatar: row.guest_avatar,
+    readyHost: row.ready_host,
+    readyGuest: row.ready_guest,
     stateVersion: row.state_version,
-    gameState: {
-      ...row.game_state,
-      completedSquares: row.game_state.completedSquares.map((s) => ({
-        ...s,
-        isTilted: s.isTilted ?? false,
-      })),
-    },
+    gameState: mapSerializedGameState(row.game_state),
     activePlayer: row.active_player,
     movesCount: row.moves_count,
     turnDeadlineAt: row.turn_deadline_at,

@@ -121,7 +121,7 @@ export interface PlayerRow {
 export interface RoomRow {
   readonly id: string;
   readonly code: string;
-  readonly status: 'waiting' | 'playing' | 'finished' | 'cancelled';
+  readonly status: 'waiting' | 'ready' | 'playing' | 'finished' | 'cancelled';
   readonly stake_tier: ArenaStakeTierId;
   readonly stake_amount: number;
   readonly pot_amount: number;
@@ -134,6 +134,8 @@ export interface RoomRow {
   readonly host_avatar: string;
   readonly guest_pseudo: string | null;
   readonly guest_avatar: string | null;
+  readonly ready_host: boolean;
+  readonly ready_guest: boolean;
   readonly state_version: number;
   readonly game_state: ArenaGameState;
   readonly active_player: PlayerId;

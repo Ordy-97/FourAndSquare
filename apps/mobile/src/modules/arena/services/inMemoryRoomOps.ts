@@ -20,6 +20,8 @@ const WAITING_ROOM_DEFAULTS = {
   guestId: null,
   guestPseudo: null,
   guestAvatar: null,
+  readyHost: false,
+  readyGuest: false,
   stateVersion: 0,
   activePlayer: 'player1' as const,
   movesCount: 0,
@@ -127,12 +129,14 @@ export function opJoinRoom(
   const nowMs = clock.now();
   const joined: InternalRoom = {
     ...room,
-    status: 'playing',
+    status: 'ready',
+    readyHost: false,
+    readyGuest: false,
     guestId: guest.id,
     guestPseudo: guest.pseudo,
     guestAvatar: guest.avatarSeed,
     potAmount: room.stakeAmount * 2,
-    turnDeadlineAt: new Date(nowMs + room.turnSeconds * 1000).toISOString(),
+    turnDeadlineAt: null,
     guestLastSeenMs: nowMs,
     stateVersion: room.stateVersion + 1,
   };

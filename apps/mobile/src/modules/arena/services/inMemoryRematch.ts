@@ -20,6 +20,8 @@ export function resolvePlayerRole(room: InternalRoom, playerId: string): PlayerI
 }
 
 const REMATCH_RESET_FIELDS = {
+  readyHost: true,
+  readyGuest: true,
   stateVersion: 1,
   activePlayer: 'player1' as const,
   movesCount: 0,

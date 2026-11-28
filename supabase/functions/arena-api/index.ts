@@ -11,6 +11,7 @@ import {
   handleGetRoom,
   handleJoinRoom,
   handlePreviewRoom,
+  handleSetReady,
 } from './handlersRoom.ts';
 import { ArenaApiError, corsHeaders, errorResponse, parseRequestBody } from './http.ts';
 
@@ -28,6 +29,7 @@ const ACTION_HANDLERS: Readonly<Record<string, ActionHandler>> = {
   create_room: handleCreateRoom,
   cancel_room: handleCancelRoom,
   join_room: handleJoinRoom,
+  set_ready: handleSetReady,
   get_room: handleGetRoom,
   submit_move: handleSubmitMove,
   claim_timeout: handleClaimTimeout,

@@ -128,7 +128,7 @@ export async function handleGetProfile(
     .from('arena_rooms')
     .select('*')
     .or(`host_id.eq.${player.id},guest_id.eq.${player.id}`)
-    .in('status', ['waiting', 'playing'])
+    .in('status', ['waiting', 'ready', 'playing'])
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();

@@ -92,10 +92,40 @@ function abandonOp(d: InMemoryMatchDeps, roomId: string, token?: string | null) 
   return finishSyncAction(d, player.id, settled);
 }
 
+function applyReadyState(room: InternalRoom, role: PlayerId, nowMs: number): InternalRoom {
+  const readyHost = room.readyHost || role === 'player1';
+  const readyGuest = room.readyGuest || role === 'player2';
+  const both = readyHost && readyGuest;
+  return {
+    ...room,
+    readyHost,
+    readyGuest,
+    status: both ? 'playing' : 'ready',
+    turnDeadlineAt: both ? new Date(nowMs + room.turnSeconds * 1000).toISOString() : null,
+    hostLastSeenMs: both ? nowMs : room.hostLastSeenMs,
+    guestLastSeenMs: both ? nowMs : room.guestLastSeenMs,
+    stateVersion: room.stateVersion + 1,
+  };
+}
+
+function setReadyOp(d: InMemoryMatchDeps, roomId: string, token?: string | null) {
+  d.sync.hydrate();
+  const player = resolveArenaPlayer(d.world, token);
+  const room = getRoomOrThrow(d.world, roomId);
+  const role = resolvePlayerRole(room, player.id);
+  if (room.status === 'playing') return finishSyncAction(d, player.id, room);
+  if (room.status !== 'ready') throw new ArenaTransportError('ROOM_NOT_READY');
+  const next = applyReadyState(room, role, d.clock.now());
+  d.world.roomsById.set(next.id, next);
+  d.world.roomsByCode.set(next.code, next);
+  return finishSyncAction(d, player.id, next);
+}
+
 export function buildInMemoryMatchActions(
   d: InMemoryMatchDeps,
 ): Pick<
   ArenaTransportPort,
+  | 'setReady'
   | 'submitMove'
   | 'claimTimeout'
   | 'heartbeat'
@@ -105,6 +135,7 @@ export function buildInMemoryMatchActions(
   | 'subscribeToRoom'
 > {
   return {
+    setReady: async (roomId, token) => setReadyOp(d, roomId, token),
     submitMove: async (input, token) => submitMoveOp(d, input, token),
     claimTimeout: async (roomId, token) => timeoutOp(d, roomId, token),
     heartbeat: async (roomId, token) => heartbeatOp(d, roomId, token),

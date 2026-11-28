@@ -20,9 +20,11 @@ export interface ArenaPlayerProfile {
   readonly welcomeChestClaimed: boolean;
 }
 
+export type ArenaRoomStatus = 'waiting' | 'ready' | 'playing' | 'finished' | 'cancelled';
+
 export interface ArenaRoomPreview {
   readonly code: string;
-  readonly status: 'waiting' | 'playing' | 'finished' | 'cancelled';
+  readonly status: ArenaRoomStatus;
   readonly stakeTier: ArenaStakeTierId;
   readonly stakeAmount: number;
   readonly potAmount: number;
@@ -50,7 +52,7 @@ export interface ArenaSerializedState {
 export interface ArenaRoom {
   readonly id: string;
   readonly code: string;
-  readonly status: 'waiting' | 'playing' | 'finished' | 'cancelled';
+  readonly status: ArenaRoomStatus;
   readonly stakeTier: ArenaStakeTierId;
   readonly stakeAmount: number;
   readonly potAmount: number;
@@ -63,6 +65,8 @@ export interface ArenaRoom {
   readonly hostAvatar: string;
   readonly guestPseudo: string | null;
   readonly guestAvatar: string | null;
+  readonly readyHost: boolean;
+  readonly readyGuest: boolean;
   readonly stateVersion: number;
   readonly gameState: ArenaSerializedState;
   readonly activePlayer: PlayerId;

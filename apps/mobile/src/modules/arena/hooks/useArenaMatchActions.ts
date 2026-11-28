@@ -12,11 +12,10 @@ interface UseMatchActionsOptions {
   readonly onSyncFallback: () => Promise<void>;
 }
 
-export function useArenaMatchActions(opts: UseMatchActionsOptions) {
+function usePlayMoveAction(opts: UseMatchActionsOptions) {
   const { room, myRole, sessionToken, applyRoomUpdate, onError, onSyncFallback } = opts;
   const isSubmittingRef = useRef(false);
-
-  const playMove = useCallback(
+  return useCallback(
     async (move: Point) => {
       if (!room || !sessionToken || !myRole || isSubmittingRef.current) return;
       if (room.status !== 'playing' || room.activePlayer !== myRole) return;
@@ -37,6 +36,22 @@ export function useArenaMatchActions(opts: UseMatchActionsOptions) {
     },
     [applyRoomUpdate, myRole, onError, onSyncFallback, room, sessionToken],
   );
+}
+
+export function useArenaMatchActions(opts: UseMatchActionsOptions) {
+  const { room, sessionToken, applyRoomUpdate, onError, onSyncFallback } = opts;
+  const playMove = usePlayMoveAction(opts);
+
+  const setReady = useCallback(async () => {
+    if (!room || !sessionToken) return;
+    try {
+      const res = await resolveArenaTransport().setReady(room.id, sessionToken);
+      applyRoomUpdate(res.room, res.serverNowMs, res.player);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'READY_FAILED');
+      void onSyncFallback();
+    }
+  }, [applyRoomUpdate, onError, onSyncFallback, room, sessionToken]);
 
   const abandonMatch = useCallback(async () => {
     if (!room || !sessionToken) return;
@@ -50,5 +65,5 @@ export function useArenaMatchActions(opts: UseMatchActionsOptions) {
     applyRoomUpdate(res.room, res.serverNowMs, res.player);
   }, [applyRoomUpdate, room, sessionToken]);
 
-  return { playMove, abandonMatch, requestRematch };
+  return { playMove, setReady, abandonMatch, requestRematch };
 }

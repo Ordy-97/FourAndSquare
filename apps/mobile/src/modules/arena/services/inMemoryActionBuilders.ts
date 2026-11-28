@@ -51,7 +51,7 @@ function getProfileOp(d: InMemoryBridgeDeps, token?: string | null) {
   const activeRoom =
     Array.from(d.world.roomsById.values()).find(
       (r) =>
-        (r.status === 'waiting' || r.status === 'playing') &&
+        (r.status === 'waiting' || r.status === 'ready' || r.status === 'playing') &&
         (r.hostId === player.id || r.guestId === player.id),
     ) ?? null;
   return { player, activeRoom, serverNowMs: d.clock.now() };

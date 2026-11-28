@@ -6,7 +6,7 @@ import { normalizeCode } from './handlersRoomLookup.ts';
 import { fetchPlayerById } from './matchHelpers.ts';
 import { STAKE_TIERS, type ArenaStakeTierId, type RoomRow } from './types.ts';
 
-export { handleGetRoom, handlePreviewRoom } from './handlersRoomLookup.ts';
+export { handleGetRoom, handlePreviewRoom, handleSetReady } from './handlersRoomLookup.ts';
 
 const VALID_TIERS = new Set(['friendly', 'discovery', 'classic', 'elite']);
 const VALID_GRIDS = new Set([5, 6, 8]);

@@ -27,7 +27,9 @@ function useWaitingRoomSub(
     return resolveArenaTransport().subscribeToRoom(activeRoom.id, activeRoom.code, {
       onRoomUpdate: (nextRoom) => {
         setActiveRoom(nextRoom);
-        if (nextRoom.status === 'playing') onMatchReady(nextRoom.code);
+        if (nextRoom.status === 'ready' || nextRoom.status === 'playing') {
+          onMatchReady(nextRoom.code);
+        }
       },
       onChatMessage: () => undefined,
     });

@@ -98,6 +98,8 @@ export const supabaseArenaAdapter: ArenaTransportPort = {
   cancelRoom: async (roomId, token) =>
     parseRoomRes(await invokeArenaApi('cancel_room', { roomId }, token)),
   joinRoom: async (code, token) => parseRoomRes(await invokeArenaApi('join_room', { code }, token)),
+  setReady: async (roomId, token) =>
+    parseRoomRes(await invokeArenaApi('set_ready', { roomId }, token)),
   getRoom: async (code, token) => parseRoomRes(await invokeArenaApi('get_room', { code }, token)),
   submitMove: async (input: ArenaSubmitMoveInput, token) =>
     parseRoomRes(
