@@ -78,3 +78,18 @@ export async function registerPlayer(
   await page.getByTestId('arena-register-btn').click();
   await expect(page.getByTestId('arena-hub')).toBeVisible({ timeout: 10000 });
 }
+
+export async function assertSelfPillFirst(
+  page: Page,
+  myRole: 'player1' | 'player2',
+): Promise<void> {
+  const oppRole = myRole === 'player1' ? 'player2' : 'player1';
+  const myPill = page.getByTestId(`arena-player-pill-${myRole}`);
+  const oppPill = page.getByTestId(`arena-player-pill-${oppRole}`);
+  await expect(myPill).toContainText('Vous');
+  const myBox = await myPill.boundingBox();
+  const oppBox = await oppPill.boundingBox();
+  expect(myBox).not.toBeNull();
+  expect(oppBox).not.toBeNull();
+  if (myBox && oppBox) expect(myBox.x).toBeLessThan(oppBox.x);
+}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { initArenaE2eTab, playTurn, registerPlayer } from './arenaHelpers.js';
+import { assertSelfPillFirst, initArenaE2eTab, playTurn, registerPlayer } from './arenaHelpers.js';
 
 test.describe('Arena Friend Duel (2-player E2E)', () => {
   test('full 2-player staked duel: profile chest, code invite, board sync, chat, payout, and rematch', async ({
@@ -25,11 +25,12 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     await expect(host.getByTestId('arena-profile-coins')).toContainText('600');
     await expect(guest.getByTestId('arena-profile-coins')).toContainText('600');
 
-    // Host configures Classic tier (200 stake, 400 pot), 5x5 grid, 3 squares target
-    await host.getByTestId('arena-tier-classic').click();
-    await expect(host.getByTestId('arena-create-pot-chip')).toContainText('400');
+    // Host step 1: configure 5x5 grid & 3 squares target, then step 2: Classic tier (200 stake, 400 pot)
     await host.getByTestId('arena-grid-5').click();
     await host.getByTestId('arena-target-3').click();
+    await host.getByTestId('arena-step-next-btn').click();
+    await host.getByTestId('arena-tier-classic').click();
+    await expect(host.getByTestId('arena-create-pot-chip')).toContainText('400');
     await host.getByTestId('arena-create-room-btn').click();
 
     await expect(host.getByTestId('arena-waiting-lobby')).toBeVisible();
@@ -54,6 +55,8 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     await expect(guest).toHaveURL(new RegExp(`#/arena/play/${roomCode}`), { timeout: 10000 });
     await expect(host.locator('canvas')).toBeVisible();
     await expect(guest.locator('canvas')).toBeVisible();
+    await assertSelfPillFirst(host, 'player1');
+    await assertSelfPillFirst(guest, 'player2');
 
     // Host sends quick chat -> visible in speech bubble on Guest screen
     await host.getByTestId('arena-open-chat-btn').click();
@@ -125,6 +128,7 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     await expect(host.getByTestId('arena-profile-coins')).toContainText('600');
 
     // Create & cancel -> balance returns to 600
+    await host.getByTestId('arena-step-next-btn').click();
     await host.getByTestId('arena-tier-classic').click();
     await host.getByTestId('arena-create-room-btn').click();
     await expect(host.getByTestId('arena-waiting-lobby')).toBeVisible();
@@ -133,6 +137,7 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     await expect(host.getByTestId('arena-profile-coins')).toContainText('600');
 
     // Create new room and invite via ?join=CODE URL
+    await host.getByTestId('arena-step-next-btn').click();
     await host.getByTestId('arena-tier-classic').click();
     await host.getByTestId('arena-create-room-btn').click();
     const code = (await host.getByTestId('arena-room-code-display').textContent())?.trim() ?? '';

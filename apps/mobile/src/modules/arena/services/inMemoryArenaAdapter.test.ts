@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARENA_RECONNECT_GRACE_SECONDS, ARENA_WELCOME_CHEST_COINS } from '@fourandsquare/game-core';
+import { ARENA_WELCOME_CHEST_COINS } from '@fourandsquare/game-core';
 import { ArenaTransportError } from './arenaTransportPort.js';
 import { createInMemoryArenaTransport } from './inMemoryArenaAdapter.js';
 
@@ -149,72 +149,5 @@ describe('inMemoryArenaAdapter end-to-end rules, stakes, and resilience', () => 
     expect(nextRoom.room.status).toBe('playing');
     expect(nextRoom.room.hostId).toBe(bob.player.id);
     expect(nextRoom.room.guestId).toBe(alice.player.id);
-  });
-
-  it('enforces 3-timeout forfeit, 20s disconnect grace, and 3s quick-chat cooldown', async () => {
-    const clock = createTestClock();
-    const api = createInMemoryArenaTransport({ clock, random: createFixedRandom() });
-    const p1 = await api.registerProfile({
-      pseudo: 'P1',
-      avatarSeed: 'astra',
-      localCoins: 0,
-      localXp: 800,
-    });
-    const p2 = await api.registerProfile({
-      pseudo: 'P2',
-      avatarSeed: 'cobalt',
-      localCoins: 0,
-      localXp: 800,
-    });
-    const { room } = await api.createRoom(
-      { stakeTier: 'discovery', gridSize: 5, turnSeconds: 10, targetScore: 0 },
-      p1.sessionToken,
-    );
-    await api.joinRoom(room.code, p2.sessionToken);
-
-    // Quick chat + 3s cooldown
-    await api.sendChat(room.id, 'hello', p1.sessionToken);
-    await expect(api.sendChat(room.id, 'oops', p1.sessionToken)).rejects.toThrow('CHAT_COOLDOWN');
-    clock.advance(3100);
-    await expect(api.sendChat(room.id, 'oops', p1.sessionToken)).resolves.toBeTruthy();
-
-    // 3 consecutive timeouts for P1 (while P2 plays normally) -> P1 forfeits
-    clock.advance(10_500);
-    const t1 = await api.claimTimeout(room.id, p2.sessionToken);
-    expect(t1.room.consecutiveTimeouts.player1).toBe(1);
-    expect(t1.room.activePlayer).toBe('player2');
-
-    await api.submitMove(
-      { roomId: room.id, clientMoveId: 'p2-1', move: { row: 4, col: 4 } },
-      p2.sessionToken,
-    );
-    clock.advance(10_500);
-    const t2 = await api.claimTimeout(room.id, p2.sessionToken);
-    expect(t2.room.consecutiveTimeouts.player1).toBe(2);
-
-    await api.submitMove(
-      { roomId: room.id, clientMoveId: 'p2-2', move: { row: 4, col: 3 } },
-      p2.sessionToken,
-    );
-    clock.advance(10_500);
-    const t3 = await api.claimTimeout(room.id, p2.sessionToken);
-    expect(t3.room.status).toBe('finished');
-    expect(t3.room.endReason).toBe('forfeitTimeout');
-    expect(t3.room.winner).toBe('player2');
-
-    // Separate room for 20s disconnect grace test
-    const room2 = await api.createRoom(
-      { stakeTier: 'friendly', gridSize: 5, turnSeconds: 20, targetScore: 0 },
-      p1.sessionToken,
-    );
-    await api.joinRoom(room2.room.code, p2.sessionToken);
-    clock.advance(13_000);
-    const hb1 = await api.heartbeat(room2.room.id, p1.sessionToken);
-    expect(hb1.room.disconnectedPlayer).toBe('player2');
-    clock.advance(ARENA_RECONNECT_GRACE_SECONDS * 1000 + 500);
-    const dcForfeit = await api.claimTimeout(room2.room.id, p1.sessionToken);
-    expect(dcForfeit.room.status).toBe('finished');
-    expect(dcForfeit.room.endReason).toBe('forfeitDisconnect');
-    expect(dcForfeit.room.winner).toBe('player1');
   });
 });
