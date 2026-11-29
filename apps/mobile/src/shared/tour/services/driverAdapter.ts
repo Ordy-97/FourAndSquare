@@ -25,7 +25,24 @@ function mapStep(step: TourStepConfig): DriveStep {
   };
 }
 
+function createFinalizeHandlers(callbacks: TourDriverCallbacks) {
+  let finalized = false;
+  return {
+    complete: () => {
+      if (finalized) return;
+      finalized = true;
+      callbacks.onTourComplete?.();
+    },
+    skip: () => {
+      if (finalized) return;
+      finalized = true;
+      callbacks.onTourSkipped?.();
+    },
+  };
+}
+
 function buildDriverConfig(tour: TourDefinition, callbacks: TourDriverCallbacks): Config {
+  const finalize = createFinalizeHandlers(callbacks);
   return {
     animate: true,
     smoothScroll: true,
@@ -41,22 +58,26 @@ function buildDriverConfig(tour: TourDefinition, callbacks: TourDriverCallbacks)
     closeBtnLabel: i18next.t('tour.buttons.skip'),
     steps: tour.steps.map(mapStep),
     onHighlightStarted: (_el, _step, opts) => {
-      const idx = opts.index ?? 0;
-      const stepDef = tour.steps[idx];
+      const stepDef = tour.steps[opts.index ?? 0];
       if (stepDef && callbacks.onStepComplete) {
         callbacks.onStepComplete(stepDef.id);
       }
     },
+    onNextClick: (_el, _step, opts) => {
+      if (!opts.driver.hasNextStep()) {
+        finalize.complete();
+        opts.driver.destroy();
+      } else {
+        opts.driver.moveNext();
+      }
+    },
     onCloseClick: (_el, _step, opts) => {
-      callbacks.onTourSkipped?.();
+      finalize.skip();
       opts.driver.destroy();
     },
     onDestroyed: (_el, _step, opts) => {
-      if (opts?.reason === 'done') {
-        callbacks.onTourComplete?.();
-      } else {
-        callbacks.onTourSkipped?.();
-      }
+      if (opts?.reason === 'done') finalize.complete();
+      else finalize.skip();
     },
   };
 }

@@ -4,3 +4,4 @@ export { hasPotentialSquares, canAnyPlayerFormSquare } from './potentialSquares.
 
 export { isGridFull, evaluateGameOver } from './evaluator.js';
 export type { EvaluateGameOverParams } from './evaluator.js';
+export { getResult } from './getResult.js';

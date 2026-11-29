@@ -1,5 +1,8 @@
 import { frAdventureLevels } from './adventureLevels.js';
 import { frAdventureObjectives, frAdventureObjectivesShort } from './adventureObjectives.js';
+import { adventureBonusesFr } from './adventureBonuses.js';
+import { frAdventureTutorial } from './adventureTutorial.js';
+import { frAdventureChapters } from './adventureChapters.js';
 
 export const frAdventure = {
   chapterBadge: 'Chapitre {{number}}',
@@ -7,11 +10,7 @@ export const frAdventure = {
   playLevelButton: 'JOUER NIVEAU {{number}}',
   backToMap: 'Retour à la carte',
   // TODO(spec): Noms de chapitres provisoires
-  chapters: {
-    1: { title: "L'Éveil des Carrés" },
-    2: { title: "L'Épreuve du Stratège" },
-    3: { title: 'La Traversée des Éléments' },
-  },
+  chapters: frAdventureChapters,
   levels: frAdventureLevels,
   objectives: frAdventureObjectives,
   objectivesShort: frAdventureObjectivesShort,
@@ -69,6 +68,8 @@ export const frAdventure = {
   play: {
     movesCount: 'Coups : {{count}} / {{max}}',
     totalTime: 'Temps restant : {{time}}',
+    tideTurns: 'Marée dans {{count}}',
+    phase: 'Phase {{number}}',
   },
   reminder: {
     viewObjectiveAria: "Voir l'objectif du niveau",
@@ -83,6 +84,8 @@ export const frAdventure = {
     pointToHitSquares: 'Point doré · {{p1}}/{{total}} carrés',
     obstaclesSquares: 'Points bloqués · {{p1}}/{{total}} carrés',
     squaresProgress: '{{p1}}/{{total}} carrés',
+    captureProgress: 'Dorés : {{p1}}/{{total}} (IA : {{p2}})',
+    captureWithMoves: 'Dorés : {{p1}}/{{total}} · {{moves}}',
   },
   anchor: {
     backToCurrent: 'Revenir au niveau actuel',
@@ -113,34 +116,32 @@ export const frAdventure = {
     viewProgressButton: 'Voir ma progression',
     backToMapButton: 'Retour à la carte',
     newLevelsSoon: 'Nouveaux niveaux bientôt',
+    needBonus: 'Il te manque un bonus ?',
     close: 'Fermer',
   },
   arenaUnlock: {
     title: 'Arène débloquée !',
     subtitle: "Le mode compétitif t'attend.",
     description:
-      'Félicitations ! Vous avez terminé le Chapitre 2 et débloqué l’accès à l’Arène en ligne.',
+      'Félicitations ! Vous avez terminé le Chapitre 3 et débloqué l’accès à l’Arène en ligne.',
     button: 'Fermer',
     message:
-      'Félicitations ! Vous avez terminé le Chapitre 2 et débloqué l’accès à l’Arène en ligne.',
+      'Félicitations ! Vous avez terminé le Chapitre 3 et débloqué l’accès à l’Arène en ligne.',
     confirmButton: 'Fermer',
     discoverButton: "Découvrir l'Arène",
     laterButton: 'Plus tard',
   },
-  tutorial: {
-    level1: 'Relie 4 points en carré',
-    level2: 'Fais plus de carrés que lui',
-    level3: 'Forme deux carrés',
-    level4: 'Bloque son carré !',
-    level5: 'Carré fermé : tu rejoues',
-    level6: "Plus d'aide : à toi !",
-    level14: 'Les points gris sont bloqués',
-    level14Fork: 'Deux menaces à la fois',
-    level15: 'Utilise le point doré',
-  },
+  tutorial: frAdventureTutorial,
+  bonuses: adventureBonusesFr,
   comingSoon: {
     title: 'Tu es allé au bout !',
     subtitle: 'Les prochains chapitres arrivent bientôt.',
     replayButton: 'Rejouer un chapitre',
+  },
+  cloudHorizon: {
+    title: 'La suite se cache dans les nuages',
+    remaining_one: '+1 chapitre à découvrir',
+    remaining_other: '+{{count}} chapitres à découvrir',
+    hint: 'Atteignez le Chapitre {{chapter}} pour dissiper la brume.',
   },
 } as const;

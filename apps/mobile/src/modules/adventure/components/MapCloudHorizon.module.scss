@@ -1,0 +1,86 @@
+.cloudHorizon {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 16px 36px;
+  margin-top: 8px;
+  background: var(--fas-cloud-veil-bg);
+  text-align: center;
+}
+
+.cloudLayer {
+  position: relative;
+  height: 74px;
+  max-width: 360px;
+  margin: 0 auto -18px;
+  pointer-events: none;
+}
+
+.cloudLeft {
+  position: absolute;
+  left: 6%;
+  top: 10px;
+  color: var(--fas-cloud-fill-back);
+  filter: drop-shadow(0 6px 10px var(--fas-cloud-shadow));
+  animation: cloudDriftSlow 9s ease-in-out infinite;
+}
+
+.cloudCenter {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--fas-cloud-fill);
+  filter: drop-shadow(0 8px 14px var(--fas-cloud-shadow));
+  animation: cloudDriftAlt 11s ease-in-out infinite;
+}
+
+.cloudRight {
+  position: absolute;
+  right: 6%;
+  top: 14px;
+  color: var(--fas-cloud-fill-back);
+  filter: drop-shadow(0 6px 10px var(--fas-cloud-shadow));
+  animation: cloudDriftSlow 8s ease-in-out infinite reverse;
+}
+
+.cloudCard {
+  position: relative;
+  z-index: 2;
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background-color: var(--mui-palette-background-paper);
+  border: 1px solid var(--mui-palette-divider);
+  box-shadow: 0 8px 22px var(--fas-cloud-shadow);
+}
+
+@keyframes cloudDriftSlow {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes cloudDriftAlt {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  50% {
+    transform: translateX(-50%) translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloudLeft,
+  .cloudCenter,
+  .cloudRight {
+    animation: none;
+  }
+}

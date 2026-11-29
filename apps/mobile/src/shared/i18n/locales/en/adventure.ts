@@ -1,5 +1,8 @@
 import { enAdventureLevels } from './adventureLevels.js';
 import { enAdventureObjectives, enAdventureObjectivesShort } from './adventureObjectives.js';
+import { adventureBonusesEn } from './adventureBonuses.js';
+import { enAdventureTutorial } from './adventureTutorial.js';
+import { enAdventureChapters } from './adventureChapters.js';
 
 export const enAdventure = {
   chapterBadge: 'Chapter {{number}}',
@@ -7,11 +10,7 @@ export const enAdventure = {
   playLevelButton: 'PLAY LEVEL {{number}}',
   backToMap: 'Back to map',
   // TODO(spec): Provisional chapter names
-  chapters: {
-    1: { title: 'The Awakening of Squares' },
-    2: { title: "The Strategist's Trial" },
-    3: { title: 'The Elements Crossing' },
-  },
+  chapters: enAdventureChapters,
   levels: enAdventureLevels,
   objectives: enAdventureObjectives,
   objectivesShort: enAdventureObjectivesShort,
@@ -69,6 +68,8 @@ export const enAdventure = {
   play: {
     movesCount: 'Turns: {{count}} / {{max}}',
     totalTime: 'Time remaining: {{time}}',
+    tideTurns: 'Tide in {{count}}',
+    phase: 'Phase {{number}}',
   },
   reminder: {
     viewObjectiveAria: 'View level objective',
@@ -83,6 +84,8 @@ export const enAdventure = {
     pointToHitSquares: 'Golden dot · {{p1}}/{{total}} squares',
     obstaclesSquares: 'Blocked dots · {{p1}}/{{total}} squares',
     squaresProgress: '{{p1}}/{{total}} squares',
+    captureProgress: 'Gold: {{p1}}/{{total}} (AI: {{p2}})',
+    captureWithMoves: 'Gold: {{p1}}/{{total}} · {{moves}}',
   },
   anchor: {
     backToCurrent: 'Back to current level',
@@ -113,33 +116,31 @@ export const enAdventure = {
     viewProgressButton: 'View my progress',
     backToMapButton: 'Back to Map',
     newLevelsSoon: 'New levels coming soon',
+    needBonus: 'Need a bonus?',
     close: 'Close',
   },
   arenaUnlock: {
     title: 'Arena Unlocked!',
     subtitle: 'Competitive mode awaits you.',
     description:
-      'Congratulations! You completed Chapter 2 and unlocked access to the Online Arena.',
+      'Congratulations! You completed Chapter 3 and unlocked access to the Online Arena.',
     button: 'Close',
-    message: 'Congratulations! You completed Chapter 2 and unlocked access to the Online Arena.',
+    message: 'Congratulations! You completed Chapter 3 and unlocked access to the Online Arena.',
     confirmButton: 'Close',
     discoverButton: 'Discover Arena',
     laterButton: 'Later',
   },
-  tutorial: {
-    level1: 'Connect 4 dots into a square',
-    level2: 'Make more squares than them',
-    level3: 'Form two squares',
-    level4: 'Block their square!',
-    level5: 'Closed square: play again',
-    level6: 'No more help: your turn!',
-    level14: 'Grey dots are blocked',
-    level14Fork: 'Two threats at once',
-    level15: 'Use the golden point',
-  },
+  tutorial: enAdventureTutorial,
+  bonuses: adventureBonusesEn,
   comingSoon: {
     title: 'You made it to the end!',
     subtitle: 'More chapters are coming soon.',
     replayButton: 'Replay a chapter',
+  },
+  cloudHorizon: {
+    title: 'More chapters lie beyond the clouds',
+    remaining_one: '+1 chapter to discover',
+    remaining_other: '+{{count}} chapters to discover',
+    hint: 'Reach Chapter {{chapter}} to clear the mist.',
   },
 } as const;

@@ -1,16 +1,37 @@
 import { useCallback, useState } from 'react';
 import { getBoardAudio } from '../../board/index.js';
-import { useEconomy } from '../../economy/index.js';
+import { SHOP_UNLOCK_LEVEL, useEconomy } from '../../economy/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { useAdventureData } from './useAdventureData.js';
 import { useAdventureProgression } from './useAdventureProgression.js';
 
-export function useAdventure() {
-  const { totalStars, coins, completedLevels, lives } = useEconomy();
-  const { chapters, boughtChapters, isLoaded, buyChapter } = useAdventureData(coins);
+function useObjectiveOpener(markShopUnlocked: () => Promise<void>) {
   const [selectedLevel, setSelectedLevel] = useState<AdventureLevel | null>(null);
   const [isObjectiveOpen, setIsObjectiveOpen] = useState(false);
+
+  const openObjective = useCallback(
+    (level: AdventureLevel) => {
+      if (useSettingsStore.getState().soundEnabled) {
+        getBoardAudio().play('levelClick');
+      }
+      if (level.number >= SHOP_UNLOCK_LEVEL) {
+        void markShopUnlocked();
+      }
+      setSelectedLevel(level);
+      setIsObjectiveOpen(true);
+    },
+    [markShopUnlocked],
+  );
+
+  return { selectedLevel, isObjectiveOpen, setIsObjectiveOpen, openObjective };
+}
+
+export function useAdventure() {
+  const economy = useEconomy();
+  const { totalStars, coins, completedLevels, lives, markShopUnlocked, isShopUnlocked } = economy;
+  const { chapters, boughtChapters, isLoaded, buyChapter } = useAdventureData(coins);
+  const selection = useObjectiveOpener(markShopUnlocked);
 
   const progression = useAdventureProgression({
     chapters,
@@ -20,25 +41,18 @@ export function useAdventure() {
     completedLevels,
   });
 
-  const openObjective = useCallback((level: AdventureLevel) => {
-    if (useSettingsStore.getState().soundEnabled) {
-      getBoardAudio().play('levelClick');
-    }
-    setSelectedLevel(level);
-    setIsObjectiveOpen(true);
-  }, []);
-
   return {
     chapters,
     allLevels: progression.allLevels,
     activeLevel: progression.activeLevel,
-    selectedLevel: selectedLevel ?? progression.activeLevel,
-    isObjectiveOpen,
-    setIsObjectiveOpen,
-    openObjective,
+    selectedLevel: selection.selectedLevel ?? progression.activeLevel,
+    isObjectiveOpen: selection.isObjectiveOpen,
+    setIsObjectiveOpen: selection.setIsObjectiveOpen,
+    openObjective: selection.openObjective,
     isChapterUnlocked: progression.isChapterUnlocked,
     isLevelUnlocked: progression.isLevelUnlocked,
     isLastLevelCompleted: progression.isLastCompleted,
+    isShopUnlocked,
     buyChapter,
     isLoaded,
     totalStars,

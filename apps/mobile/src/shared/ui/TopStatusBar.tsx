@@ -12,11 +12,11 @@ export function TopStatusBar({ children }: TopStatusBarProps): ReactNode {
       aria-label="Status Bar"
       sx={{
         width: '100%',
-        minHeight: 44,
+        minHeight: { xs: 40, sm: 44 },
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        px: { xs: 1, sm: 1.5 },
+        px: { xs: 0.5, sm: 1.5 },
         py: 0.5,
         bgcolor: 'background.default',
       }}

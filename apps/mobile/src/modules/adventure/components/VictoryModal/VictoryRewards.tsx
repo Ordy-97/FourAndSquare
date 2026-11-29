@@ -3,27 +3,48 @@ import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+import type { BonusId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
+import { getBonusIcon, getBonusNameKey } from '../../services/bonusUi.js';
 
 export interface VictoryRewardsProps {
   readonly xp?: number;
   readonly coins?: number;
+  readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
 }
 
-export function VictoryRewards({ xp, coins }: VictoryRewardsProps): ReactNode {
+function OfferedBonusChips({
+  bonuses,
+}: {
+  readonly bonuses?: readonly { readonly id: BonusId; readonly count: number }[];
+}): ReactNode {
   const { t } = useTranslation();
-  if (!xp && !coins) return null;
+  if (!bonuses || bonuses.length === 0) return null;
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        gap: 1,
-        justifyContent: 'center',
-        flexWrap: 'wrap',
-        mb: 1.5,
-      }}
-    >
+    <>
+      {bonuses.map((b) => (
+        <Chip
+          key={b.id}
+          data-testid={`result-bonus-${b.id}-chip`}
+          icon={<Box sx={{ display: 'flex', ml: 0.5 }}>{getBonusIcon(b.id, 'small')}</Box>}
+          label={`+${b.count} ${t(getBonusNameKey(b.id))}`}
+          color="secondary"
+          variant="filled"
+          size="small"
+        />
+      ))}
+    </>
+  );
+}
+
+export function VictoryRewards({ xp, coins, bonusesOffered }: VictoryRewardsProps): ReactNode {
+  const { t } = useTranslation();
+  const hasBonuses = Boolean(bonusesOffered && bonusesOffered.length > 0);
+  if (!xp && !coins && !hasBonuses) return null;
+
+  return (
+    <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap', mb: 1.5 }}>
       {xp && xp > 0 ? (
         <Chip
           data-testid="result-xp-chip"
@@ -44,6 +65,7 @@ export function VictoryRewards({ xp, coins }: VictoryRewardsProps): ReactNode {
           size="small"
         />
       ) : null}
+      <OfferedBonusChips bonuses={bonusesOffered} />
     </Box>
   );
 }

@@ -1,7 +1,12 @@
 import type { StoragePort, VersionedStorage } from '../../../shared/storage/index.js';
 import { createCapacitorStorage, createVersionedStorage } from '../../../shared/storage/index.js';
 import { ECONOMY_SCHEMA_VERSION, ECONOMY_STORAGE_KEY } from '../config/index.js';
-import { defaultEconomyData, economyDataSchema, type EconomyData } from '../model/index.js';
+import {
+  defaultEconomyData,
+  economyDataSchema,
+  economyMigrations,
+  type EconomyData,
+} from '../model/index.js';
 
 let activeStoragePort: StoragePort = createCapacitorStorage();
 let activeVersionedStorage: VersionedStorage<EconomyData> = buildStorage(activeStoragePort);
@@ -13,6 +18,7 @@ function buildStorage(port: StoragePort): VersionedStorage<EconomyData> {
     currentVersion: ECONOMY_SCHEMA_VERSION,
     schema: economyDataSchema,
     defaultData: defaultEconomyData,
+    migrations: economyMigrations,
   });
 }
 

@@ -1,0 +1,86 @@
+import type { ReactNode } from 'react';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import GridOnOutlinedIcon from '@mui/icons-material/GridOnOutlined';
+import { ARENA_GRID_SIZE_OPTIONS } from '@fourandsquare/game-core';
+import { useTranslation } from 'react-i18next';
+import {
+  OptionSectionLabel,
+  optionTileClass,
+  TargetRow,
+  TimerRow,
+} from './RoomOptionsExtraRows.js';
+
+export interface RoomOptionsTogglesProps {
+  readonly gridSize: 5 | 6 | 8;
+  readonly turnSeconds: 10 | 15 | 20;
+  readonly targetScore: 0 | 3 | 5 | 10;
+  readonly onGridChange: (v: 5 | 6 | 8) => void;
+  readonly onTimerChange: (v: 10 | 15 | 20) => void;
+  readonly onTargetChange: (v: 0 | 3 | 5 | 10) => void;
+}
+
+const GRID_HINTS: Readonly<Record<5 | 6 | 8, string>> = {
+  5: 'arena.gridFastHint',
+  6: 'arena.gridStandardHint',
+  8: 'arena.gridTacticalHint',
+};
+
+function GridOptionButton({
+  sz,
+  active,
+  onClick,
+}: {
+  readonly sz: 5 | 6 | 8;
+  readonly active: boolean;
+  readonly onClick: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box
+      component="button"
+      type="button"
+      aria-pressed={active}
+      data-testid={`arena-grid-${sz}`}
+      onClick={onClick}
+      className={optionTileClass(active)}
+    >
+      <Typography variant="subtitle2" sx={{ fontWeight: 900, lineHeight: 1.1 }}>
+        {sz}×{sz}
+      </Typography>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ fontSize: '0.68rem', fontWeight: 700 }}
+      >
+        {t(GRID_HINTS[sz])}
+      </Typography>
+    </Box>
+  );
+}
+
+export function RoomOptionsToggles(props: RoomOptionsTogglesProps): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
+      <Box>
+        <OptionSectionLabel
+          icon={<GridOnOutlinedIcon fontSize="small" color="primary" />}
+          text={t('arena.gridSizeLabel')}
+        />
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1 }}>
+          {ARENA_GRID_SIZE_OPTIONS.map((sz) => (
+            <GridOptionButton
+              key={sz}
+              sz={sz}
+              active={props.gridSize === sz}
+              onClick={() => props.onGridChange(sz)}
+            />
+          ))}
+        </Box>
+      </Box>
+      <TimerRow value={props.turnSeconds} onChange={props.onTimerChange} />
+      <TargetRow value={props.targetScore} onChange={props.onTargetChange} />
+    </Box>
+  );
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { isReducedMotionPreferred } from '../../board/index.js';
+import { SHOP_UNLOCK_LEVEL } from '../../economy/index.js';
 import { SEQUENCE_DURATIONS } from '../config/sequenceConfig.js';
 import type { SequenceContext } from '../model/sequenceTypes.js';
 import type { AdventureLevel, Chapter } from '../model/types.js';
@@ -10,6 +11,7 @@ import {
   resolvePawnDest,
   scrollTargetIntoViewIfNeeded,
 } from '../services/mapScrollUtils.js';
+import { maybeRunShopUnlockTour } from '../services/shopUnlockTourRunner.js';
 import { scrollToLevelElement } from './useScrollToLevel.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 
@@ -87,6 +89,24 @@ function usePawnPhase(
   }, [params, phase, context, dispatch]);
 }
 
+function startObjectiveOrUnlockTour(
+  params: MapCoordinatorParams,
+  context: SequenceContext,
+  dispatch: Dispatch,
+  timerRef: { current: ReturnType<typeof setTimeout> | null },
+): (() => void) | null {
+  const openNext = () => {
+    timerRef.current = executeObjectivePhase(params, context.toLevelNumber ?? 0, () =>
+      dispatch({ type: 'OBJECTIVE_OPENED' }),
+    );
+  };
+  if (context.isVictory && context.toLevelNumber === SHOP_UNLOCK_LEVEL) {
+    return maybeRunShopUnlockTour(openNext);
+  }
+  openNext();
+  return null;
+}
+
 function useObjectivePhase(
   params: MapCoordinatorParams,
   phase: string,
@@ -95,10 +115,13 @@ function useObjectivePhase(
 ) {
   const handledIdRef = useRef<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelTourRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      cancelTourRef.current?.();
+      cancelTourRef.current = null;
     };
   }, []);
 
@@ -111,10 +134,7 @@ function useObjectivePhase(
     const seqId = context.sequenceId || 'handled';
     if (handledIdRef.current === seqId) return;
     handledIdRef.current = seqId;
-
-    timerRef.current = executeObjectivePhase(params, context.toLevelNumber, () =>
-      dispatch({ type: 'OBJECTIVE_OPENED' }),
-    );
+    cancelTourRef.current = startObjectiveOrUnlockTour(params, context, dispatch, timerRef);
   }, [params, phase, context, dispatch]);
 }
 

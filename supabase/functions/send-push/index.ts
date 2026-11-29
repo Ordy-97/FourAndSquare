@@ -1,49 +1,9 @@
 import webpush from 'npm:web-push@3.6.7';
-import { createClient } from 'jsr:@supabase/supabase-js@2';
-
-interface PushMessage {
-  readonly title: string;
-  readonly body: string;
-  readonly url: string;
-}
-
-interface SubscriptionRow {
-  readonly id: string;
-  readonly endpoint: string;
-  readonly p256dh: string;
-  readonly auth: string;
-  readonly user_id?: string | null;
-}
-
-const MESSAGES: readonly PushMessage[] = [
-  { title: 'FourAndSquare', body: "Ton aventure t'attend 🎮", url: '/#/' },
-  { title: 'FourAndSquare', body: 'Et si tu défiais un ami ? ⚡', url: '/#/lounge' },
-  { title: 'Vies rechargées !', body: 'Tu peux rejouer maintenant 🔥', url: '/#/' },
-  { title: 'FourAndSquare', body: 'Montre-leur qui est le patron 👑', url: '/#/arena' },
-  { title: 'Nouveau défi', body: "Un niveau t'échappe encore ? 💪", url: '/#/' },
-];
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-function pickMessage(custom?: Partial<PushMessage>): PushMessage {
-  if (custom?.title && custom?.body) {
-    return {
-      title: custom.title,
-      body: custom.body,
-      url: custom.url ?? '/#/',
-    };
-  }
-  const index = Math.floor(Math.random() * MESSAGES.length);
-  const fallback = MESSAGES[0] ?? {
-    title: 'FourAndSquare',
-    body: 'Reviens jouer !',
-    url: '/#/',
-  };
-  return MESSAGES[index] ?? fallback;
-}
+import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2';
+import { CORS_HEADERS, handleTestPush, jsonRes, sendOne, type RequestPayload } from './handlers.ts';
+import { pickContextualMessage } from './messages.ts';
+import { computeDaysInactive, isSubscriptionEligible } from './schedule.ts';
+import type { PushSubscriptionRow } from './types.ts';
 
 function initVapid(): void {
   let subject = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:contact@fourandsquare.app';
@@ -52,90 +12,82 @@ function initVapid(): void {
   }
   const publicKey = Deno.env.get('VAPID_PUBLIC_KEY') ?? '';
   const privateKey = Deno.env.get('VAPID_PRIVATE_KEY') ?? '';
-
   if (!publicKey || !privateKey) {
-    throw new Error('VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be set in environment variables');
+    throw new Error('VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be set');
   }
-
   webpush.setVapidDetails(subject, publicKey, privateKey);
 }
 
-async function sendToSubscription(
-  sub: SubscriptionRow,
-  payload: PushMessage,
-  supabase: ReturnType<typeof createClient>,
-): Promise<boolean> {
-  const target = {
-    endpoint: sub.endpoint,
-    keys: { p256dh: sub.p256dh, auth: sub.auth },
-  };
-
+async function parseBody(req: Request): Promise<RequestPayload> {
+  if (req.method !== 'POST') return {};
   try {
-    await webpush.sendNotification(target, JSON.stringify(payload));
-    return true;
-  } catch (err: unknown) {
-    const status = (err as { statusCode?: number })?.statusCode;
-    if (status === 404 || status === 410) {
-      await supabase.from('push_subscriptions').delete().eq('id', sub.id);
-    }
-    return false;
-  }
-}
-
-async function parseCustomMessage(req: Request): Promise<Partial<PushMessage> | undefined> {
-  if (req.method !== 'POST') return undefined;
-  try {
-    return (await req.json()) as Partial<PushMessage>;
+    return (await req.json()) as RequestPayload;
   } catch {
-    return undefined;
+    return {};
   }
 }
 
-async function dispatchPushToAll(
-  subs: readonly SubscriptionRow[],
-  msg: PushMessage,
-  supabase: ReturnType<typeof createClient>,
-) {
-  const results = await Promise.allSettled(
-    subs.map((sub: SubscriptionRow) => sendToSubscription(sub, msg, supabase)),
-  );
-  const sent = results.filter((r) => r.status === 'fulfilled' && r.value).length;
-  return { total: subs.length, sent, failed: subs.length - sent };
+async function dispatchScheduledSub(sub: PushSubscriptionRow, now: Date, supabase: SupabaseClient) {
+  const payload = pickContextualMessage({
+    locale: sub.locale === 'en' ? 'en' : 'fr',
+    currentLevel: sub.current_level,
+    winStreak: sub.win_streak,
+    lives: sub.lives,
+    isArenaUnlocked: sub.is_arena_unlocked,
+    daysInactive: computeDaysInactive(sub.last_played_at, now.getTime()),
+    lastMessageKey: sub.last_message_key,
+  });
+  const res = await sendOne(sub, payload, supabase);
+  if (res.ok) {
+    await supabase
+      .from('push_subscriptions')
+      .update({ last_notified_at: now.toISOString(), last_message_key: payload.messageKey })
+      .eq('id', sub.id);
+  }
+  return res;
+}
+
+async function handleScheduledPush(supabase: SupabaseClient): Promise<Response> {
+  const { data, error } = await supabase
+    .from('push_subscriptions')
+    .select('*')
+    .eq('is_enabled', true);
+  if (error || !data) return jsonRes({ error: error?.message ?? 'QUERY_FAILED' }, 500);
+  const now = new Date();
+  const rows = data as PushSubscriptionRow[];
+  const eligible = rows.filter((sub) => isSubscriptionEligible(sub, now));
+  let sent = 0;
+  let failed = 0;
+  let pruned = 0;
+  for (const sub of eligible) {
+    const res = await dispatchScheduledSub(sub, now, supabase);
+    if (res.ok) sent += 1;
+    else {
+      failed += 1;
+      if (res.pruned) pruned += 1;
+    }
+  }
+  return jsonRes({
+    mode: 'scheduled',
+    checked: rows.length,
+    eligible: eligible.length,
+    sent,
+    failed,
+    pruned,
+  });
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
   try {
     initVapid();
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const supabase = createClient(supabaseUrl, serviceKey);
-
-    const customMessage = await parseCustomMessage(req);
-    const { data, error } = await supabase
-      .from('push_subscriptions')
-      .select('id, endpoint, p256dh, auth, user_id');
-
-    if (error || !data) {
-      return new Response(JSON.stringify({ error: error?.message ?? 'No data' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const summary = await dispatchPushToAll(data, pickMessage(customMessage), supabase);
-    return new Response(JSON.stringify(summary), {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    const url = Deno.env.get('SUPABASE_URL') ?? '';
+    const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+    const supabase = createClient(url, key);
+    const body = await parseBody(req);
+    const isTest = body.mode === 'test' || Boolean(body.endpoint || body.deviceId || body.title);
+    return isTest ? await handleTestPush(body, supabase) : await handleScheduledPush(supabase);
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return jsonRes({ error: err instanceof Error ? err.message : String(err) }, 500);
   }
 });

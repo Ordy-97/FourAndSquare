@@ -23,10 +23,10 @@ describe('BottomNavBar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockLocation = { pathname: '/' };
-    useEconomyStore.setState({ xp: 0, isArenaUnlocked: false });
+    useEconomyStore.setState({ xp: 0, isArenaUnlocked: false, isShopUnlocked: false });
   });
 
-  it('renders Release 1 navigation tabs (Map, Arena, Lounge) and masks Season/Shop', () => {
+  it('renders navigation tabs (Map, Arena, Lounge, Shop) with Shop last and masks Season', () => {
     render(
       <MemoryRouter>
         <ThemeProvider theme={theme}>
@@ -35,11 +35,15 @@ describe('BottomNavBar', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByTestId('bottom-nav-map')).toBeTruthy();
-    expect(screen.getByTestId('bottom-nav-arena')).toBeTruthy();
-    expect(screen.getByTestId('bottom-nav-lounge')).toBeTruthy();
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((b) => b.getAttribute('data-testid'))).toEqual([
+      'bottom-nav-map',
+      'bottom-nav-arena',
+      'bottom-nav-lounge',
+      'bottom-nav-shop',
+    ]);
+    expect(screen.getByTestId('bottom-nav-shop').getAttribute('data-tour')).toBe('shop-unlock-tab');
     expect(screen.queryByTestId('bottom-nav-season')).toBeNull();
-    expect(screen.queryByTestId('bottom-nav-shop')).toBeNull();
   });
 
   it('navigates when clicking tabs', () => {
@@ -50,6 +54,9 @@ describe('BottomNavBar', () => {
         </ThemeProvider>
       </MemoryRouter>,
     );
+
+    fireEvent.click(screen.getByTestId('bottom-nav-shop'));
+    expect(mockNavigate).toHaveBeenCalledWith('/shop');
 
     fireEvent.click(screen.getByTestId('bottom-nav-arena'));
     expect(mockNavigate).toHaveBeenCalledWith('/arena');

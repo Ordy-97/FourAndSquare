@@ -69,6 +69,31 @@ function renderDefaultProgress(props: DefaultProgressProps): string {
   return describeObjectiveShort(config).text;
 }
 
+function getTargetGold(config: AdventureLevel['config']): number {
+  if (config.objective?.type === 'capture') return config.objective.goldCount;
+  return config.capture?.goldCount ?? 1;
+}
+
+function getCapturedCount(gameState: GameState, player: 'player1' | 'player2'): number {
+  return gameState.capturedGold?.[player]?.length ?? 0;
+}
+
+function renderCaptureProgress(
+  t: TranslateFn,
+  config: AdventureLevel['config'],
+  gameState: GameState,
+): string {
+  const total = getTargetGold(config);
+  const p1Gold = getCapturedCount(gameState, 'player1');
+  const p2Gold = getCapturedCount(gameState, 'player2');
+  if (config.coups && config.coups > 0) {
+    const rem = Math.max(0, config.coups - gameState.movesCount);
+    const moves = t('adventure.reminder.movesRemaining', { count: rem });
+    return t('adventure.reminder.captureWithMoves', { p1: p1Gold, total, moves });
+  }
+  return t('adventure.reminder.captureProgress', { p1: p1Gold, p2: p2Gold, total });
+}
+
 export function ObjectiveReminderContent({
   level,
   gameState,
@@ -79,6 +104,10 @@ export function ObjectiveReminderContent({
   const config = level.config;
   const p1 = gameState.completedSquares.filter((s) => s.completedBy === 'player1').length;
   const p2 = gameState.completedSquares.filter((s) => s.completedBy === 'player2').length;
+
+  if (config.objective?.type === 'capture' || config.capture !== undefined) {
+    return renderCaptureProgress(t, config, gameState);
+  }
 
   if (config.totalTime > 0) {
     return (

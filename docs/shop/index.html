@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FourAndSquare — Le Comptoir (Boutique R2-3)</title>
+
+  <!-- Google Fonts : Plus Jakarta Sans + Roboto (MUI) + Material Symbols Rounded -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,1,0&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS MUI CLAIR & SOMBRE — IDENTITÉ FOUR AND SQUARE
+       ========================================================================= */
+    :root,
+    [data-theme="light"] {
+      --font-sans: 'Plus Jakarta Sans', 'Roboto', system-ui, -apple-system, sans-serif;
+
+      /* Palette de marque FourAndSquare */
+      --brand-blue: #1565C0;
+      --brand-blue-bright: #1E88E5;
+      --brand-blue-dark: #0D47A1;
+      --brand-coral: #E53935;
+      --brand-coral-bright: #FF5252;
+      --brand-coral-dark: #B71C1C;
+      --brand-gold: #F59E0B;
+      --brand-gold-bright: #FFC107;
+      --brand-gold-dark: #B45309;
+      --brand-emerald: #10B981;
+      --brand-emerald-dark: #047857;
+
+      /* Surfaces MUI Clair */
+      --stage-bg: radial-gradient(circle at 50% 20%, #e2e8f0 0%, #cbd5e1 100%);
+      --app-bg: #F4F7FC;
+      --dot-grid-color: rgba(21, 101, 192, 0.11);
+      --surface: #FFFFFF;
+      --surface-elevated: #FFFFFF;
+      --surface-muted: #EEF3FA;
+      --surface-hud: rgba(255, 255, 255, 0.94);
+      --border-subtle: #DCE5F2;
+      --border-strong: #C4D4EB;
+
+      /* Textes */
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      /* Ombres cartes & nav */
+      --card-shadow: 0 4px 0 #D8E2F0, 0 8px 18px rgba(15, 23, 42, 0.06);
+      --card-shadow-hover: 0 6px 0 #C7D6EA, 0 12px 24px rgba(21, 101, 192, 0.12);
+      --pill-bg: #F1F5F9;
+      --pill-border: #CBD5E1;
+      --nav-bg: rgba(255, 255, 255, 0.97);
+      --nav-active-bg: #E3F2FD;
+      --disabled-bg: #E2E8F0;
+      --disabled-border: #CBD5E1;
+      --disabled-text: #94A3B8;
+      --hero-bg: linear-gradient(135deg, #1565C0 0%, #1E88E5 60%, #1976D2 100%);
+      --hero-shadow: 0 5px 0 #0D47A1, 0 12px 24px rgba(21, 101, 192, 0.28);
+      --switch-track: rgba(9, 28, 66, 0.34);
+      --snackbar-bg: #0F172A;
+      --snackbar-text: #F8FAFC;
+    }
+
+    [data-theme="dark"] {
+      --stage-bg: radial-gradient(circle at 50% 20%, #162039 0%, #070B14 100%);
+      --app-bg: #0B1220;
+      --dot-grid-color: rgba(96, 165, 250, 0.13);
+      --surface: #131D31;
+      --surface-elevated: #18253E;
+      --surface-muted: #0F172A;
+      --surface-hud: rgba(15, 23, 42, 0.93);
+      --border-subtle: #243554;
+      --border-strong: #31476E;
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+
+      --card-shadow: 0 4px 0 #070D19, 0 8px 20px rgba(0, 0, 0, 0.38);
+      --card-shadow-hover: 0 6px 0 #070D19, 0 14px 26px rgba(30, 136, 229, 0.22);
+      --pill-bg: #0F172A;
+      --pill-border: #2A3C5E;
+      --nav-bg: rgba(15, 23, 42, 0.96);
+      --nav-active-bg: rgba(30, 136, 229, 0.2);
+      --disabled-bg: #1E293B;
+      --disabled-border: #0F172A;
+      --disabled-text: #64748B;
+      --hero-bg: linear-gradient(135deg, #0D47A1 0%, #1565C0 55%, #1E88E5 100%);
+      --hero-shadow: 0 5px 0 #072861, 0 12px 28px rgba(0, 0, 0, 0.48);
+      --switch-track: rgba(5, 13, 31, 0.55);
+      --snackbar-bg: #1E293B;
+      --snackbar-text: #F8FAFC;
+    }
+
+    /* =========================================================================
+       2. BASE & TYPOGRAPHIE / MATERIAL SYMBOLS
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background-color: #0b1220;
+    }
+
+    .msr {
+      font-family: 'Material Symbols Rounded';
+      font-weight: normal;
+      font-style: normal;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* =========================================================================
+       3. CADRE DE PRÉVISUALISATION (MOBILE 9:16 vs PLEIN ÉCRAN)
+       ========================================================================= */
+    #preview-stage {
+      height: calc(100vh - 54px);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--stage-bg);
+      transition: background 0.3s ease;
+      overflow: hidden;
+    }
+
+    #device-frame {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--app-bg);
+      color: var(--text-primary);
+      overflow: hidden;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-radius 0.35s ease,
+                  background-color 0.25s ease,
+                  color 0.25s ease;
+    }
+
+    /* Motif géométrique discret de grille de points Pipopipette */
+    .dot-grid-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(var(--dot-grid-color) 1.7px, transparent 1.7px);
+      background-size: 20px 20px;
+      z-index: 0;
+    }
+
+    /* Mode Mobile 9:16 réaliste (390x844 max-fit) */
+    #device-frame.mode-mobile {
+      width: min(390px, 95vw);
+      height: min(844px, calc(100vh - 76px));
+      border-radius: 38px;
+      border: 8px solid #1E293B;
+      box-shadow:
+        0 0 0 2px rgba(148, 163, 184, 0.25),
+        0 26px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    #device-frame.mode-desktop {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    /* Encoche discrète en mode mobile */
+    .phone-island {
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88px;
+      height: 17px;
+      background: #0F172A;
+      border-radius: 999px;
+      z-index: 60;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 7px;
+    }
+    .phone-island::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #1E3A8A;
+    }
+    #device-frame.mode-desktop .phone-island {
+      display: none;
+    }
+    #device-frame.mode-mobile .hud-header {
+      padding-top: 28px;
+    }
+    #device-frame.mode-desktop .hud-header {
+      padding-top: 12px;
+    }
+
+    /* Zone scrollable centrale */
+    #shop-scroll {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(100, 116, 139, 0.3) transparent;
+    }
+
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Conteneur centré en mode plein écran */
+    #device-frame.mode-desktop .content-container {
+      max-width: 760px;
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+    }
+
+    /* =========================================================================
+       4. COMPOSANTS TACTILES DUOLINGO / MUI (CARTES & BOUTONS 3D)
+       ========================================================================= */
+    .fas-card {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.16s ease,
+                  border-color 0.2s ease,
+                  background-color 0.25s ease;
+    }
+
+    .fas-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .fas-card.highlight-pulse {
+      animation: cardRingPulse 0.85s ease;
+    }
+
+    /* Bouton 3D tactile pressable */
+    .btn-tactile {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-weight: 800;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.18s ease, color 0.18s ease, filter 0.15s ease;
+    }
+
+    .btn-tactile:not(:disabled):hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-tactile:not(:disabled):active {
+      transform: translateY(3px);
+    }
+
+    /* Variantes de boutons 3D */
+    .btn-buy-primary {
+      background: linear-gradient(180deg, #2196F3 0%, #1565C0 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #0D47A1;
+    }
+    .btn-buy-primary:not(:disabled):active {
+      box-shadow: 0 1px 0 #0D47A1;
+    }
+
+    .btn-buy-gold {
+      background: linear-gradient(180deg, #FFC107 0%, #F59E0B 100%);
+      color: #2B1500;
+      box-shadow: 0 4px 0 #B45309;
+    }
+    .btn-buy-gold:not(:disabled):active {
+      box-shadow: 0 1px 0 #B45309;
+    }
+
+    .btn-buy-coral {
+      background: linear-gradient(180deg, #FF5252 0%, #E53935 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #B71C1C;
+    }
+    .btn-buy-coral:not(:disabled):active {
+      box-shadow: 0 1px 0 #B71C1C;
+    }
+
+    /* État 2 : Confirmation inline (R2-3 — zéro modale lourde) */
+    .btn-confirm-inline {
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #047857;
+      animation: confirmPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-confirm-inline:not(:disabled):active {
+      box-shadow: 0 1px 0 #047857;
+    }
+
+    /* Barre de compte à rebours 3.5s sous le bouton de confirmation */
+    .confirm-progress-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3.5px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.75);
+      transform-origin: left center;
+      animation: shrinkBar 3.5s linear forwards;
+      pointer-events: none;
+    }
+
+    /* État désactivé (solde insuffisant ou vies pleines) */
+    .btn-tactile:disabled {
+      background: var(--disabled-bg);
+      color: var(--disabled-text);
+      box-shadow: 0 3px 0 var(--disabled-border);
+      cursor: not-allowed;
+      opacity: 0.92;
+    }
+
+    /* Médaillon géométrique des bonus avec mini grille de points interne */
+    .bonus-medallion {
+      position: relative;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.25) 1.3px, transparent 1.3px);
+      background-size: 10px 10px;
+    }
+
+    /* =========================================================================
+       5. ANIMATIONS MICRO-INTERACTIONS (60 FPS)
+       ========================================================================= */
+    @keyframes confirmPop {
+      0%   { transform: scale(0.95); }
+      55%  { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shrinkBar {
+      from { transform: scaleX(1); }
+      to   { transform: scaleX(0); }
+    }
+
+    @keyframes pillBounce {
+      0%   { transform: scale(1); }
+      35%  { transform: scale(1.18); }
+      65%  { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    .animate-pill-bounce {
+      animation: pillBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes floatBadgeUp {
+      0%   { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+      20%  { opacity: 1; transform: translate(-50%, -10px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.92); }
+    }
+    .float-feedback {
+      position: fixed;
+      z-index: 200;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      animation: floatBadgeUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes squareSpark {
+      0%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.25); }
+    }
+    .spark-square {
+      position: fixed;
+      z-index: 190;
+      pointer-events: none;
+      border-radius: 3px;
+      animation: squareSpark 0.65s cubic-bezier(0.12, 0.85, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseDiscount {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50%      { transform: scale(1.07) rotate(1deg); }
+    }
+    .discount-badge-anim {
+      animation: pulseDiscount 2.2s ease-in-out infinite;
+    }
+
+    @keyframes cardRingPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(30, 136, 229, 0.55); }
+      70%  { box-shadow: 0 0 0 8px rgba(30, 136, 229, 0); }
+      100% { box-shadow: var(--card-shadow); }
+    }
+
+    @keyframes snackbarIn {
+      from { opacity: 0; transform: translate(-50%, 14px) scale(0.96); }
+      to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .snackbar-show {
+      animation: snackbarIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Barre d'outils preview adaptative sur très petits écrans */
+    .toolbar-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+  </style>
+</head>
+
+<body data-theme="light">
+
+  <!-- =========================================================================
+       BARRE D'OUTILS DE PRÉVISUALISATION (EXTÉRIEURE AU TÉLÉPHONE)
+       ========================================================================= -->
+  <header class="h-[54px] w-full bg-slate-950 border-b border-slate-800 px-2.5 sm:px-4 flex items-center justify-between gap-2 z-50 overflow-x-auto no-scrollbar">
+
+    <!-- Badge Titre -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="w-6 h-6 shrink-0" id="toolbar-logo"></div>
+      <span class="text-xs font-extrabold text-white hidden sm:inline">FourAndSquare</span>
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-600/25 text-blue-300 border border-blue-500/40">
+        R2-3 · Boutique
+      </span>
+    </div>
+
+    <!-- Contrôles de prévisualisation : Vue, Thème MUI, i18n, SFX -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+
+      <!-- Vue Mobile 9:16 vs Plein Écran -->
+      <div class="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-700/80">
+        <button id="tb-view-mobile" onclick="setViewport('mobile')" class="toolbar-btn bg-blue-600 text-white">
+          <span class="msr text-[14px]">smartphone</span>
+          <span class="hidden md:inline">Mobile 9:16</span>
+        </button>
+        <button id="tb-view-desktop" onclick="setViewport('desktop')" class="toolbar-btn text-slate-400 hover:text-white">
+          <span class="msr text-[14px]">desktop_windows</span>
+          <span class="hidden md:inline">Plein Écran</span>
+        </button>
+      </div>
+
+      <!-- Thème MUI Clair vs Sombre -->
+      <div class="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-700/80">
+        <button id="tb-theme-light" onclick="setTheme('light')" class="toolbar-btn bg-amber-400 text-slate-950">
+          <span class="msr text-[14px]">light_mode</span>
+          <span class="hidden lg:inline">MUI Clair</span>
+        </button>
+        <button id="tb-theme-dark" onclick="setTheme('dark')" class="toolbar-btn text-slate-400 hover:text-white">
+          <span class="msr text-[14px]">dark_mode</span>
+          <span class="hidden lg:inline">MUI Sombre</span>
+        </button>
+      </div>
+
+      <!-- Langue FR / EN -->
+      <div class="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-700/80">
+        <button id="tb-lang-fr" onclick="setLang('fr')" class="toolbar-btn bg-slate-700 text-white">FR</button>
+        <button id="tb-lang-en" onclick="setLang('en')" class="toolbar-btn text-slate-400 hover:text-white">EN</button>
+      </div>
+
+      <!-- Séparateur -->
+      <div class="h-5 w-[1px] bg-slate-800 hidden sm:block"></div>
+
+      <!-- Contrôles de test rapide R2-3 -->
+      <div class="flex items-center gap-1">
+        <button onclick="testAddCoins(250)" title="Ajouter 250 pièces"
+          class="toolbar-btn bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">
+          +250 <span class="msr text-[13px] text-amber-400">monetization_on</span>
+        </button>
+        <button onclick="testLowBalance()" title="Tester état boutons désactivés (35 pièces)"
+          class="toolbar-btn bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">
+          35 <span class="msr text-[13px] text-amber-400">monetization_on</span>
+        </button>
+        <button onclick="testSetLives(2)" title="Mettre les vies à 2/5"
+          class="toolbar-btn bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30">
+          <span class="msr text-[13px] text-rose-400">favorite</span> 2/5
+        </button>
+        <button onclick="resetPrototype()" title="Réinitialiser l'état initial"
+          class="toolbar-btn bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">
+          <span class="msr text-[14px]">restart_alt</span>
+        </button>
+      </div>
+
+      <!-- Toggle Son SFX -->
+      <button id="tb-sound" onclick="toggleSound()" title="Bruitages UI"
+        class="toolbar-btn bg-slate-900 border border-slate-700/80 text-slate-200 hover:bg-slate-800">
+        <span class="msr text-[16px]" id="tb-sound-icon">volume_up</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       SCÈNE & CADRE APPAREIL MOBILE FOUR AND SQUARE
+       ========================================================================= -->
+  <main id="preview-stage">
+    <div id="device-frame" class="mode-mobile">
+
+      <!-- Motif de fond Pipopipette (grille de points) -->
+      <div class="dot-grid-bg"></div>
+
+      <!-- Dynamic Island en mode Mobile -->
+      <div class="phone-island"></div>
+
+      <!-- =====================================================================
+           1. HUD SUPÉRIEUR FIXE IN-GAME
+           ===================================================================== -->
+      <div class="hud-header relative z-30 shrink-0 px-3.5 pb-2.5 border-b backdrop-blur-md"
+           style="background: var(--surface-hud); border-color: var(--border-subtle);">
+        <div class="content-container flex items-center justify-between gap-2">
+
+          <!-- Gauche : Logo géométrique FourAndSquare + Titre Le Comptoir -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="hud-brand-logo" class="w-9 h-9 shrink-0 drop-shadow-sm"></div>
+            <div class="min-w-0 leading-tight">
+              <h1 id="ui-shop-title" class="text-[17px] font-extrabold tracking-tight truncate">
+                Le Comptoir
+              </h1>
+              <div id="ui-shop-subtitle" class="text-[11px] font-bold flex items-center gap-1" style="color: var(--text-muted);">
+                Niv. 23 · Boutique
+              </div>
+            </div>
+          </div>
+
+          <!-- Droite : Pilules Vies (cœur corail + chrono) & Pièces (or animé) -->
+          <div class="flex items-center gap-1.5 shrink-0">
+
+            <!-- Pilule Vies -->
+            <button id="hud-lives-pill" onclick="scrollToLives()"
+              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border transition-transform active:scale-95 cursor-pointer"
+              style="background: var(--pill-bg); border-color: var(--pill-border);">
+              <span class="msr text-[18px] text-[#E53935]">favorite</span>
+              <div class="text-left leading-none">
+                <div id="hud-lives-count" class="text-xs font-extrabold tabular-nums">3/5</div>
+                <div id="hud-lives-timer" class="text-[9.5px] font-bold tabular-nums" style="color: var(--text-muted);">24:18</div>
+              </div>
+            </button>
+
+            <!-- Pilule Pièces d'Or -->
+            <div id="hud-coins-pill"
+              class="flex items-center gap-1 px-2.5 py-1.5 rounded-full border-2 border-amber-400/75 shadow-sm"
+              style="background: var(--pill-bg);">
+              <span class="msr text-[19px] text-[#F59E0B]">monetization_on</span>
+              <span id="hud-coins-value" class="text-[13px] font-extrabold tabular-nums pr-0.5">420</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             2. BANDEAU D'INVENTAIRE COMPACT ("MON SAC")
+             =================================================================== -->
+        <div class="content-container mt-2.5">
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-2xl border"
+               style="background: var(--surface-muted); border-color: var(--border-subtle);">
+            <div class="flex items-center gap-1 shrink-0 pr-1.5 border-r" style="border-color: var(--border-subtle);">
+              <span class="msr text-[16px] text-[#1E88E5]">backpack</span>
+              <span id="ui-bag-label" class="text-[11px] font-extrabold uppercase tracking-wide" style="color: var(--text-secondary);">
+                Mon Sac
+              </span>
+            </div>
+            <div id="inventory-strip" class="flex items-center justify-between gap-1.5 flex-1 overflow-x-auto no-scrollbar">
+              <!-- Injecté par JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           3. CONTENU SCROLLABLE DE LA BOUTIQUE
+           ===================================================================== -->
+      <div id="shop-scroll">
+        <div class="content-container px-3.5 pt-3.5 pb-6 space-y-5">
+
+          <!-- =================================================================
+               A. BANNIÈRE HERO GAMING + SWITCHER TACTILE x1 / PACK STRATÈGE x3 (-15%)
+               ================================================================= -->
+          <section class="relative rounded-[22px] p-4 text-white overflow-hidden"
+                   style="background: var(--hero-bg); box-shadow: var(--hero-shadow);">
+
+            <!-- Filigrane géométrique FourAndSquare (grille de points & carré formé) -->
+            <svg class="absolute -right-4 -top-4 w-36 h-36 opacity-15 pointer-events-none" viewBox="0 0 120 120" fill="none">
+              <g fill="#FFFFFF">
+                <circle cx="20" cy="20" r="4"/><circle cx="60" cy="20" r="4"/><circle cx="100" cy="20" r="4"/>
+                <circle cx="20" cy="60" r="4"/><circle cx="60" cy="60" r="4"/><circle cx="100" cy="60" r="4"/>
+                <circle cx="20" cy="100" r="4"/><circle cx="60" cy="100" r="4"/><circle cx="100" cy="100" r="4"/>
+              </g>
+              <rect x="20" y="20" width="40" height="40" rx="4" stroke="#FFC107" stroke-width="3.5" fill="rgba(255,193,7,0.2)"/>
+              <rect x="60" y="60" width="40" height="40" rx="4" stroke="#FFFFFF" stroke-width="3" fill="rgba(255,255,255,0.12)"/>
+            </svg>
+
+            <div class="relative z-10">
+              <!-- Ligne d'en-tête astuce stratégique -->
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <div class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 border border-white/25 mb-1">
+                    <span class="msr text-[13px] text-amber-300">auto_awesome</span>
+                    <span id="ui-hero-kicker">Arsenal Tactique</span>
+                  </div>
+                  <h2 id="ui-hero-title" class="text-[16px] font-extrabold leading-snug">
+                    Prépare tes prochains défis
+                  </h2>
+                  <p id="ui-hero-tip" class="text-[11.5px] font-medium text-blue-100/95 mt-0.5 flex items-center gap-1">
+                    <span class="msr text-[14px] text-amber-300">tips_and_updates</span>
+                    <span id="ui-hero-tip-text">Équipe jusqu'à 2 bonus par niveau</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Switcher Segmenté Tactile : À l'unité (x1) vs Pack Stratège (x3 · -15%) -->
+              <div class="p-1 rounded-2xl grid grid-cols-2 gap-1.5 relative"
+                   style="background: var(--switch-track);">
+                <button id="mode-btn-x1" onclick="setBundleMode('x1')"
+                  class="relative py-2 px-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-white text-[#1565C0] shadow">
+                  <span class="msr text-[16px]">looks_one</span>
+                  <span id="ui-mode-x1">À l'unité (x1)</span>
+                </button>
+                <button id="mode-btn-x3" onclick="setBundleMode('x3')"
+                  class="relative py-2 px-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1 text-blue-100 hover:text-white">
+                  <span id="ui-mode-x3" class="truncate">Pack Stratège x3</span>
+                  <span class="discount-badge-anim shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-400 text-[#2B1500] text-[10px] font-black shadow-sm">
+                    -15%
+                  </span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================================
+               B. SECTION BONUS TACTIQUES (GRILLE 2x2 + CARTE VEDETTE REJEU)
+               ================================================================= -->
+          <section id="sec-bonuses">
+            <div class="flex items-center justify-between mb-2.5 px-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="msr text-[19px] text-[#1E88E5]">extension</span>
+                <h3 id="ui-sec-bonuses-title" class="text-[14px] font-extrabold uppercase tracking-wide">
+                  Bonus Tactiques
+                </h3>
+              </div>
+              <span id="ui-sec-bonuses-badge"
+                class="text-[11px] font-bold px-2 py-0.5 rounded-full border"
+                style="background: var(--surface); border-color: var(--border-subtle); color: var(--text-muted);">
+                5 disponibles
+              </span>
+            </div>
+
+            <!-- Grille 2 colonnes (items 1-4 en 2x2, item 5 Rejeu en col-span-2) -->
+            <div id="bonuses-grid" class="grid grid-cols-2 gap-3">
+              <!-- Injecté dynamiquement par JS depuis SHOP_CATALOG_CONFIG -->
+            </div>
+          </section>
+
+          <!-- =================================================================
+               C. SECTION VIES (ÉNERGIE AVENTURE)
+               ================================================================= -->
+          <section id="sec-lives" class="scroll-mt-4">
+            <div class="flex items-center justify-between mb-2.5 px-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="msr text-[19px] text-[#E53935]">favorite</span>
+                <h3 id="ui-sec-lives-title" class="text-[14px] font-extrabold uppercase tracking-wide">
+                  Vies Aventure
+                </h3>
+              </div>
+              <div id="lives-status-pill"
+                class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1"
+                style="background: var(--surface); border-color: var(--border-subtle); color: var(--text-secondary);">
+                <!-- Rempli par JS (ex: 3/5 · +1 dans 24:18) -->
+              </div>
+            </div>
+
+            <div id="lives-grid" class="grid grid-cols-2 gap-3">
+              <!-- Injecté dynamiquement par JS -->
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           SNACKBAR MUI NON BLOQUANT (CONFIRMATION DE SUCCÈS & INFOS)
+           ===================================================================== -->
+      <div id="mui-snackbar"
+        class="hidden absolute bottom-[74px] left-1/2 -translate-x-1/2 z-50 w-[calc(100%-28px)] max-w-[350px] px-3.5 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 border border-white/10"
+        style="background: var(--snackbar-bg); color: var(--snackbar-text);">
+        <span id="snackbar-icon" class="msr text-[20px] text-emerald-400 shrink-0">check_circle</span>
+        <span id="snackbar-text" class="text-xs font-bold leading-snug flex-1"></span>
+      </div>
+
+      <!-- =====================================================================
+           4. BARRE DE NAVIGATION INFÉRIEURE (5 ONGLETS DU CAHIER DES CHARGES)
+           ===================================================================== -->
+      <nav class="relative z-30 shrink-0 border-t px-1.5 pt-1.5 pb-2.5"
+           style="background: var(--nav-bg); border-color: var(--border-subtle);">
+        <div class="content-container grid grid-cols-5 gap-1">
+          <button onclick="onNavClick('map')" class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl transition cursor-pointer" style="color: var(--text-muted);">
+            <span class="msr text-[22px]">map</span>
+            <span id="nav-label-map" class="text-[10px] font-bold mt-0.5">Carte</span>
+          </button>
+          <button onclick="onNavClick('arena')" class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl transition cursor-pointer" style="color: var(--text-muted);">
+            <span class="msr text-[22px]">sports_esports</span>
+            <span id="nav-label-arena" class="text-[10px] font-bold mt-0.5">Arène</span>
+          </button>
+          <button onclick="onNavClick('salon')" class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl transition cursor-pointer" style="color: var(--text-muted);">
+            <span class="msr text-[22px]">groups</span>
+            <span id="nav-label-salon" class="text-[10px] font-bold mt-0.5">Salon</span>
+          </button>
+          <button onclick="onNavClick('season')" class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl transition cursor-pointer" style="color: var(--text-muted);">
+            <span class="msr text-[22px]">emoji_events</span>
+            <span id="nav-label-season" class="text-[10px] font-bold mt-0.5">Saison</span>
+          </button>
+          <button onclick="onNavClick('shop')" class="nav-tab active flex flex-col items-center justify-center py-1 rounded-xl transition cursor-pointer text-[#1565C0] dark:text-[#60A5FA]"
+                  style="background: var(--nav-active-bg); color: var(--brand-blue-bright);">
+            <span class="msr text-[22px]">storefront</span>
+            <span id="nav-label-shop" class="text-[10px] font-extrabold mt-0.5">Boutique</span>
+          </button>
+        </div>
+      </nav>
+
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       LOGIQUE APPLICATIVE : CONFIG DATA, i18n FR/EN, ÉCONOMIE ATOMIQUE, SFX
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+       1. LOGO GÉOMÉTRIQUE FOUR AND SQUARE (SVG EXACT : CARRÉ BLEU + "4" + POINT)
+       ========================================================================= */
+    const FOUR_AND_SQUARE_LOGO_SVG = `
+      <svg viewBox="0 0 48 48" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="FourAndSquare">
+        <defs>
+          <linearGradient id="fasBlueGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2196F3"/>
+            <stop offset="100%" stop-color="#1565C0"/>
+          </linearGradient>
+        </defs>
+        <!-- Corps carré bleu arrondi (avec coin supérieur droit échancré visuellement par le point) -->
+        <rect x="3" y="5" width="38" height="38" rx="10" fill="url(#fasBlueGrad)" stroke="#0D47A1" stroke-width="2.5"/>
+        <!-- Reflet subtil sur le carré -->
+        <path d="M9 11 C14 8, 25 8, 30 9" stroke="rgba(255,255,255,0.35)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <!-- Chiffre 4 géométrique centré -->
+        <path d="M24.8 34V28.7H14.2V24.9L23.5 12.6H28.8V24.8H31.8V28.7H28.8V34H24.8ZM18.4 24.8H24.8V16.4L18.4 24.8Z" fill="#FFFFFF"/>
+        <!-- Point contrastant complétant l'angle supérieur droit -->
+        <circle cx="39.5" cy="8.5" r="6" fill="#FFC107" stroke="#FFFFFF" stroke-width="2.2"/>
+      </svg>
+    `;
+
+    /* =========================================================================
+       2. CATALOGUE EN DONNÉES PURES (CONFORME R2-3 — ZÉRO LOGIQUE EN DUR)
+       ========================================================================= */
+    const MAX_LIVES = 5;
+    const PACK_DISCOUNT_RATE = 0.15;
+    const STORAGE_KEY = 'fourandsquare_shop_r2_proto_v1';
+
+    const SHOP_CATALOG_CONFIG = {
+      bonuses: [
+        {
+          id: 'hint',
+          icon: 'search',
+          accent: '#1E88E5',
+          accentSoftLight: '#E3F2FD',
+          accentSoftDark: 'rgba(30, 136, 229, 0.2)',
+          priceUnit: 40,
+          pricePack3: 102, // 120 * 0.85 = 102
+          featured: false
+        },
+        {
+          id: 'undo',
+          icon: 'undo',
+          accent: '#7E57C2',
+          accentSoftLight: '#EDE7F6',
+          accentSoftDark: 'rgba(126, 87, 194, 0.22)',
+          priceUnit: 50,
+          pricePack3: 128, // round(150 * 0.85) = 128
+          featured: false
+        },
+        {
+          id: 'hourglass',
+          icon: 'hourglass_top',
+          accent: '#F59E0B',
+          accentSoftLight: '#FEF3C7',
+          accentSoftDark: 'rgba(245, 158, 11, 0.2)',
+          priceUnit: 50,
+          pricePack3: 128, // round(150 * 0.85) = 128
+          featured: false
+        },
+        {
+          id: 'lock',
+          icon: 'lock',
+          accent: '#E53935',
+          accentSoftLight: '#FFEBEE',
+          accentSoftDark: 'rgba(229, 57, 53, 0.2)',
+          priceUnit: 70,
+          pricePack3: 179, // round(210 * 0.85) = 179
+          featured: false
+        },
+        {
+          id: 'replay',
+          icon: 'bolt',
+          accent: '#00897B',
+          accentSoftLight: '#E0F2F1',
+          accentSoftDark: 'rgba(0, 137, 123, 0.22)',
+          priceUnit: 90,
+          pricePack3: 230, // round(270 * 0.85) = 230
+          featured: true // Carte horizontale pleine largeur (span 2 colonnes)
+        }
+      ],
+      lives: [
+        {
+          id: 'life_one',
+          icon: 'favorite',
+          price: 80,
+          type: 'single'
+        },
+        {
+          id: 'life_full',
+          icon: 'volunteer_activism',
+          price: 200,
+          type: 'full'
+        }
+      ]
+    };
+
+    /* =========================================================================
+       3. DICTIONNAIRE i18n COMPLET (FR + EN)
+       ========================================================================= */
+    const I18N = {
+      fr: {
+        shopTitle: 'Le Comptoir',
+        shopSubtitle: 'Niv. 23 · Boutique',
+        bagLabel: 'Mon Sac',
+        heroKicker: 'Arsenal Tactique',
+        heroTitle: 'Prépare tes prochains défis',
+        heroTip: "Équipe jusqu'à 2 bonus par niveau",
+        modeX1: "À l'unité (x1)",
+        modeX3: 'Pack Stratège x3',
+        secBonusesTitle: 'Bonus Tactiques',
+        secBonusesBadge: '5 disponibles',
+        secLivesTitle: 'Vies Aventure',
+        livesFullStatus: 'Complet (5/5)',
+        livesNextIn: '+1 dans {time}',
+        confirmBtn: 'Confirmer',
+        fullBtn: 'Plein',
+        eliteTag: 'Bonus Élite',
+        saveLabel: 'Éco. -{n}',
+        bestValue: 'Avantageux',
+        ownedTooltip: 'Possédé : {n}',
+        nav: { map: 'Carte', arena: 'Arène', salon: 'Salon', season: 'Saison', shop: 'Boutique' },
+        bonuses: {
+          hint:      { name: 'Loupe',   tag: 'Puzzles',      desc: 'Affiche le meilleur coup' },
+          undo:      { name: 'Retour',  tag: 'Précision',    desc: 'Annule votre coup + réponse IA' },
+          hourglass: { name: 'Sablier', tag: 'Chrono',       desc: '+10 s ou 1 tour libre en chrono' },
+          lock:      { name: 'Verrou',  tag: 'Défense',      desc: 'Neutralise un point libre' },
+          replay:    { name: 'Rejeu',   tag: 'Course / FAT', desc: "Joue 2 coups d'affilée" }
+        },
+        lives: {
+          life_one:  { name: '+1 Vie', desc: 'Ajoute 1 vie immédiatement' },
+          life_full: { name: 'Recharge complète', desc: 'Remplit la jauge à 5/5 vies' }
+        },
+        snack: {
+          boughtBonus: '{name} +{qty} ajouté au sac !',
+          boughtLifeOne: '+1 Vie ajoutée ({lives}/5) !',
+          boughtLifeFull: 'Vies rechargées à 5/5 !',
+          notEnoughCoins: 'Il manque {missing} pièces pour cet achat.',
+          livesAlreadyFull: 'Tes vies sont déjà au maximum (5/5).',
+          otherTab: 'Onglet « {tab} » — Ce prototype présente l’écran Boutique (R2-3).',
+          testCoins: '+250 pièces ajoutées pour le test.',
+          testLow: 'Solde fixé à 35 pièces (boutons désactivés).',
+          testLives: 'Vies fixées à 2/5 pour tester les recharges.',
+          testReset: 'Prototype réinitialisé aux valeurs R2-3.'
+        }
+      },
+      en: {
+        shopTitle: 'The Counter',
+        shopSubtitle: 'Lvl 23 · Shop',
+        bagLabel: 'My Bag',
+        heroKicker: 'Tactical Arsenal',
+        heroTitle: 'Gear up for upcoming levels',
+        heroTip: 'Equip up to 2 bonuses per level',
+        modeX1: 'Single (x1)',
+        modeX3: 'Strategist Pack x3',
+        secBonusesTitle: 'Tactical Bonuses',
+        secBonusesBadge: '5 available',
+        secLivesTitle: 'Adventure Lives',
+        livesFullStatus: 'Full (5/5)',
+        livesNextIn: '+1 in {time}',
+        confirmBtn: 'Confirm',
+        fullBtn: 'Full',
+        eliteTag: 'Elite Bonus',
+        saveLabel: 'Save -{n}',
+        bestValue: 'Best value',
+        ownedTooltip: 'Owned: {n}',
+        nav: { map: 'Map', arena: 'Arena', salon: 'Lounge', season: 'Season', shop: 'Shop' },
+        bonuses: {
+          hint:      { name: 'Magnifier',   tag: 'Puzzles',    desc: 'Shows the best move' },
+          undo:      { name: 'Undo',        tag: 'Precision',  desc: 'Undoes your move + AI reply' },
+          hourglass: { name: 'Hourglass',   tag: 'Timer',      desc: '+10s or 1 untimed turn' },
+          lock:      { name: 'Lock',        tag: 'Defense',    desc: 'Permanently disables a free dot' },
+          replay:    { name: 'Double Turn', tag: 'Race / FAT', desc: 'Play 2 moves in a row' }
+        },
+        lives: {
+          life_one:  { name: '+1 Life', desc: 'Adds 1 life immediately' },
+          life_full: { name: 'Full Refill', desc: 'Refills gauge to 5/5 lives' }
+        },
+        snack: {
+          boughtBonus: '{name} +{qty} added to your bag!',
+          boughtLifeOne: '+1 Life restored ({lives}/5)!',
+          boughtLifeFull: 'Lives refilled to 5/5!',
+          notEnoughCoins: 'You need {missing} more coins.',
+          livesAlreadyFull: 'Your lives are already full (5/5).',
+          otherTab: '“{tab}” tab — This prototype focuses on the R2-3 Shop screen.',
+          testCoins: '+250 test coins added.',
+          testLow: 'Balance set to 35 coins (disabled states active).',
+          testLives: 'Lives set to 2/5 to test life refills.',
+          testReset: 'Prototype reset to default R2-3 values.'
+        }
+      }
+    };
+
+    function t(path, vars = {}) {
+      const parts = path.split('.');
+      let cur = I18N[appState.lang];
+      for (const p of parts) cur = cur ? cur[p] : undefined;
+      let str = typeof cur === 'string' ? cur : path;
+      Object.entries(vars).forEach(([k, v]) => {
+        str = str.replaceAll(`{${k}}`, String(v));
+      });
+      return str;
+    }
+
+    /* =========================================================================
+       4. ÉTAT PERSISTANT (LOCALSTORAGE VALIDÉ + ÉTAT UI)
+       ========================================================================= */
+    function getDefaultState() {
+      return {
+        coins: 420,
+        lives: 3,
+        lifeRegenSeconds: 24 * 60 + 18, // 24:18 vers 30:00
+        inventory: {
+          hint: 3,
+          undo: 2,
+          hourglass: 2,
+          lock: 1,
+          replay: 0
+        },
+        bundleMode: 'x1', // 'x1' ou 'x3'
+        theme: 'light',   // 'light' ou 'dark'
+        lang: 'fr',       // 'fr' ou 'en'
+        viewport: 'mobile',
+        soundOn: true
+      };
+    }
+
+    function loadStateSafe() {
+      const fallback = getDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed !== 'object' || parsed === null) return fallback;
+
+        // Validation défensive (jamais de solde ou stock négatif)
+        return {
+          ...fallback,
+          coins: Number.isInteger(parsed.coins) && parsed.coins >= 0 ? parsed.coins : fallback.coins,
+          lives: Number.isInteger(parsed.lives) && parsed.lives >= 0 && parsed.lives <= MAX_LIVES ? parsed.lives : fallback.lives,
+          lifeRegenSeconds: Number.isInteger(parsed.lifeRegenSeconds) && parsed.lifeRegenSeconds > 0 && parsed.lifeRegenSeconds <= 1800
+            ? parsed.lifeRegenSeconds : fallback.lifeRegenSeconds,
+          inventory: {
+            hint:      Math.max(0, Number(parsed.inventory?.hint ?? fallback.inventory.hint) || 0),
+            undo:      Math.max(0, Number(parsed.inventory?.undo ?? fallback.inventory.undo) || 0),
+            hourglass: Math.max(0, Number(parsed.inventory?.hourglass ?? fallback.inventory.hourglass) || 0),
+            lock:      Math.max(0, Number(parsed.inventory?.lock ?? fallback.inventory.lock) || 0),
+            replay:    Math.max(0, Number(parsed.inventory?.replay ?? fallback.inventory.replay) || 0)
+          },
+          bundleMode: parsed.bundleMode === 'x3' ? 'x3' : 'x1',
+          theme: parsed.theme === 'dark' ? 'dark' : 'light',
+          lang: parsed.lang === 'en' ? 'en' : 'fr',
+          soundOn: typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true
+        };
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveStateSafe() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          coins: appState.coins,
+          lives: appState.lives,
+          lifeRegenSeconds: appState.lifeRegenSeconds,
+          inventory: appState.inventory,
+          bundleMode: appState.bundleMode,
+          theme: appState.theme,
+          lang: appState.lang,
+          soundOn: appState.soundOn
+        }));
+      } catch (e) {
+        // Ignore si localStorage est restreint
+      }
+    }
+
+    let appState = loadStateSafe();
+    let displayedCoins = appState.coins;
+
+    // État de confirmation inline en 2 temps (zéro modale lourde)
+    let pendingConfirmKey = null; // ex: 'bonus:hint:x1' ou 'life:life_one'
+    let pendingConfirmTimeout = null;
+
+    /* =========================================================================
+       5. SYNTHÉTISEUR AUDIO DOUX (WEB AUDIO API — ZÉRO URL EXTERNE)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function playSound(kind) {
+      if (!appState.soundOn) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        if (kind === 'tap') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(560, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.055);
+        } else if (kind === 'arm') {
+          // Petit bip montant d'armement confirmation
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.07);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (kind === 'buy') {
+          // Carillon positif à 3 notes façon jeu mobile clean
+          [587.33, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.065);
+            gain.gain.setValueAtTime(0.11, now + i * 0.065);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.22);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.065); osc.stop(now + i * 0.065 + 0.24);
+          });
+        } else if (kind === 'deny') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.15);
+        }
+      } catch (e) {
+        // Silencieux si bloqué
+      }
+    }
+
+    /* =========================================================================
+       6. UTILITAIRES FORMATAGE & EFFETS VISUELS LÉGERS
+       ========================================================================= */
+    function formatCoins(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function formatMinSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function animateCoinsTo(target) {
+      const el = document.getElementById('hud-coins-value');
+      const pill = document.getElementById('hud-coins-pill');
+      const start = displayedCoins;
+      const startTime = performance.now();
+      const duration = 380;
+
+      pill.classList.remove('animate-pill-bounce');
+      void pill.offsetWidth;
+      pill.classList.add('animate-pill-bounce');
+
+      function step(now) {
+        const p = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        displayedCoins = Math.round(start + (target - start) * eased);
+        el.textContent = formatCoins(displayedCoins);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function spawnFloatingFeedback(rect, label, bgColor) {
+      const el = document.createElement('div');
+      el.className = 'float-feedback';
+      el.textContent = label;
+      el.style.left = `${rect.left + rect.width / 2}px`;
+      el.style.top = `${rect.top + 8}px`;
+      el.style.backgroundColor = bgColor;
+      el.style.color = '#FFFFFF';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 980);
+    }
+
+    // Petits éclats carrés géométriques (rappel de la mécanique de carrés FourAndSquare)
+    function spawnSquareSparks(rect, accentColor) {
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const palette = [accentColor, '#FFC107', '#1E88E5', '#10B981'];
+      for (let i = 0; i < 14; i++) {
+        const sq = document.createElement('div');
+        sq.className = 'spark-square';
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.35);
+        const dist = 36 + Math.random() * 48;
+        const size = 5 + Math.random() * 4;
+        sq.style.left = `${cx}px`;
+        sq.style.top = `${cy}px`;
+        sq.style.width = `${size}px`;
+        sq.style.height = `${size}px`;
+        sq.style.backgroundColor = palette[i % palette.length];
+        sq.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        sq.style.setProperty('--dy', `${Math.sin(angle) * dist - 14}px`);
+        sq.style.setProperty('--rot', `${Math.round(Math.random() * 240 - 120)}deg`);
+        document.body.appendChild(sq);
+        setTimeout(() => sq.remove(), 700);
+      }
+    }
+
+    let snackbarTimer = null;
+    function showSnackbar(message, icon = 'check_circle', iconColor = '#34D399') {
+      const bar = document.getElementById('mui-snackbar');
+      const ic = document.getElementById('snackbar-icon');
+      const txt = document.getElementById('snackbar-text');
+      ic.textContent = icon;
+      ic.style.color = iconColor;
+      txt.textContent = message;
+
+      bar.classList.remove('hidden', 'snackbar-show');
+      void bar.offsetWidth;
+      bar.classList.add('snackbar-show');
+
+      clearTimeout(snackbarTimer);
+      snackbarTimer = setTimeout(() => {
+        bar.classList.add('hidden');
+      }, 2700);
+    }
+
+    /* =========================================================================
+       7. GESTION DE LA CONFIRMATION INLINE EN 2 CLICS (R2-3)
+       ========================================================================= */
+    function clearPendingConfirm(shouldRerender = true) {
+      if (pendingConfirmTimeout) {
+        clearTimeout(pendingConfirmTimeout);
+        pendingConfirmTimeout = null;
+      }
+      if (pendingConfirmKey !== null) {
+        pendingConfirmKey = null;
+        if (shouldRerender) {
+          renderBonusesGrid();
+          renderLivesGrid();
+        }
+      }
+    }
+
+    function armConfirmation(confirmKey) {
+      clearPendingConfirm(false);
+      pendingConfirmKey = confirmKey;
+      playSound('arm');
+      renderBonusesGrid();
+      renderLivesGrid();
+
+      pendingConfirmTimeout = setTimeout(() => {
+        pendingConfirmKey = null;
+        pendingConfirmTimeout = null;
+        renderBonusesGrid();
+        renderLivesGrid();
+      }, 3500);
+    }
+
+    /* =========================================================================
+       8. ACHAT ATOMIQUE (BONUS & VIES)
+       ========================================================================= */
+    function handleBonusBuyClick(evt, bonusId) {
+      evt.stopPropagation();
+      const item = SHOP_CATALOG_CONFIG.bonuses.find(b => b.id === bonusId);
+      if (!item) return;
+
+      const isPack = appState.bundleMode === 'x3';
+      const price = isPack ? item.pricePack3 : item.priceUnit;
+      const qty = isPack ? 3 : 1;
+      const confirmKey = `bonus:${bonusId}:${appState.bundleMode}`;
+
+      // Vérification atomique du solde
+      if (appState.coins < price) {
+        playSound('deny');
+        showSnackbar(t('snack.notEnoughCoins', { missing: price - appState.coins }), 'error', '#F87171');
+        return;
+      }
+
+      // Étape 1 : Armer la confirmation inline dans le bouton
+      if (pendingConfirmKey !== confirmKey) {
+        armConfirmation(confirmKey);
+        return;
+      }
+
+      // Étape 2 : Exécution atomique de l'achat
+      clearPendingConfirm(false);
+      appState.coins -= price;
+      appState.inventory[bonusId] = (appState.inventory[bonusId] || 0) + qty;
+      saveStateSafe();
+
+      playSound('buy');
+      animateCoinsTo(appState.coins);
+
+      // Effets visuels légers sur la carte + rebond dans "Mon Sac"
+      const cardEl = document.getElementById(`card-bonus-${bonusId}`);
+      if (cardEl) {
+        const rect = cardEl.getBoundingClientRect();
+        spawnFloatingFeedback(rect, `+${qty}`, item.accent);
+        spawnSquareSparks(rect, item.accent);
+      }
+
+      renderInventoryStrip(bonusId);
+      renderBonusesGrid();
+      renderLivesGrid();
+
+      showSnackbar(
+        t('snack.boughtBonus', { name: t(`bonuses.${bonusId}.name`), qty }),
+        'check_circle',
+        '#34D399'
+      );
+    }
+
+    function handleLifeBuyClick(evt, lifeId) {
+      evt.stopPropagation();
+      const item = SHOP_CATALOG_CONFIG.lives.find(l => l.id === lifeId);
+      if (!item) return;
+
+      if (appState.lives >= MAX_LIVES) {
+        playSound('deny');
+        showSnackbar(t('snack.livesAlreadyFull'), 'favorite', '#FF5252');
+        return;
+      }
+
+      if (appState.coins < item.price) {
+        playSound('deny');
+        showSnackbar(t('snack.notEnoughCoins', { missing: item.price - appState.coins }), 'error', '#F87171');
+        return;
+      }
+
+      const confirmKey = `life:${lifeId}`;
+      if (pendingConfirmKey !== confirmKey) {
+        armConfirmation(confirmKey);
+        return;
+      }
+
+      // Achat atomique de vie(s)
+      clearPendingConfirm(false);
+      appState.coins -= item.price;
+      const prevLives = appState.lives;
+      appState.lives = item.type === 'full' ? MAX_LIVES : Math.min(MAX_LIVES, appState.lives + 1);
+      const gained = appState.lives - prevLives;
+      if (appState.lives >= MAX_LIVES) {
+        appState.lifeRegenSeconds = 30 * 60;
+      }
+      saveStateSafe();
+
+      playSound('buy');
+      animateCoinsTo(appState.coins);
+
+      // Bounce pilule Vies dans le HUD
+      const livesPill = document.getElementById('hud-lives-pill');
+      livesPill.classList.remove('animate-pill-bounce');
+      void livesPill.offsetWidth;
+      livesPill.classList.add('animate-pill-bounce');
+
+      const cardEl = document.getElementById(`card-life-${lifeId}`);
+      if (cardEl) {
+        const rect = cardEl.getBoundingClientRect();
+        spawnFloatingFeedback(rect, `+${gained} ♥`, '#E53935');
+        spawnSquareSparks(rect, '#E53935');
+      }
+
+      renderHudLives();
+      renderBonusesGrid();
+      renderLivesGrid();
+
+      const msg = item.type === 'full'
+        ? t('snack.boughtLifeFull')
+        : t('snack.boughtLifeOne', { lives: appState.lives });
+      showSnackbar(msg, 'favorite', '#FF5252');
+    }
+
+    /* =========================================================================
+       9. RENDU DE L'INTERFACE (HUD, SAC, BONUS, VIES, i18n)
+       ========================================================================= */
+    function renderStaticTexts() {
+      document.getElementById('ui-shop-title').textContent = t('shopTitle');
+      document.getElementById('ui-shop-subtitle').textContent = t('shopSubtitle');
+      document.getElementById('ui-bag-label').textContent = t('bagLabel');
+      document.getElementById('ui-hero-kicker').textContent = t('heroKicker');
+      document.getElementById('ui-hero-title').textContent = t('heroTitle');
+      document.getElementById('ui-hero-tip-text').textContent = t('heroTip');
+      document.getElementById('ui-mode-x1').textContent = t('modeX1');
+      document.getElementById('ui-mode-x3').textContent = t('modeX3');
+      document.getElementById('ui-sec-bonuses-title').textContent = t('secBonusesTitle');
+      document.getElementById('ui-sec-bonuses-badge').textContent = t('secBonusesBadge');
+      document.getElementById('ui-sec-lives-title').textContent = t('secLivesTitle');
+
+      // Nav 5 onglets
+      document.getElementById('nav-label-map').textContent = t('nav.map');
+      document.getElementById('nav-label-arena').textContent = t('nav.arena');
+      document.getElementById('nav-label-salon').textContent = t('nav.salon');
+      document.getElementById('nav-label-season').textContent = t('nav.season');
+      document.getElementById('nav-label-shop').textContent = t('nav.shop');
+    }
+
+    function renderHudLives() {
+      const countEl = document.getElementById('hud-lives-count');
+      const timerEl = document.getElementById('hud-lives-timer');
+      const statusPill = document.getElementById('lives-status-pill');
+
+      countEl.textContent = `${appState.lives}/${MAX_LIVES}`;
+
+      if (appState.lives >= MAX_LIVES) {
+        timerEl.textContent = t('fullBtn');
+        statusPill.innerHTML = `<span class="msr text-[13px] text-emerald-500">check_circle</span><span>${t('livesFullStatus')}</span>`;
+      } else {
+        const formatted = formatMinSec(appState.lifeRegenSeconds);
+        timerEl.textContent = formatted;
+        statusPill.innerHTML = `<span class="msr text-[13px] text-[#E53935]">schedule</span><span>${appState.lives}/${MAX_LIVES} · ${t('livesNextIn', { time: formatted })}</span>`;
+      }
+    }
+
+    function renderInventoryStrip(bouncedBonusId = null) {
+      const container = document.getElementById('inventory-strip');
+      const isDark = appState.theme === 'dark';
+
+      container.innerHTML = SHOP_CATALOG_CONFIG.bonuses.map(item => {
+        const qty = appState.inventory[item.id] || 0;
+        const softBg = isDark ? item.accentSoftDark : item.accentSoftLight;
+        const bounceCls = bouncedBonusId === item.id ? 'animate-pill-bounce' : '';
+        const dimOpacity = qty === 0 ? 'opacity-65' : '';
+
+        return `
+          <button onclick="focusBonusCard('${item.id}')" title="${t(`bonuses.${item.id}.name`)} (${t('ownedTooltip', { n: qty })})"
+            class="flex items-center gap-1 px-1.5 py-1 rounded-xl border transition-transform active:scale-95 cursor-pointer shrink-0 ${bounceCls} ${dimOpacity}"
+            style="background: ${softBg}; border-color: ${item.accent}44;">
+            <span class="msr text-[15px]" style="color: ${item.accent};">${item.icon}</span>
+            <span class="text-[11px] font-extrabold tabular-nums" style="color: var(--text-primary);">x${qty}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderBundleSwitcher() {
+      const btn1 = document.getElementById('mode-btn-x1');
+      const btn3 = document.getElementById('mode-btn-x3');
+
+      if (appState.bundleMode === 'x1') {
+        btn1.className = 'relative py-2 px-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-white text-[#1565C0] shadow';
+        btn3.className = 'relative py-2 px-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1 text-blue-100 hover:text-white';
+      } else {
+        btn1.className = 'relative py-2 px-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-blue-100 hover:text-white';
+        btn3.className = 'relative py-2 px-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1 bg-white text-[#1565C0] shadow';
+      }
+    }
+
+    function renderBonusesGrid() {
+      const grid = document.getElementById('bonuses-grid');
+      const isPack = appState.bundleMode === 'x3';
+      const isDark = appState.theme === 'dark';
+
+      grid.innerHTML = SHOP_CATALOG_CONFIG.bonuses.map(item => {
+        const qtyOwned = appState.inventory[item.id] || 0;
+        const unitTotal = item.priceUnit * 3;
+        const price = isPack ? item.pricePack3 : item.priceUnit;
+        const saved = unitTotal - item.pricePack3;
+        const canAfford = appState.coins >= price;
+        const confirmKey = `bonus:${item.id}:${appState.bundleMode}`;
+        const isConfirming = pendingConfirmKey === confirmKey;
+
+        const softBg = isDark ? item.accentSoftDark : item.accentSoftLight;
+        const name = t(`bonuses.${item.id}.name`);
+        const tag = t(`bonuses.${item.id}.tag`);
+        const desc = t(`bonuses.${item.id}.desc`);
+
+        // Contenu et style du bouton 3D
+        const btnClass = !canAfford
+          ? 'btn-tactile'
+          : (isConfirming ? 'btn-tactile btn-confirm-inline' : (isPack ? 'btn-tactile btn-buy-gold' : 'btn-tactile btn-buy-primary'));
+
+        const btnContent = isConfirming
+          ? `<span class="msr text-[16px]">check</span>
+             <span class="text-xs">${t('confirmBtn')}</span>
+             <span class="text-xs opacity-90">· ${price}</span>
+             <span class="confirm-progress-bar"></span>`
+          : `${isPack ? `<span class="text-[11px] line-through opacity-65 font-bold">${unitTotal}</span>` : ''}
+             <span class="msr text-[16px]" style="color: ${!canAfford ? 'var(--disabled-text)' : (isPack ? '#92400E' : '#FFC107')};">monetization_on</span>
+             <span class="text-[13px] font-extrabold tabular-nums">${price}</span>`;
+
+        // CARTE VEDETTE PLEINE LARGEUR POUR LE 5e BONUS (REJEU) -> GRILLE 100% ÉQUILIBRÉE
+        if (item.featured) {
+          return `
+            <article id="card-bonus-${item.id}" class="fas-card col-span-2 p-3 flex items-center gap-3">
+              <!-- Médaillon gauche -->
+              <div class="relative shrink-0">
+                <div class="bonus-medallion w-16 h-16 border-2"
+                     style="background-color: ${softBg}; border-color: ${item.accent}55;">
+                  <span class="msr text-[34px]" style="color: ${item.accent};">${item.icon}</span>
+                </div>
+                <span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold border shadow-sm tabular-nums"
+                      style="background: var(--surface); border-color: var(--border-strong); color: var(--text-primary);">
+                  x${qtyOwned}
+                </span>
+              </div>
+
+              <!-- Infos centre -->
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                  <span class="text-[9.5px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-md"
+                        style="background: ${softBg}; color: ${item.accent};">
+                    ${tag}
+                  </span>
+                  <span class="text-[9.5px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-600 dark:text-amber-300">
+                    ${t('eliteTag')}
+                  </span>
+                  ${isPack ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">${t('saveLabel', { n: saved })}</span>` : ''}
+                </div>
+                <h4 class="text-[14.5px] font-extrabold leading-tight truncate">${name} ${isPack ? '<span class="text-xs font-extrabold text-amber-500">×3</span>' : ''}</h4>
+                <p class="text-[11.5px] leading-snug mt-0.5" style="color: var(--text-secondary);">${desc}</p>
+              </div>
+
+              <!-- Bouton 3D à droite -->
+              <div class="shrink-0 w-[112px]">
+                <button
+                  onclick="handleBonusBuyClick(event, '${item.id}')"
+                  ${!canAfford ? 'disabled' : ''}
+                  aria-label="${name} - ${price}"
+                  class="${btnClass} w-full py-2.5 px-2">
+                  ${btnContent}
+                </button>
+              </div>
+            </article>
+          `;
+        }
+
+        // CARTES STANDARDS EN GRILLE 2 COLONNES (ITEMS 1 À 4)
+        return `
+          <article id="card-bonus-${item.id}" class="fas-card p-3 flex flex-col justify-between">
+            <div>
+              <!-- Ligne haute : Tag défi + Quantité possédée -->
+              <div class="flex items-center justify-between gap-1 mb-2">
+                <span class="text-[9.5px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-md truncate"
+                      style="background: ${softBg}; color: ${item.accent};">
+                  ${tag}
+                </span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold border tabular-nums shrink-0"
+                      style="background: var(--surface-muted); border-color: var(--border-subtle); color: var(--text-primary);">
+                  x${qtyOwned}
+                </span>
+              </div>
+
+              <!-- Médaillon central avec icône Material -->
+              <div class="relative mb-2.5">
+                <div class="bonus-medallion h-[66px] w-full border"
+                     style="background-color: ${softBg}; border-color: ${item.accent}44;">
+                  <span class="msr text-[36px]" style="color: ${item.accent};">${item.icon}</span>
+                </div>
+                ${isPack
+                  ? `<span class="absolute -bottom-2 right-1.5 px-1.5 py-0.5 rounded-md bg-amber-400 text-[#2B1500] text-[9.5px] font-black shadow-sm">
+                       ×3 · ${t('saveLabel', { n: saved })}
+                     </span>`
+                  : ''
+                }
+              </div>
+
+              <!-- Nom + Effet concis -->
+              <h4 class="text-[14px] font-extrabold leading-tight truncate">${name}</h4>
+              <p class="text-[11px] leading-snug mt-0.5 min-h-[30px]" style="color: var(--text-secondary);">
+                ${desc}
+              </p>
+            </div>
+
+            <!-- Bouton d'achat 3D tactile -->
+            <button
+              onclick="handleBonusBuyClick(event, '${item.id}')"
+              ${!canAfford ? 'disabled' : ''}
+              aria-label="${name} - ${price}"
+              class="${btnClass} w-full py-2 px-2 mt-2.5">
+              ${btnContent}
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderLivesGrid() {
+      const grid = document.getElementById('lives-grid');
+      const isDark = appState.theme === 'dark';
+      const isFull = appState.lives >= MAX_LIVES;
+      const softCoral = isDark ? 'rgba(229, 57, 53, 0.2)' : '#FFEBEE';
+
+      grid.innerHTML = SHOP_CATALOG_CONFIG.lives.map(item => {
+        const canAfford = appState.coins >= item.price;
+        const disabled = isFull || !canAfford;
+        const confirmKey = `life:${item.id}`;
+        const isConfirming = pendingConfirmKey === confirmKey;
+        const showValueBadge = item.type === 'full' && appState.lives <= 2;
+
+        const name = t(`lives.${item.id}.name`);
+        const desc = t(`lives.${item.id}.desc`);
+
+        const btnClass = disabled
+          ? 'btn-tactile'
+          : (isConfirming ? 'btn-tactile btn-confirm-inline' : 'btn-tactile btn-buy-coral');
+
+        let btnContent = '';
+        if (isFull) {
+          btnContent = `<span class="msr text-[15px]">check_circle</span><span class="text-xs">${t('fullBtn')}</span>`;
+        } else if (isConfirming) {
+          btnContent = `<span class="msr text-[16px]">check</span>
+                        <span class="text-xs">${t('confirmBtn')}</span>
+                        <span class="text-xs opacity-90">· ${item.price}</span>
+                        <span class="confirm-progress-bar"></span>`;
+        } else {
+          btnContent = `<span class="msr text-[16px]" style="color: ${disabled ? 'var(--disabled-text)' : '#FFE082'};">monetization_on</span>
+                        <span class="text-[13px] font-extrabold tabular-nums">${item.price}</span>`;
+        }
+
+        return `
+          <article id="card-life-${item.id}" class="fas-card p-3 flex flex-col justify-between relative">
+            ${showValueBadge
+              ? `<span class="absolute -top-2 right-2.5 px-2 py-0.5 rounded-full bg-amber-400 text-[#2B1500] text-[9.5px] font-black shadow-sm z-10">
+                   ${t('bestValue')}
+                 </span>`
+              : ''
+            }
+
+            <div>
+              <!-- Médaillon Vies Corail -->
+              <div class="bonus-medallion h-[60px] w-full border mb-2"
+                   style="background-color: ${softCoral}; border-color: rgba(229, 57, 53, 0.35);">
+                ${item.type === 'full'
+                  ? `<div class="flex items-center gap-0.5 text-[#E53935]">
+                       <span class="msr text-[22px] opacity-75">favorite</span>
+                       <span class="msr text-[32px]">favorite</span>
+                       <span class="msr text-[22px] opacity-75">favorite</span>
+                     </div>`
+                  : `<span class="msr text-[34px] text-[#E53935]">favorite</span>`
+                }
+              </div>
+
+              <h4 class="text-[13.5px] font-extrabold leading-tight truncate">${name}</h4>
+              <p class="text-[11px] leading-snug mt-0.5 min-h-[28px]" style="color: var(--text-secondary);">
+                ${desc}
+              </p>
+            </div>
+
+            <button
+              onclick="handleLifeBuyClick(event, '${item.id}')"
+              ${disabled ? 'disabled' : ''}
+              class="${btnClass} w-full py-2 px-2 mt-2.5">
+              ${btnContent}
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      document.getElementById('hud-coins-value').textContent = formatCoins(appState.coins);
+      displayedCoins = appState.coins;
+      renderStaticTexts();
+      renderHudLives();
+      renderInventoryStrip();
+      renderBundleSwitcher();
+      renderBonusesGrid();
+      renderLivesGrid();
+    }
+
+    /* =========================================================================
+       10. INTERACTIONS DE NAVIGATION, SWITCHERS & CONTRÔLES DE PRÉVISUALISATION
+       ========================================================================= */
+    function setBundleMode(mode) {
+      if (appState.bundleMode === mode) return;
+      playSound('tap');
+      clearPendingConfirm(false);
+      appState.bundleMode = mode;
+      saveStateSafe();
+      renderBundleSwitcher();
+      renderBonusesGrid();
+    }
+
+    function focusBonusCard(bonusId) {
+      playSound('tap');
+      const el = document.getElementById(`card-bonus-${bonusId}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.remove('highlight-pulse');
+      void el.offsetWidth;
+      el.classList.add('highlight-pulse');
+    }
+
+    function scrollToLives() {
+      playSound('tap');
+      const sec = document.getElementById('sec-lives');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function onNavClick(tabId) {
+      playSound('tap');
+      if (tabId === 'shop') {
+        document.getElementById('shop-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      showSnackbar(t('snack.otherTab', { tab: t(`nav.${tabId}`) }), 'info', '#60A5FA');
+    }
+
+    /* Switchers de la barre de prévisualisation */
+    function setViewport(mode) {
+      playSound('tap');
+      appState.viewport = mode;
+      const frame = document.getElementById('device-frame');
+      const btnM = document.getElementById('tb-view-mobile');
+      const btnD = document.getElementById('tb-view-desktop');
+
+      frame.classList.toggle('mode-mobile', mode === 'mobile');
+      frame.classList.toggle('mode-desktop', mode === 'desktop');
+
+      btnM.className = mode === 'mobile'
+        ? 'toolbar-btn bg-blue-600 text-white'
+        : 'toolbar-btn text-slate-400 hover:text-white';
+      btnD.className = mode === 'desktop'
+        ? 'toolbar-btn bg-blue-600 text-white'
+        : 'toolbar-btn text-slate-400 hover:text-white';
+    }
+
+    function setTheme(theme) {
+      playSound('tap');
+      appState.theme = theme;
+      document.body.setAttribute('data-theme', theme);
+      saveStateSafe();
+
+      const btnL = document.getElementById('tb-theme-light');
+      const btnD = document.getElementById('tb-theme-dark');
+      btnL.className = theme === 'light'
+        ? 'toolbar-btn bg-amber-400 text-slate-950'
+        : 'toolbar-btn text-slate-400 hover:text-white';
+      btnD.className = theme === 'dark'
+        ? 'toolbar-btn bg-blue-600 text-white'
+        : 'toolbar-btn text-slate-400 hover:text-white';
+
+      renderInventoryStrip();
+      renderBonusesGrid();
+      renderLivesGrid();
+    }
+
+    function setLang(lang) {
+      playSound('tap');
+      appState.lang = lang;
+      document.documentElement.lang = lang;
+      saveStateSafe();
+
+      document.getElementById('tb-lang-fr').className = lang === 'fr'
+        ? 'toolbar-btn bg-slate-700 text-white'
+        : 'toolbar-btn text-slate-400 hover:text-white';
+      document.getElementById('tb-lang-en').className = lang === 'en'
+        ? 'toolbar-btn bg-slate-700 text-white'
+        : 'toolbar-btn text-slate-400 hover:text-white';
+
+      renderAll();
+    }
+
+    function toggleSound() {
+      appState.soundOn = !appState.soundOn;
+      saveStateSafe();
+      document.getElementById('tb-sound-icon').textContent = appState.soundOn ? 'volume_up' : 'volume_off';
+      if (appState.soundOn) playSound('tap');
+    }
+
+    /* Contrôles de test rapide R2-3 */
+    function testAddCoins(amount) {
+      playSound('buy');
+      appState.coins += amount;
+      saveStateSafe();
+      animateCoinsTo(appState.coins);
+      renderBonusesGrid();
+      renderLivesGrid();
+      showSnackbar(t('snack.testCoins'), 'monetization_on', '#FFC107');
+    }
+
+    function testLowBalance() {
+      playSound('tap');
+      clearPendingConfirm(false);
+      appState.coins = 35;
+      saveStateSafe();
+      animateCoinsTo(appState.coins);
+      renderBonusesGrid();
+      renderLivesGrid();
+      showSnackbar(t('snack.testLow'), 'info', '#FBBF24');
+    }
+
+    function testSetLives(val) {
+      playSound('tap');
+      clearPendingConfirm(false);
+      appState.lives = val;
+      appState.lifeRegenSeconds = 24 * 60 + 18;
+      saveStateSafe();
+      renderHudLives();
+      renderLivesGrid();
+      showSnackbar(t('snack.testLives'), 'favorite', '#FF5252');
+    }
+
+    function resetPrototype() {
+      playSound('tap');
+      clearPendingConfirm(false);
+      const keepTheme = appState.theme;
+      const keepLang = appState.lang;
+      const keepViewport = appState.viewport;
+      const keepSound = appState.soundOn;
+      appState = {
+        ...getDefaultState(),
+        theme: keepTheme,
+        lang: keepLang,
+        viewport: keepViewport,
+        soundOn: keepSound
+      };
+      saveStateSafe();
+      renderAll();
+      showSnackbar(t('snack.testReset'), 'restart_alt', '#60A5FA');
+    }
+
+    /* =========================================================================
+       11. COMPTE À REBOURS DE RÉGÉNÉRATION DES VIES (30 MIN) & INITIALISATION
+       ========================================================================= */
+    function tickLifeRegen() {
+      if (appState.lives >= MAX_LIVES) return;
+      appState.lifeRegenSeconds -= 1;
+      if (appState.lifeRegenSeconds <= 0) {
+        appState.lives = Math.min(MAX_LIVES, appState.lives + 1);
+        appState.lifeRegenSeconds = 30 * 60;
+        saveStateSafe();
+        renderLivesGrid();
+      }
+      renderHudLives();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Injection du logo géométrique FourAndSquare
+      document.getElementById('toolbar-logo').innerHTML = FOUR_AND_SQUARE_LOGO_SVG;
+      document.getElementById('hud-brand-logo').innerHTML = FOUR_AND_SQUARE_LOGO_SVG;
+
+      // Appliquer les préférences sauvegardées (thème, langue, son)
+      document.body.setAttribute('data-theme', appState.theme);
+      document.documentElement.lang = appState.lang;
+      document.getElementById('tb-sound-icon').textContent = appState.soundOn ? 'volume_up' : 'volume_off';
+
+      // Synchroniser l'état visuel de la barre de preview
+      setTheme(appState.theme);
+      setLang(appState.lang);
+      setViewport('mobile');
+
+      // Annuler une confirmation inline en cours si clic ailleurs dans l'app
+      document.getElementById('device-frame').addEventListener('click', () => {
+        if (pendingConfirmKey !== null) clearPendingConfirm(true);
+      });
+
+      // Lancer le chrono de régénération des vies (1 tick / seconde)
+      setInterval(tickLifeRegen, 1000);
+    });
+  </script>
+</body>
+</html>

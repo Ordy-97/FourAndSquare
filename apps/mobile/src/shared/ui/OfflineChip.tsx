@@ -22,8 +22,8 @@ function CompactOfflineIcon({ label }: { readonly label: string }): ReactNode {
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          width: 28,
-          height: 28,
+          width: { xs: 24, sm: 28 },
+          height: { xs: 24, sm: 28 },
           borderRadius: 999,
           border: 1,
           borderColor: 'divider',
@@ -32,7 +32,7 @@ function CompactOfflineIcon({ label }: { readonly label: string }): ReactNode {
           flexShrink: 0,
         }}
       >
-        <WifiOffOutlinedIcon sx={{ fontSize: 16 }} />
+        <WifiOffOutlinedIcon sx={{ fontSize: { xs: 14, sm: 16 } }} />
       </Box>
     </Tooltip>
   );

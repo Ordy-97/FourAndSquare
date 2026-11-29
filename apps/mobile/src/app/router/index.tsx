@@ -1,5 +1,6 @@
 import { lazy, type ReactNode } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router';
+import { useEconomy } from '../../modules/economy/index.js';
 import { AppLayout } from './AppLayout.js';
 
 const MapScreen = lazy(() =>
@@ -14,6 +15,9 @@ const FirstLaunchSplashScreen = lazy(() =>
 const ArenaScreen = lazy(() =>
   import('../../modules/arena/index.js').then((m) => ({ default: m.ArenaScreen })),
 );
+const ArenaPlayScreen = lazy(() =>
+  import('../../modules/arena/index.js').then((m) => ({ default: m.ArenaPlayScreen })),
+);
 const LoungeScreen = lazy(() =>
   import('../../modules/salon/index.js').then((m) => ({ default: m.SalonScreen })),
 );
@@ -22,6 +26,9 @@ const SeasonScreen = lazy(() =>
 );
 const ShopScreen = lazy(() =>
   import('../../modules/shop/index.js').then((m) => ({ default: m.ShopScreen })),
+);
+const ShopLockedView = lazy(() =>
+  import('../../modules/shop/index.js').then((m) => ({ default: m.ShopLockedView })),
 );
 const SettingsScreen = lazy(() =>
   import('../../modules/settings/index.js').then((m) => ({ default: m.SettingsScreen })),
@@ -36,6 +43,15 @@ const DevStatsScreen = lazy(() =>
   import('../../modules/adventure/index.js').then((m) => ({ default: m.DevStatsScreen })),
 );
 
+function ShopRoute(): ReactNode {
+  const { isShopUnlocked, isLoaded } = useEconomy();
+  if (!isLoaded) return null;
+  if (isShopUnlocked) {
+    return <ShopScreen />;
+  }
+  return <ShopLockedView />;
+}
+
 export function AppRouter(): ReactNode {
   return (
     <HashRouter>
@@ -47,18 +63,19 @@ export function AppRouter(): ReactNode {
           <Route path="/adventure" element={<Navigate to="/" replace />} />
           <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
           <Route path="/arena" element={<ArenaScreen />} />
+          <Route path="/arena/play/:code" element={<ArenaPlayScreen />} />
           <Route path="/lounge" element={<LoungeScreen />} />
           <Route path="/salon" element={<Navigate to="/lounge" replace />} />
-          {/* Release 1: Accès Saison et Boutique masqué pour les joueurs (prévus en Release 2) */}
+          {/* Release 1: Accès Saison masqué (prévu en Release 2) */}
           <Route path="/season" element={<Navigate to="/" replace />} />
-          <Route path="/shop" element={<Navigate to="/" replace />} />
+          <Route path="/shop" element={<ShopRoute />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/parametres" element={<Navigate to="/settings" replace />} />
           <Route path="/theme" element={<ThemeDevScreen />} />
           {import.meta.env.DEV ? (
             <>
               <Route path="/dev/season" element={<SeasonScreen />} />
-              <Route path="/dev/shop" element={<ShopScreen />} />
+              <Route path="/dev/shop" element={<ShopScreen isDevPreview />} />
               <Route path="/dev/board" element={<BoardPlaygroundScreen />} />
               <Route path="/dev/stats" element={<DevStatsScreen />} />
             </>

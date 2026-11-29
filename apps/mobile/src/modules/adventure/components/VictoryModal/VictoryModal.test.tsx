@@ -113,4 +113,15 @@ describe('VictoryModal Component', () => {
 
     expect(trackSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('renders chips for offered bonuses', () => {
+    renderVictoryModal({
+      bonusesOffered: [
+        { id: 'hint', count: 3 },
+        { id: 'undo', count: 2 },
+      ],
+    });
+    expect(screen.getByTestId('result-bonus-hint-chip')).toBeTruthy();
+    expect(screen.getByTestId('result-bonus-undo-chip')).toBeTruthy();
+  });
 });

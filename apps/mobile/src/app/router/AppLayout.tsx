@@ -5,6 +5,7 @@ import Container from '@mui/material/Container';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PwaInstallDialog, usePwaInstall } from '../../shared/pwa/index.js';
+import { PushNotificationPromptOverlay } from '../../modules/notifications/index.js';
 import { TopStatusBar } from '../../shared/ui/TopStatusBar.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { TopBarActions, TopBarBrand } from './TopBarContent.js';
@@ -32,7 +33,8 @@ const TOP_BAR_INNER_SX = {
   alignItems: 'center',
   justifyContent: 'space-between',
   width: '100%',
-  gap: 0.5,
+  gap: { xs: 0.25, sm: 0.5 },
+  flexWrap: 'nowrap' as const,
 };
 
 function StickyTopBar(): ReactNode {
@@ -43,7 +45,7 @@ function StickyTopBar(): ReactNode {
 
   return (
     <Box sx={STICKY_TOP_BOX_SX}>
-      <Container maxWidth="md" disableGutters sx={{ px: { xs: 1, sm: 2 } }}>
+      <Container maxWidth="md" disableGutters sx={{ px: { xs: 0.5, sm: 2 } }}>
         <TopStatusBar>
           <Box sx={TOP_BAR_INNER_SX}>
             <TopBarBrand onNavigateHome={() => void navigate('/')} />
@@ -77,7 +79,8 @@ const getOutletSx = (isPlayScreen: boolean) => ({
 
 export function AppLayout(): ReactNode {
   const location = useLocation();
-  const isPlayScreen = location.pathname.startsWith('/adventure/play');
+  const isPlayScreen =
+    location.pathname.startsWith('/adventure/play') || location.pathname.startsWith('/arena/play');
   const pwa = usePwaInstall();
 
   return (
@@ -106,6 +109,7 @@ export function AppLayout(): ReactNode {
         canPromptNative={pwa.canPromptNative}
         onPromptNative={() => void pwa.promptInstall()}
       />
+      <PushNotificationPromptOverlay />
     </Box>
   );
 }

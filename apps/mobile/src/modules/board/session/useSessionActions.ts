@@ -1,6 +1,19 @@
-import { useCallback, useRef, type MutableRefObject } from 'react';
-import type { LevelConfig, LevelConfigInput, GameState, Point } from '@fourandsquare/game-core';
-import { createGame } from '@fourandsquare/game-core';
+import {
+  useCallback,
+  useRef,
+  type Dispatch,
+  type MutableRefObject,
+  type SetStateAction,
+} from 'react';
+import type {
+  BonusId,
+  BonusSessionState,
+  GameState,
+  LevelConfig,
+  LevelConfigInput,
+  Point,
+} from '@fourandsquare/game-core';
+import { createGame, initBonusSession } from '@fourandsquare/game-core';
 import type { GameSessionPorts, SessionStatus } from './types.js';
 import { clearSessionTimers, type TimerRefs } from './sessionTimers.js';
 
@@ -21,6 +34,8 @@ interface SessionActionParams {
   readonly setRemainingMs: (ms: number | null) => void;
   readonly setIsBonusTurn?: (isBonus: boolean) => void;
   readonly setLastAiMove?: (pt: Point | null) => void;
+  readonly setBonusState: Dispatch<SetStateAction<BonusSessionState>>;
+  readonly equippedBonuses?: readonly (BonusId | null)[];
   readonly lastExtraTurnRef: MutableRefObject<boolean>;
   readonly turnStartTimeRef: MutableRefObject<number>;
 }
@@ -50,6 +65,8 @@ function resetSessionState(params: SessionActionParams): void {
     setRemainingMs,
     setIsBonusTurn,
     setLastAiMove,
+    setBonusState,
+    equippedBonuses,
     lastExtraTurnRef,
     turnStartTimeRef,
   } = params;
@@ -62,6 +79,7 @@ function resetSessionState(params: SessionActionParams): void {
   setState(createGame(config));
   setStatus('playing');
   setAiThinking(false);
+  setBonusState(initBonusSession(config, equippedBonuses));
   if (isChrono) setRemainingMs(turnDurationMs);
 }
 

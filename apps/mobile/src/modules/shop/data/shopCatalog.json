@@ -1,0 +1,125 @@
+[
+  {
+    "id": "bonus_hint",
+    "type": "bonus",
+    "bonusId": "hint",
+    "count": 1,
+    "cost": 40,
+    "icon": "Search",
+    "titleKey": "shop.items.hint.title",
+    "descriptionKey": "shop.items.hint.description"
+  },
+  {
+    "id": "bonus_undo",
+    "type": "bonus",
+    "bonusId": "undo",
+    "count": 1,
+    "cost": 50,
+    "icon": "Undo",
+    "titleKey": "shop.items.undo.title",
+    "descriptionKey": "shop.items.undo.description"
+  },
+  {
+    "id": "bonus_hourglass",
+    "type": "bonus",
+    "bonusId": "hourglass",
+    "count": 1,
+    "cost": 50,
+    "icon": "Hourglass",
+    "titleKey": "shop.items.hourglass.title",
+    "descriptionKey": "shop.items.hourglass.description"
+  },
+  {
+    "id": "bonus_lock",
+    "type": "bonus",
+    "bonusId": "lock",
+    "count": 1,
+    "cost": 70,
+    "icon": "Lock",
+    "titleKey": "shop.items.lock.title",
+    "descriptionKey": "shop.items.lock.description"
+  },
+  {
+    "id": "bonus_replay",
+    "type": "bonus",
+    "bonusId": "replay",
+    "count": 1,
+    "cost": 90,
+    "icon": "Replay",
+    "titleKey": "shop.items.replay.title",
+    "descriptionKey": "shop.items.replay.description"
+  },
+  {
+    "id": "pack_hint_3",
+    "type": "bonus_pack",
+    "bonusId": "hint",
+    "count": 3,
+    "cost": 102,
+    "discountPercent": 15,
+    "icon": "Search",
+    "titleKey": "shop.items.hintPack.title",
+    "descriptionKey": "shop.items.hintPack.description"
+  },
+  {
+    "id": "pack_undo_3",
+    "type": "bonus_pack",
+    "bonusId": "undo",
+    "count": 3,
+    "cost": 127,
+    "discountPercent": 15,
+    "icon": "Undo",
+    "titleKey": "shop.items.undoPack.title",
+    "descriptionKey": "shop.items.undoPack.description"
+  },
+  {
+    "id": "pack_hourglass_3",
+    "type": "bonus_pack",
+    "bonusId": "hourglass",
+    "count": 3,
+    "cost": 127,
+    "discountPercent": 15,
+    "icon": "Hourglass",
+    "titleKey": "shop.items.hourglassPack.title",
+    "descriptionKey": "shop.items.hourglassPack.description"
+  },
+  {
+    "id": "pack_lock_3",
+    "type": "bonus_pack",
+    "bonusId": "lock",
+    "count": 3,
+    "cost": 178,
+    "discountPercent": 15,
+    "icon": "Lock",
+    "titleKey": "shop.items.lockPack.title",
+    "descriptionKey": "shop.items.lockPack.description"
+  },
+  {
+    "id": "pack_replay_3",
+    "type": "bonus_pack",
+    "bonusId": "replay",
+    "count": 3,
+    "cost": 229,
+    "discountPercent": 15,
+    "icon": "Replay",
+    "titleKey": "shop.items.replayPack.title",
+    "descriptionKey": "shop.items.replayPack.description"
+  },
+  {
+    "id": "life_single",
+    "type": "single_life",
+    "count": 1,
+    "cost": 80,
+    "icon": "Favorite",
+    "titleKey": "shop.items.life1.title",
+    "descriptionKey": "shop.items.life1.description"
+  },
+  {
+    "id": "life_full",
+    "type": "full_lives",
+    "count": 5,
+    "cost": 200,
+    "icon": "VolunteerActivism",
+    "titleKey": "shop.items.lifeFull.title",
+    "descriptionKey": "shop.items.lifeFull.description"
+  }
+]

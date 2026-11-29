@@ -8,6 +8,31 @@ export interface DefeatModalActionsProps {
   readonly onBackToMap: () => void;
   readonly retryTestId?: string;
   readonly backToMapTestId?: string;
+  readonly isShopUnlocked?: boolean;
+  readonly onOpenShop?: () => void;
+}
+
+function DefeatShopLink({ onOpenShop }: { readonly onOpenShop: () => void }): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Button
+      variant="text"
+      size="small"
+      onClick={onOpenShop}
+      data-testid="defeat-modal-shop-link"
+      sx={{
+        borderRadius: '50px',
+        height: '36px',
+        mt: 0.5,
+        color: 'primary.main',
+        fontWeight: 600,
+        fontSize: '0.8rem',
+        textTransform: 'none',
+      }}
+    >
+      {t('adventure.result.needBonus', 'Il te manque un bonus ?')}
+    </Button>
+  );
 }
 
 export function DefeatModalActions({
@@ -15,6 +40,8 @@ export function DefeatModalActions({
   onBackToMap,
   retryTestId,
   backToMapTestId,
+  isShopUnlocked,
+  onOpenShop,
 }: DefeatModalActionsProps): ReactNode {
   const { t } = useTranslation();
   return (
@@ -44,6 +71,7 @@ export function DefeatModalActions({
       >
         {t('adventure.result.backToMapButton', 'Retour à la carte')}
       </Button>
+      {isShopUnlocked && onOpenShop && <DefeatShopLink onOpenShop={onOpenShop} />}
     </Box>
   );
 }

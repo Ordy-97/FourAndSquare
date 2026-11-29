@@ -24,6 +24,8 @@ describe('drawCellFills', () => {
     visualAids1: '#aaf',
     visualAids2: '#faa',
     hintRing: '#F2594B',
+    dotNeutral: '#9E9E9E',
+    dotNeutralBorder: '#E0E0E0',
   };
 
   function createMockCtx() {

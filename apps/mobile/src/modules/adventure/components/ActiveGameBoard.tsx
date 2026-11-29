@@ -10,6 +10,7 @@ import { BoardCanvas } from '../../board/index.js';
 import { useAdventureTour } from '../hooks/useAdventureTour.js';
 import type { AdventureLevel } from '../model/types.js';
 import { AbandonDialog } from './AbandonDialog.js';
+import { InGameBonusBar } from './InGameBonusBar.js';
 import { PlayHeaderArea } from './PlayHeaderArea.js';
 import { useActiveGameBoard } from './useActiveGameBoard.js';
 import { useBoardEntrance } from './useBoardEntrance.js';
@@ -65,6 +66,42 @@ function CanvasArea({
   );
 }
 
+function ActiveBonusBar({
+  game,
+}: {
+  readonly game: ReturnType<typeof useActiveGameBoard>;
+}): ReactNode {
+  return (
+    <InGameBonusBar
+      session={game.session}
+      isLockSelecting={game.bonuses.isLockSelecting}
+      pendingLockPoint={game.bonuses.pendingLockPoint}
+      onStartLock={game.bonuses.startLock}
+      onConfirmLock={game.bonuses.confirmLock}
+      onCancelLock={game.bonuses.cancelLock}
+      onHintTriggered={game.bonuses.setBonusHintPoint}
+      onHourglassTriggered={game.bonuses.triggerHourglass}
+    />
+  );
+}
+
+function ActiveAbandonDialog({
+  props,
+  session,
+}: {
+  readonly props: ActiveGameBoardProps;
+  readonly session: ReturnType<typeof useActiveGameBoard>['session'];
+}): ReactNode {
+  return (
+    <AbandonDialog
+      open={props.showAbandonDialog}
+      consumesLife={props.level.consumesLife}
+      onCancel={props.onCancelAbandon}
+      onConfirm={() => props.onAbandonConfirm(session.state)}
+    />
+  );
+}
+
 export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
   const { level, attemptId } = props;
   const { entranceAnimation, isEntranceAnimating } = useBoardEntrance(level.id, attemptId);
@@ -87,6 +124,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         session={game.session}
         coach={game.coach}
         isEntranceAnimating={isEntranceAnimating}
+        showHourglassBonus={game.bonuses.showHourglassBonus}
       />
       <CanvasArea
         game={game}
@@ -95,12 +133,8 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         entranceAnimation={entranceAnimation}
         illumination={props.illumination}
       />
-      <AbandonDialog
-        open={props.showAbandonDialog}
-        consumesLife={level.consumesLife}
-        onCancel={props.onCancelAbandon}
-        onConfirm={() => props.onAbandonConfirm(game.session.state)}
-      />
+      {game.areBonusesEnabled && <ActiveBonusBar game={game} />}
+      <ActiveAbandonDialog props={props} session={game.session} />
     </Box>
   );
 }

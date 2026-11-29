@@ -19,10 +19,13 @@ export {
   LEVEL1_STEP_AIDS,
   LEVEL1_STEP_HINT,
   LEVEL1_STEP_REMINDER,
+  SHOP_UNLOCK_STEP,
+  SHOP_UNLOCK_TOUR_ID,
   TOURS_REGISTRY,
   getTourConfig,
 } from './config/toursConfig.js';
 
+export { createTourDriver, type TourDriverCallbacks } from './services/driverAdapter.js';
 export { useProductTour } from './hooks/useProductTour.js';
 
 export {

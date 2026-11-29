@@ -7,6 +7,7 @@ import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useEconomy } from '../../modules/economy/index.js';
@@ -17,12 +18,23 @@ interface TabConfig {
   readonly labelKey: string;
   readonly icon: ReactNode;
   readonly testId: string;
+  readonly dataTour?: string;
 }
 
 function getActiveTab(pathname: string): string {
+  if (pathname.startsWith('/shop')) return '/shop';
   if (pathname.startsWith('/arena')) return '/arena';
   if (pathname.startsWith('/lounge')) return '/lounge';
   return '/';
+}
+
+function buildShopIcon(isUnlocked: boolean): ReactNode {
+  if (isUnlocked) return <StorefrontOutlinedIcon />;
+  return (
+    <Badge badgeContent={<LockOutlinedIcon sx={{ fontSize: 12 }} />} color="warning">
+      <StorefrontOutlinedIcon />
+    </Badge>
+  );
 }
 
 function buildArenaIcon(isUnlocked: boolean): ReactNode {
@@ -34,8 +46,7 @@ function buildArenaIcon(isUnlocked: boolean): ReactNode {
   );
 }
 
-// Release 1 : onglets Carte, Arène et Salon (Saison et Boutique masqués, prévus en Release 2)
-function buildTabs(isArenaUnlocked: boolean): readonly TabConfig[] {
+function buildTabs(isArenaUnlocked: boolean, isShopUnlocked: boolean): readonly TabConfig[] {
   return [
     { value: '/', labelKey: 'nav.map', icon: <MapOutlinedIcon />, testId: 'bottom-nav-map' },
     {
@@ -49,6 +60,13 @@ function buildTabs(isArenaUnlocked: boolean): readonly TabConfig[] {
       labelKey: 'nav.lounge',
       icon: <GroupsOutlinedIcon />,
       testId: 'bottom-nav-lounge',
+    },
+    {
+      value: '/shop',
+      labelKey: 'nav.shop',
+      icon: buildShopIcon(isShopUnlocked),
+      testId: 'bottom-nav-shop',
+      dataTour: 'shop-unlock-tab',
     },
   ];
 }
@@ -64,18 +82,24 @@ const paperSx = {
   pb: 'calc(env(safe-area-inset-bottom, 0px) + 4px)',
 };
 
+function shouldHideNav(pathname: string): boolean {
+  return (
+    pathname.startsWith('/adventure/play') ||
+    pathname.startsWith('/arena/play') ||
+    pathname === '/settings'
+  );
+}
+
 export function BottomNavBar(): ReactNode {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isArenaUnlocked } = useEconomy();
+  const { isArenaUnlocked, isShopUnlocked } = useEconomy();
   const navRef = useBottomNavHeight();
 
-  if (location.pathname.startsWith('/adventure/play') || location.pathname === '/settings') {
-    return null;
-  }
+  if (shouldHideNav(location.pathname)) return null;
   const activeTab = getActiveTab(location.pathname);
-  const tabs = buildTabs(isArenaUnlocked);
+  const tabs = buildTabs(isArenaUnlocked, isShopUnlocked);
 
   return (
     <Paper
@@ -96,6 +120,7 @@ export function BottomNavBar(): ReactNode {
           <BottomNavigationAction
             key={tab.value}
             data-testid={tab.testId}
+            data-tour={tab.dataTour}
             value={tab.value}
             label={t(tab.labelKey)}
             icon={tab.icon}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyMove, createGame, createPoint } from '@fourandsquare/game-core';
+import { defaultEconomyData } from '../economy/index.js';
 import chapter1Data from './data/chapter-1.json';
 import { adventureLevelSchema } from './model/schema.js';
 import { applyLevelResult } from './services/applyLevelResult.js';
@@ -10,13 +11,11 @@ describe('Level 4: Blocking Puzzle Unit Tests', () => {
   const level4 = adventureLevelSchema.parse(rawLevel4);
 
   const baseEconomy = {
+    ...defaultEconomyData,
     xp: 60,
     coins: 200,
     lives: 5,
-    lastLifeLostTimestamp: null,
-    completedLevels: {},
     winStreak: 1,
-    arenaUnlockSeen: false,
   };
 
   it('level 4 has coups = 1 and consumesLife = false', () => {

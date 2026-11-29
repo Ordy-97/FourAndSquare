@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { BonusId } from '@fourandsquare/game-core';
 import type { AdventureDefeatReason } from '../services/applyLevelResultTypes.js';
 import { VictoryModal } from './VictoryModal/index.js';
 import { DefeatModal } from './DefeatModal/index.js';
@@ -12,6 +13,7 @@ export interface ResultDialogProps {
   readonly xpGained: number;
   readonly coinsGained: number;
   readonly defeatReason?: AdventureDefeatReason;
+  readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly consumesLife: boolean;
   readonly isTutorial?: boolean;
   readonly hasNextLevel?: boolean;
@@ -28,6 +30,8 @@ export interface ResultDialogProps {
   readonly onViewProgress?: () => void;
   readonly onBackToMap?: () => void;
   readonly onClose?: () => void;
+  readonly isShopUnlocked?: boolean;
+  readonly onOpenShop?: () => void;
 }
 
 function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
@@ -48,6 +52,7 @@ function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
       streak={props.winStreak}
       xpGained={props.animatedXp ?? props.xpGained}
       coinsGained={props.animatedCoins ?? props.coinsGained}
+      bonusesOffered={props.bonusesOffered}
       hasNextLevel={props.hasNextLevel}
       nextLevelId={props.nextLevelId}
     />
@@ -67,6 +72,8 @@ function renderDefeat(props: ResultDialogProps, close: () => void): ReactNode {
       reason={props.defeatReason}
       consumesLife={props.consumesLife}
       isTutorial={props.isTutorial}
+      isShopUnlocked={props.isShopUnlocked}
+      onOpenShop={props.onOpenShop}
     />
   );
 }

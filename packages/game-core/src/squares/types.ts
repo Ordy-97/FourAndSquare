@@ -6,9 +6,11 @@ export interface Square {
   readonly size: number;
   readonly corners: readonly [Point, Point, Point, Point];
   readonly completedBy: PlayerId;
+  readonly isTilted?: boolean;
 }
 
 export interface DetectSquaresOptions {
   readonly existingSquares?: readonly Square[];
   readonly pointToHit?: Point | null;
+  readonly allowTilted?: boolean;
 }

@@ -1,8 +1,11 @@
 import { useEffect, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
+import type { BonusId } from '@fourandsquare/game-core';
 import type { useAdventurePlayLoop } from '../hooks/useAdventurePlayLoop.js';
 import type { useResultSequence } from '../hooks/useResultSequence.js';
 import type { AdventureLevel } from '../model/types.js';
 import { getBoardAudio } from '../../board/index.js';
+import { useEconomy } from '../../economy/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import { ResultDialog } from './ResultDialog.js';
 
@@ -14,35 +17,29 @@ interface PlayResultDialogProps {
 }
 
 function extractResultStats(playResult: ReturnType<typeof useAdventurePlayLoop>['playResult']) {
-  if (!playResult) {
-    return {
-      isVictory: false,
-      starsEarned: 0,
-      xpGained: 0,
-      coinsGained: 0,
-      defeatReason: undefined,
-    };
-  }
-  return {
-    isVictory: playResult.isVictory,
-    starsEarned: playResult.starsEarned,
-    xpGained: playResult.xpGained,
-    coinsGained: playResult.coinsGained,
-    defeatReason: playResult.defeatReason,
-  };
+  return playResult
+    ? {
+        isVictory: playResult.isVictory,
+        starsEarned: playResult.starsEarned,
+        xpGained: playResult.xpGained,
+        coinsGained: playResult.coinsGained,
+        defeatReason: playResult.defeatReason,
+      }
+    : { isVictory: false, starsEarned: 0, xpGained: 0, coinsGained: 0, defeatReason: undefined };
 }
 
+const NON_DIALOG_PHASES = new Set(['illuminate', 'idle', 'flight', 'pawn', 'objective', 'done']);
+
 function shouldShowDialog(playResult: unknown, isDismissed: boolean, phase: string): boolean {
-  return (
-    Boolean(playResult) &&
-    !isDismissed &&
-    phase !== 'illuminate' &&
-    phase !== 'idle' &&
-    phase !== 'flight' &&
-    phase !== 'pawn' &&
-    phase !== 'objective' &&
-    phase !== 'done'
-  );
+  return Boolean(playResult) && !isDismissed && !NON_DIALOG_PHASES.has(phase);
+}
+
+function resolveBonusesOffered(level: AdventureLevel) {
+  const gifted = level.config.bonusPolicy?.gifted;
+  if (!gifted) return undefined;
+  return Object.entries(gifted)
+    .filter(([, count]) => (count ?? 0) > 0)
+    .map(([id, count]) => ({ id: id as BonusId, count: count as number }));
 }
 
 function usePlayResultDialogHandlers(
@@ -63,13 +60,10 @@ function usePlayResultDialogHandlers(
 
   const handleClose = () => {
     sequence.reset();
-    onExit();
+    if (loop.showArenaUnlock) loop.dismissResultDialog();
+    else onExit();
   };
-
-  const handleBackToMap = () => {
-    sequence.reset();
-    onExit();
-  };
+  const handleBackToMap = handleClose;
 
   useEffect(() => {
     const isPostResultPhase =
@@ -97,42 +91,57 @@ function useDefeatAudioEffect(isDialogOpen: boolean, isVictory: boolean): void {
   }, [isDialogOpen, isVictory]);
 }
 
-export function PlayResultDialog({
-  loop,
-  level,
-  sequence,
-  onExit,
-}: PlayResultDialogProps): ReactNode {
+function buildResultDialogProps(
+  props: PlayResultDialogProps,
+  handlers: ReturnType<typeof usePlayResultDialogHandlers>,
+  onOpenShop: () => void,
+  isShopUnlocked: boolean,
+) {
+  const { loop, level, sequence } = props;
   const stats = extractResultStats(loop.playResult);
-  const isDialogOpen = shouldShowDialog(loop.playResult, loop.isResultDismissed, sequence.phase);
-  const { handleContinue, handleReplay, handleNext, handleClose, handleBackToMap } =
-    usePlayResultDialogHandlers(loop, sequence, onExit);
   const nextLevelId =
-    loop.nextLevel?.id ?? (level.number < 22 ? `level-${level.number + 1}` : null);
-  const isLastLevel = Boolean(level.number >= 22 || !loop.nextLevel);
-  useDefeatAudioEffect(isDialogOpen, stats.isVictory);
+    loop.nextLevel?.id ?? (level.number < 72 ? `level-${level.number + 1}` : null);
+  const isLastLevel = Boolean(level.number >= 72 || !loop.nextLevel);
+  return {
+    levelId: level.id,
+    ...stats,
+    bonusesOffered: resolveBonusesOffered(level),
+    animatedStars: sequence.displayedStars,
+    animatedXp: sequence.displayedXp,
+    animatedCoins: sequence.displayedCoins,
+    winStreak: sequence.displayedWinStreak,
+    onSkip: sequence.skip,
+    consumesLife: level.consumesLife,
+    isTutorial: !level.consumesLife,
+    hasNextLevel: Boolean(loop.nextLevel ?? level.number < 72),
+    isLastLevel,
+    nextLevelId,
+    isShopUnlocked,
+    onOpenShop,
+    onContinue: handlers.handleContinue,
+    onReplay: handlers.handleReplay,
+    onNextLevel: handlers.handleNext,
+    onBackToMap: handlers.handleBackToMap,
+    onViewProgress: handlers.handleClose,
+    onClose: handlers.handleClose,
+  };
+}
 
-  return (
-    <ResultDialog
-      levelId={level.id}
-      open={isDialogOpen}
-      {...stats}
-      animatedStars={sequence.displayedStars}
-      animatedXp={sequence.displayedXp}
-      animatedCoins={sequence.displayedCoins}
-      winStreak={sequence.displayedWinStreak}
-      onSkip={sequence.skip}
-      consumesLife={level.consumesLife}
-      isTutorial={!level.consumesLife}
-      hasNextLevel={Boolean(loop.nextLevel ?? level.number < 22)}
-      isLastLevel={isLastLevel}
-      nextLevelId={nextLevelId}
-      onContinue={handleContinue}
-      onReplay={handleReplay}
-      onNextLevel={handleNext}
-      onViewProgress={handleClose}
-      onBackToMap={handleBackToMap}
-      onClose={handleClose}
-    />
+export function PlayResultDialog(props: PlayResultDialogProps): ReactNode {
+  const navigate = useNavigate();
+  const { isShopUnlocked } = useEconomy();
+  const isDialogOpen = shouldShowDialog(
+    props.loop.playResult,
+    props.loop.isResultDismissed,
+    props.sequence.phase,
   );
+  const handlers = usePlayResultDialogHandlers(props.loop, props.sequence, props.onExit);
+  useDefeatAudioEffect(isDialogOpen, Boolean(props.loop.playResult?.isVictory));
+  const handleOpenShop = () => {
+    props.sequence.reset();
+    void navigate('/shop');
+  };
+  const dialogProps = buildResultDialogProps(props, handlers, handleOpenShop, isShopUnlocked);
+
+  return <ResultDialog open={isDialogOpen} {...dialogProps} />;
 }

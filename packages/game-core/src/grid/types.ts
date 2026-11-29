@@ -5,7 +5,7 @@ export interface Point {
   readonly col: number;
 }
 
-export type CellState = PlayerId | 'inactive' | 'empty';
+export type CellState = PlayerId | 'neutral' | 'inactive' | 'empty';
 
 export interface Grid {
   readonly nbRow: number;

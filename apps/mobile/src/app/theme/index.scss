@@ -1,2 +1,4 @@
+@use './shopTokens';
+@use './arenaTokens';
 @forward './spacing';
 @use '@fourandsquare/ui/theme/game-animations.scss' as *;

@@ -1,0 +1,262 @@
+.shopRoot {
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--mui-palette-background-default);
+  background-image: radial-gradient(var(--fas-shop-dot-grid) 1.7px, transparent 1.7px);
+  background-size: 20px 20px;
+}
+
+.fasCard {
+  position: relative;
+  background-color: var(--mui-palette-background-paper);
+  border: 1.5px solid var(--mui-palette-divider);
+  border-radius: 20px;
+  box-shadow: var(--fas-shop-card-shadow);
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    box-shadow: var(--fas-shop-card-shadow-hover);
+  }
+}
+
+.highlightPulse {
+  animation: cardRingPulse 0.85s ease;
+}
+
+.btnTactile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-weight: 800;
+  border-radius: 14px;
+  border: 0;
+  overflow: hidden;
+  text-transform: none;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    filter 0.15s ease;
+
+  &:disabled {
+    background: var(--mui-palette-action-disabledBackground);
+    color: var(--mui-palette-action-disabled);
+    box-shadow: var(--fas-shop-btn-disabled-shadow);
+    cursor: not-allowed;
+  }
+
+  &:not(:disabled):hover {
+    filter: brightness(1.05);
+  }
+
+  &:not(:disabled):active {
+    transform: translateY(3px);
+  }
+}
+
+.btnPrimary {
+  background: var(--fas-shop-btn-primary-bg);
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-shop-btn-primary-shadow);
+
+  &:not(:disabled):active {
+    box-shadow: var(--fas-shop-btn-primary-shadow-active);
+  }
+}
+
+.btnGold {
+  background: var(--fas-shop-btn-gold-bg);
+  color: var(--fas-shop-btn-gold-text);
+  box-shadow: var(--fas-shop-btn-gold-shadow);
+
+  &:not(:disabled):active {
+    box-shadow: var(--fas-shop-btn-gold-shadow-active);
+  }
+}
+
+.btnCoral {
+  background: var(--fas-shop-btn-coral-bg);
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-shop-btn-coral-shadow);
+
+  &:not(:disabled):active {
+    box-shadow: var(--fas-shop-btn-coral-shadow-active);
+  }
+}
+
+.btnConfirmInline {
+  background: var(--fas-shop-btn-confirm-bg);
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-shop-btn-confirm-shadow);
+  animation: confirmPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:not(:disabled):active {
+    box-shadow: var(--fas-shop-btn-confirm-shadow-active);
+  }
+}
+
+.confirmProgressBar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3.5px;
+  width: 100%;
+  background: var(--fas-shop-confirm-bar);
+  transform-origin: left center;
+  animation: shrinkBar 3.5s linear forwards;
+  pointer-events: none;
+}
+
+.bonusMedallion {
+  position: relative;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-image: radial-gradient(var(--fas-shop-medallion-dots) 1.3px, transparent 1.3px);
+  background-size: 10px 10px;
+}
+
+.pillBounce {
+  animation: pillBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.discountBadgeAnim {
+  animation: pulseDiscount 2.2s ease-in-out infinite;
+}
+
+.floatFeedback {
+  position: fixed;
+  z-index: 1400;
+  pointer-events: none;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-shop-spark-shadow);
+  animation: floatBadgeUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sparkSquare {
+  position: fixed;
+  z-index: 1390;
+  pointer-events: none;
+  border-radius: 3px;
+  animation: squareSpark 0.65s cubic-bezier(0.12, 0.85, 0.3, 1) forwards;
+}
+
+@keyframes confirmPop {
+  0% {
+    transform: scale(0.95);
+  }
+
+  55% {
+    transform: scale(1.03);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shrinkBar {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes pillBounce {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.16);
+  }
+
+  65% {
+    transform: scale(0.96);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes floatBadgeUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.75);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -10px) scale(1.12);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(0.92);
+  }
+}
+
+@keyframes squareSpark {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.25);
+  }
+}
+
+@keyframes pulseDiscount {
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg);
+  }
+
+  50% {
+    transform: scale(1.07) rotate(1deg);
+  }
+}
+
+@keyframes cardRingPulse {
+  0% {
+    box-shadow: var(--fas-shop-ring-pulse-fade);
+  }
+
+  40% {
+    box-shadow: var(--fas-shop-ring-pulse);
+  }
+
+  100% {
+    box-shadow: var(--fas-shop-card-shadow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillBounce,
+  .discountBadgeAnim,
+  .highlightPulse,
+  .btnConfirmInline {
+    animation: none;
+  }
+
+  .floatFeedback,
+  .sparkSquare {
+    display: none;
+  }
+}

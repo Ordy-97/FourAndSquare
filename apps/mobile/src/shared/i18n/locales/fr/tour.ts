@@ -23,4 +23,9 @@ export const frTour = {
         'Cet anneau pulsant vous suggère un coup recommandé lorsque vous hésitez. Touchez ce point !',
     },
   },
+  shopUnlock: {
+    title: 'La Boutique est ouverte !',
+    description:
+      'Bravo pour le niveau 17 ! Retrouve Le Comptoir ici pour acheter des bonus tactiques et recharger tes vies.',
+  },
 } as const;

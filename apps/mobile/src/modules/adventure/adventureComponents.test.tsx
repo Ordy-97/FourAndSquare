@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { ThemeProvider } from '@mui/material/styles';
@@ -8,8 +8,20 @@ import { createMemoryStorage } from '../../shared/storage/index.js';
 import { setEconomyStoragePort, useEconomyStore } from '../economy/index.js';
 import { AdventurePlayScreen } from './components/AdventurePlayScreen.js';
 import { MapScreen } from './components/MapScreen.js';
+import { LocalLevelRepository } from './services/levelRepository.js';
 import { setAdventureStoragePort } from './storage/adventureStorage.js';
 import { markFirstLaunchDone, setTutorialStoragePort } from './storage/tutorialStorage.js';
+
+vi.mock('lottie-web/build/player/lottie_light.min.js', () => ({
+  default: {
+    loadAnimation: () => ({
+      play: vi.fn(),
+      pause: vi.fn(),
+      goToAndStop: vi.fn(),
+      destroy: vi.fn(),
+    }),
+  },
+}));
 
 describe('Adventure Map Components', () => {
   beforeEach(async () => {
@@ -109,13 +121,20 @@ describe('Adventure Map Components', () => {
   });
 
   it('renders ComingSoonBanner only when the last level is completed', async () => {
+    const repo = new LocalLevelRepository();
+    const chapters = await repo.getChapters();
+    const lastChapter = chapters[chapters.length - 1];
+    if (!lastChapter) throw new Error('Expected at least one chapter');
+    const lastLevel = lastChapter.levels[lastChapter.levels.length - 1];
+    if (!lastLevel) throw new Error('Expected at least one level');
+
     renderMap();
     await waitFor(() => {
       expect(screen.getByTestId('adventure-map')).toBeTruthy();
     });
     expect(screen.queryByTestId('coming-soon-banner')).toBeNull();
 
-    await useEconomyStore.getState().recordVictory(22, 3);
+    await useEconomyStore.getState().recordVictory(lastLevel.number, 3);
     renderMap();
     await waitFor(() => {
       expect(screen.getByTestId('coming-soon-banner')).toBeTruthy();

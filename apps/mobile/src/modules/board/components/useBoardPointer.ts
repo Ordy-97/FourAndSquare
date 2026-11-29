@@ -13,13 +13,21 @@ export interface UseBoardPointerOptions {
   readonly disabled?: boolean;
 }
 
+function isInteractivePoint(state: GameState, pt: Point): boolean {
+  if (isCellFree(state.grid, pt)) return true;
+  if ((state.pendingThawCount ?? 0) > 0) {
+    return Boolean(state.iceDots?.some((ic) => ic.row === pt.row && ic.col === pt.col));
+  }
+  return false;
+}
+
 function handlePointerDown(e: PointerEvent<HTMLCanvasElement>, opts: UseBoardPointerOptions): void {
   e.preventDefault();
   const { state, layout, canvasRef, pressedRef, scheduleRender, disabled } = opts;
   if (disabled || state.endResult.isGameOver || !canvasRef.current) return;
   const rect = canvasRef.current.getBoundingClientRect();
   const pt = pixelToNearestPoint(e.clientX - rect.left, e.clientY - rect.top, layout);
-  if (pt && isCellFree(state.grid, pt)) {
+  if (pt && isInteractivePoint(state, pt)) {
     try {
       canvasRef.current.setPointerCapture(e.pointerId);
     } catch {
@@ -35,7 +43,7 @@ function handlePointerMove(e: PointerEvent<HTMLCanvasElement>, opts: UseBoardPoi
   if (disabled || !pressedRef.current || !canvasRef.current) return;
   const rect = canvasRef.current.getBoundingClientRect();
   const cur = pixelToNearestPoint(e.clientX - rect.left, e.clientY - rect.top, layout);
-  const valid = cur && isCellFree(state.grid, cur) ? cur : null;
+  const valid = cur && isInteractivePoint(state, cur) ? cur : null;
   const same = valid?.row === pressedRef.current.row && valid?.col === pressedRef.current.col;
   if (!same) {
     pressedRef.current = valid;
@@ -56,7 +64,7 @@ function handlePointerUp(e: PointerEvent<HTMLCanvasElement>, opts: UseBoardPoint
   } catch {
     // Ignored
   }
-  if (!disabled && target && isCellFree(state.grid, target)) {
+  if (!disabled && target && isInteractivePoint(state, target)) {
     onPlay(target);
   }
 }

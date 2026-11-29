@@ -1,8 +1,14 @@
-import type { Grid, Point } from '../../grid/index.js';
-import { setCell } from '../../grid/index.js';
+import type { CellState, Grid, Point } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
-import { detectNewSquares } from '../../squares/index.js';
 import { computeMinPointsForSquares } from '../validator/minPoints.js';
+import type { CombinationSearchState } from './solverUtils.js';
+import {
+  filterRelevantCandidateCells,
+  searchCombinations,
+  sortCellsByProximity,
+} from './solverUtils.js';
+import type { TargetEvalContext } from './targetEvaluator.js';
+import { tryEvaluateOrder } from './targetEvaluator.js';
 
 export interface OptimalSolverOptions {
   readonly startGrid: Grid;
@@ -10,113 +16,79 @@ export interface OptimalSolverOptions {
   readonly target: number;
   readonly initialSquares?: readonly Square[];
   readonly pointToHit?: Point | null;
+  readonly iceDots?: readonly Point[];
+  readonly shape?: 'tilted' | 'size3';
+  readonly shapeCount?: number;
+  readonly doubleSquare?: boolean;
+  readonly allowTilted?: boolean;
 }
 
-function countPlayer1Cells(grid: Grid): number {
+function countUsableCells(grid: Grid): number {
   let count = 0;
   for (const row of grid.cells) {
     for (const cell of row) {
-      if (cell === 'player1') count += 1;
+      if (cell === 'player1' || cell === 'neutral') count += 1;
     }
   }
   return count;
 }
 
-interface TargetEvalContext {
-  readonly baseGrid: Grid;
-  readonly target: number;
-  readonly baseSquares: readonly Square[];
-  readonly pointToHit: Point | null;
+function prepareCandidateCells(
+  grid: Grid,
+  free: readonly Point[],
+  hit: Point | null,
+  allowTilted?: boolean,
+): { cells: readonly Point[]; hitMandatory: boolean } {
+  const hitMandatory = Boolean(hit && grid.cells[hit.row]?.[hit.col] !== 'player1');
+  const candidate = hitMandatory
+    ? free.filter((p) => p.row !== hit?.row || p.col !== hit?.col)
+    : free;
+  const relevant = filterRelevantCandidateCells(candidate, grid, allowTilted);
+  return { cells: sortCellsByProximity(relevant, hit), hitMandatory };
 }
 
-function evaluatesToTarget(ctx: TargetEvalContext, combination: readonly Point[]): boolean {
-  let grid = ctx.baseGrid;
-  const squares: Square[] = [...ctx.baseSquares];
-
-  for (const pt of combination) {
-    grid = setCell(grid, pt, 'player1');
-    const newly = detectNewSquares(grid, pt, 'player1', {
-      existingSquares: squares,
-      pointToHit: ctx.pointToHit ?? undefined,
-    });
-    squares.push(...newly);
-    if (squares.length >= ctx.target) return true;
-  }
-  return false;
-}
-
-interface CombinationSearchState {
-  readonly elements: readonly Point[];
-  readonly k: number;
-  readonly check: (comb: readonly Point[]) => boolean;
-  readonly results: (readonly Point[])[];
-}
-
-function searchCombinations(state: CombinationSearchState, start: number, current: Point[]): void {
-  if (state.results.length >= 10) return;
-  if (current.length === state.k) {
-    if (state.check(current)) state.results.push([...current]);
-    return;
-  }
-  for (let i = start; i < state.elements.length; i += 1) {
-    const el = state.elements[i];
-    if (el) {
-      current.push(el);
-      searchCombinations(state, i + 1, current);
-      current.pop();
-      if (state.results.length >= 10) return;
-    }
-  }
-}
-
-function sortCellsByProximity(cells: readonly Point[], target: Point | null): readonly Point[] {
-  if (!target) return cells;
-  return [...cells].sort((a, b) => {
-    const da = Math.abs(a.row - target.row) + Math.abs(a.col - target.col);
-    const db = Math.abs(b.row - target.row) + Math.abs(b.col - target.col);
-    return da - db;
-  });
-}
-
-function isHitMandatory(startGrid: Grid, pointToHit: Point | null): boolean {
-  if (!pointToHit) return false;
-  return startGrid.cells[pointToHit.row]?.[pointToHit.col] !== 'player1';
+function createTargetEvalContext(options: OptimalSolverOptions): TargetEvalContext {
+  const mutableCells: CellState[][] = options.startGrid.cells.map((row) => [...row]);
+  return {
+    baseGrid: options.startGrid,
+    mutableCells,
+    target: options.target,
+    baseSquares: options.initialSquares ?? [],
+    pointToHit: options.pointToHit ?? null,
+    iceDots: options.iceDots,
+    shape: options.shape,
+    shapeCount: options.shapeCount,
+    doubleSquare: options.doubleSquare,
+    allowTilted: options.allowTilted,
+  };
 }
 
 export function findOptimalSolutions(options: OptimalSolverOptions): {
   optimum: number;
   solutions: readonly (readonly Point[])[];
 } {
-  const { startGrid, freeCells, target, initialSquares = [], pointToHit = null } = options;
-  const evalCtx: TargetEvalContext = {
-    baseGrid: startGrid,
-    target,
-    baseSquares: initialSquares,
+  const { startGrid, freeCells, target, pointToHit = null } = options;
+  const evalCtx = createTargetEvalContext(options);
+  const { cells: sortedCells, hitMandatory } = prepareCandidateCells(
+    startGrid,
+    freeCells,
     pointToHit,
-  };
-  const hitMandatory = isHitMandatory(startGrid, pointToHit);
-  const candidateCells = hitMandatory
-    ? freeCells.filter((p) => p.row !== pointToHit?.row || p.col !== pointToHit?.col)
-    : freeCells;
-  const sortedCells = sortCellsByProximity(candidateCells, pointToHit);
-
-  const currentP1 = countPlayer1Cells(startGrid);
-  const minPoints = computeMinPointsForSquares(target, startGrid.nbRow, startGrid.nbCol);
-  const startK = Math.max(1, minPoints - currentP1);
+    options.allowTilted,
+  );
+  const minRequired = computeMinPointsForSquares(target, startGrid.nbRow, startGrid.nbCol);
+  const startK = Math.max(1, minRequired - countUsableCells(startGrid));
 
   for (let k = startK; k <= freeCells.length; k += 1) {
     const solutions: (readonly Point[])[] = [];
     const state: CombinationSearchState = {
       elements: sortedCells,
       k,
-      check: (comb) => evaluatesToTarget(evalCtx, comb),
+      check: (comb) => tryEvaluateOrder(evalCtx, comb),
       results: solutions,
     };
     const initialComb = hitMandatory && pointToHit ? [pointToHit] : [];
     searchCombinations(state, 0, initialComb);
-    if (solutions.length > 0) {
-      return { optimum: k, solutions };
-    }
+    if (solutions.length > 0) return { optimum: k, solutions };
   }
   return { optimum: Number.POSITIVE_INFINITY, solutions: [] };
 }

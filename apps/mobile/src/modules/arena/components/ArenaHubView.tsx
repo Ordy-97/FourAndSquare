@@ -1,0 +1,104 @@
+import { useState, type ReactNode } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import { useTranslation } from 'react-i18next';
+import type {
+  ArenaCreateRoomInput,
+  ArenaPlayerProfile,
+  ArenaRoom,
+  ArenaRoomPreview,
+} from '../model/index.js';
+import { tactileCtaSx } from './arenaButtonSx.js';
+import { ArenaCreateRoomForm } from './ArenaCreateRoomForm.js';
+import { ComingSoonSection, HubHeroPassport, ModeSegmentedSwitch } from './ArenaHubHeader.js';
+import { ArenaJoinRoomForm } from './ArenaJoinRoomForm.js';
+import styles from './ArenaStyles.module.scss';
+
+export interface ArenaHubViewProps {
+  readonly profile: ArenaPlayerProfile;
+  readonly activeRoom: ArenaRoom | null;
+  readonly initialJoinCode?: string;
+  readonly busy: boolean;
+  readonly isOnline: boolean;
+  readonly preview: ArenaRoomPreview | null;
+  readonly errorCode: string | null;
+  readonly onCreateRoom: (input: ArenaCreateRoomInput) => Promise<void>;
+  readonly onLookupRoom: (code: string) => Promise<ArenaRoomPreview | null>;
+  readonly onJoinRoom: (code: string) => Promise<void>;
+  readonly onClearPreview: () => void;
+  readonly onResumeMatch: (code: string) => void;
+}
+
+function ResumeBanner({
+  activeRoom,
+  onResume,
+}: {
+  readonly activeRoom: ArenaRoom | null;
+  readonly onResume: (code: string) => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  if (!activeRoom || (activeRoom.status !== 'playing' && activeRoom.status !== 'ready')) {
+    return null;
+  }
+  return (
+    <Alert
+      severity="info"
+      action={
+        <Button
+          size="small"
+          variant="contained"
+          startIcon={<PlayArrowIcon />}
+          data-testid="arena-resume-match-btn"
+          onClick={() => onResume(activeRoom.code)}
+          sx={tactileCtaSx('primary', 36)}
+        >
+          {t('arena.resumeMatchButton')}
+        </Button>
+      }
+    >
+      {t('arena.resumeMatchTitle', { code: activeRoom.code })}
+    </Alert>
+  );
+}
+
+export function ArenaHubView(props: ArenaHubViewProps): ReactNode {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState<'create' | 'join'>(props.initialJoinCode ? 'join' : 'create');
+
+  return (
+    <Box data-testid="arena-hub" sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
+      <HubHeroPassport profile={props.profile} />
+      {!props.isOnline && <Alert severity="warning">{t('arena.offlineBanner')}</Alert>}
+      <ResumeBanner activeRoom={props.activeRoom} onResume={props.onResumeMatch} />
+      <ModeSegmentedSwitch tab={tab} onChange={setTab} />
+      <Box className={styles.gameCard} sx={{ p: 2 }}>
+        {tab === 'create' ? (
+          <ArenaCreateRoomForm
+            coins={props.profile.coins}
+            xp={props.profile.xp}
+            busy={props.busy}
+            isOnline={props.isOnline}
+            errorCode={props.errorCode}
+            onCreate={props.onCreateRoom}
+          />
+        ) : (
+          <ArenaJoinRoomForm
+            initialCode={props.initialJoinCode}
+            coins={props.profile.coins}
+            xp={props.profile.xp}
+            busy={props.busy}
+            isOnline={props.isOnline}
+            preview={props.preview}
+            errorCode={props.errorCode}
+            onLookup={props.onLookupRoom}
+            onJoin={props.onJoinRoom}
+            onClearPreview={props.onClearPreview}
+          />
+        )}
+      </Box>
+      <ComingSoonSection />
+    </Box>
+  );
+}

@@ -7,11 +7,14 @@ import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from 'react-i18next';
 import { GameModal } from '@fourandsquare/ui';
 import { getBoardAudio } from '../../../board/index.js';
+import { SHOP_UNLOCK_LEVEL, useEconomyStore } from '../../../economy/index.js';
 import { useSettingsStore } from '../../../settings/index.js';
 import type { AdventureLevel } from '../../model/types.js';
 import { LevelModalFooter } from './LevelModalFooter.js';
 import { LevelModalObjectiveBox } from './LevelModalObjectiveBox.js';
 import { LevelModalStarsBlock } from './LevelModalStarsBlock.js';
+import { LevelModalBonusSection } from './LevelModalBonusSection.js';
+import { useBonusEquipmentStore } from '../../services/bonusEquipmentStore.js';
 
 export interface LevelModalProps {
   readonly level: AdventureLevel | null;
@@ -87,14 +90,31 @@ function LevelModalHeader({
   );
 }
 
-export function LevelModal(props: LevelModalProps): ReactNode {
-  const { level, open, onClose, onStart, lives, countdown, readOnly } = props;
-
+function useLevelModalEffects(
+  open: boolean,
+  level: AdventureLevel | null,
+  isShopUnlocked: boolean,
+): void {
   useEffect(() => {
     if (open && useSettingsStore.getState().soundEnabled) {
       getBoardAudio().play('dialogOpen');
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open || !level) return;
+    if (isShopUnlocked || level.number >= SHOP_UNLOCK_LEVEL) {
+      void useBonusEquipmentStore.getState().initForLevel(level);
+    } else {
+      useBonusEquipmentStore.getState().clear();
+    }
+  }, [open, level, isShopUnlocked]);
+}
+
+export function LevelModal(props: LevelModalProps): ReactNode {
+  const { level, open, onClose, onStart, lives, countdown, readOnly } = props;
+  const isShopUnlocked = useEconomyStore((s) => s.isShopUnlocked);
+  useLevelModalEffects(open, level, isShopUnlocked);
 
   if (!level) return null;
 
@@ -111,6 +131,7 @@ export function LevelModal(props: LevelModalProps): ReactNode {
       <LevelModalHeader level={level} onClose={onClose} />
       <LevelModalObjectiveBox level={level} />
       <LevelModalStarsBlock level={level} />
+      <LevelModalBonusSection level={level} />
       <LevelModalFooter
         level={level}
         lives={lives}

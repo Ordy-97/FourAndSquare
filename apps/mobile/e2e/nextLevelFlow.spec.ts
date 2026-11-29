@@ -73,7 +73,7 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     page,
   }) => {
     await page.addInitScript(setupLocalStorage, {});
-    await page.goto('/#/adventure/play/level-22');
+    await page.goto('/#/adventure/play/level-72');
     await page.waitForSelector('canvas');
 
     await page.evaluate(() => {

@@ -7,8 +7,8 @@ interface FasDebugWindow {
 
 test.describe('Arena Unlock Modal Navigation E2E', () => {
   test('clicking "Découvrir l\'Arène" navigates to /arena', async ({ page }) => {
-    await page.addInitScript(setupLocalStorage, { xp: 660, lives: 5, arenaUnlockSeen: false });
-    await page.goto('/#/adventure/play/level-12');
+    await page.addInitScript(setupLocalStorage, { xp: 2310, lives: 5, arenaUnlockSeen: false });
+    await page.goto('/#/adventure/play/level-22');
     await page.waitForSelector('canvas');
 
     await page.evaluate(() => {
@@ -28,8 +28,8 @@ test.describe('Arena Unlock Modal Navigation E2E', () => {
   });
 
   test('clicking "Plus tard" navigates back to Map /', async ({ page }) => {
-    await page.addInitScript(setupLocalStorage, { xp: 660, lives: 5, arenaUnlockSeen: false });
-    await page.goto('/#/adventure/play/level-12');
+    await page.addInitScript(setupLocalStorage, { xp: 2310, lives: 5, arenaUnlockSeen: false });
+    await page.goto('/#/adventure/play/level-22');
     await page.waitForSelector('canvas');
 
     await page.evaluate(() => {

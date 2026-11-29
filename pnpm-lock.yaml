@@ -67,6 +67,12 @@ importers:
       '@capacitor/preferences':
         specifier: ^8.0.1
         version: 8.0.1(@capacitor/core@8.5.3)
+      '@dicebear/core':
+        specifier: ^9.4.3
+        version: 9.4.3
+      '@dicebear/thumbs':
+        specifier: ^9.4.2
+        version: 9.4.2(@dicebear/core@9.4.3)
       '@emotion/react':
         specifier: ^11.14.0
         version: 11.14.0(@types/react@19.3.0)(react@19.3.0)(supports-color@7.2.0)
@@ -1318,6 +1324,22 @@ packages:
     engines: { node: '>=18' }
     peerDependencies:
       postcss-selector-parser: ^7.0.0
+
+  '@dicebear/core@9.4.3':
+    resolution:
+      {
+        integrity: sha512-9ITrQI57k3p5hKuU8HZJ1d0kPdrmTKEJDOdlKQ8CpaChbtmnD1R+dtWmNz5IesYThXM8F64pJ0ZvJ2rsY8Hciw==,
+      }
+    engines: { node: '>=18.0.0' }
+
+  '@dicebear/thumbs@9.4.2':
+    resolution:
+      {
+        integrity: sha512-ccWvDBqbkWS5uzHbsg5L6uML6vBfX7jT3J3jHCQksvz8haHItxTK02w+6e1UavZUsvza4lG5X/XY3eji3siJ4Q==,
+      }
+    engines: { node: '>=18.0.0' }
+    peerDependencies:
+      '@dicebear/core': ^9.0.0
 
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution:
@@ -8357,6 +8379,14 @@ snapshots:
   '@csstools/selector-specificity@5.0.0(postcss-selector-parser@7.1.6)':
     dependencies:
       postcss-selector-parser: 7.1.6
+
+  '@dicebear/core@9.4.3':
+    dependencies:
+      '@types/json-schema': 7.0.15
+
+  '@dicebear/thumbs@9.4.2(@dicebear/core@9.4.3)':
+    dependencies:
+      '@dicebear/core': 9.4.3
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
 

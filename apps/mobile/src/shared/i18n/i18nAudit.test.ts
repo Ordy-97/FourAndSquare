@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { i18n } from './index.js';
-import { chapter1Raw, chapter2Raw, chapter3Raw } from '../../modules/adventure/data/index.js';
+import {
+  chapter1Raw,
+  chapter2Raw,
+  chapter3Raw,
+  chapter4Raw,
+} from '../../modules/adventure/data/index.js';
 import { chapterSchema } from '../../modules/adventure/model/schema.js';
 import { describeObjective } from '../../modules/adventure/services/objective.js';
 import { describeObjectiveShort } from '../../modules/adventure/services/objectiveShort.js';
@@ -10,6 +15,7 @@ describe('i18n Audit - Levels and Objectives', () => {
     chapterSchema.parse(chapter1Raw),
     chapterSchema.parse(chapter2Raw),
     chapterSchema.parse(chapter3Raw),
+    chapterSchema.parse(chapter4Raw),
   ];
   const allLevels = allChapters.flatMap((c) => c.levels);
 

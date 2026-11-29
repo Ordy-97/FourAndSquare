@@ -4,65 +4,19 @@ import type { GameState } from '../turn/index.js';
 import { legalMoves } from '../turn/index.js';
 import type { RandomPort } from '../types.js';
 import type { AiProfile, ChooseMoveOptions } from './types.js';
-import type { ScannedSquare } from './priorities/index.js';
+import { getActiveGoldDots, computeTideStatus } from '../modifiers/index.js';
+import { isTiltedAllowed } from '../squares/index.js';
+import { shouldAiPrioritizeGold } from './goldAi.js';
+import { shouldAiPrioritizeTide } from './tideAi.js';
 import {
-  findComboMoves,
   findConstructionMoves,
   findDefenseThreats,
   findForkMoves,
   findWinningMoves,
-  pickRandomMove,
   scanGridSquares,
 } from './priorities/index.js';
-
-interface MoveContext {
-  readonly state: GameState;
-  readonly scanned: readonly ScannedSquare[];
-  readonly profile: AiProfile;
-  readonly random: RandomPort;
-  readonly options?: ChooseMoveOptions;
-}
-
-function selectCandidate(candidates: readonly Point[], ctx: MoveContext): Point | null {
-  if (candidates.length === 0) return null;
-  return ctx.profile.id === 'hard'
-    ? (candidates[0] ?? null)
-    : pickRandomMove(candidates, ctx.random);
-}
-
-function tryAttack(ctx: MoveContext): Point | null {
-  const winningMoves = findWinningMoves(ctx.scanned);
-  if (winningMoves.length === 0) return null;
-  const baseRate = Math.max(
-    0,
-    Math.min(1, ctx.profile.attackRate + (ctx.options?.attackDelta ?? 0)),
-  );
-  const isAnti = ctx.options?.isExtraTurn && ctx.profile.isAntiFrustrationActive;
-  const rate = isAnti ? baseRate / 2 : baseRate;
-  if (ctx.random.next() >= rate) return null;
-  if (ctx.profile.allowCombos) {
-    const combos = findComboMoves(
-      {
-        grid: ctx.state.grid,
-        player: ctx.state.activePlayer,
-        completedSquares: ctx.state.completedSquares,
-        pointToHit: ctx.state.config.pointToHit,
-      },
-      ctx.scanned,
-    );
-    if (combos.length > 0) return selectCandidate(combos, ctx);
-  }
-  return selectCandidate(winningMoves, ctx);
-}
-
-function tryDefense(ctx: MoveContext): Point | null {
-  const threats = findDefenseThreats(ctx.scanned, ctx.profile.hasPerceptionBias);
-  if (threats.length === 0) return null;
-  const delta = ctx.options?.defenseDelta ?? -(ctx.options?.defenseMalus ?? 0);
-  const effectiveDefense = Math.max(0, Math.min(1, ctx.profile.defenseRate + delta));
-  if (ctx.random.next() >= effectiveDefense) return null;
-  return threats[0] ?? null;
-}
+import type { MoveContext } from './moveTactics.js';
+import { selectCandidate, tryAttack, tryDefense } from './moveTactics.js';
 
 function tryFork(ctx: MoveContext): Point | null {
   if (!ctx.profile.allowForks) return null;
@@ -94,6 +48,55 @@ function filterOutMissedMoves(
   return filtered.length > 0 ? filtered : candidates;
 }
 
+function createMoveContext(
+  state: GameState,
+  profile: AiProfile,
+  random: RandomPort,
+  options?: ChooseMoveOptions,
+): MoveContext {
+  const goldDots = getActiveGoldDots(state);
+  const scanned = scanGridSquares(state.grid, state.activePlayer, state.completedSquares, {
+    pointToHit: state.config.pointToHit,
+    goldDots,
+    allowTilted: isTiltedAllowed(state.config),
+  });
+  const tideStatus = computeTideStatus(
+    state.config,
+    state.tideTurnCount ?? 0,
+    state.tideLevel ?? 0,
+    state.movesCount + 1,
+  );
+  return {
+    state,
+    scanned,
+    profile,
+    random,
+    options,
+    goldDots,
+    shouldPrioritizeGold: shouldAiPrioritizeGold(profile),
+    warningDots: tideStatus?.warningDots ?? [],
+    shouldPrioritizeTide: shouldAiPrioritizeTide(profile),
+  };
+}
+
+function searchTacticalMove(ctx: MoveContext, allLegal: readonly Point[]): Point | null {
+  const attack = tryAttack(ctx);
+  if (attack) return attack;
+  const nonAttack = filterOutMissedMoves(allLegal, findWinningMoves(ctx.scanned));
+
+  const defense = tryDefense(ctx);
+  if (defense) return defense;
+  const safeLegal = filterOutMissedMoves(nonAttack, findDefenseThreats(ctx.scanned, false));
+
+  const fork = tryFork(ctx);
+  if (fork && safeLegal.some((p) => pointsEqual(p, fork))) return fork;
+
+  const build = tryConstruction(ctx);
+  if (build && safeLegal.some((p) => pointsEqual(p, build))) return build;
+
+  return selectCandidate(safeLegal, ctx);
+}
+
 export function chooseMove(
   state: GameState,
   profile: AiProfile,
@@ -101,38 +104,7 @@ export function chooseMove(
   options?: ChooseMoveOptions,
 ): Point | null {
   const allLegal = legalMoves(state);
-  if (allLegal.length === 0 || state.endResult.isGameOver) {
-    return null;
-  }
-
-  const scanned = scanGridSquares(
-    state.grid,
-    state.activePlayer,
-    state.completedSquares,
-    state.config.pointToHit,
-  );
-
-  const ctx: MoveContext = { state, scanned, profile, random, options };
-
-  const attackMove = tryAttack(ctx);
-  if (attackMove) return attackMove;
-
-  const nonAttackLegal = filterOutMissedMoves(allLegal, findWinningMoves(scanned));
-
-  const defenseMove = tryDefense(ctx);
-  if (defenseMove) return defenseMove;
-
-  const nonThreatLegal = filterOutMissedMoves(nonAttackLegal, findDefenseThreats(scanned, false));
-
-  const forkMove = tryFork(ctx);
-  if (forkMove && nonThreatLegal.some((p) => pointsEqual(p, forkMove))) {
-    return forkMove;
-  }
-
-  const constructionMove = tryConstruction(ctx);
-  if (constructionMove && nonThreatLegal.some((p) => pointsEqual(p, constructionMove))) {
-    return constructionMove;
-  }
-
-  return selectCandidate(nonThreatLegal, ctx);
+  if (allLegal.length === 0 || state.endResult.isGameOver) return null;
+  const ctx = createMoveContext(state, profile, random, options);
+  return searchTacticalMove(ctx, allLegal);
 }

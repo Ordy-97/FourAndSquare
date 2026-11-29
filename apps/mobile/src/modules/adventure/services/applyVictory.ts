@@ -15,6 +15,7 @@ function buildVictoryEconomy(
     [levelKey]: { stars: bestStars },
   };
   return {
+    ...previousEconomy,
     xp: previousEconomy.xp + rewards.xpGained,
     coins: previousEconomy.coins + rewards.coinsGained,
     lives: previousEconomy.lives,

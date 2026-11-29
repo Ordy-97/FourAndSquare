@@ -10,14 +10,26 @@ import { useTranslation } from 'react-i18next';
 export const capsuleSx = {
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 0.5,
-  px: 0.85,
-  py: 0.35,
+  gap: { xs: 0.35, sm: 0.5 },
+  px: { xs: 0.55, sm: 0.85 },
+  py: { xs: 0.2, sm: 0.35 },
   borderRadius: 999,
   bgcolor: 'background.paper',
   border: 1,
   borderColor: 'divider',
   whiteSpace: 'nowrap',
+} as const;
+
+const textSx = {
+  fontWeight: 700,
+  fontSize: { xs: '0.7rem', sm: '0.75rem' },
+  fontFamily: 'Outfit, sans-serif',
+  whiteSpace: 'nowrap',
+} as const;
+
+const iconSx = {
+  fontSize: { xs: 14, sm: 16 },
+  flexShrink: 0,
 } as const;
 
 export function XpIndicator({ xp }: { readonly xp: number }): ReactNode {
@@ -30,9 +42,9 @@ export function XpIndicator({ xp }: { readonly xp: number }): ReactNode {
     >
       <Avatar
         sx={{
-          width: 20,
-          height: 20,
-          fontSize: '0.7rem',
+          width: { xs: 17, sm: 20 },
+          height: { xs: 17, sm: 20 },
+          fontSize: { xs: '0.62rem', sm: '0.7rem' },
           fontWeight: 800,
           bgcolor: 'primary.main',
           color: 'primary.contrastText',
@@ -40,15 +52,7 @@ export function XpIndicator({ xp }: { readonly xp: number }): ReactNode {
       >
         P
       </Avatar>
-      <Typography
-        variant="caption"
-        sx={{
-          fontWeight: 700,
-          fontSize: '0.75rem',
-          fontFamily: 'Outfit, sans-serif',
-          whiteSpace: 'nowrap',
-        }}
-      >
+      <Typography variant="caption" sx={textSx}>
         {xp} {t('common.xp')}
       </Typography>
     </Box>
@@ -58,16 +62,8 @@ export function XpIndicator({ xp }: { readonly xp: number }): ReactNode {
 export function StarsIndicator({ stars }: { readonly stars: number }): ReactNode {
   return (
     <Box sx={capsuleSx} data-testid="economy-stars-indicator" aria-label={`${stars} étoiles`}>
-      <StarIcon sx={{ fontSize: 16, color: 'warning.main', flexShrink: 0 }} />
-      <Typography
-        variant="caption"
-        sx={{
-          fontWeight: 700,
-          fontSize: '0.75rem',
-          fontFamily: 'Outfit, sans-serif',
-          whiteSpace: 'nowrap',
-        }}
-      >
+      <StarIcon sx={{ ...iconSx, color: 'warning.main' }} />
+      <Typography variant="caption" sx={textSx}>
         {stars}
       </Typography>
     </Box>
@@ -88,27 +84,20 @@ export function LivesIndicator({ lives, maxLives, countdown }: LivesProps): Reac
 
   return (
     <Box sx={capsuleSx} aria-label={aria} data-testid="economy-lives-indicator">
-      <FavoriteIcon sx={{ fontSize: 16, color: 'secondary.main', flexShrink: 0 }} />
-      <Typography
-        variant="caption"
-        sx={{
-          fontWeight: 700,
-          fontSize: '0.75rem',
-          fontFamily: 'Outfit, sans-serif',
-          whiteSpace: 'nowrap',
-        }}
-      >
+      <FavoriteIcon sx={{ ...iconSx, color: 'secondary.main' }} />
+      <Typography variant="caption" sx={textSx}>
         {lives}/{maxLives}
       </Typography>
       {countdown ? (
         <Typography
           variant="caption"
           sx={{
-            fontSize: '0.65rem',
+            fontSize: { xs: '0.6rem', sm: '0.65rem' },
             color: 'text.secondary',
             fontWeight: 600,
             whiteSpace: 'nowrap',
-            ml: 0.25,
+            letterSpacing: '-0.2px',
+            ml: 0.15,
           }}
         >
           ({countdown})
@@ -126,16 +115,8 @@ export function CoinsIndicator({ coins }: { readonly coins: number }): ReactNode
       aria-label={t('economy.coinsAria', { count: coins })}
       data-testid="economy-coins-indicator"
     >
-      <MonetizationOnIcon sx={{ fontSize: 16, color: 'warning.main', flexShrink: 0 }} />
-      <Typography
-        variant="caption"
-        sx={{
-          fontWeight: 700,
-          fontSize: '0.75rem',
-          fontFamily: 'Outfit, sans-serif',
-          whiteSpace: 'nowrap',
-        }}
-      >
+      <MonetizationOnIcon sx={{ ...iconSx, color: 'warning.main' }} />
+      <Typography variant="caption" sx={textSx}>
         {coins}
       </Typography>
     </Box>

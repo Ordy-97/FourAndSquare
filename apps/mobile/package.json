@@ -16,6 +16,8 @@
     "@capacitor/app": "^8.1.2",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/preferences": "^8.0.1",
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/thumbs": "^9.4.2",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
     "@fontsource/inter": "^5.1.1",

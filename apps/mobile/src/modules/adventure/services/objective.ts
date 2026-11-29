@@ -1,5 +1,6 @@
 import type { LevelConfig } from '@fourandsquare/game-core';
 import type { ObjectiveDescription } from '../model/types.js';
+import { describeCustomObjectives } from './describeCustomObjectives.js';
 
 function describePuzzleObjective(config: LevelConfig): ObjectiveDescription | null {
   if (!config.only && config.victoryCondition !== 'noConcede') return null;
@@ -112,6 +113,7 @@ function describeSoloObjective(config: LevelConfig): ObjectiveDescription | null
 
 export function describeObjective(config: LevelConfig): ObjectiveDescription {
   return (
+    describeCustomObjectives(config) ??
     describePuzzleObjective(config) ??
     describePointToHitObjective(config) ??
     describeTimedObjective(config) ??

@@ -1,5 +1,5 @@
 import type { LevelConfig, RandomPort } from '../src/index.js';
-import { applyMove, createAi, createGame, parseLevelConfig } from '../src/index.js';
+import { applyMove, computeStars, createAi, createGame, parseLevelConfig } from '../src/index.js';
 
 export type CalibrationProfile = 'moyen' | 'easy-moyen' | 'beginner-easy';
 
@@ -22,6 +22,16 @@ export interface RawChapter {
   levels: RawLevel[];
 }
 
+export interface SimBatchResult {
+  readonly winRate: number;
+  readonly avgMoves: number;
+  readonly avgStars: number;
+  readonly stars0: number;
+  readonly stars1: number;
+  readonly stars2: number;
+  readonly stars3: number;
+}
+
 export function createFastRng(seed = 123456789): RandomPort {
   let s = seed;
   return {
@@ -36,7 +46,7 @@ function simulateMatch(
   config: LevelConfig,
   p1Profile: CalibrationProfile,
   rng: RandomPort,
-): boolean {
+): { won: boolean; moves: number; stars: number } {
   const human = createAi(p1Profile, rng);
   const ai = createAi(config.iaLevel, rng, config.aiStyle);
   let state = createGame(config);
@@ -51,23 +61,50 @@ function simulateMatch(
     isExtraTurn = res.extraTurn;
   }
 
-  return state.endResult.winner === 'player1';
+  const won = state.endResult.winner === 'player1';
+  const margin = state.scores.player1 - state.scores.player2;
+  const stars = computeStars(state.endResult, config, { movesUsed: state.movesCount, margin });
+  return { won, moves: state.movesCount, stars };
 }
+
+const SALT_MAP: Record<CalibrationProfile, number> = {
+  'beginner-easy': 101,
+  'easy-moyen': 202,
+  moyen: 303,
+};
 
 export function simulateBatch(
   config: LevelConfig,
   p1Profile: CalibrationProfile,
-  games = 300,
+  games = 500,
   seed?: number,
-): number {
-  const salt = p1Profile === 'beginner-easy' ? 101 : p1Profile === 'easy-moyen' ? 202 : 303;
-  const initialSeed = seed ?? 987654321 + config.nbRow * 1000 + config.iaLevel * 10 + salt;
+): SimBatchResult {
+  const salt = SALT_MAP[p1Profile];
+  const initialSeed =
+    seed !== undefined ? seed : 987654321 + config.nbRow * 1000 + config.iaLevel * 10 + salt;
   const rng = createFastRng(initialSeed);
   let wins = 0;
+  let totalMoves = 0;
+  let totalStars = 0;
+  const dist: [number, number, number, number] = [0, 0, 0, 0];
+
   for (let i = 0; i < games; i += 1) {
-    if (simulateMatch(config, p1Profile, rng)) wins += 1;
+    const res = simulateMatch(config, p1Profile, rng);
+    if (res.won) wins += 1;
+    totalMoves += res.moves;
+    totalStars += res.stars;
+    dist[res.stars] += 1;
   }
-  return (wins / games) * 100;
+
+  return {
+    winRate: (wins / games) * 100,
+    avgMoves: totalMoves / games,
+    avgStars: totalStars / games,
+    stars0: dist[0],
+    stars1: dist[1],
+    stars2: dist[2],
+    stars3: dist[3],
+  };
 }
 
 export function parseLevelCfg(raw: Record<string, unknown>): LevelConfig {
