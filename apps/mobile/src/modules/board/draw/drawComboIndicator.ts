@@ -64,7 +64,7 @@ export function drawComboIndicator(
   ctx.textBaseline = 'middle';
 
   // Crisp contrast shadow
-  ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+  ctx.shadowColor = palette.comboShadow ?? palette.dotEmptyBorder;
   ctx.shadowBlur = 6;
   ctx.fillStyle = palette.player1;
   ctx.fillText(label, x, y);

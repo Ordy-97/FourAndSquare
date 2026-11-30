@@ -11,6 +11,20 @@ describe('FourAndSquare Mobile Theme and Configuration', () => {
     expect(theme.palette.primary.main).not.toBe('#1976d2');
   });
 
+  it('configures dark color scheme with custom brand palette, chapters, and bonuses', () => {
+    const dark = theme.colorSchemes?.dark?.palette;
+    expect(dark).toBeDefined();
+    if (!dark) throw new Error('Expected dark palette to be defined');
+    expect(dark.mode).toBe('dark');
+    expect(dark.primary.main).toBe('#6E78FF');
+    expect(dark.secondary.main).toBe('#FF7265');
+    expect(dark.background.default).toBe('#0E111B');
+    expect(dark.background.paper).toBe('#171C2B');
+    expect(Object.keys(dark.chapters)).toHaveLength(8);
+    expect(Object.keys(dark.bonuses)).toEqual(['hint', 'undo', 'hourglass', 'lock', 'replay']);
+    expect(JSON.stringify(dark)).not.toContain('#1976d2');
+  });
+
   it('configures Outfit for headings and Inter for body typography', () => {
     expect(theme.typography.fontFamily).toContain('Inter');
     expect(theme.typography.h1.fontFamily).toContain('Outfit');

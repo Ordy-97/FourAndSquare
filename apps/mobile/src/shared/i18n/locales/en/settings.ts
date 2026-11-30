@@ -7,6 +7,13 @@ export const enSettings = {
     haptics: 'Vibrations',
     hapticsDesc: 'Enable haptic feedback on actions',
   },
+  appearance: {
+    title: 'Appearance',
+    select: 'Choose application theme',
+    system: 'Auto',
+    light: 'Light',
+    dark: 'Dark',
+  },
   language: {
     title: 'Language',
     select: 'Select application language',

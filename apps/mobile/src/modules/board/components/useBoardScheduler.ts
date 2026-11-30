@@ -88,6 +88,7 @@ export function useBoardScheduler(params: BoardSchedulerParams): () => void {
     scheduleRender,
     params.state,
     params.layout,
+    params.palette,
     params.cellOwnership,
     params.hintPoint,
     params.animations,

@@ -1,7 +1,16 @@
-import type { Components } from '@mui/material/styles';
+import type { Components, Theme } from '@mui/material/styles';
 import Grow from '@mui/material/Grow';
 
-export const components: Components = {
+export const components: Components<Omit<Theme, 'components'>> = {
+  MuiPaper: {
+    styleOverrides: {
+      root: ({ theme }) => ({
+        ...theme.applyStyles('dark', {
+          backgroundImage: 'none',
+        }),
+      }),
+    },
+  },
   MuiAppBar: {
     defaultProps: {
       elevation: 0,
@@ -26,18 +35,30 @@ export const components: Components = {
         fontWeight: 600,
         textTransform: 'none',
       },
-      containedPrimary: {
+      containedPrimary: ({ theme }) => ({
         boxShadow: '0 4px 12px rgba(46, 49, 146, 0.25)',
         '&:hover': {
           boxShadow: '0 6px 16px rgba(46, 49, 146, 0.35)',
         },
-      },
-      containedSecondary: {
+        ...theme.applyStyles('dark', {
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
+          '&:hover': {
+            boxShadow: '0 6px 16px rgba(110, 120, 255, 0.3)',
+          },
+        }),
+      }),
+      containedSecondary: ({ theme }) => ({
         boxShadow: '0 4px 12px rgba(242, 89, 75, 0.25)',
         '&:hover': {
           boxShadow: '0 6px 16px rgba(242, 89, 75, 0.35)',
         },
-      },
+        ...theme.applyStyles('dark', {
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
+          '&:hover': {
+            boxShadow: '0 6px 16px rgba(255, 114, 101, 0.3)',
+          },
+        }),
+      }),
     },
   },
   MuiBottomNavigation: {
@@ -72,11 +93,15 @@ export const components: Components = {
   },
   MuiCard: {
     styleOverrides: {
-      root: {
+      root: ({ theme }) => ({
         borderRadius: 14,
         border: '1px solid var(--mui-palette-divider)',
         boxShadow: '0 2px 8px rgba(26, 29, 32, 0.05)',
-      },
+        ...theme.applyStyles('dark', {
+          boxShadow: '0 2px 10px rgba(0, 0, 0, 0.35)',
+          backgroundImage: 'none',
+        }),
+      }),
     },
   },
   MuiChip: {

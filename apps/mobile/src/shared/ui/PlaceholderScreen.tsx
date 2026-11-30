@@ -20,7 +20,7 @@ const iconBoxSx: SxProps<Theme> = {
   borderRadius: 4,
   bgcolor: 'background.paper',
   border: '1px solid var(--mui-palette-divider)',
-  boxShadow: '0 4px 14px rgba(46, 49, 146, 0.08)',
+  boxShadow: '0 4px 14px rgb(var(--mui-palette-primary-mainChannel) / 0.12)',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',

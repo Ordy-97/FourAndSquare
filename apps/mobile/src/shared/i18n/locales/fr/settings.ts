@@ -7,6 +7,13 @@ export const frSettings = {
     haptics: 'Vibrations',
     hapticsDesc: 'Activer le retour haptique sur les actions',
   },
+  appearance: {
+    title: 'Apparence',
+    select: 'Choisir le thème de l’application',
+    system: 'Auto',
+    light: 'Clair',
+    dark: 'Sombre',
+  },
   language: {
     title: 'Langue',
     select: 'Choisir la langue de l’application',

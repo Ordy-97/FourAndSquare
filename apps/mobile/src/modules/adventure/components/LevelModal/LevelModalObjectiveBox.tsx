@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { alpha } from '@mui/material/styles';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import { useTranslation } from 'react-i18next';
 import type { AdventureLevel } from '../../model/types.js';
@@ -15,7 +14,7 @@ export function LevelModalObjectiveBox({ level }: { readonly level: AdventureLev
     <Box
       data-testid="level-modal-objective"
       sx={{
-        bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
+        bgcolor: 'rgb(var(--mui-palette-primary-mainChannel) / 0.12)',
         borderRadius: '12px',
         py: '10px',
         px: '14px',

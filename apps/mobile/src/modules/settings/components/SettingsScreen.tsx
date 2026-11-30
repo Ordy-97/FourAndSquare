@@ -4,6 +4,7 @@ import Box from '@mui/material/Box';
 import { useSettingsStore } from '../store/settingsStore.js';
 import { SettingsHeader } from './SettingsHeader.js';
 import { SettingsAudioSection } from './SettingsAudioSection.js';
+import { SettingsAppearanceSection } from './SettingsAppearanceSection.js';
 import { SettingsLanguageSection } from './SettingsLanguageSection.js';
 import { SettingsAccessibilitySection } from './SettingsAccessibilitySection.js';
 import { SettingsWalkthroughSection } from './SettingsWalkthroughSection.js';
@@ -20,6 +21,7 @@ function SettingsSectionsContainer(): ReactNode {
       sx={{ py: 2, pb: 6, flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}
     >
       <SettingsAudioSection />
+      <SettingsAppearanceSection />
       <SettingsLanguageSection />
       <SettingsAccessibilitySection />
       <SettingsWalkthroughSection />
