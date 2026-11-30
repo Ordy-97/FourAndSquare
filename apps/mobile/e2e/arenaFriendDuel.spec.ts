@@ -18,6 +18,7 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
 
     await host.goto('/#/arena');
     await guest.goto('/#/arena');
+    await expect(guest.getByTestId('arena-profile-gate')).toBeVisible({ timeout: 15000 });
 
     await registerPlayer(host, 'Alice', 'astra');
     await registerPlayer(guest, 'Bob', 'cobalt');

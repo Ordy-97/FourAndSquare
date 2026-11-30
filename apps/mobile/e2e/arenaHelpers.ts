@@ -12,8 +12,7 @@ export function initArenaE2eTab(opts: {
     opts.channel;
   if (sessionStorage.getItem('__init_arena_done__')) return;
   sessionStorage.setItem('__init_arena_done__', '1');
-
-  const completed = Object.fromEntries(
+  const completedLevels = Object.fromEntries(
     Array.from({ length: 22 }, (_, i) => [String(i + 1), { stars: 3 }]),
   );
   const eco = {
@@ -21,34 +20,37 @@ export function initArenaE2eTab(opts: {
     coins: opts.seedCoins,
     lives: 5,
     lastLifeLostTimestamp: null,
-    completedLevels: completed,
+    completedLevels,
     winStreak: 0,
     arenaUnlockSeen: true,
   };
-  const tut = { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true };
-  const tour = {
-    completedTourIds: ['level1-onboarding-v1'],
-    skippedTourIds: [],
-    completedStepIds: [],
-  };
-  const prompt = {
-    dismissedPermanently: true,
-    dismissCount: 2,
-    lastPromptedAt: Date.now(),
-    accepted: false,
-    preferredHour: 17,
-  };
-  for (const [k, v] of Object.entries({
+  const map: Record<string, unknown> = {
     fourandsquare_economy_v1: { version: 2, data: eco },
-    fas_tutorial_v1: { version: 1, data: tut },
-    'fourandsquare:tour:v1': { version: 1, data: tour },
-    fas_push_prompt_v1: prompt,
-  })) {
-    if (!localStorage.getItem(k)) {
-      const s = JSON.stringify(v);
-      localStorage.setItem(k, s);
-      localStorage.setItem(`CapacitorStorage.${k}`, s);
-    }
+    fas_tutorial_v1: {
+      version: 1,
+      data: { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true },
+    },
+    'fourandsquare:tour:v1': {
+      version: 1,
+      data: {
+        completedTourIds: ['level1-onboarding-v1'],
+        skippedTourIds: [],
+        completedStepIds: [],
+      },
+    },
+    fas_push_prompt_v1: {
+      dismissedPermanently: true,
+      dismissCount: 2,
+      lastPromptedAt: Date.now(),
+      accepted: false,
+      preferredHour: 17,
+    },
+  };
+  for (const [k, v] of Object.entries(map)) {
+    if (localStorage.getItem(k)) continue;
+    const s = JSON.stringify(v);
+    localStorage.setItem(k, s);
+    localStorage.setItem(`CapacitorStorage.${k}`, s);
   }
 }
 
