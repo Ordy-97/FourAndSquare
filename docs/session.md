@@ -5,7 +5,7 @@
 ## État actuel
 
 - Branche en cours : `feat/push-notifications-retention`
-- Dernier commit : `54f00c5` (`test(arena): stabilize arena friend duel e2e helper and hydration order`)
+- Dernier commit : `7c007f8` (`test(arena): split initArenaE2eTab builder for lint compatibility`)
 - Dernier `pnpm check` : vert — 777 tests (255 game-core + 10 ui + 512 mobile), lint, stylelint, typecheck et build PWA (30 novembre 2026)
 - Dernier `pnpm e2e` : vert — 77/77 sur 3 exécutions consécutives (`7.4m`, `7.7m`, `7.6m`, 30 novembre 2026)
 - Mis à jour le : 30 novembre 2026
