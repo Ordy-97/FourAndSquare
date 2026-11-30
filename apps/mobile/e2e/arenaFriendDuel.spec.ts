@@ -13,8 +13,8 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     host.on('pageerror', (e) => pageErrors.push(`host:${e.message}`));
     guest.on('pageerror', (e) => pageErrors.push(`guest:${e.message}`));
 
-    await host.addInitScript(initArenaE2eTab, { channel, seedCoins: 200 });
-    await guest.addInitScript(initArenaE2eTab, { channel, seedCoins: 200 });
+    await initArenaE2eTab(host, channel, 200);
+    await initArenaE2eTab(guest, channel, 200);
 
     await host.goto('/#/arena');
     await guest.goto('/#/arena');
@@ -146,8 +146,8 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     host.on('pageerror', (e) => pageErrors.push(`host:${e.message}`));
     guest.on('pageerror', (e) => pageErrors.push(`guest:${e.message}`));
 
-    await host.addInitScript(initArenaE2eTab, { channel, seedCoins: 200 });
-    await guest.addInitScript(initArenaE2eTab, { channel, seedCoins: 200 });
+    await initArenaE2eTab(host, channel, 200);
+    await initArenaE2eTab(guest, channel, 200);
 
     await host.goto('/#/arena');
     await registerPlayer(host, 'Chloe', 'nova');
