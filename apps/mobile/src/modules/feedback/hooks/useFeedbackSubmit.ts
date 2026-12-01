@@ -56,16 +56,7 @@ function isSubmittable(
   return hasContent && status !== 'submitting' && status !== 'sent' && status !== 'queued';
 }
 
-export function useFeedbackSubmit(options: UseFeedbackSubmitOptions) {
-  const {
-    open,
-    trigger,
-    kind,
-    initialSentiment = null,
-    contextInput,
-    onClose,
-    onSubmitted,
-  } = options;
+function useSubmitFields(initialSentiment: FeedbackSentiment | null) {
   const [sentiment, setSentiment] = useState<FeedbackSentiment | null>(initialSentiment);
   const [categories, setCategories] = useState<readonly FeedbackCategory[]>([]);
   const [message, setMessageState] = useState('');
@@ -78,46 +69,14 @@ export function useFeedbackSubmit(options: UseFeedbackSubmitOptions) {
     setStatus('idle');
   }, [initialSentiment]);
 
-  const scheduleClose = useAutoCloseTimer(open, reset);
   const toggleCategory = useCallback((cat: FeedbackCategory) => {
     setCategories((prev) => (prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]));
   }, []);
+
   const setMessage = useCallback(
     (val: string) => setMessageState(val.slice(0, FEEDBACK_CONFIG.messageMaxLength)),
     [],
   );
-  const canSubmit = isSubmittable(categories, message, status);
-
-  const submit = useCallback(async () => {
-    if (!canSubmit) return;
-    setStatus('submitting');
-    try {
-      const outcome = await submitFeedbackEntry({
-        trigger,
-        kind,
-        sentiment,
-        categories,
-        message,
-        context: buildFeedbackContext(contextInput),
-      });
-      setStatus(outcome.status);
-      onSubmitted?.();
-      scheduleClose(onClose);
-    } catch {
-      setStatus('error');
-    }
-  }, [
-    canSubmit,
-    trigger,
-    kind,
-    sentiment,
-    categories,
-    message,
-    contextInput,
-    onSubmitted,
-    scheduleClose,
-    onClose,
-  ]);
 
   return {
     sentiment,
@@ -127,6 +86,53 @@ export function useFeedbackSubmit(options: UseFeedbackSubmitOptions) {
     message,
     setMessage,
     status,
+    setStatus,
+    reset,
+  };
+}
+
+export function useFeedbackSubmit(options: UseFeedbackSubmitOptions) {
+  const {
+    open,
+    trigger,
+    kind,
+    initialSentiment = null,
+    contextInput,
+    onClose,
+    onSubmitted,
+  } = options;
+  const f = useSubmitFields(initialSentiment);
+  const scheduleClose = useAutoCloseTimer(open, f.reset);
+  const canSubmit = isSubmittable(f.categories, f.message, f.status);
+
+  const submit = useCallback(async () => {
+    if (!canSubmit) return;
+    f.setStatus('submitting');
+    try {
+      const outcome = await submitFeedbackEntry({
+        trigger,
+        kind,
+        sentiment: f.sentiment,
+        categories: f.categories,
+        message: f.message,
+        context: buildFeedbackContext(contextInput),
+      });
+      f.setStatus(outcome.status);
+      onSubmitted?.();
+      scheduleClose(onClose);
+    } catch {
+      f.setStatus('error');
+    }
+  }, [canSubmit, trigger, kind, f, contextInput, onSubmitted, scheduleClose, onClose]);
+
+  return {
+    sentiment: f.sentiment,
+    setSentiment: f.setSentiment,
+    categories: f.categories,
+    toggleCategory: f.toggleCategory,
+    message: f.message,
+    setMessage: f.setMessage,
+    status: f.status,
     canSubmit,
     submit,
   };

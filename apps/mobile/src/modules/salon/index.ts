@@ -11,6 +11,9 @@ export {
   SALON_LOCAL_MODES,
   SALON_MATCH_TYPES,
   SALON_SCORE_OPTIONS,
+  SALON_STORAGE_KEY,
+  SALON_STORAGE_VERSION,
+  salonConfigSchema,
 } from './model/index.js';
 export { loadSalonConfig, saveSalonConfig, setSalonStoragePort } from './storage/index.js';
 export {

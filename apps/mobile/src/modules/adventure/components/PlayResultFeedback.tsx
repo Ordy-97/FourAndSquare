@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
+import type { BonusId } from '@fourandsquare/game-core';
 import {
   DifficultyChip,
   VictoryFeedbackSheet,
@@ -7,7 +8,28 @@ import {
   type FeedbackContextInput,
 } from '../../feedback/index.js';
 import type { AdventureLevel } from '../model/types.js';
+import type { ApplyLevelResultOutput } from '../services/applyLevelResult.js';
 import { getLevelStats } from '../storage/index.js';
+
+export function extractResultStats(playResult: ApplyLevelResultOutput | null) {
+  return playResult
+    ? {
+        isVictory: playResult.isVictory,
+        starsEarned: playResult.starsEarned,
+        xpGained: playResult.xpGained,
+        coinsGained: playResult.coinsGained,
+        defeatReason: playResult.defeatReason,
+      }
+    : { isVictory: false, starsEarned: 0, xpGained: 0, coinsGained: 0, defeatReason: undefined };
+}
+
+export function resolveBonusesOffered(level: AdventureLevel) {
+  const gifted = level.config.bonusPolicy?.gifted;
+  if (!gifted) return undefined;
+  return Object.entries(gifted)
+    .filter(([, count]) => (count ?? 0) > 0)
+    .map(([id, count]) => ({ id: id as BonusId, count: count as number }));
+}
 
 export interface PlayResultFeedbackInput {
   readonly level: AdventureLevel;

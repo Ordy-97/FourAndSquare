@@ -3,11 +3,11 @@ import type { Chapter } from '../model/types.js';
 import { getLevelRepository } from '../services/levelRepository.js';
 import { getAdventureStorage } from '../storage/adventureStorage.js';
 
-export function useAdventureData(coins: number) {
-  const [chapters, setChapters] = useState<readonly Chapter[]>([]);
-  const [boughtChapters, setBoughtChapters] = useState<readonly string[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
+function useAdventureLoadEffect(
+  setChapters: (chapters: readonly Chapter[]) => void,
+  setBoughtChapters: (bought: readonly string[]) => void,
+  setIsLoaded: (loaded: boolean) => void,
+): void {
   useEffect(() => {
     let mounted = true;
     void Promise.all([getLevelRepository().getChapters(), getAdventureStorage().load()]).then(
@@ -18,10 +18,27 @@ export function useAdventureData(coins: number) {
         setIsLoaded(true);
       },
     );
+    const handleRestored = () => {
+      void getAdventureStorage()
+        .load()
+        .then((adventureData) => {
+          if (mounted) setBoughtChapters(adventureData.boughtChapters);
+        });
+    };
+    window.addEventListener('fas:save-restored', handleRestored);
     return () => {
       mounted = false;
+      window.removeEventListener('fas:save-restored', handleRestored);
     };
-  }, []);
+  }, [setChapters, setBoughtChapters, setIsLoaded]);
+}
+
+export function useAdventureData(coins: number) {
+  const [chapters, setChapters] = useState<readonly Chapter[]>([]);
+  const [boughtChapters, setBoughtChapters] = useState<readonly string[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useAdventureLoadEffect(setChapters, setBoughtChapters, setIsLoaded);
 
   const buyChapter = useCallback(
     async (chapter: Chapter): Promise<boolean> => {

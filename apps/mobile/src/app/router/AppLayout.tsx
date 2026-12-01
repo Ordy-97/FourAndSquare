@@ -7,6 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { PwaInstallDialog, usePwaInstall } from '../../shared/pwa/index.js';
 import { PushNotificationPromptOverlay } from '../../modules/notifications/index.js';
 import { useFeedbackQueueBootstrap } from '../../modules/feedback/index.js';
+import {
+  InstallTransferCodeBox,
+  SaveTransferOverlays,
+  generateSaveTransferCode,
+  useSaveTransferBootstrap,
+} from '../../modules/save-transfer/index.js';
 import { TopStatusBar } from '../../shared/ui/TopStatusBar.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { TopBarActions, TopBarBrand } from './TopBarContent.js';
@@ -78,12 +84,35 @@ const getOutletSx = (isPlayScreen: boolean) => ({
   },
 });
 
+function AppOverlays({ pwa }: { readonly pwa: ReturnType<typeof usePwaInstall> }): ReactNode {
+  return (
+    <>
+      <BottomNavBar />
+      <PwaInstallDialog
+        open={pwa.isGuideOpen}
+        onClose={pwa.closeGuide}
+        platform={pwa.platform}
+        canPromptNative={pwa.canPromptNative}
+        onPromptNative={() => void pwa.promptInstall()}
+        transferCodeSlot={<InstallTransferCodeBox open={pwa.isGuideOpen} />}
+      />
+      <SaveTransferOverlays />
+      <PushNotificationPromptOverlay />
+    </>
+  );
+}
+
 export function AppLayout(): ReactNode {
   useFeedbackQueueBootstrap();
+  useSaveTransferBootstrap();
   const location = useLocation();
   const isPlayScreen =
     location.pathname.startsWith('/adventure/play') || location.pathname.startsWith('/arena/play');
-  const pwa = usePwaInstall();
+  const pwa = usePwaInstall({
+    onInstallAccepted: async () => {
+      await generateSaveTransferCode('install', true);
+    },
+  });
 
   return (
     <Box
@@ -103,15 +132,7 @@ export function AppLayout(): ReactNode {
           <Outlet />
         </Suspense>
       </Box>
-      <BottomNavBar />
-      <PwaInstallDialog
-        open={pwa.isGuideOpen}
-        onClose={pwa.closeGuide}
-        platform={pwa.platform}
-        canPromptNative={pwa.canPromptNative}
-        onPromptNative={() => void pwa.promptInstall()}
-      />
-      <PushNotificationPromptOverlay />
+      <AppOverlays pwa={pwa} />
     </Box>
   );
 }

@@ -1,13 +1,16 @@
 import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import type { BonusId } from '@fourandsquare/game-core';
 import type { useAdventurePlayLoop } from '../hooks/useAdventurePlayLoop.js';
 import type { useResultSequence } from '../hooks/useResultSequence.js';
 import type { AdventureLevel } from '../model/types.js';
 import { getBoardAudio } from '../../board/index.js';
 import { useEconomy } from '../../economy/index.js';
 import { useSettingsStore } from '../../settings/index.js';
-import { usePlayResultFeedback } from './PlayResultFeedback.js';
+import {
+  extractResultStats,
+  resolveBonusesOffered,
+  usePlayResultFeedback,
+} from './PlayResultFeedback.js';
 import { ResultDialog } from './ResultDialog.js';
 
 interface PlayResultDialogProps {
@@ -18,26 +21,6 @@ interface PlayResultDialogProps {
 }
 
 const NON_DIALOG_PHASES = new Set(['illuminate', 'idle', 'flight', 'pawn', 'objective', 'done']);
-
-function extractResultStats(playResult: ReturnType<typeof useAdventurePlayLoop>['playResult']) {
-  return playResult
-    ? {
-        isVictory: playResult.isVictory,
-        starsEarned: playResult.starsEarned,
-        xpGained: playResult.xpGained,
-        coinsGained: playResult.coinsGained,
-        defeatReason: playResult.defeatReason,
-      }
-    : { isVictory: false, starsEarned: 0, xpGained: 0, coinsGained: 0, defeatReason: undefined };
-}
-
-function resolveBonusesOffered(level: AdventureLevel) {
-  const gifted = level.config.bonusPolicy?.gifted;
-  if (!gifted) return undefined;
-  return Object.entries(gifted)
-    .filter(([, count]) => (count ?? 0) > 0)
-    .map(([id, count]) => ({ id: id as BonusId, count: count as number }));
-}
 
 function usePostResultExitEffect(
   loop: ReturnType<typeof useAdventurePlayLoop>,
@@ -111,10 +94,9 @@ function buildResultDialogProps(
   },
 ) {
   const { loop, level, sequence } = props;
-  const stats = extractResultStats(loop.playResult);
   return {
     levelId: level.id,
-    ...stats,
+    ...extractResultStats(loop.playResult),
     bonusesOffered: resolveBonusesOffered(level),
     animatedStars: sequence.displayedStars,
     animatedXp: sequence.displayedXp,

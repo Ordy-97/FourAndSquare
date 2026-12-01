@@ -15,7 +15,10 @@ export type EventName =
   | 'lounge_match_started'
   | 'feedback_prompted'
   | 'feedback_submitted'
-  | 'feedback_dismissed';
+  | 'feedback_dismissed'
+  | 'save_transfer_created'
+  | 'save_transfer_redeemed'
+  | 'save_transfer_failed';
 
 export interface TrackOptions {
   readonly eventName: EventName;

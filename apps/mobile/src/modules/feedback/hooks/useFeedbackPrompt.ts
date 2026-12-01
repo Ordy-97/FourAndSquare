@@ -125,10 +125,7 @@ export function useFeedbackPrompt(options: UseFeedbackPromptOptions) {
       setDifficultyReported: ui.setDifficultyReported,
     },
   );
-
-  const markSubmitted = useCallback(() => {
-    ui.setSentimentSubmitted(true);
-  }, [ui.setSentimentSubmitted]);
+  const markSubmitted = useCallback(() => ui.setSentimentSubmitted(true), [ui]);
 
   return {
     showSentimentRow: ui.showSentimentRow,

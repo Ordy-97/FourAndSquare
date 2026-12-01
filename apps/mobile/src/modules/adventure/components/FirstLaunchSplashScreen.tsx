@@ -6,6 +6,7 @@ import { Logo } from '../../../shared/ui/index.js';
 import { usePwaInstall } from '../../../hooks/usePwaInstall.js';
 import { PwaInstallModal } from '../../../features/onboarding/components/PwaInstallModal/index.js';
 import { PwaInstallDialog } from '../../../shared/pwa/index.js';
+import { InstallTransferCodeBox, generateSaveTransferCode } from '../../save-transfer/index.js';
 import { loadTutorialData, markFirstLaunchDone } from '../storage/tutorialStorage.js';
 import { CONTAINER_SX, TITLE_SX } from './FirstLaunchSplashScreenStyles.js';
 
@@ -86,7 +87,11 @@ function useInstallHandlers(
 function useFirstLaunchSplashController(targetRoute: string) {
   const navigate = useNavigate();
   const advancedRef = useRef(false);
-  const pwa = usePwaInstall();
+  const pwa = usePwaInstall({
+    onInstallAccepted: async () => {
+      await generateSaveTransferCode('install', true);
+    },
+  });
   useInitialCheck();
 
   const advance = useCallback(() => {
@@ -147,6 +152,7 @@ export function FirstLaunchSplashScreen({
         onClose={handleGuideClose}
         platform={platform}
         canPromptNative={false}
+        transferCodeSlot={<InstallTransferCodeBox open={showGuide} />}
       />
     </Box>
   );

@@ -85,6 +85,27 @@ function SentimentOptionButton({
   );
 }
 
+function SentimentButtonsList({
+  selectedSentiment,
+  onSelect,
+}: {
+  readonly selectedSentiment: FeedbackSentiment | null;
+  readonly onSelect: (sentiment: FeedbackSentiment) => void;
+}): ReactNode {
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5 }}>
+      {FEEDBACK_SENTIMENT_OPTIONS.map((opt) => (
+        <SentimentOptionButton
+          key={opt.id}
+          option={opt}
+          selected={selectedSentiment === opt.id}
+          onSelect={onSelect}
+        />
+      ))}
+    </Box>
+  );
+}
+
 export function SentimentRow({
   onSelect,
   submitted = false,
@@ -116,16 +137,7 @@ export function SentimentRow({
       >
         {t('feedback.sentiment.prompt')}
       </Typography>
-      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5 }}>
-        {FEEDBACK_SENTIMENT_OPTIONS.map((opt) => (
-          <SentimentOptionButton
-            key={opt.id}
-            option={opt}
-            selected={selectedSentiment === opt.id}
-            onSelect={onSelect}
-          />
-        ))}
-      </Box>
+      <SentimentButtonsList selectedSentiment={selectedSentiment} onSelect={onSelect} />
     </Box>
   );
 }

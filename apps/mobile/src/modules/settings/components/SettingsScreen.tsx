@@ -9,6 +9,7 @@ import { SettingsLanguageSection } from './SettingsLanguageSection.js';
 import { SettingsAccessibilitySection } from './SettingsAccessibilitySection.js';
 import { SettingsWalkthroughSection } from './SettingsWalkthroughSection.js';
 import { SettingsPwaSection } from './SettingsPwaSection.js';
+import { SettingsSaveTransferSection } from '../../save-transfer/index.js';
 import { SettingsNotificationsSection } from './SettingsNotificationsSection.js';
 import { DevShopPreviewSection } from './DevShopPreviewSection.js';
 import { SettingsAboutSection } from './SettingsAboutSection.js';
@@ -26,6 +27,7 @@ function SettingsSectionsContainer(): ReactNode {
       <SettingsAccessibilitySection />
       <SettingsWalkthroughSection />
       <SettingsPwaSection />
+      <SettingsSaveTransferSection />
       <SettingsNotificationsSection />
       <DevShopPreviewSection />
       <SettingsAboutSection />
