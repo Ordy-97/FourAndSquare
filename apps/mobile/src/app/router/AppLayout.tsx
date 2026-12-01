@@ -6,6 +6,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PwaInstallDialog, usePwaInstall } from '../../shared/pwa/index.js';
 import { PushNotificationPromptOverlay } from '../../modules/notifications/index.js';
+import { useFeedbackQueueBootstrap } from '../../modules/feedback/index.js';
 import { TopStatusBar } from '../../shared/ui/TopStatusBar.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { TopBarActions, TopBarBrand } from './TopBarContent.js';
@@ -78,6 +79,7 @@ const getOutletSx = (isPlayScreen: boolean) => ({
 });
 
 export function AppLayout(): ReactNode {
+  useFeedbackQueueBootstrap();
   const location = useLocation();
   const isPlayScreen =
     location.pathname.startsWith('/adventure/play') || location.pathname.startsWith('/arena/play');

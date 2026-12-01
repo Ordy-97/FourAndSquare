@@ -12,7 +12,10 @@ export type EventName =
   | 'pwa_installed'
   | 'screen_viewed'
   | 'modal_opened'
-  | 'lounge_match_started';
+  | 'lounge_match_started'
+  | 'feedback_prompted'
+  | 'feedback_submitted'
+  | 'feedback_dismissed';
 
 export interface TrackOptions {
   readonly eventName: EventName;

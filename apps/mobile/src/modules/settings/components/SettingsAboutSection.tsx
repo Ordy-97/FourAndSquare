@@ -4,6 +4,7 @@ import Typography from '@mui/material/Typography';
 import Chip from '@mui/material/Chip';
 import CloudOffOutlinedIcon from '@mui/icons-material/CloudOffOutlined';
 import { useTranslation } from 'react-i18next';
+import { SettingsFeedbackEntry } from '../../feedback/index.js';
 
 export function SettingsAboutSection(): ReactNode {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ export function SettingsAboutSection(): ReactNode {
         gap: 1,
       }}
     >
+      <SettingsFeedbackEntry />
       <Chip
         icon={<CloudOffOutlinedIcon fontSize="small" />}
         label={t('settings.about.offlineMode')}

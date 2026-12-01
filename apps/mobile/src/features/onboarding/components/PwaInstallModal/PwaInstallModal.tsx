@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { GameModal } from '@fourandsquare/ui';
 import { analyticsService } from '../../../../services/analyticsService.js';
+import { recordSessionPrompt } from '../../../../shared/lib/sessionPromptArbiter.js';
 import { LOGO_SX, PERKS, PERKS_ROW_SX, PERK_BOX_SX } from './PwaInstallModalStyles.js';
 
 export interface PwaInstallModalProps {
@@ -77,9 +78,12 @@ export function PwaInstallModal({ open, onInstall, onDismiss }: PwaInstallModalP
   const trackedPromptRef = useRef(false);
 
   useEffect(() => {
-    if (open && !trackedPromptRef.current) {
-      trackedPromptRef.current = true;
-      analyticsService.track({ eventName: 'pwa_install_prompted' });
+    if (open) {
+      recordSessionPrompt('pwaInstall');
+      if (!trackedPromptRef.current) {
+        trackedPromptRef.current = true;
+        analyticsService.track({ eventName: 'pwa_install_prompted' });
+      }
     }
   }, [open]);
 

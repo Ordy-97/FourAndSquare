@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { recordSessionPrompt } from '../../../shared/lib/sessionPromptArbiter.js';
 import { ArenaUnlockModal } from '../../arena/index.js';
 
 export interface ArenaUnlockDialogProps {
@@ -12,6 +13,10 @@ export function ArenaUnlockDialog({
   onClose,
   onDiscover,
 }: ArenaUnlockDialogProps): ReactNode {
+  useEffect(() => {
+    if (open) recordSessionPrompt('arenaUnlock');
+  }, [open]);
+
   return (
     <ArenaUnlockModal
       open={open}

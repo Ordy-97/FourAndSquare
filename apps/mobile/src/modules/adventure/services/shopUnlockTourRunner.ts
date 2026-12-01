@@ -1,4 +1,5 @@
 import type { Driver } from 'driver.js';
+import { recordSessionPrompt } from '../../../shared/lib/sessionPromptArbiter.js';
 import {
   SHOP_UNLOCK_STEP,
   SHOP_UNLOCK_TOUR_ID,
@@ -37,6 +38,7 @@ function startShopTourDriver(proceed: () => void, isCancelled: () => boolean): D
     onTourComplete: () => settle(false),
     onTourSkipped: () => settle(true),
   });
+  recordSessionPrompt('shopTour');
   driverInstance.drive(0);
   return driverInstance;
 }
