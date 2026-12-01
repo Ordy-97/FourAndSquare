@@ -65,48 +65,41 @@ function usePromptEvaluation(
   }, [key, onBossSurvey, onDifficulty, onReset]);
 }
 
-function usePromptUiState(levelId?: string) {
-  const [showSentimentRow, setShowSentimentRow] = useState(false);
-  const [sentimentSubmitted, setSentimentSubmitted] = useState(false);
-  const [showDifficultyChip, setShowDifficultyChip] = useState(false);
-  const [difficultyReported, setDifficultyReported] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [sheetSentiment, setSheetSentiment] = useState<FeedbackSentiment | null>(null);
-  const interactedRef = useRef(false);
+const INITIAL_FLAGS = {
+  showSentimentRow: false,
+  sentimentSubmitted: false,
+  showDifficultyChip: false,
+  difficultyReported: false,
+  sheetOpen: false,
+  sheetSentiment: null as FeedbackSentiment | null,
+};
 
+function usePromptUiState(levelId?: string) {
+  const [flags, setFlags] = useState(INITIAL_FLAGS);
+  const interactedRef = useRef(false);
   const onBossSurvey = useCallback(() => {
-    setShowSentimentRow(true);
+    setFlags((s) => ({ ...s, showSentimentRow: true }));
     recordSessionPrompt('bossSurvey');
     void markSurveyPrompted(Date.now());
     trackFeedbackPrompted({ trigger: 'bossSurvey', levelId });
   }, [levelId]);
-
-  const onDifficulty = useCallback(() => setShowDifficultyChip(true), []);
+  const onDifficulty = useCallback(() => setFlags((s) => ({ ...s, showDifficultyChip: true })), []);
   const onReset = useCallback(() => {
     interactedRef.current = false;
-    setShowSentimentRow(false);
-    setSentimentSubmitted(false);
-    setShowDifficultyChip(false);
-    setDifficultyReported(false);
-    setSheetOpen(false);
-    setSheetSentiment(null);
+    setFlags(INITIAL_FLAGS);
   }, []);
 
   return {
-    showSentimentRow,
-    sentimentSubmitted,
-    setSentimentSubmitted,
-    showDifficultyChip,
-    difficultyReported,
-    setDifficultyReported,
-    sheetOpen,
-    setSheetOpen,
-    sheetSentiment,
-    setSheetSentiment,
+    ...flags,
     interactedRef,
     onBossSurvey,
     onDifficulty,
     onReset,
+    setSentimentSubmitted: (v: boolean) => setFlags((s) => ({ ...s, sentimentSubmitted: v })),
+    setDifficultyReported: (v: boolean) => setFlags((s) => ({ ...s, difficultyReported: v })),
+    setSheetOpen: (v: boolean) => setFlags((s) => ({ ...s, sheetOpen: v })),
+    setSheetSentiment: (v: FeedbackSentiment | null) =>
+      setFlags((s) => ({ ...s, sheetSentiment: v })),
   };
 }
 

@@ -22,6 +22,32 @@ interface RedeemFormProps {
   readonly onSubmit: () => void;
 }
 
+function RedeemSubmitButton({
+  disabled,
+  submitting,
+  onSubmit,
+}: {
+  readonly disabled: boolean;
+  readonly submitting: boolean;
+  readonly onSubmit: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Button
+      variant="contained"
+      color="primary"
+      fullWidth
+      disabled={disabled}
+      startIcon={<RestoreIcon />}
+      onClick={onSubmit}
+      data-testid="transfer-redeem-submit"
+      sx={{ borderRadius: '50px', minHeight: 48, fontWeight: 700 }}
+    >
+      {submitting ? t('saveTransfer.redeemSheet.submitting') : t('saveTransfer.redeemSheet.submit')}
+    </Button>
+  );
+}
+
 export function TransferCodeRedeemForm({
   code,
   submitting,
@@ -30,14 +56,13 @@ export function TransferCodeRedeemForm({
   onSubmit,
 }: RedeemFormProps): ReactNode {
   const { t } = useTranslation();
-  const handleChange = (raw: string) =>
+  const onChange = (raw: string) =>
     onCodeChange(normalizeTransferCode(raw).slice(0, SAVE_TRANSFER_CONFIG.codeLength));
   const inputProps = {
     maxLength: SAVE_TRANSFER_CONFIG.codeLength,
     'data-testid': 'transfer-redeem-input',
     style: CODE_INPUT_STYLE,
   };
-  const btnSx = { borderRadius: '50px', minHeight: 48, fontWeight: 700 };
 
   return (
     <>
@@ -46,7 +71,7 @@ export function TransferCodeRedeemForm({
         label={t('saveTransfer.redeemSheet.codeLabel')}
         placeholder={t('saveTransfer.redeemSheet.codePlaceholder')}
         value={code}
-        onChange={(e) => handleChange(e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         inputProps={inputProps}
         sx={{ my: 1.5 }}
       />
@@ -55,20 +80,11 @@ export function TransferCodeRedeemForm({
           {t(errorKey)}
         </Alert>
       ) : null}
-      <Button
-        variant="contained"
-        color="primary"
-        fullWidth
+      <RedeemSubmitButton
         disabled={!isValidTransferCode(code) || submitting}
-        startIcon={<RestoreIcon />}
-        onClick={onSubmit}
-        data-testid="transfer-redeem-submit"
-        sx={btnSx}
-      >
-        {submitting
-          ? t('saveTransfer.redeemSheet.submitting')
-          : t('saveTransfer.redeemSheet.submit')}
-      </Button>
+        submitting={submitting}
+        onSubmit={onSubmit}
+      />
     </>
   );
 }

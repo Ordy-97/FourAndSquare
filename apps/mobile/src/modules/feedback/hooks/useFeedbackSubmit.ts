@@ -91,39 +91,37 @@ function useSubmitFields(initialSentiment: FeedbackSentiment | null) {
   };
 }
 
-export function useFeedbackSubmit(options: UseFeedbackSubmitOptions) {
-  const {
-    open,
-    trigger,
-    kind,
-    initialSentiment = null,
-    contextInput,
-    onClose,
-    onSubmitted,
-  } = options;
-  const f = useSubmitFields(initialSentiment);
-  const scheduleClose = useAutoCloseTimer(open, f.reset);
-  const canSubmit = isSubmittable(f.categories, f.message, f.status);
+async function runSubmit(
+  options: UseFeedbackSubmitOptions,
+  f: ReturnType<typeof useSubmitFields>,
+  scheduleClose: (onClose: () => void) => void,
+) {
+  f.setStatus('submitting');
+  try {
+    const context = buildFeedbackContext(options.contextInput);
+    const out = await submitFeedbackEntry({
+      trigger: options.trigger,
+      kind: options.kind,
+      sentiment: f.sentiment,
+      categories: f.categories,
+      message: f.message,
+      context,
+    });
+    f.setStatus(out.status);
+    options.onSubmitted?.();
+    scheduleClose(options.onClose);
+  } catch {
+    f.setStatus('error');
+  }
+}
 
+export function useFeedbackSubmit(options: UseFeedbackSubmitOptions) {
+  const f = useSubmitFields(options.initialSentiment ?? null);
+  const scheduleClose = useAutoCloseTimer(options.open, f.reset);
+  const canSubmit = isSubmittable(f.categories, f.message, f.status);
   const submit = useCallback(async () => {
-    if (!canSubmit) return;
-    f.setStatus('submitting');
-    try {
-      const outcome = await submitFeedbackEntry({
-        trigger,
-        kind,
-        sentiment: f.sentiment,
-        categories: f.categories,
-        message: f.message,
-        context: buildFeedbackContext(contextInput),
-      });
-      f.setStatus(outcome.status);
-      onSubmitted?.();
-      scheduleClose(onClose);
-    } catch {
-      f.setStatus('error');
-    }
-  }, [canSubmit, trigger, kind, f, contextInput, onSubmitted, scheduleClose, onClose]);
+    if (canSubmit) await runSubmit(options, f, scheduleClose);
+  }, [canSubmit, options, f, scheduleClose]);
 
   return {
     sentiment: f.sentiment,

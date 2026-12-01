@@ -50,13 +50,10 @@ function RedeemHeader({ onClose }: { readonly onClose: () => void }): ReactNode 
   );
 }
 
-export function TransferCodeRedeemSheet(): ReactNode {
-  const open = useSaveTransferStore((s) => s.redeemSheetOpen);
-  const setOpen = useSaveTransferStore((s) => s.setRedeemSheetOpen);
+function useRedeemFormController(open: boolean) {
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
-
   useEffect(() => {
     if (!open) return;
     setCode('');
@@ -64,7 +61,7 @@ export function TransferCodeRedeemSheet(): ReactNode {
     setErrorKey(null);
   }, [open]);
 
-  const handleSubmit = async () => {
+  const submit = async () => {
     setSubmitting(true);
     setErrorKey(null);
     try {
@@ -75,6 +72,13 @@ export function TransferCodeRedeemSheet(): ReactNode {
       setSubmitting(false);
     }
   };
+  return { code, setCode, submitting, errorKey, submit };
+}
+
+export function TransferCodeRedeemSheet(): ReactNode {
+  const open = useSaveTransferStore((s) => s.redeemSheetOpen);
+  const setOpen = useSaveTransferStore((s) => s.setRedeemSheetOpen);
+  const f = useRedeemFormController(open);
 
   return (
     <SwipeableDrawer
@@ -91,11 +95,11 @@ export function TransferCodeRedeemSheet(): ReactNode {
       />
       <RedeemHeader onClose={() => setOpen(false)} />
       <TransferCodeRedeemForm
-        code={code}
-        submitting={submitting}
-        errorKey={errorKey}
-        onCodeChange={setCode}
-        onSubmit={() => void handleSubmit()}
+        code={f.code}
+        submitting={f.submitting}
+        errorKey={f.errorKey}
+        onCodeChange={f.setCode}
+        onSubmit={() => void f.submit()}
       />
     </SwipeableDrawer>
   );
