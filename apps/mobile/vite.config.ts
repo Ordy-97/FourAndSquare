@@ -26,6 +26,7 @@ const pwaPlugin = VitePWA({
   injectRegister: 'auto',
   includeAssets: ['favicon.svg', 'logo.svg', 'logo.png'],
   manifest: {
+    id: './',
     name: 'FourAndSquare',
     short_name: 'FourAndSquare',
     description:

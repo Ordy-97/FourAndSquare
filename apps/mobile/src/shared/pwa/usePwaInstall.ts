@@ -33,6 +33,17 @@ let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
 const guideSubscribers = new Set<(open: boolean) => void>();
 let globalGuideOpen = false;
 
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e: Event) => {
+    e.preventDefault();
+    globalDeferredPrompt = e as BeforeInstallPromptEvent;
+  });
+}
+
+export interface UsePwaInstallOptions {
+  readonly onInstallAccepted?: () => void | Promise<void>;
+}
+
 function setGlobalGuideOpen(open: boolean) {
   globalGuideOpen = open;
   guideSubscribers.forEach((subscriber) => subscriber(open));
@@ -106,7 +117,7 @@ function useBeforeInstallPromptListener(onInstalled: () => void) {
   return { deferredPrompt, setDeferredPrompt };
 }
 
-export function usePwaInstall() {
+export function usePwaInstall(options?: UsePwaInstallOptions) {
   const [isStandalone, setIsStandalone] = useState<boolean>(checkIsStandalone);
   const { isGuideOpen, openGuide, closeGuide } = useGuideState();
   const { isBannerDismissed, dismissBanner } = useBannerDismissal();
@@ -119,23 +130,25 @@ export function usePwaInstall() {
   const { deferredPrompt, setDeferredPrompt } = useBeforeInstallPromptListener(handleInstalled);
 
   const promptInstall = useCallback(async (): Promise<boolean> => {
-    if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
+    const prompt = deferredPrompt ?? globalDeferredPrompt;
+    if (prompt) {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
       if (choice.outcome === 'accepted') {
         globalDeferredPrompt = null;
         setDeferredPrompt(null);
+        await options?.onInstallAccepted?.();
         return true;
       }
       return false;
     }
     openGuide();
     return false;
-  }, [deferredPrompt, openGuide, setDeferredPrompt]);
+  }, [deferredPrompt, openGuide, setDeferredPrompt, options]);
 
   return {
     isStandalone,
-    canPromptNative: deferredPrompt !== null,
+    canPromptNative: (deferredPrompt ?? globalDeferredPrompt) !== null,
     platform: detectPwaPlatform(),
     isGuideOpen,
     isBannerDismissed,

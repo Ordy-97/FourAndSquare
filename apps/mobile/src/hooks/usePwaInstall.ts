@@ -88,7 +88,11 @@ function useDeferredPrompt() {
   return [prompt, setPrompt] as const;
 }
 
-export function usePwaInstall(): UsePwaInstallReturn {
+export interface UsePwaInstallOptions {
+  readonly onInstallAccepted?: () => void | Promise<void>;
+}
+
+export function usePwaInstall(options?: UsePwaInstallOptions): UsePwaInstallReturn {
   const [deferredPrompt, setDeferredPrompt] = useDeferredPrompt();
   const [dismissed, setDismissed] = useState<boolean>(getIsDismissed);
 
@@ -97,7 +101,10 @@ export function usePwaInstall(): UsePwaInstallReturn {
     if (prompt) {
       try {
         await prompt.prompt();
-        await prompt.userChoice;
+        const choice = await prompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          await options?.onInstallAccepted?.();
+        }
       } finally {
         globalDeferredPrompt = null;
         setDeferredPrompt(null);
@@ -105,7 +112,7 @@ export function usePwaInstall(): UsePwaInstallReturn {
     }
     setDismissedFlag();
     setDismissed(true);
-  }, [deferredPrompt, setDeferredPrompt]);
+  }, [deferredPrompt, setDeferredPrompt, options]);
 
   const dismissInstall = useCallback(() => {
     setDismissedFlag();

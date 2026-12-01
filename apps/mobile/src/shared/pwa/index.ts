@@ -5,4 +5,5 @@ export {
   detectPwaPlatform,
   usePwaInstall,
   type PwaPlatform,
+  type UsePwaInstallOptions,
 } from './usePwaInstall.js';
