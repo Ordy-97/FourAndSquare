@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { i18n } from './index.js';
+import { frFeedback } from './locales/fr/feedback.js';
+import { enFeedback } from './locales/en/feedback.js';
 import {
   chapter1Raw,
   chapter2Raw,
@@ -106,5 +108,19 @@ describe('i18n Audit - Levels and Objectives', () => {
     const timeText = i18n.t('adventure.play.totalTime', { time: '30 s', lng: 'fr' });
     expect(timeText).not.toMatch(/\{\{.*\}\}/);
     expect(timeText).toBe('Temps restant : 30 s');
+  });
+
+  it('feedback namespace has full FR/EN key parity and non-empty strings', () => {
+    const collectLeaves = (obj: Record<string, unknown>, prefix = ''): string[] =>
+      Object.entries(obj).flatMap(([key, val]) => {
+        const path = prefix ? `${prefix}.${key}` : key;
+        if (typeof val === 'object' && val !== null) {
+          return collectLeaves(val as Record<string, unknown>, path);
+        }
+        expect(typeof val, `feedback.${path}`).toBe('string');
+        expect(String(val).trim().length, `feedback.${path} non-empty`).toBeGreaterThan(0);
+        return [path];
+      });
+    expect(collectLeaves(frFeedback)).toEqual(collectLeaves(enFeedback));
   });
 });
