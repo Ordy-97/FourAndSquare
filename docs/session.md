@@ -5,7 +5,7 @@
 ## État actuel
 
 - Branche en cours : `feat/push-notifications-retention`
-- Dernier commit : `44911c5` (`test(analytics): add unit and e2e coverage for retention, acquisition and invite`) + commit doc AN-RET-1 à suivre
+- Dernier commit : `b1701f9` (`docs(analytics): add SQL control queries and update session logs`) + suivi migrations Supabase appliquées
 - Dernier `pnpm check` : vert — 831 tests (255 game-core + 10 ui + 566 mobile), lint, stylelint, typecheck et build PWA (2 décembre 2026)
 - Dernier `pnpm e2e` : vert — 90/90 (`13.0m`, inclut `analyticsAndInvite.spec.ts`) (2 décembre 2026)
 - Mis à jour le : 2 décembre 2026
@@ -125,9 +125,9 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 - Licences, sources et modifications des 4 sons (`dialog-open.mp3`, `level-click.mp3`, `victory-modal.mp3`, `star.mp3`) : à renseigner dans `docs/ASSETS.md`.
 - Pas entre intersections à 360 px CSS réels en 8x8 et 9x9 : valeurs à noter.
 - Mode Arène `TODO(spec)` (`arena/config.ts`, ADR 0008) : facteurs XP duel amical (`10 × score` / `5 × score`), options de salon privé (`gridSize`, `turnSeconds`, `targetScore`), et règle du coffre de bienvenue `+400` pièces.
-- Feedback joueur `TODO_SPEC_P10_STORE_REVIEW` (`feedback/services/storeReviewPort.ts`, ADR 0009) : choix et branchement du plugin natif In-App Review lors de P10 Capacitor ; migration `20261201000000_feedback_entries.sql` à appliquer sur l'instance Supabase cible.
-- Transfert PWA (ADR 0010) : migration `20261202000000_save_transfers.sql` et Edge Function `save-transfer` à déployer sur Supabase ; validation terrain sur iPhone (Safari → Écran d'accueil) et Android (Chrome) à effectuer.
-- Analytics rétention (`docs/analytics.md`) : pousser la migration `20261202010000_analytics_device_id.sql` sur Supabase AVANT de déployer le frontend envoyant `device_id`.
+- Feedback joueur `TODO_SPEC_P10_STORE_REVIEW` (`feedback/services/storeReviewPort.ts`, ADR 0009) : choix et branchement du plugin natif In-App Review lors de P10 Capacitor (migration `20261201000000_feedback_entries.sql` appliquée sur Supabase).
+- Transfert PWA (ADR 0010) : migration `20261202000000_save_transfers.sql` appliquée sur Supabase ; Edge Function `save-transfer` à déployer et validation terrain iPhone / Android à effectuer.
+- Analytics rétention (`docs/analytics.md`) : migration `20261202010000_analytics_device_id.sql` appliquée sur Supabase (prête pour déploiement frontend).
 
 ## Incidents
 
