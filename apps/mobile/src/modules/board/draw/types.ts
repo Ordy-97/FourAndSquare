@@ -22,6 +22,7 @@ export interface BoardPalette {
   readonly hintRing: string;
   readonly dotNeutral: string;
   readonly dotNeutralBorder: string;
+  readonly comboShadow?: string;
 }
 
 export interface DotRenderContext {

@@ -4,26 +4,30 @@ import Box from '@mui/material/Box';
 import { useSettingsStore } from '../store/settingsStore.js';
 import { SettingsHeader } from './SettingsHeader.js';
 import { SettingsAudioSection } from './SettingsAudioSection.js';
+import { SettingsAppearanceSection } from './SettingsAppearanceSection.js';
 import { SettingsLanguageSection } from './SettingsLanguageSection.js';
 import { SettingsAccessibilitySection } from './SettingsAccessibilitySection.js';
 import { SettingsWalkthroughSection } from './SettingsWalkthroughSection.js';
 import { SettingsPwaSection } from './SettingsPwaSection.js';
+import { SettingsInviteSection } from './SettingsInviteSection.js';
+import { SettingsSaveTransferSection } from '../../save-transfer/index.js';
 import { SettingsNotificationsSection } from './SettingsNotificationsSection.js';
 import { DevShopPreviewSection } from './DevShopPreviewSection.js';
 import { SettingsAboutSection } from './SettingsAboutSection.js';
+import { SETTINGS_CONTAINER_SX } from './settingsLayoutSx.js';
 import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
 function SettingsSectionsContainer(): ReactNode {
   return (
-    <Container
-      maxWidth="sm"
-      sx={{ py: 2, pb: 6, flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}
-    >
+    <Container maxWidth="sm" sx={SETTINGS_CONTAINER_SX}>
       <SettingsAudioSection />
+      <SettingsAppearanceSection />
       <SettingsLanguageSection />
       <SettingsAccessibilitySection />
       <SettingsWalkthroughSection />
       <SettingsPwaSection />
+      <SettingsInviteSection />
+      <SettingsSaveTransferSection />
       <SettingsNotificationsSection />
       <DevShopPreviewSection />
       <SettingsAboutSection />

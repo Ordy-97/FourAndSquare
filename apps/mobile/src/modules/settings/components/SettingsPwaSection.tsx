@@ -9,21 +9,28 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import InstallMobileIcon from '@mui/icons-material/InstallMobile';
 import { useTranslation } from 'react-i18next';
 import { usePwaInstall } from '../../../shared/pwa/index.js';
+import {
+  SETTINGS_ACTION_BTN_SX,
+  SETTINGS_CARD_STACK_SX,
+  SETTINGS_CARD_SX,
+  SETTINGS_DESC_SX,
+  SETTINGS_TITLE_SX,
+} from './settingsLayoutSx.js';
 
 export function SettingsPwaSection(): ReactNode {
   const { t } = useTranslation();
   const { isStandalone, promptInstall } = usePwaInstall();
 
   return (
-    <Card variant="outlined">
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 2 }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+    <Card variant="outlined" sx={SETTINGS_CARD_SX}>
+      <CardContent sx={SETTINGS_CARD_STACK_SX}>
+        <Typography variant="subtitle1" sx={SETTINGS_TITLE_SX}>
           {t('pwa.settings.title')}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="caption" color="text.secondary" sx={SETTINGS_DESC_SX}>
           {t('pwa.settings.installDesc')}
         </Typography>
-        <Box sx={{ pt: 0.5 }}>
+        <Box>
           {isStandalone ? (
             <Chip
               icon={<CheckCircleOutlineIcon color="success" />}
@@ -39,6 +46,7 @@ export function SettingsPwaSection(): ReactNode {
               size="small"
               startIcon={<InstallMobileIcon />}
               onClick={() => void promptInstall()}
+              sx={SETTINGS_ACTION_BTN_SX}
             >
               {t('pwa.settings.installBtn')}
             </Button>

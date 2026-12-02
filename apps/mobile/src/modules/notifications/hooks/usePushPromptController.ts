@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
+import { recordSessionPrompt } from '../../../shared/lib/sessionPromptArbiter.js';
 import { PUSH_PROMPT_MAX_DISMISSALS } from '../model/index.js';
 import {
   detectPushCapabilities,
@@ -65,6 +66,10 @@ export function usePushPromptController() {
   const [open, setOpen] = useState(false);
 
   usePromptAutoOpen(push, snapshot.completedLevelsCount, setOpen);
+
+  useEffect(() => {
+    if (open) recordSessionPrompt('push');
+  }, [open]);
 
   const handleDismiss = useCallback(() => {
     setOpen(false);

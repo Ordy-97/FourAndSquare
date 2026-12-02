@@ -1,4 +1,6 @@
 export type SupportedLanguage = 'fr' | 'en';
+export type ThemeMode = 'system' | 'light' | 'dark';
+export type ResolvedThemeMode = 'light' | 'dark';
 
 export interface SettingsData {
   readonly soundEnabled: boolean;
@@ -6,6 +8,7 @@ export interface SettingsData {
   readonly language: SupportedLanguage;
   readonly colorBlindMode: boolean;
   readonly reduceMotion: boolean;
+  readonly themeMode: ThemeMode;
 }
 
 export interface SettingsState extends SettingsData {
@@ -15,6 +18,7 @@ export interface SettingsState extends SettingsData {
   readonly setLanguage: (language: SupportedLanguage) => Promise<void>;
   readonly setColorBlindMode: (enabled: boolean) => Promise<void>;
   readonly setReduceMotion: (enabled: boolean) => Promise<void>;
+  readonly setThemeMode: (mode: ThemeMode) => Promise<void>;
   readonly toggleSound: () => Promise<void>;
   readonly toggleHaptics: () => Promise<void>;
   readonly toggleColorBlindMode: () => Promise<void>;

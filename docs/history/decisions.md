@@ -1,0 +1,633 @@
+# Décisions de conception
+
+- **Mode sombre (`colorSchemes` MUI v6 + `[data-theme="dark"]`) :**
+  - **Source unique de vérité (`useSettingsStore` + `storageManager={null}`) :** Le choix `themeMode` (`'system' | 'light' | 'dark'`, défaut `'system'`) est persisté dans `fourandsquare:settings:v1` et synchronisé vers `ThemeProvider` via `ThemeModeSync` ; un script synchrone dans `index.html` applique `data-theme`, `colorScheme` et `<meta name="theme-color">` avant le premier rendu pour éviter tout flash blanc.
+  - **Rendu Canvas réactif (`useBoardPalette` + `useBoardScheduler`) :** `buildBoardPalette(theme, resolvedMode)` lit `theme.colorSchemes?.[mode]?.palette` via `useColorScheme()` et `useBoardScheduler` inclut `params.palette` dans ses dépendances pour repeindre immédiatement la grille au changement de thème.
+
+- **Mode Arène « Contre un ami » (ADR 0008 — `docs/adr/0008-arena-friend-duel-architecture.md`) :**
+  - **Source de vérité et parité serveur/core :** Règles d'invitation (`roomCode`), paliers/calculs de mise (`settlement`), timeouts et déconnexion (`matchRules`) centralisés dans `@fourandsquare/game-core/arena` et partagés par parité avec la Edge Function Deno `supabase/functions/arena-api` (testée via `engineParity.test.ts`).
+  - **Séquestre atomique et sécurité Postgres/RLS :** Tables `arena_players`, `arena_rooms`, `arena_moves`, `arena_chat_messages`, `arena_ledger` protégées par RLS et opérées atomiquement par 5 RPC `SECURITY DEFINER` (`arena_create_room_tx`, `arena_cancel_room_tx`, `arena_join_room_tx`, `arena_settle_room_tx`, `arena_request_rematch_tx`), sans aucun calcul de solde/mise côté client (`syncArenaWallet` ne fait que refléter le solde serveur).
+  - **Résilience et synchronisation inter-onglets E2E :** L'adaptateur mémoire E2E (`inMemorySyncBridge.ts`) transmet directement le `WorldSnapshot` dans `BroadcastChannel.postMessage` et refuse les régressions de `stateVersion` (dans `applySnapshotToWorld` et `useArenaMatch.ts`), éliminant la course IPC avec `localStorage`.
+
+- **Déverrouillage Boutique & Bonus au niveau 18, Tour post-17 & Header épuré (Prompt R2-15) :**
+  - **Seuil Boutique & masquage des bonus (`SHOP_UNLOCK_LEVEL = 18`, `shopUnlockService.ts`, `bonusEquipmentStore.ts`, `LevelModalBonusSection.tsx`, `useActiveGameBoard.ts`) :**
+    - La Boutique se débloque dès la victoire du niveau 17 (`SHOP_UNLOCK_PREVIOUS_LEVEL = 17`) ou l'accès au niveau 18 (`isShopUnlocked || level.number >= 18`).
+    - Avant le niveau 18 (si `isShopUnlocked === false`), aucun bonus n'est initialisé ni affiché sur la modale de niveau ni dans la barre de jeu (`ActiveBonusBar`).
+  - **Navigation & Tour de déverrouillage (`BottomNavBar.tsx`, `toursConfig.ts`, `shopUnlockTourRunner.ts`, `driverAdapter.ts`) :**
+    - Onglets réordonnés en `Carte`, `Arène`, `Salon`, `Boutique`, avec ancre `data-tour="shop-unlock-tab"`.
+    - À la fin du niveau 17 (enchaînement vers niveau 18 sur la carte), `shop-unlock-v1` met en valeur l'onglet Boutique avant l'ouverture automatique de la modale niveau 18 (`executeObjectivePhase`), avec correctif `onNextClick` dans `driverAdapter.ts` pour garantir l'appel de fin même pendant les 400 ms d'animation d'ouverture.
+  - **En-tête Boutique épuré (`ShopHeader.tsx`, `ShopScreen.tsx`) :**
+    - Alignement sur `SettingsHeader` (flèche retour `shop-back-button` + titre `Le Comptoir` uniquement, suppression du logo/sous-titre et des pilules dupliquées avec `StickyTopBar`), tout en conservant `ShopInventoryStrip` (« Mon Sac ») dans le corps de la page.
+
+- **Affichage progressif des chapitres & Refonte Boutique « Le Comptoir » (Prompt R2-14) :**
+  - **Visibilité progressive des chapitres (`visibleChapters.ts`, `MapCloudHorizon.tsx`, `useMapScreenState.ts`) :**
+    - Calcul pur du chapitre actif le plus avancé (`highestActiveIndex`, incluant les niveaux débloqués ou complétés) et affichage limité à `1..current+1` (ex. jusqu'au Chapitre 4 lorsque le joueur progresse au Chapitre 3).
+    - Voile nuageux animé (`MapCloudHorizon`) sous le dernier chapitre visible indiquant le nombre de chapitres encore cachés (`+N chapitres à découvrir`) et le palier suivant, masqué automatiquement lorsque les 8 chapitres sont révélés (ou en cas de `prefers-reduced-motion`).
+    - Dégradé de fond de la carte (`useChapterGradientStyle`) calculé uniquement sur `visibleChapters` pour éviter des transitions vers des chapitres non rendus.
+  - **Refonte Boutique « Le Comptoir » (`modules/shop`, `app/theme/palette.ts`, `shopTokens.scss`) :**
+    - Tokens CSS dédiés dans `app/theme/shopTokens.scss` et palette `bonuses` dans `palette.ts`, avec respect strict des règles Stylelint (aucune couleur brute hors `app/theme/`) et `borderRadius` explicites en px pour neutraliser l'échelle `shape.borderRadius: 14`.
+    - En-tête `ShopHeader` avec compteur de pièces animé (`useAnimatedCounter`), pilule de vies avec minuteur en direct (`useLives`), et bandeau « Mon Sac » (`ShopInventoryStrip`) cliquable pour centrer et mettre en surbrillance la carte associée.
+    - Bannière hero avec sélecteur segmenté ×1 / Pack Stratège ×3 (−15%), grille 2 colonnes pour les 4 bonus standards + carte vedette pleine largeur pour Rejeu, boutons tactiles 3D avec confirmation inline en 2 clics et barre de progression 3,5 s (`useInlineConfirm`), et éclats carrés + badges flottants (`usePurchaseEffects`).
+  - **Accès DEV pour prévisualisation (`ShopLockedView.tsx`, `DevShopPreviewSection.tsx`, `ShopDevToolbar.tsx`) :**
+    - Boutons d'accès direct vers `/dev/shop` visibles uniquement quand `import.meta.env.DEV` est actif (dans `ShopLockedView` et `SettingsScreen`), accompagnés d'une barre de test rapide (`+250`, `35`, `2/5 ♥`, `5/5 ♥`) sur `/dev/shop`.
+
+- **Compacité du portail de chapitre et barre d'état (Prompt R2-13) :**
+  - **Portail de chapitre (`ChapterPortal.tsx`, `PortalImprovableLevels.tsx`) :**
+    - Réduction drastique de la hauteur verticale occupée par le composant sur la carte Aventure.
+    - Suppression de la phrase explicative redondante (« Débloquez avec X étoiles ou Y pièces ») qui doublonnait visuellement le badge et le bouton d'achat.
+    - Alignement côte à côte du badge étoiles et du bouton d'achat sur une seule rangée flex compacte (`height: 28px`, `maxWidth: 300px`, `p: 1.5`).
+    - Transformation de la liste verticale des niveaux à améliorer en un wrap horizontal de pilules arrondies (`ImprovableLevelPill`, `borderRadius: 999`, `py: 0.15`, `px: 0.8`, `fontSize: '0.7rem'`), borné aux 4 derniers niveaux pour éviter tout allongement infini.
+  - **Calage responsive de la barre de statut (`TopStatusBar`, `AppLayout`, `TopBarContent`, `EconomyIndicators`, `OfflineChip`) :**
+    - Élimination définitive du chevauchement entre `CoinsIndicator`, `OfflineChip` et l'engrenage des Paramètres lors de l'apparition du compte à rebours de régénération des vies `(04:46)`.
+    - Réduction des paddings horizontaux sur petits écrans (`xs: 0.5` soit 4px) sur le Container et la TopStatusBar, libérant 16px d'espace utile.
+    - Adaptation responsive des capsules d'économie (`EconomyIndicators.tsx`) : padding réduit (`px: { xs: 0.55, sm: 0.85 }`), icônes 14px sur mobile, typographie 0.7rem et compte à rebours 0.6rem (`letterSpacing: '-0.2px'`), préservant strictement l'intégrité du texte `XP` testé par Playwright.
+    - Réduction compacte de l'icône `OfflineChip` (24px sur mobile) et du bouton Paramètres (26px sur mobile), garantissant un total de ~292px de largeur sur les 352px disponibles à 360px CSS sans aucun chevauchement ni wrapping.
+
+- **Décors Lottie Chapitres 4 à 8 & Accès Boutique (Prompt R2-12) :**
+  - Homogénéisation des décors de carte :
+    - Déploiement de 4 slots de décors animés par chapitre pour tous les chapitres 3, 4, 5, 6, 7 et 8 (soit 24 décors de carte au total).
+    - Convention de nommage normalisée : `chapter-X.json` (slot gauche index 1), `chapter-X1-bis.json` (slot droit index 3.5), `chapter-X2-bis.json` (slot gauche index 6), `chapter-X3-bis.json` (slot droit index 8.5).
+    - Abstraction propre dans `decorSlotsData.ts` via le helper pur `makeFourSlots(ch)`.
+    - Conformité stricte des assets : 20 animations Noto Animated Emoji (CC BY 4.0) intégrées dans `apps/mobile/src/assets/decor/`, suppression des anciens placeholders, enregistrement exhaustif dans `docs/ASSETS.md` validé par `assets.guard.test.ts`.
+  - Accès Boutique dans la navigation principale :
+    - Ajout de l'onglet Boutique (`BottomNavBar.tsx`, valeur `'/shop'`, testId `'bottom-nav-shop'`) avec icône `StorefrontOutlinedIcon` et badge de verrouillage dynamique (`LockOutlinedIcon`) si le joueur n'a pas encore battu le boss du Chapitre 3 (niveau 22).
+    - Vue dédiée pour boutique verrouillée : composant `ShopLockedView.tsx` (< 100 lignes) basé sur `AppScreen` et `PlaceholderScreen`, informant le joueur du déblocage au Chapitre 3 avec bouton de retour vers la carte.
+    - Clés i18n `lockedTitle`, `lockedDescription`, `lockedBackButton` ajoutées en français et anglais (`shop.ts`), vérifiées par `i18nAudit.test.ts`.
+    - Mise à jour de `navigationAndI18n.spec.ts` et tests unitaires `ShopLockedView.test.tsx` (2/2) et `BottomNavBar.test.tsx` (3/3).
+
+- **Recette et calibration globales (niveaux 1 à 72) (Prompt R2-11) :**
+  - Validation statique & calibration Zuma sur 72 niveaux :
+    - 0 erreur de validation statique sur l'ensemble des 72 niveaux de l'Aventure.
+    - Courbe de Zuma rigoureusement validée sur les 8 chapitres : Boss 6 (46.0%), Boss 12 (44.6%), Boss 22 (48.4%), Boss 32 (18.6%), Boss 42 (13.6%), Boss 52 (12.6%), Boss 62 (8.6%), Boss 72 (7.2%). Chaque boss constitue strictement le niveau le plus difficile de son chapitre.
+    - Transitions inter-chapitres douces : le premier niveau d'IA du chapitre $N+1$ est systématiquement plus accessible que le boss du chapitre $N$ (ex. Ch7 Boss 62 à 8.6% -> Ch8 Lvl 63 à 55.2%).
+    - Alternance rythmique respectée : pics stimulants (Casual 20–35%) et niveaux de repos respirants (Casual 60–80%).
+  - Simulation de l'économie globale (`simulateEconomy.ts`) :
+    - Modélisation du parcours Casual (moyenne ~2★ par niveau = +144★ gagnées sur les 72 niveaux).
+    - Déblocage fluide de l'ensemble des 8 portes de chapitre sans dépense de pièces requise (seuil max 110★ pour le Chapitre 8, atteint naturellement à 144★).
+    - Solde net de 1704 pièces en fin de parcours après réassorts de vies et achat de bonus : économie équilibrée, sans inflation ni disette.
+  - Découpage et pureté de l'économie :
+    - Extraction de `computeLevelReward` dans `packages/game-core/src/economy/rewards.ts` (100% pur, 0 dépendance UI/stockage, 100% couverture de tests), branché de façon transparente sur `rewardService.ts`.
+  - Recette End-to-End :
+    - Test Playwright complet `adventureRecetteR2.spec.ts` validant le cycle global : achats en boutique avec persistance de solde, équipement et activation des 2 slots de bonus en partie, vérification des 4 archétypes (doré, givre, marée, neutre) et conclusion triomphale au niveau 72.
+
+- **Chapitre 8 : Boss à phases, épreuve pure, niveaux 63 à 72 (Prompt R2-10) :**
+  - Moteur game-core pur : support de l'activation différée des modificateurs via `startsAtTurn` (`phasedModifiers.ts`, `tide.ts`, `applyTideStep.ts`). Le modificateur `gold` à apparition (`candidates`, `count`) s'active dynamiquement au tour cible en sélectionnant les premières intersections libres disponibles (`resolveInitialGoldDots`, `updateGoldDotsAtTurn`).
+  - Découpage et conformité de code : extraction des fonctions de transition de tour dans `turnHelpers.ts` (< 100 lignes) garantissant la limite stricte de 40 lignes par fonction et 4 paramètres maximum.
+  - Solveurs d'optimisation : extension de `optimalSolver.ts` et `greedySolver.ts` pour supporter `shapeCount` en conformité avec `triggers.ts`.
+  - Puzzles d'efficacité validés formellement :
+    - Puzzle 66 (« Épreuve du Génie ») : grille 7x7, 1 givre, 1 doré, optimum 3 coups face à greedy 4 coups.
+    - Puzzle 70 (« Casse-tête Final - Pure Trial ») : grille 8x8, 0 bonus (`pure`), 4 carrés dont 1 incliné, optimum 4 coups face à greedy 5 coups.
+  - Boss final Niveau 72 (« Le Maître Absolu », 9x9) : 3 phases dynamiques (Phase 1 Pierres communes, Phase 2 Dorés au tour 11, Phase 3 Marée au tour 21) ; pré-pose calibrée de 3 points non-immédiats `(2,3), (5,7), (6,3)` avec `aiStyle: 'racer'` atteignant 7.2 % en Occasionnel (cible 5–15 %) et 35.2 % en Expert (cible 15–35 %).
+  - Progression et fin d'Aventure : déblocage à 110★ / 2800 pièces, coffre à 24★, décors Lottie `chapter-8.json` et `chapter-8-bis.json` enregistrés dans `docs/ASSETS.md`, victoire au niveau 72 achevant l'aventure avec redirection fluide vers `ComingSoonBanner`.
+
+- **Chapitre 7 : Pierres communes, forme imposée, double carré, niveaux 53 à 62 (Prompt R2-9) :**
+  - Moteur game-core pur : ajout du propriétaire `neutral` dans `CellState = PlayerId | 'neutral' | 'inactive' | 'empty'`. Les pierres neutres sont utilisables par les deux joueurs pour compléter un carré (`areCornersCompleted`), le carré et ses points revenant au joueur qui pose la 4ème pierre.
+  - IA & getHint symétriques : dans `squareScanner.ts`, les pierres neutres comptent comme des points du joueur analysé sans aucun biais algorithmique. Preuve formelle par tournoi de 30 parties miroir IA vs IA (`neutral.test.ts` : 15-15, 0% de divergence).
+  - Détection géométrique : `detectTiltedSquares.ts` détecte les carrés inclinés de manière vectorielle pure ($\Delta x, \Delta y$). `isSquareMatchingShape` valide les objectifs `tilted` et `size3` (côté 3 pas de grille).
+  - Objectif doubleCarré : suivi dans `TurnResult.doubleSquareMoves` et validé si un coup individuel ferme $\ge 2$ carrés simultanément (le combo reste unique).
+  - Solveur de puzzles : gestion des permutations d'ordre d'évaluation pour $k=2$ (`tryEvaluateOrder` dans `optimalSolver.ts`), permettant aux puzzles 55 et 60 d'être formellement résolus en $k=2$ coups optimaux face à greedy.
+  - Données et décors : `chapter-7.json` validé (0 avertissement). Boss 62 calibré à 16.7% en Occasionnel (cible 8–20%) et 65% en Expert. Décor Lottie `chapter-7.json` et `chapter-7-bis.json` enregistrés dans `docs/ASSETS.md`.
+
+- **Chapitre 6 : Marée, objectif Survie, bonus Rejeu, niveaux 43 à 52 (Prompt R2-8) :**
+  - Moteur game-core pur : modificateur `tide` rétrécissant la grille par extinction successive des couronnes périphériques tous les `everyTurns` coups non-rejoués (`applyTideStep.ts`). La marée s'arrête strictement quand il reste un cœur de 3x3 (`getMaxTideLevel`). Les points libres éteints deviennent inactifs (`isDotSubmerged`), les points posés éteints sont conservés visuellement grisés et comptabilisés dans les scores/carrés existants.
+  - Objectif `survive` : victoire si l'adversaire (IA) n'a formé aucun carré après N tours du joueur (`evaluator.ts` / `winnerResolver.ts`) ; défaite immédiate dès que l'IA ferme un carré.
+  - IA palier $\ge 5$ : priorisation des carrés menacés par l'extinction imminente de la couronne active (`tideAi.ts`).
+  - Interface Canvas & HUD : rendu Canvas des intersections submergées et halo d'avertissement pulsant (`dotSpecialDraw.ts`), puce d'information non-bloquante `TideChip` (« Marée dans N ») dans `PlayConstraintChips.tsx`.
+  - Calibration et niveaux 43 à 52 (`chapter-6.json`) : respect rigoureux du cycle rythmique (repos, montée, puzzle, montée, pic, repos, montée, puzzle, pic, boss) ; Boss 52 (« Le Kraken », 9x9) calibré avec 1 point initial joueur 1 en `(4,4)` pour atteindre 11.0% en Occasionnel (cible 10–22%) et 40.7% en Expert (cible 30–50%).
+  - Puzzles 45 et 50 résolus et validés formellement par le solveur (`solvePuzzle`), avec solveur de puzzles de blocage optimisé sans recherche exponentielle.
+
+- **Chapitre 4 : Point doré, objectif Capture, niveaux 23 à 32 (Prompt R2-6) :**
+  - Moteur game-core pur : un carré contenant un point doré rapporte 2 points (`computeSquareScore`), suivi en temps réel dans `GameState.capturedGold` (`computeCapturedGold`) attribuant définitivement chaque point doré au premier joueur qui forme un carré l'englobant (aucun vol possible par l'adversaire). Déclenchement de victoire anticipée dans `checkCaptureTrigger` et résolution de vainqueur dans `resolveWinnerCapture`.
+  - IA & hints : dès le palier 4 (`easy`) et au-dessus, l'IA (`shouldAiPrioritizeGold`, `pickGoldCandidate`) et la fonction d'aide `getHint` scannent et privilégient systématiquement les coups offensifs ou défensifs associés à des carrés contenant un point doré.
+  - Rendu Canvas (`drawDots.ts`, `renderBoard.ts`) : rendu d'un anneau d'accentuation doré contrasté pour chaque point doré sur les thèmes clair et sombre, sans impact sur les performances.
+  - Rappel d'objectif en jeu (`ObjectiveReminderContent.tsx`) : affichage dynamique de la progression de capture (« X / Y dorés » ou « X dorés (Y restants) » pour les défis limités en coups).
+  - Dotations et bulles coach (`adventureTutorial.ts`) : Loupe $\times 3$ au 23, Retour $\times 2$ au 25, Sablier $\times 2$ au 27 ; toutes les bulles d'introduction en français et en anglais respectent strictement la contrainte $\le 6$ mots.
+  - Données des 10 niveaux (23 à 32 dans `chapter-4.json`) : respect rigoureux de la courbe d'intensité rythmique (repos, montée, puzzle, montée, pic, repos, montée, puzzle, pic, boss) et des bandes de calibration de réussite (Novice, Casual, Expert, Boss final à 15-30% casual et 40-60% expert).
+  - Validation formelle des puzzles 25 et 30 via `solvePuzzle` : optimum 3 coups, greedy 4 coups, solutions optimales toutes centrées sur le doré pour le niveau 30.
+  - Plafond de coups du niveau 28 fixé à 11 coups pour satisfaire la règle `coups < maxPossibleMoves` sur grille 5x5 avec 1 point initial.
+  - Intégration dans la Map : dégradé du chapitre 4, animations Lottie officielles (`chapter-4.json` et `chapter-4-bis.json` sous CC BY 4.0 enregistrées dans `docs/ASSETS.md`), porte à 38★ / 1100 pièces et coffre de chapitre à 24★.
+
+- **Bonus en jeu : équipement, barre, introduction, filet de sécurité (Prompt R2-5) :**
+  - Section bonus de `LevelModal` (`LevelModalBonusSection.tsx`, `BonusSlotButton.tsx`, `BonusPickerModal.tsx`) : 2 emplacements configurables d'après l'inventaire joueur, filtrés par `isBonusAllowedForLevel` (vérifiant `bonusPolicy.allowed` et `pure`). Si `pure === true`, affichage d'un badge « Épreuve pure » avec slots grisés inactifs.
+  - Barre discrète de bonus en jeu (`InGameBonusBar.tsx`, `InGameBonusButton.tsx`, `LockConfirmationBar.tsx`) : ancrée au-dessus du canvas sous la grille de façon non intrusive. Deux boutons d'icônes MUI réactives avec pastille de disponibilité/état utilisé. Pastille « 2 coups » pour le rejeu, sélecteur de point avec confirmation pour le verrou, surlignage anneau pour la loupe, feedback immédiat sur le sablier (+10s au chrono global ou désactivation du chrono de tour).
+  - Principe d'IA silencieuse rigoureusement garanti : aucun feedback, son, animation ou pastille ne se déclenche pendant le tour de l'IA.
+  - Filet de sécurité pity : détection via `pityBonusOffer` après 3 défaites consécutives sur un niveau non-pur ; le bonus recommandé est automatiquement offert, doté dans l'inventaire et pré-équipé dans le premier emplacement libre avec un chip d'information discret « Coup de pouce : [Bonus] offert ! ».
+  - Niveaux d'introduction (23, 25, 27, 35, 44) : dotation offerte créditée une seule fois à la première ouverture du niveau et bonus pré-équipé d'office.
+  - Modale de victoire enrichie (`VictoryRewards.tsx`) : affichage harmonieux des pièces d'or gagnées et des bonus éventuels offerts (chip avec icône et libellé) tout en conservant strictement les deux boutons d'action d'origine.
+
+- **Moteur de bonus dans game-core et intégration session (Prompt R2-4) :**
+  - Cinq bonus implémentés sous forme de fonctions et commandes pures dans `packages/game-core/src/bonuses/` (`initBonusSession`, `validateBonusPreconditions`, `isLockTargetValid`, `executeBonus`) et exportés proprement depuis l'index racine :
+    - `hint` : renvoie le meilleur coup tactique via `getHint(gameState, 'player1', 'best')` sans altérer l'état de jeu.
+    - `undo` : annule le dernier coup du joueur et la réplique de l'IA (en mode vs IA) en restaurant l'état exact de la grille, les scores, les coups et les carrés formés, tout en conservant le temps écoulé (`elapsedMs`).
+    - `hourglass` : en chrono global, ajoute 10 s ; en chronoTurn, désactive la limite du tour en cours jusqu'au prochain coup.
+    - `lock` : neutralise définitivement un point libre en l'ajoutant dynamiquement aux `inactiveDots`, marquant la cellule comme `'inactive'` et recalculant immédiatement la fin de partie. Refusé sur point occupé, hors grille, déjà inactif, doré, neutre ou ciblé par `pointToHit`.
+    - `replay` : active un tour consécutif pour le joueur humain lors de son prochain coup (avec incrémentation normale du plafond de coups).
+  - Gestion stricte des emplacements : 2 slots par niveau, 1 utilisation unique par slot par partie (maximum 2 usages de bonus par niveau).
+  - Plafonnement des étoiles : dans `computeStars.ts`, la note est plafonnée à 2★ si `config.bonusPolicy?.starsRequireNoBonus === true` et `bonusUsed.length > 0`.
+  - Intégration pure dans `useGameSession` (`apps/mobile/src/modules/board/session/`) sans dépendance UI : initialisation de `bonusState` avec les bonus équipés (`options.equippedBonuses`), historique des états pour l'undo, consommation du replay dans `applyMove`, commande `useBonus` découpée dans `useSessionBonusAction.ts` (< 75 lignes) et suite de tests exhaustive dans `sessionBonuses.test.ts`.
+
+- **Boutique (écran et achats) (Prompt R2-3) :**
+  - Catalogue entièrement déclaré dans `apps/mobile/src/modules/shop/data/shopCatalog.json` et validé par schéma Zod dans `config/shopConfig.ts` : 12 articles exactement conformes au cahier des charges (5 bonus unitaires 40, 50, 50, 70, 90 pièces ; 5 packs ×3 avec réduction -15% à 102, 127, 127, 178, 229 pièces ; 1 vie à 80 pièces et recharge complète 5 vies à 200 pièces).
+  - Écran pur MUI `/shop` (`ShopScreen.tsx`, `ShopHeader.tsx`, `ShopSection.tsx`, `ShopItemCard.tsx`, `ShopItemIcon.tsx`, `ShopItemBadge`, `ShopItemBuyButton`, `ShopItemDetails`) découpé en composants autonomes $\le 150$ lignes et fonctions $\le 40$ lignes.
+  - Déblocage persistant de la boutique (`shopUnlocked` dans `EconomyData` et `economyStore`) dès que le joueur atteint le niveau 23 (`useAdventure.ts`), avec persistance définitive et route `/shop` protégée (`ShopRoute` avec garde d'hydratation `economy.isLoaded`).
+  - Points d'entrée ergonomiques : icône boutique dans `MapSidebar` (visible uniquement si débloquée), et lien discret « Il te manque un bonus ? » sur la modale de défaite `DefeatModal` redirigeant vers `/shop`.
+  - Pas d'emoji comme icône d'interface, icônes MUI exclusives, tokens CSS du thème uniquement, i18n FR + EN complet, zéro règle métier dans les composants UI.
+
+- **Économie v2 : inventaire de bonus, récompenses et déblocages (Prompt R2-2) :**
+  - Schéma et stockage v2 : ajout de `bonusInventory: Record<BonusId, number>`, `giftedLevelsCredited: string[]`, `claimedAttemptIds: string[]`, `claimedChests: number[]`.
+  - Migration versionnée transparente (v1 -> v2) dans `apps/mobile/src/modules/economy/model/migrations.ts` sans perte de données, avec validation Zod à la frontière et repli sûr par défaut (`defaultEconomyData`).
+  - Table de récompenses entièrement déclarative dans `apps/mobile/src/modules/economy/data/rewardsConfig.json` :
+    - Victoire : 20 / 30 / 45 pièces pour 1★ / 2★ / 3★.
+    - Multiplicateurs : $\times 1.5$ sur les niveaux `peak`, $\times 2.0$ sur les boss.
+    - Rejeu d'un niveau déjà validé : 25% des pièces (arrondi supérieur).
+    - Coffre de chapitre à 24★/30 : 150 pièces + 1 bonus emblématique du chapitre.
+  - Seuils de déblocage des chapitres configurés dans `apps/mobile/src/modules/economy/config/chapterUnlockConfig.ts` :
+    - Ch 2: 9★ / 500 pièces, Ch 3: 20★ / 800 pièces, Ch 4: 38★ / 1100 pièces, Ch 5: 56★ / 1500 pièces, Ch 6: 74★ / 1900 pièces, Ch 7: 92★ / 2300 pièces, Ch 8: 110★ / 2800 pièces, Ch 9: 128★ / 3400 pièces.
+  - Services purs et modulaires :
+    - `rewardService.ts` : calcul des gains de niveau (`computeLevelReward`), attribution avec idempotence garantie via `attemptId` (`claimAttemptReward`), octroi/consommation de bonus (`grantBonus`, `consumeBonus`), achat atomique sans solde négatif (`purchase`), et réclamation du coffre de chapitre (`claimChapterChest`).
+    - `giftedBonusService.ts` : attribution unique de la dotation offerte `gifted` lors du premier lancement d'un niveau (`creditGiftedBonuses`).
+    - `pityBonusService.ts` : filet de sécurité après 3 échecs consécutifs (`pityBonusOffer`) renvoyant le bonus adapté à l'archétype du niveau (`hint` pour puzzle / noConcede, `undo` pour limite de coups, `hourglass` pour chrono, `replay` pour FAT / racer, `lock` pour blocker / fourchette). Branché sur `pityStorage` dans `modules/adventure`.
+  - Découpage strict du store Zustand pour respecter la règle des 150 lignes :
+    - `economyStore.ts` allégé à 87 lignes en déléguant aux actions spécialisées `bonusActions.ts` et `economyCoreActions.ts`.
+
+- **Schéma de niveau v2 et règles transversales du validateur (ADR 0007) :**
+  - Schéma extensible par unions discriminées dans `packages/game-core/src/config/` :
+    - `modifiers` : `'gold' | 'ice' | 'tide' | 'neutral'` avec timing d'activation (`startsAtTurn`, `everyTurns`, `warnTurns`).
+    - `bonusPolicy` : politique d'autorisation des 5 bonus (`hint`, `undo`, `hourglass`, `lock`, `replay`), bonus offerts en début de niveau (`gifted`), mode puriste (`pure`) et contrainte 3★ sans bonus (`starsRequireNoBonus`).
+    - `objective` / raccourcis : `'capture'` (nombre de points dorés à capturer), `'shape'` (carrés inclinés ou taille $\ge 3$), `'doubleSquare'` (formation de 2 carrés en un seul coup), `'survive'` (survie pendant N tours).
+    - Rétrocompatibilité totale avec les chapitres 1, 2 et 3 sans modifier une seule ligne de leurs fichiers JSON.
+  - Validateur de niveau enrichi de 5 règles transversales dans `packages/game-core/src/tools/validator/` :
+    1. `pointsInGrid` : coordonnées dans $[0, \text{nbRow}-1] \times [0, \text{nbCol}-1]$.
+    2. `dotsOverlap` : aucun chevauchement entre points inactifs, pré-placés et modificateurs.
+    3. `pureForbidsGifted` : interdiction formelle de bonus offerts si `pure === true`.
+    4. `tideReachability` : vérification que la marée n'éteint pas la cible avant qu'elle soit atteignable.
+    5. `puzzleGreedy` : vérification formelle `optimum < greedyMoves` sur tous les puzzles.
+  - Découpage strict selon les règles d'architecture et de qualité ($\le 150$ lignes par fichier, complexité $\le 10$, $\le 40$ lignes par fonction) : modularisation en `point.ts`, `modifiers.ts`, `bonusPolicy.ts`, `objectives.ts`, `rulesBasic.ts`, `rulesV2Dots.ts`, `rulesV2Advanced.ts`.
+  - Intégration i18n et UI pour la description courte et longue des nouveaux objectifs dans `apps/mobile/src/modules/adventure/services/`.
+
+- **Affichage garanti de la modale d'installation PWA au premier lancement et valorisation de la fluidité :**
+  - _Origine du non-affichage de la modale :_
+    - `useSplashTimers` dans `FirstLaunchSplashScreen.tsx` attendait 2500ms puis déclenchait immédiatement `advance()` vers `/adventure/play/level-1` si `isInstallable` était faux.
+    - `isInstallable` était calculé selon `deferredPrompt !== null && !dismissed`. L'événement `beforeinstallprompt` n'étant jamais disponible de façon synchrone au chargement de page et non supporté sur Safari/iOS et Firefox, `isInstallable` valait constamment `false` au démarrage, court-circuitant systématiquement la modale.
+  - _Correctif et détection robuste :_
+    - `usePwaInstall.ts` calcule désormais `isInstallable = !isStandalone && !dismissed`, où `isStandalone` inspecte `matchMedia('(display-mode: standalone)')` et `navigator.standalone`.
+    - Un écouteur d'événement global précoce sur `window` (`globalDeferredPrompt`) capture `beforeinstallprompt` avant même le montage des composants React.
+    - Exposition de `canPromptNative` et `platform` pour déclencher soit l'invite native du navigateur (`triggerInstall()`), soit la modale guidée pas-à-pas multiplateformes (`PwaInstallDialog`) sur iOS Safari ou navigateurs sans API native.
+  - _Remplacement des mentions « hors-ligne » par une « expérience plus fluide » :_
+    - À la demande du joueur, suppression de toute référence au mode hors-ligne dans le parcours d'installation PWA afin de privilégier le bénéfice de fluidité de jeu.
+    - Clés i18n FR/EN mises à jour : sous-titre de la modale (`Lance le jeu en un tap pour une expérience plus fluide.`), atouts (`Plus fluide` / `Smoother`), bannière, dialogue d'aide et paramètres.
+    - Remplacement de l'icône `OfflineBoltIcon` / `WifiOffIcon` par `AutoAwesomeIcon`.
+    - Réinitialisation du flag de rejet `pwa_install_dismissed` dans la section Réinitialisation des didacticiels des Paramètres pour faciliter les tests.
+
+- **Bouton de test Push (Dev & Prod) et synchronisation automatique des souscriptions :**
+  - _Origine du problème (`total: 0, sent: 0, failed: 0` et absence de notification) :_
+    - PostgREST déclenche par défaut une clause `RETURNING *` lors d'un `upsert`. En l'absence de politique RLS `SELECT` sur `push_subscriptions`, l'insertion échouait avec une erreur Postgres 42501 (401 Unauthorized), empêchant l'enregistrement de l'endpoint du navigateur.
+    - Le subject VAPID configuré dans les secrets Supabase (`don6ordy@gmail.com`) ne respectait pas le format d'URI RFC 8292 (`mailto:...`), provoquant une erreur 500 dans `web-push`.
+    - Aucune notification système ne pouvait s'afficher car l'Edge Function trouvait 0 souscription en base.
+  - _Correctifs et synchronisation de bout en bout :_
+    - Migration SQL `20261115020000_allow_select_push_subscriptions.sql` : ajout de la politique `select_own` (`using (true)`), poussée sur la base distante Supabase.
+    - Normalisation automatique du subject dans `supabase/functions/send-push/index.ts` : ajout préventif du préfixe `mailto:` si absent, et mise à jour du secret Supabase.
+    - Enregistrement précoce du Service Worker au démarrage dans `apps/mobile/src/main.tsx` via `navigator.serviceWorker.register('./sw.js')`.
+    - Service `testPushNotification.ts` : demande explicite de permission, récupération et synchronisation systématique de la souscription locale avec Supabase (`obtainPushSubscription()`, `saveSubscription()`) avant appel de l'Edge Function, avec fallback notification locale directe Service Worker en cas d'indisponibilité réseau.
+    - Composant `DevPushTestButton.tsx` (re-exporté `PushTestButton`) : bouton « Tester la notification » intégré dans `SettingsNotificationsSection.tsx`, accessible en environnement DEV comme PROD (sans conditionnement `import.meta.env.DEV`), avec état de chargement et retours d'état utilisateur.
+  - _Typage TypeScript des Edge Functions Deno sous VS Code :_
+    - Fichiers `supabase/functions/ambient.d.ts` et `supabase/functions/deno.json` : résout les erreurs VS Code TS `Cannot find module 'npm:web-push@3.6.7'` et `jsr:@supabase/supabase-js@2'` sans interférer avec le projet React/Node.js grâce au scoping `.vscode/settings.json` (`"deno.enablePaths": ["supabase/functions"]`).
+
+- **Système de notifications Web Push de bout en bout (Edge Function & PWA) :**
+  - _Table `push_subscriptions` et sécurité RLS :_
+    - Table Postgres `push_subscriptions` (`id` UUID, `user_id` text null si anonyme, `endpoint` text unique, `p256dh` text, `auth` text, `created_at` timestamptz).
+    - Politiques RLS idempotentes : insertion publique `insert_own` (`true`), mise à jour `update_own` (`true`) pour supporter les `upsert` sur conflit d'endpoint, et suppression `delete_own` (`endpoint = current_setting('request.jwt.claim.sub', true) or true`).
+  - _Service Worker et réception des notifications :_
+    - Script dédié `apps/mobile/public/sw-push.js` injecté dans Workbox via `vite.config.ts` (`workbox: { importScripts: ['sw-push.js'] }`).
+    - Écouteur `push` : extraction du JSON ou texte brut, titre par défaut `FourAndSquare`, icône et badge `/faslogo.png`, `vibrate: [100, 50, 100]`.
+    - Écouteur `notificationclick` : mise au premier plan de l'onglet existant (`clients.matchAll({ type: 'window' })`) ou ouverture de l'URL cible (`clients.openWindow(url)`).
+  - _Hook client `usePushNotifications` (`apps/mobile/src/hooks/usePushNotifications.ts`) :_
+    - Zéro SDK tiers lourd : API standard `navigator.serviceWorker.ready` et `PushManager`.
+    - Fonctions pures de conversion `arrayBufferToBase64` et `urlBase64ToUint8Array`.
+    - Synchronisation avec Supabase : persistance anonyme ou liée au compte utilisateur connecté via `supabase.from('push_subscriptions').upsert(...)`.
+    - Aucune invite automatique invasive au lancement : l'activation se fait uniquement sur action volontaire de l'utilisateur.
+  - _Supabase Edge Function `send-push` (`supabase/functions/send-push/index.ts`) :_
+    - Développée pour le runtime Deno avec `npm:web-push@3.6.7` et `jsr:@supabase/supabase-js@2`.
+    - Pool de 5 messages engageants choisis aléatoirement (vies rechargées, rappels aventure, arène, nouveaux défis).
+    - Gestion robuste des erreurs Web Push : détection des codes HTTP 404 (Not Found) et 410 (Gone) indiquant une souscription expirée ou révoquée, et suppression automatique de la ligne dans Postgres.
+  - _Gestion des secrets et variables d'environnement :_
+    - Clé privée VAPID (`VAPID_PRIVATE_KEY`) strictement confinée côté serveur (Supabase secrets via `npx supabase secrets set`).
+    - Zéro clé en dur dans le dépôt Git : lecture systématique de `import.meta.env.VITE_VAPID_PUBLIC_KEY || null` côté client et `Deno.env.get('VAPID_PUBLIC_KEY')` côté Edge Function.
+    - Valeurs réelles définies en local dans `.env.local` (ignoré par Git) et renseignées dans les variables d'environnement Vercel pour la production.
+  - _Intégration UI dans les Paramètres (`SettingsNotificationsSection.tsx`) :_
+    - Composant MUI Card épuré dans l'écran Paramètres avec titre, description, bouton `Activer les rappels` avec icône `NotificationsActiveIcon`, badge `Rappels activés` (Chip success) et bouton discret de désactivation.
+
+- **Système d'analytics minimaliste Supabase :**
+  - _Table `analytics_events` et sécurité RLS :_
+    - Table hébergée sur Supabase avec colonnes `id` (UUID), `session_id` (text), `user_id` (text, null si non connecté), `event_name` (text), `properties` (jsonb), et `created_at` (timestamptz).
+    - Index optimisés sur `(event_name, created_at)` et `(session_id)`.
+    - Sécurité RLS stricte : politique `insert_only` autorisant l'insertion publique anonyme sans `authenticated` requis, et interdisant formellement toute lecture côté client pour préserver la vie privée des joueurs.
+    - Zéro donnée personnelle collectée (ni nom, ni email, ni adresse IP, ni fingerprint matériel).
+  - _Service `analyticsService` (`apps/mobile/src/services/analyticsService.ts`) :_
+    - `initSession()` : génère ou réutilise un `session_id` UUID propre stocké en `sessionStorage`.
+    - `track()` : exécution asynchrone non bloquante (fire-and-forget) isolée de l'UI. Les erreurs éventuelles de réseau ou d'environnement hors-ligne sont capturées silencieusement avec `console.warn` sans jamais interrompre le gameplay.
+    - `optOut()` / `optIn()` / `isOptedOut()` : respect strict de la confidentialité via le flag `localStorage` `'analytics_opt_out'`. Lorsqu'il est activé, aucune requête réseau d'analytics n'est émise.
+  - _Optimisation et regroupement des requêtes réseau :_
+    - Élimination des requêtes POST simultanées (StrictMode en dev / double-clics) via filtre anti-rebond `isDuplicate()` mémorisant les signatures d'événements `${eventName}:${JSON.stringify(properties)}` sur une fenêtre glissante de 600 ms (`DEDUP_MS`).
+    - File d'attente tampon `pendingQueue` avec timer micro-batch de 25 ms (`BATCH_DELAY_MS`) et méthode `flush()`. Les événements rapprochés sont transmis sous forme d'un tableau en une unique requête POST HTTP `insert`.
+    - Émission unique et directe du score réel d'étoiles : `ResultDialog.tsx` transmet `starsEarned={props.starsEarned}` à `VictoryModal.tsx`, et le hook `useTrackVictory` mémorise le `levelId` via `useRef` pour envoyer l'événement `level_completed` exactement une fois dès l'ouverture de la modale avec le score réel, sans subir les re-renders de l'animation visuelle des étoiles.
+  - _Hook `useAnalytics` et tracking contextuel :_
+    - Wrapper réutilisable fournissant `trackEvent(name, props)` et `trackScreen(screenName)`.
+    - Helper `useTrackScreen(screenName)` déclenché au montage de chaque écran via `useEffect`.
+    - Événements tracés de manière minimale (1 ligne par point) dans le flux de jeu :
+      - Parcours aventure : `level_started` (LevelModalFooter), `level_completed` (VictoryModal), `level_failed` (DefeatModal), `level_replayed` (useVictoryModalHandlers).
+      - Fonctionnalités transverses : `arena_unlocked` (ArenaUnlockModal), `pwa_install_prompted` & `pwa_installed` (PwaInstallModal), `lounge_match_started` (useSalonActions).
+      - Écrans principaux : `map`, `arena`, `lounge`, `settings`, `adventure_play`.
+
+- **Mesure dynamique de la barre de navigation et architecture Callback Ref (`FloatingPlayButton`) :**
+  - _Origine du bug sur iOS / Safari / PWA :_
+    - Dans WebKit, les variables CSS déclarées dans `:root` évaluent `env(safe-area-inset-bottom)` à `0px` lors du parsing initial. La présence de variables dérivées dans `:root` (`--floating-cta-bottom: 80px`) court-circuitait le fallback CSS des composants.
+    - Lors de la navigation vers `/adventure/play/:levelId` ou `/settings`, `BottomNavBar` retourne conditionnellement `null`, détruisant le Paper DOM. Au retour sur la carte (`/`), le nouveau Paper monté n'était plus ré-observé car `useIsomorphicLayoutEffect` avait des dépendances `[]`.
+    - De plus, `setHeightVariables` ne propageait que deux variables sans mettre à jour `--floating-cta-bottom`, que WebKit ne recalcule pas dynamiquement depuis `:root`.
+  - _Hook `useBottomNavHeight` et architecture Callback Ref (`apps/mobile/src/shared/hooks/useBottomNavHeight.ts`) :_
+    - Utilisation d'un Callback Ref React (`BottomNavHeightRef`) déclenché de manière fiable à chaque montage/remontage DOM du Paper.
+    - Mesure synchrone immédiate (`node.getBoundingClientRect().height`), connexion `ResizeObserver`, écouteurs `resize` et `orientationchange`.
+    - Émission directe et explicite de l'ensemble des 5 variables de hauteur sur `document.documentElement.style` (`--bottom-nav-actual-height`, `--bottom-nav-total-height`, `--floating-cta-bottom`, `--map-anchor-bottom`, `--map-content-padding-bottom`).
+    - Nettoyage propre et remise à zéro / suppression des propriétés au démontage.
+  - _Nettoyage `:root` et fallbacks CSS autonomes :_
+    - `global.css` : retrait des calculs prématurés dans `:root` pour laisser les fallbacks de composants s'exécuter naturellement.
+    - `FloatingPlayButton.tsx`, `MapAnchorFab.tsx`, `MapScreen.tsx`, `AppScreen.tsx` : fallbacks autonomes complets avec `env(safe-area-inset-bottom, 0px)` résolu sur l'élément (34px sur iPhone) garantissant un affichage parfait même avant exécution JS.
+
+- **Bandeau de fin d'aventure `ComingSoonBanner` et transition de fin de jeu :**
+  - _Composant `ComingSoonBanner` (`apps/mobile/src/modules/adventure/components/ComingSoonBanner/`) :_
+    - Composant pur réutilisable (sans store interne) avec fond dégradé `linear-gradient(160deg, #2E3192 0%, #0d1066 100%)`, `borderRadius: 20px`, padding `28px 20px`.
+    - Icône `RocketLaunchIcon` 48px couleur dorée `#F5C518` avec animation `fasBounceIn 400ms`.
+- **Invitation d'installation PWA au premier lancement (`usePwaInstall` et `PwaInstallModal`) :**
+  - _Hook `usePwaInstall` (`apps/mobile/src/hooks/usePwaInstall.ts`) :_
+    - Aucune dépendance externe, écoute de l'événement `beforeinstallprompt` du navigateur (`e.preventDefault()`).
+    - Flag persistant `localStorage.getItem('pwa_install_dismissed') === '1'` pour garantir une invitation unique non intrusive.
+    - `isInstallable`: vrai uniquement si un prompt différé est disponible et non rejeté/installé. Reste inactif de façon sûre sur iOS Safari (où `beforeinstallprompt` n'est pas émis).
+  - _Composant `PwaInstallModal` (`features/onboarding/components/PwaInstallModal/`) :_
+    - Encapsulé dans `GameModal` (variant `default`), logo `faslogo.png` 56px centré avec arrondi 12px.
+    - 3 avantages en ligne (`OfflineBoltIcon`, `NotificationsIcon`, `SpeedIcon`), boutons d'action 'Installer' (appel de `triggerInstall`) et 'Pas maintenant' (appel de `dismissInstall`).
+  - _Déclenchement dans `FirstLaunchSplashScreen` :_
+    - Déclenchement automatique 300 ms après la fin du splash screen (2,5 s) si `isInstallable` est actif, avant d'enchaîner sur la navigation.
+    - Titre bold blanc "Tu es allé au bout !", sous-titre "Les prochains chapitres arrivent bientôt.".
+    - Bouton outlined blanc "Rejouer un chapitre" (`onReplay`) qui scrolle doucement en haut de la carte (`window.scrollTo({ top: 0, behavior: 'smooth' })`).
+    - Re-exporté sous `apps/mobile/src/features/adventure/components/ComingSoonBanner/`.
+  - _Fonction pure `isLastLevelCompleted` & Affichage conditionnel :_
+    - Dérivation dans `progression.ts` : vérifie si le niveau ayant l'id ou le numéro le plus élevé du dernier chapitre possède $\ge 1$ étoile dans `completedLevels`.
+    - Dans `MapScreen`, affichage après la liste des chapitres `{isLastLevelCompleted && <ComingSoonBanner onReplay={...} />}`.
+    - Découplage de `MapActionOverlays` (< 55 lignes) pour respecter la limite stricte de 150 lignes sur `MapScreen.tsx`.
+  - _Bouton "Voir ma progression" dans `VictoryModal` :_
+    - Ajout de la prop `isLastLevel?: boolean` sur `VictoryModal`, `ResultDialog`, `PlayResultDialog`, et `VictoryActions`.
+    - Lorsque `isLastLevel === true`, le bouton "Niveau suivant" est remplacé par "Voir ma progression" (`variant="contained"` primaire).
+    - Clic sur "Voir ma progression" ferme la modale et scrolle automatiquement vers `ComingSoonBanner`.
+    - Test E2E `nextLevelFlow.spec.ts` (test 4) actualisé et validé.
+
+- **Défilement automatique du niveau suivant, navigation découverte Arène et résolution des conflits de mémoire de scroll :**
+  - _Attribut DOM `data-level-id` & Hook `useScrollToLevel` (`apps/mobile/src/modules/adventure/hooks/useScrollToLevel.ts`) :_
+    - Ajout strict de `data-level-id={level.id}` sur les boutons de niveaux (`ButtonBase` dans `LevelNode.tsx`).
+    - Création du hook `useScrollToLevel(levelId: string | null)` exportant `{ scrollToLevel }`.
+    - Double `requestAnimationFrame` garantissant que le DOM est repeint avant le scroll, centrage vertical doux `el.scrollIntoView({ behavior: 'smooth', block: 'center' })`.
+    - Intégration dans `VictoryModal` lors de la fermeture ou du passage au niveau suivant.
+    - Test unitaire dédié `useScrollToLevel.test.ts` et tests E2E `scrollToLevel.spec.ts` validant le scroll auto au niveau suivant après victoire.
+  - _Navigation « Découvrir l'Arène » (`ArenaUnlockDialog.tsx` & `AdventurePlayScreen.tsx`) :_
+    - Ajout de la prop `onDiscover?: () => void` sur `ArenaUnlockDialog` relayée vers `ArenaUnlockModal`.
+    - Clic sur « Découvrir l'Arène » réinitialise la séquence et navigue sans détour vers `/arena`.
+    - Clic sur « Plus tard » ferme la modale et retourne à la Map (`/`).
+    - Élimination d'un effet de bord dans `PlayResultDialog` qui déclenchait un `onExit()` résiduel redirigeant `/arena` vers `/`.
+    - Tests E2E Playwright `arenaUnlockNavigation.spec.ts` vérifiant l'URL `/arena` et le bouton « Plus tard ».
+  - _Résolution du conflit de position stockée en mémoire (`localStorage`) :_
+    - Diagnostic : `useRestoreScroll` dans `useMapScrollPersistence.ts` évaluait `localStorage.getItem(MAP_SCROLL_STORAGE_KEY)` avant la garde `isSequenceActive`, écrasant instantanément la vue avec l'ancien niveau avant l'ouverture de la modale d'objectif.
+    - Solution : déplacement de `if (isSequenceActive) return;` en tête de `useRestoreScroll`.
+    - Ajout de la fonction utilitaire `clearMapStoredScroll()` réinitialisant la mémoire de défilement lors d'une victoire ou d'une transition de niveau.
+    - Ajout dans `executeObjectivePhase` d'un centrage préalable automatique `scrollToTarget(levelNode, true)` sur le prochain niveau avant l'ouverture de la fiche d'objectif.
+  - _Fiabilisation dynamique du positionnement du bouton flottant `FloatingPlayButton` :_
+    - Substitution de `var(--safe-area-bottom)` par `env(safe-area-inset-bottom, 0px)` direct dans `global.css` pour éliminer l'anomalie d'évaluation WebKit sur iOS.
+    - Définition défensive du `bottom` dans `FloatingPlayButton` garantissant que le bouton se maintient constamment décollé au-dessus de la barre de navigation.
+
+- **Refonte des modales gaming `DefeatModal`, `ArenaUnlockModal` et correctif `VictoryModal` :**
+  - _Composant `DefeatModal` (`apps/mobile/src/modules/adventure/components/DefeatModal/`) :_
+    - Construit sur le socle `GameModal` (`@fourandsquare/ui`) variant `defeat` (bordure supérieure 3px `error.main`, transition Zoom).
+    - Bouton fermeture MUI `IconButton` absolu aligné en haut à droite (`top: 12, right: 12`).
+    - Émoticône `SentimentVeryDissatisfiedIcon` 52px couleur `error.main` animée séquentiellement : `fasShakeX 320ms` puis `fasGlow 1.2s infinite alternate`.
+    - Titre "Défaite" bold centré couleur `error.main`.
+    - Raison d'échec concise (1 ligne max via clés i18n courtes : coups dépassés, temps écoulé, condition non atteinte, ou échec standard).
+    - Bouton primaire « Réessayer » (48px, contained, couleur `error`, radius 50px).
+    - Bouton secondaire « Retour à la Map » (44px, text, couleur `text.secondary`, radius 50px).
+    - Respect des vies : aucun décompte additionnel de vie n'est appliqué lors du clic sur « Retour à la Map » ou abandon, la perte de vie étant déjà actée par le service d'issue de niveau.
+  - _Composant `ArenaUnlockModal` (`apps/mobile/src/modules/arena/components/ArenaUnlockModal/`) :_
+    - Construit sur `GameModal` variant `unlock` (bordure supérieure 3px `warning.main`). Non dismissable par bouton croix (modale intentionnelle sans bouton X).
+    - Header pleine largeur de 110px avec dégradé bleu nuit `linear-gradient(135deg, #2E3192 0%, #1a1f6b 100%)`.
+    - Trophée doré `EmojiEventsIcon` 48px `#F5C518` centré verticalement avec animation `fasBounceIn 400ms`.
+    - Titre bold centré « Arène débloquée ! », sous-titre 1 ligne max « Le mode compétitif t'attend. ».
+    - Bouton primaire « Découvrir l'Arène » (48px, contained, couleur `primary`, radius 50px).
+    - Bouton secondaire « Plus tard » (40px, text, couleur `text.secondary`, radius 50px).
+    - Remplacement drop-in rétrocompatible dans `ArenaUnlockDialog.tsx` avec re-exports dans `apps/mobile/src/features/arena/components/ArenaUnlockModal/`.
+  - _Correctif affichage des étoiles de `VictoryModal` & `StarRating` :_
+    - Cause racine identifiée : `apps/mobile/src/app/theme/index.scss` n'était importé nulle part dans le runtime de `apps/mobile` (`main.tsx`), rendant `@keyframes fasStarPop` totalement absent du bundle CSS de production. Les étoiles possédaient une règle inline `transform: scale(0)` qui ne s'animait jamais, les maintenant invisibles. De plus, le wrapper `<span style={{ display: 'contents' }}>` causait des défauts de rendu SVG sur WebKit.
+    - Résolution : import explicite de `./app/theme/index.scss` dans `main.tsx`, passage de `StarRating` à `animation: fasStarPop 350ms ease both` avec `transformOrigin: center` (sans `scale(0)` statique bloquant), remplacement de `display: contents` par `<Box component="span" sx={{ display: 'inline-flex' }}>`, préservation de `data-testid="result-stars-row"` pour l'ancrage des jetons volants (`flyingTokens.ts`), vérifié par captures d'écran Playwright à 1000ms et 2000ms.
+
+- **Refonte des modales Aventure en style gaming (`LevelModal` et `VictoryModal`) :**
+  - _Composant `LevelModal` (`apps/mobile/src/modules/adventure/components/LevelModal/`) :_
+    - Construit sur le socle `GameModal` (`@fourandsquare/ui`) avec animation d'entrée `fasScaleIn` (140 ms ease-out).
+    - Bouton fermeture MUI `IconButton` absolu aligné en haut à droite (`top: 12, right: 12`).
+    - Badge pill centré : sous-titre ou thème de chapitre (`Chip` MUI variant `outlined`, couleur `primary.main`, taille `small`).
+    - Titre bold centré « Niveau X » (`Typography variant="h6"`).
+    - Bloc objectif : fond `theme.palette.primary.main` à 10% d'opacité, `borderRadius: 12px`, padding `10px 14px`, centré avec icône `EmojiEventsIcon` 18px et texte court d'objectif sans liste à puces (`LevelModalObjectiveBox` et `describeObjectiveShort`).
+    - Bloc étoiles horizontal 3 colonnes égales : chaque colonne présente `StarBorderIcon` 28px centré et un micro-texte court de 11px sur une seule ligne (`LevelModalStarsBlock` et service `starCriteriaShort.ts`).
+    - Bouton d'action « JOUER » plein largeur, `borderRadius: 50px`, hauteur 48px.
+  - _Composant `VictoryModal` (`apps/mobile/src/modules/adventure/components/VictoryModal/`) :_
+    - Construit sur `GameModal` variant `victory` (bordure supérieure 3px `success.main`, transition Zoom native).
+    - Trophée `EmojiEventsIcon` 56px `#F5C518` avec animation d'entrée `fasBounceIn` (400 ms).
+    - Titre "Victoire !" bold centré en couleur `success.main`.
+    - Composant `<StarRating earned={stars} animate />` avec pop-in des étoiles dorées échelonné (stagger 150 ms).
+    - Composant `<StreakBadge count={streak} />` si la série de victoires est positive.
+    - Bouton principal « Niveau suivant » (48px, contained) ou message « Nouveaux niveaux bientôt » si dernier niveau du contenu, et bouton « Rejouer » (44px, outlined).
+    - Tir de confettis festif (`useVictoryConfetti.ts`) : création d'un `<canvas>` temporaire en `fixed`, `pointerEvents: 'none'`, et `zIndex: 1400` détruit et nettoyé dynamiquement à la fermeture du modal pour éviter toute fuite de canvas dans le DOM.
+    - Propagation tactile conservée : le tap n'importe où sur le fond ou le dialogue accélère et saute l'animation de célébration (`onSkip`) sans fermer intempestivement la boîte de résultat (`handleModalClose` filtre `backdropClick`).
+  - _Compatibilité et re-exports :_ Re-exports assurés depuis `apps/mobile/src/features/adventure/components/LevelModal/` et `VictoryModal/`, et intégration transparente dans `ObjectiveDialog.tsx` et `ResultDialog.tsx`.
+
+- **Socle de modales gaming et animations partagées (`@fourandsquare/ui`) :**
+  - _Création du package `@fourandsquare/ui` :_ Nouveau package UI dédié dans le monorepo pnpm, avec frontières ESLint (`eslint-plugin-boundaries`) autorisant l'import depuis `app`, `module` et `shared`, sans aucune dépendance descendante vers `game-core` ou `mobile`.
+  - _Keyframes d'animation gaming (`game-animations.scss`) :_ Définition pure des 6 keyframes CSS du système de jeu (`fasScaleIn`, `fasScaleOut`, `fasBounceIn`, `fasShakeX`, `fasStarPop`, `fasGlow`) sans classes globales, importés dans le barrel SCSS du thème (`apps/mobile/src/app/theme/index.scss`).
+  - _Shell de modale gaming (`GameModal.tsx`) :_ Wrapper MUI `Dialog` intégrant la transition Zoom personnalisée (140 ms entrée, 80 ms sortie), backdrop avec flou gaussien (`backdropFilter: blur(5px)`, opacité `0.65`), conteneur `Paper` compact (20 px d'arrondi, padding `24px 20px`, max-width 340 px, sans ombre externe portée), et bordure supérieure dynamique de 3 px thématisée selon le résultat (`victory` -> success.main, `defeat` -> error.main, `unlock` -> warning.main, `default` -> sans bordure).
+  - _Évaluation par étoiles (`StarRating.tsx`) :_ 3 étoiles de 36 px (pleines or `#F5C518` ou vides `action.disabled`) avec déclenchement optionnel de l'animation `fasStarPop` cadencée en cascade (stagger de 150 ms par étoile).
+  - _Badge de série (`StreakBadge.tsx`) :_ Composant `Chip` réutilisable affichant la flamme `#FF6B35` et le compteur de victoires sans animation propre.
+
+- **Architecture de positionnement dynamique & Éradication des valeurs statiques :**
+  - _Bouton de lancement de niveau (`FloatingPlayButton`) :_ Auparavant positionné avec un `bottom: 68` fixe et rigide, le bouton se retrouvait recouvert par la barre de navigation inférieure (`BottomNavBar`) sur iPhone en raison des ~34 px de safe-area d'accueil iOS (hauteur cumulée barre 56px + safe-area 34px + padding 4px = 94px). Remplacement par un calcul dynamique `:root` `--floating-cta-bottom: calc(var(--bottom-nav-total-height) + 12px)` qui garantit un décollement net et constant de 12 px au-dessus du haut de la barre de navigation, sur tout appareil et facteur de forme.
+  - _Bouton ancre (`MapAnchorFab`) :_ Alignement dynamique calculé au-dessus du CTA flottant (`--map-anchor-bottom: calc(var(--floating-cta-bottom) + 54px + 12px)`), évitant toute collision entre le bouton de défilement rapide et le bouton d'action de jeu.
+  - _Ancrage responsive de la barre latérale (`MapSidebar`) :_ Calage dynamique sur le conteneur centré de 440 px sur tablettes et écrans larges (`right: { xs: 12, sm: 'calc(50% - 220px + 12px)' }`) au lieu d'un offset fixe sur le bord droit de la fenêtre, préservant l'ergonomie tactile.
+  - _Padding de fin de carte dynamique (`--map-content-padding-bottom`) :_ Marge basse dynamique (`calc(var(--floating-cta-bottom) + 72px)`) assurant que le dernier niveau d'un chapitre puisse être scrollé en pleine visibilité au-dessus du CTA flottant.
+  - _Adaptation de `AppScreen` :_ Remplacement du `pb: 10` statique par `var(--bottom-nav-total-height, calc(env(safe-area-inset-bottom, 0px) + 68px))` pour un scroll complet sans masquage sur toutes les vues de l'application.
+
+- **Safe-area iPhone, Sidebar interactive et Guide d'installation PWA :**
+  - _Chevauchement encoche / Dynamic Island iOS résolu :_ La barre supérieure fixe (`StickyTopBar`) prenait auparavant toute la largeur sans marge haute, se superposant avec l'horloge (13:18) et l'îlot dynamique des iPhone récents en mode PWA standalone (`viewport-fit=cover`). Correction : ajout d'un padding haut `calc(env(safe-area-inset-top, 0px) + 6px)` avec fond opaque (`background.default`) sur le conteneur englobant, et mise à jour de `apple-mobile-web-app-status-bar-style` de `black-translucent` à `default` dans `index.html` pour forcer le texte et les icônes sombres d'iOS sur le thème clair. Ajout de `pb: calc(env(safe-area-inset-bottom, 0px) + 4px)` dans `BottomNavBar.tsx` pour dégager la barre d'accueil iOS.
+  - _Sidebar carte interactive & Chip « Disponible prochainement » (grisé très fin et discret) :_ Les icônes verticales de la Map (Star Chest, Quêtes, Cadeau quotidien prévus pour la Release 2) étaient auparavant bloquées par l'attribut HTML `disabled` qui ignorait les événements tactiles sur WebKit mobile. Remplacement par `aria-disabled="true"` avec opacité atténuée (0.55) et ancre haute décalée sous le header (`calc(env(safe-area-inset-top, 0px) + 72px)`). Tout clic sur l'un des boutons affiche un Chip MUI grisé, très fin (hauteur 22px, `variant="outlined"`, typographie 0.68rem, `text.secondary`) et discret (`AccessTimeIcon` 13px + « Disponible prochainement » / « Coming soon ») qui disparaît automatiquement au bout de 2,4 secondes sans masquer la carte.
+  - _Guide & flux d'installation PWA (Bannière épurée en haut de la carte) :_ Pour guider les nouveaux utilisateurs sans surcharger le header supérieur ni perturber les boutons d'action :
+    - Détection automatique du mode standalone (`display-mode: standalone` et `navigator.standalone`).
+    - Le header supérieur (`StickyTopBar`) reste parfaitement aéré sans aucun bouton d'installation additionnel, évitant tout chevauchement avec l'encoche, le Dynamic Island, et les capsules de score/vies/pièces.
+    - Suppression complète de tout bouton flottant sur la carte pour conserver une surface de jeu épurée.
+    - Présence d'une bannière d'installation élégante (`PwaInstallBanner`) positionnée en tête de la carte, dotée d'une marge droite dédiée (`mr: { xs: 7.5, sm: 8 }`, 60px) garantissant un dégagement complet sans aucun risque de chevauchement avec la `MapSidebar` (`right: 12px`, largeur ~42px). La bannière s'adapte responsivement (`flexWrap`) sur petits écrans et propose un bouton « Installer » et un bouton de fermeture (croix) mémorisant l'ignorance en `sessionStorage`.
+    - Section dédiée dans les Paramètres (`SettingsPwaSection.tsx`) avec statut et bouton d'ouverture manuelle du guide.
+    - Dialogue modal fluide et responsive (`PwaInstallDialog.tsx`) avec étapes claires et illustrées par plateforme (iOS Safari : Partager ⎋ -> Sur l'écran d'accueil -> Ajouter ; Android Chrome : Menu ⋮ -> Installer l'application -> Installer ; Desktop : barre d'adresse -> Installer).
+    - Synchronisation réactive globale de l'état `isGuideOpen` dans `usePwaInstall` assurant l'ouverture immédiate du dialogue dans `AppLayout` quel que soit le composant déclencheur.
+    - En mode standalone (application installée sur l'appareil), la bannière disparaît automatiquement.
+    - Clés i18n FR/EN intégrées et synchronisées dans `shared/i18n/locales`.
+- **Masquage des accès Saison et Boutique pour la Release 1 (report à la Release 2) :**
+  - _Navigation épurée (3 onglets) :_ Dans le cadre de la finalisation de la Release 1 (100% hors-ligne, solo et local), la barre de navigation inférieure (`BottomNavBar`) présente exclusivement les 3 sections actives : Carte (`/`), Arène (`/arena`), et Salon local (`/lounge`). Les onglets Saison et Boutique ont été retirés de la barre pour dégager l'interface et garantir un confort tactile optimal (largeur d'onglet accrue, zéro risque de troncature).
+  - _Routage sécurisé :_ Les routes `/season` et `/shop` redirigent systématiquement vers la carte (`/`) via `<Navigate to="/" replace />`, empêchant les joueurs d'atterrir sur des écrans non finalisés.
+  - _Environnement DEV :_ En mode développement (`import.meta.env.DEV`), les routes `/dev/season` et `/dev/shop` restent déclarées pour permettre les tests et développements continus sans impacter la livraison publique.
+  - _Préservation des modules :_ Les dossiers et composants `modules/season` et `modules/shop` restent parfaitement conservés en vue de leur branchement complet en Release 2 (Supabase, achats in-app, quêtes et passe de saison).
+
+- **Régénération des vies à 5 minutes & Déverrouillage de l'Arène en fin de Chapitre 2 :**
+  - _Régénération des vies (5 min) :_ Constante `LIFE_REGEN_MINUTES = 5` (intervalle `300 000 ms`). Permet une reprise de jeu plus fluide et moins punitive sans bloquer le joueur pendant 30 minutes par vie perdue. Mise à jour de l'ADR 0004 et des tests unitaires d'économie.
+  - _Déverrouillage de l'Arène (Fin du Chapitre 2) :_ L'accès à l'Arène multijoueur (`isArenaUnlocked`) est désormais adossé à la complétion du Chapitre 2 (niveau 12 validé ou seuil d'XP cumulé `ONLINE_UNLOCK_XP = 780` correspondant aux 12 premiers niveaux). La fonction pure `computeIsArenaUnlocked(xp, completedLevels)` centralise cette vérification.
+  - _Notification et Dialogue :_ À la victoire sur le niveau 12 (mini-boss du Chapitre 2), `ArenaUnlockDialog` est déclenché pour féliciter le joueur d'avoir terminé le Chapitre 2. Textes i18n FR/EN mis à jour en conséquence.
+
+- **Refonte HUD scores des joueurs en Salon (Différenciation Humain vs IA) :**
+  - _Conteneur & Structure :_ Bandeau horizontal aux coins arrondis (`borderRadius: 9999`), semi-translucide avec flou d'arrière-plan (`backdropFilter: 'blur(10px)'`, `bgcolor: 'rgba(15, 23, 42, 0.35)'`), bordure fine et élégante. Deux capsules distinctes : Joueur 1 à gauche (thème bleu primaire), Joueur 2 à droite (thème corail secondaire ou IA).
+  - _Mise en valeur actif / inactif :_ Le joueur inactif est atténué (`opacity: 0.65`, `filter: grayscale(35%)`), tandis que le joueur actif ressort pleinement.
+  - _Variation Humain (Festive & UX Célébration) :_
+    - Badge Rejouer flamboyant : dégradé fiery rouge/orange/or, liseré d'or étincelant (`1.5px solid #fbbf24`), icône `ReplayIcon` en rotation continue et pulsation micro-rebond (1.0 à 1.08) au tour bonus.
+    - Événement score : lors de la formation d'un carré, jaillissement d'un "+1" doré 3D avec ombre portée et étoile, pluie de 7 micro-confettis colorés et micro-carrés s'éparpillant en éventail radial, et rebond élastique dynamique sur le chiffre du score.
+    - Focus actif : fine lueur d'orbite dorée animée (`hudOrbitGlow`) pulsant autour de la capsule.
+  - _Variation IA (Sobre & Flat Design) :_
+    - Badge Rejouer sobre : badge gris/ardoise plat discret (« Rejouer » / « Replay ») avec simple `ReplayIcon`, sans flamme, sans lueur ni pulsation.
+    - Événement score : incrémentation directe et sans fioritures (aucun "+1" géant, aucune particule).
+    - Focus actif : contour blanc/subtil standard sans animation de particules ni halo doré.
+  - _Contraintes d'ergonomie & compacité :_
+    - Zéro avatar affiché (conformément à la consigne « pas d'avatar »).
+    - Suppression du carré décoratif (`CropSquareIcon`) à côté des scores, remplacé par un encart sobre et compact (`minWidth: 26`, `px: 0.75`, `py: 0.25`).
+    - Réduction de la taille du badge REJOUER (`fontSize: 0.55rem`, `px: 0.65`, `py: 0.15`, `ReplayIcon` 10px) et contrainte stricte `whiteSpace: nowrap` + `flexShrink: 0`, évitant les retours à la ligne intempestifs sur écrans 360px et laissant un espace maximal au nom du joueur.
+    - Respect complet de `prefers-reduced-motion: reduce`. Respect strict des limites de taille (fichiers < 100 lignes, fonctions < 40 lignes, zéro nombre magique dans `hudConfig.ts`).
+
+- **Page Paramètres (`modules/settings`) & Découplage du stockage tutoriel :**
+  - _Navigation & Accès dédié :_ Ajout d'une icône Paramètres (`SettingsOutlinedIcon`, bouton `top-bar-settings-button`) dans la barre supérieure fixe (`StickyTopBar`) accessible depuis tous les écrans principaux. Route dédiée `/#/settings` avec redirection depuis `/#/parametres`. Flèche retour (`ArrowBackIcon`, `settings-back-button`) pour retourner à l'écran précédent (`navigate(-1)`). La barre de navigation inférieure (`BottomNavBar`) est masquée sur cette vue pour un confort visuel maximal.
+  - _Sections de réglages :_
+    - **Audio et vibrations :** Contrôle réactif des effets sonores (`soundEnabled`) et du retour haptique (`hapticsEnabled`).
+    - **Langue de l'application :** Sélecteur dynamique Français / Anglais (`language: 'fr' | 'en'`) via `ToggleButtonGroup`. La modification met à jour le store, persiste la préférence et appelle `i18next.changeLanguage`, re-rendant instantanément tous les textes de l'application sans rechargement de page.
+    - **Accessibilité :** Mode daltonien (`colorBlindMode`) et Réduction des animations (`reduceMotion`) configurables via des commutateurs dédiés (`SettingsSwitchItem`).
+    - **Visites guidées et tutoriels :** Bouton « Réinitialiser les visites guidées » remettant à zéro à la fois les walkthroughs Driver.js (`resetTourStorage`) et les indices gamifiés de tutoriel (`resetTutorialData`), avec alerte de confirmation temporaire (3 secondes).
+    - **À propos :** Affichage de la version de l'application (`Release 1 (v1.0.0)`) et du badge hors-ligne (`OfflineChip`).
+  - _Découplage architectural & isolation `shared/tutorial` :_ Pour éviter tout cycle de dépendance ou cascade de chargement statique (qui provoquait l'évaluation prématurée de `ChapterDecor` et `chapter-1.json` hors de la Map), le stockage du tutoriel a été refactorisé dans `shared/tutorial` avec re-export propre depuis `modules/adventure/storage/tutorialStorage.ts`. Aucun composant de configuration n'importe directement `modules/adventure`.
+
+- **Correctif audio & vibrations (fiabilisation Web Audio & retour haptique) :**
+  - _Double piège Web Audio Howler résolu (`howlerContextSync.ts`) :_ 1) **Blocage Howler.state / \_playLock** : Quand l'AudioContext est débloqué depuis l'extérieur (`Howler.ctx.resume()`), `Howler.state` restait à `'suspended'`. Howler refusait donc de jouer tout son Web Audio (`_playLock = true`, `sound._paused = true`) en attendant indéfiniment un événement `'resume'` qui n'était jamais émis. Solution : synchronisation explicite de `Howler.state = Howler.ctx.state` et émission du signal `'resume'` vers tous les Howls avec déverrouillage de `_playLock`. 2) **Bug mobileUnloaded 48kHz** : Sur le matériel moderne à fréquence 48kHz (Windows/Mac/Android/iOS), Howler appelait abusivement `Howler.unload()` lors du premier contact tactile pour forcer 44.1kHz, ce qui détruisait tous les buffers déjà chargés. Solution : neutralisation du déclencheur via `Howler._mobileUnloaded = true` dès le démarrage. 3) **Déverrouillage matériel scratch buffer** : Émission d'un micro-buffer silencieux Web Audio sur geste utilisateur (standard iOS/Safari/Android).
+  - _Architecture & Qualité de code :_ Extraction de la logique de bas niveau Web Audio / Howler dans `howlerContextSync.ts` (68 lignes), ramenant `howlerAudio.ts` à 155 lignes (128 lignes effectives hors commentaires/blancs). Respect strict de la limite des 150 lignes ESLint max-lines.
+  - _Mode muet :_ Implémentation de `setMuted(muted: boolean)` et `isMuted(): boolean` sur `AudioPort`, répercuté directement sur `Howler.mute(muted)`.
+  - _Retour tactile Web & Mobile (`capacitorHapticsPort`) :_ Sur le web, `@capacitor/haptics` lance une exception (`not implemented on web`). Le port bascule désormais de façon transparente sur `navigator.vibrate` (15ms light, 30ms medium, 50ms heavy). Ajout de `setEnabled(enabled: boolean)` et `isEnabled(): boolean`.
+  - _Synchronisation globale (`settingsStore`) :_ Fonction pure `applyAudioAndHaptics(data)` appelée au démarrage, dans `load()` et à chaque `updateSetting()`.
+  - _Feedback immédiat (`SettingsAudioSection`) :_ Le toggle du son joue un effet (`place`), et le toggle des vibrations déclenche une vibration immédiate (`medium`). Ligne entière cliquable pour une meilleure ergonomie tactile.
+
+- **Product Tour interactif (Driver.js & Intégration Niveau 1) :**
+  - _Architecture découplée & extensible :_ Module dédié `shared/tour` articulé autour d'un registre centralisé `toursConfig.ts` (`TOURS_REGISTRY`), d'un adaptateur pur Driver.js (`driverAdapter.ts`), d'un hook réutilisable (`useProductTour`) et d'un stockage versionné (`tourStorage.ts`, clé `fourandsquare:tour:v1`).
+  - _Tours événementiels indépendants & synchronisés :_ Pour permettre un déclenchement contextuel fiable sans dépendance d'enchaînement synchrone Driver.js, les 3 étapes sont déclarées sous forme de 3 tours unitaires indépendants (`level1-reminder-v1`, `level1-aids-v1`, `level1-hint-v1`) partageant la numérotation visuelle unifiée (« 1 sur 3 », « 2 sur 3 », « 3 sur 3 ») avec bouton « Terminer » et croix « Passer ».
+  - _Fermeture robuste & découplage Driver.js :_ Enregistrement des callbacks `onCloseClick` et `onDestroyed` (couvrant les motifs `close`, `done`, `overlay`, `escape`) garantissant que la fermeture d'un popover libère immédiatement le verrou `isActive: false` et consigne l'identifiant dans le stockage local pour ne plus le reproposer.
+  - _Tolérance aux erreurs & sélecteurs dédiés :_ Utilisation exclusive d'attributs HTML dédiés `data-tour="step-X"`. Vérification systématique de la présence dans le DOM (`document.querySelector`) avant lancement avec repli transparent (`skipMissingElement: true`).
+  - _Intégration Canvas & ancres DOM :_ Les éléments dessinés dans le Canvas HTML5 (aides visuelles en pointillés et anneau d'aide pulsant) ne possédant pas de nœuds DOM propres, le composant `BoardTourAnchors` projette des boîtes englobantes invisibles calculées au pixel près via `pointToPixel(layout)` avec dimension minimale de sécurité (48x48 px). Driver.js découpe ainsi un spotlight SVG parfait sur les graphismes du Canvas.
+  - _Design System & Thème FourAndSquare :_ Style SCSS sur mesure (`tour.scss`) branché sur les variables de thème MUI (`var(--mui-palette-...)`), typographie Outfit/Inter, ombre portée douce, boutons tactiles >= 44 px, boutons de navigation en français (Précédent, Suivant, Terminer, Passer).
+  - _Déclencheurs Niveau 1 :_
+    - Étape 1 au lancement (`ObjectiveReminderLine`, `data-tour="step-1"`, placement bottom, « 1 sur 3 ») ;
+    - Étape 2 dès que des traits pointillés d'aide apparaissent sur le plateau suite au jeu du joueur (`data-tour="step-2"`, placement top, « 2 sur 3 ») ;
+    - Étape 3 dès affichage de l'anneau pulsant d'aide suite à l'inactivité du joueur (`data-tour="step-3"`, placement top, « 3 sur 3 »).
+
+- **P9 : Salon Libre (modules/salon) & Ajustements UX :**
+  - _Écran de configuration initial :_ À l'accès au Salon (`/lounge`), l'utilisateur arrive d'abord sur une page de configuration dédiée (`SalonSetupView`) avant de démarrer une partie. Le bouton « Lancer la partie » bascule sur la vue plateau de jeu (`SalonPlayView`). Une flèche retour dans l'en-tête permet de revenir à tout moment à l'écran de configuration.
+  - _Personnalisation des noms des joueurs :_ En mode 2 Joueurs, saisie configurable pour « Nom du Joueur 1 » et « Nom du Joueur 2 » (par défaut « Joueur 1 » et « Joueur 2 »). En Solo vs IA, champ « Votre nom ». Les noms sont mémorisés dans `SalonConfig` (validation Zod, longueur max 16 caractères), affichés dans le HUD (`SalonScoreHud`) et repris lors de l'annonce du vainqueur dans la modale de fin de partie.
+  - _Enchaînement fin de partie & tiroir :_ Le clic sur « Changer les règles » dans la boîte de dialogue de fin de partie (`SalonGameOverDialog`) ferme immédiatement la modale (`isGameOverDismissed: true`) avant d'ouvrir le tiroir MUI SwipeableDrawer (`SalonConfigDrawer`), éliminant tout chevauchement inélégant.
+  - _Confirmation avant réinitialisation :_ Le bouton de réinitialisation du plateau (`SalonHeader`) déclenche obligatoirement une boîte de dialogue de confirmation (`SalonResetConfirmDialog`) avant de remettre la grille et les scores à zéro.
+  - _Wording et propreté visuelle :_ Remplacement de « Salon local » par « Local » et de « 2 Joueurs local » par « 2 Joueurs » dans les traductions (fr/en) et puces de mode. Suppression du badge hors-ligne (`OfflineChip`) et de la barre de statut superflue sur la page Salon (`showStatusBar={false}`).
+  - _Accès et gratuité totale :_ Accessible à tout moment, 100% hors-ligne, sans aucune consommation de vie ni de pièce.
+  - _Zéro duplication de règles :_ Réutilisation intégrale des composants de plateau du module board (P6), du coordinateur useGameSession, des effets visuels et sonores, et des règles de jeu game-core.
+  - _Persistance locale :_ Mémorisation de la dernière configuration via VersionedStorage sous la clé fourandsquare:salon:v1 avec validation Zod salonConfigSchema.
+
+- **Ajustements de jeu, calibrage IA, visuel et premier lancement (6 points) :**
+  - _Ciblage niveau suivant en fin de partie :_ Sur victoire, la modale et le scroll ciblent désormais le niveau actif non encore gagné (`resolveNextActiveLevel`), et non plus `level.number + 1`. Ainsi, rejouer un niveau précédent (ex. rejouer le niveau 6 alors que le niveau 12 est le niveau actif) rouvre bien le niveau 12. Au niveau 22, aucun niveau suivant n'existe et le badge « Nouveaux niveaux bientôt » s'affiche.
+  - _Animation des pièces/jetons volants :_ Déclenchée depuis `useMapSequenceCoordinator` (au lieu d'être interrompue par le démontage de l'écran de jeu) avec 5 jetons dorés/étoiles suivant une trajectoire courbe vers les capsules de l'en-tête économique.
+  - _Points du Joueur 2 & opacité du fond :_ Les points du Joueur 2 sont dessinés sous forme de cercle plein (identiques au Joueur 1, sans point blanc central). L'opacité de fond du territoire du Joueur 2 / IA (`CELL_FILL_OPACITY_PLAYER2`) est réduite à 0.08 (contre 0.12 pour le Joueur 1).
+  - _Calibration IA Zuma & seuils d'étoiles SMART :_ Le niveau d'IA 6 est strictement réservé au boss final (Niveau 22, style `racer`). Les niveaux 1 à 21 utilisent strictement des paliers d'IA entre 3 et 5 (`balanced`, `blocker`, `racer`) en respectant la courbe Zuma en dents de scie ($Boss_{N-1} < First_N < First_{N-1}$). Les seuils 2★ et 3★ ont été recalibrés pour être cohérents (SMART) avec la difficulté et le format d'objectif de chaque niveau.
+  - _Animations d'ouverture et fermeture (modales & pages) :_ Les boîtes de dialogue utilisent le composant de transition `Grow` de MUI (au lieu de `Fade`) pour un zoom fluide mobile (260 ms enter, 200 ms exit). Les transitions de route utilisent `screenFadeIn` (240 ms) et l'écran de jeu `playScreenFadeUp` (320 ms).
+  - _Écran de présentation au tout premier lancement :_ Composant `FirstLaunchSplashScreen` sur la route `/first-launch` avec le logo (104 px) et le nom "FourAndSquare", durée de 2.5 secondes avec possibilité de passer par un tap, redirection vers le niveau 1 avec animation `playScreenFadeUp`. Présenté uniquement au tout premier lancement via `useFirstLaunchRedirect` et le flag persistant `firstLaunchDone`.
+
+- **Enchaînement de fin de partie vers la Carte et Fiche d'objectif :**
+  - _Boîte de résultat unifiée :_ Remplacement de l'ancien bouton « Continuer ». Sur victoire : deux boutons (« Niveau suivant » en contained primaire, « Rejouer » en outlined secondaire) plus une croix de fermeture `ResultCloseButton` (icône Close en haut à droite) renvoyant à la carte sans enchaîner. Sur défaite : deux boutons (« Réessayer » en contained primaire, « Retour à la carte » en outlined secondaire). Dernier niveau du contenu (Niveau 22) : puce d'information `result-new-levels-soon` (« Nouveaux niveaux bientôt ») à la place du bouton « Niveau suivant ».
+  - _Enchaînement sur la Map :_ Le clic sur « Niveau suivant » active `handleContinue()` avec `autoOpenNext: true` et bascule immédiatement sur la route de la carte (`#/`). Sur la Map, le hook coordinateur `useMapSequenceCoordinator` prend le relais :
+    1. Phase `flight` : vol des jetons depuis le pion vers les capsules de la barre supérieure (`launchFlyingTokens`),
+    2. Phase `pawn` : défilement fluide centré sur le niveau suivant (`scrollToTarget`) et animation du pion (`animatePawnMovement`),
+    3. Phase `objective` : environ 300 ms après l'arrivée du pion, la fiche d'objectif du niveau suivant (`ObjectiveDialog`) s'ouvre automatiquement sans aucune action du joueur. En cas de 0 vie restante, la fiche s'ouvre avec l'état « plus de vie » existant.
+  - _Saut des animations & `prefers-reduced-motion` :_ Un tap sur l'écran pendant le vol ou le pion saute l'animation en cours mais préserve l'ouverture automatique de la fiche d'objectif (`skip()` vers `objective`). Sous `prefers-reduced-motion: reduce`, toutes les durées sont réduites à 0 et la transition vers la fiche d'objectif est immédiate (délai 0 ms).
+  - _Cas du portail verrouillé :_ Si le niveau suivant appartient à un chapitre verrouillé (ex. Niveau 7 quand le joueur a moins de 9 étoiles et moins de 500 pièces), la Map défile automatiquement jusqu'au portail du chapitre (`[data-testid="chapter-section-N"] [data-testid="chapter-portal-locked"]`) et lui applique l'animation de mise en évidence dorée (`highlightPortal`), sans ouvrir de fiche d'objectif.
+  - _Robustesse & Idempotence :_ Garde par identifiant de séquence `sequenceId` (`handledIdRef`) interdisant tout doublon d'ouverture de fiche. Minuteur de temporisation sur `timerRef` non interrompu par les re-renders réactifs intermédiaires de la Map.
+  - _« Rejouer » :_ Relance la partie sur le niveau actuel avec réinitialisation complète de l'état de jeu (`handleReplay`), préservant les récompenses de première réussite déjà enregistrées.
+  - _Tests :_ Tests unitaires de la machine d'états (`resultSequenceNextLevel.test.ts`), tests de composants (`ResultDialogActions.test.tsx`), tests e2e de séquence (`sequence.spec.ts`), et tests e2e dédiés au flux complet (`nextLevelFlow.spec.ts` validant le rejeu, la fermeture par la croix, le portail verrouillé, et le message de fin de contenu au niveau 22).
+- **Refonte de la difficulté IA en Mode Aventure (Plancher 3, Ch2 3-6, Ch3 4-7) :**
+  - _Plancher universel `iaLevel: 3` (`easy-beginner`) :_ Les paliers 0 (`beginner`), 1 et 2 (`beginner-easy`) sont bannis du mode Aventure. Tous les duels débutants (dès le Niveau 2) exploitent au minimum le palier 3 où l'IA dispose de taux de détection/blocage suffisants pour ne pas commettre d'erreurs aberrantes.
+  - _Étalement Chapitre 2 (paliers 3 à 6) & styles variés :_
+    - Niveau 7 (`rest`) : `iaLevel: 3`, style `balanced` (victoires 93.8% occasionnel, 98.4% expert).
+    - Niveau 8 (`rise`) : `iaLevel: 4`, style `blocker` (victoires 84.6% occasionnel, 92.4% expert).
+    - Niveau 9 (`peak`) : `iaLevel: 5`, style `racer` (victoires 52.6% occasionnel, 82.2% expert).
+    - Niveau 11 (`rise`) : `iaLevel: 5`, style `balanced` (victoires 80.8% occasionnel, 92.6% expert).
+    - Niveau 12 (`boss`) : `iaLevel: 6`, style `balanced`, budget 11 coups (victoires 28.6% occasionnel, 53.2% expert). L'utilisation de `balanced` plutôt que `blocker` prévient le seuil de 100% de blocage sur grille 5x5 en 9 coups.
+  - _Étalement Chapitre 3 (paliers 4 à 7) & styles variés :_
+    - Niveau 13 (`rest`) : `iaLevel: 4`, style `balanced` (victoires 82.6% occasionnel, 93.0% expert).
+    - Niveau 14 (`rise`) : `iaLevel: 5`, style `blocker` (victoires 49.0% occasionnel, 71.8% expert).
+    - Niveau 16 (`peak`) : `iaLevel: 5`, style `blocker` (victoires 42.6% occasionnel, 63.8% expert).
+    - Niveau 18 (`rise`) : `iaLevel: 5`, style `racer` (victoires 34.6% occasionnel, 65.2% expert).
+    - Niveau 19 (`peak`) : `iaLevel: 6`, style `balanced` (victoires 37.4% occasionnel, 58.4% expert).
+    - Niveau 20 (`rest`) : `iaLevel: 5`, style `balanced` (victoires 49.2% occasionnel, 76.8% expert).
+    - Niveau 22 (`boss`) : `iaLevel: 7` (`moyen-hard`), style `racer` (victoires 9.6% occasionnel, 31.4% expert). Culmination au palier 7 sans avance IA pré-posée, niveau le plus ardu du jeu.
+  - _Règle de transition Zuma (b) ($Boss\_{N-1} < First\_{N} < First\_{N-1}$) :_ Pour que le premier duel du Chapitre 2 (Niveau 7, 93.8% occasionnel) soit plus difficile que le premier duel du Chapitre 1, le Niveau 2 a reçu un deuxième point pré-posé joueur en `(2,3)`, élevant son taux occasionnel à 95.2% ($L6 (69.8\%) < L7 (93.8\%) < L2 (95.2\%)$).
+  - _Validateur et garde-fous :_ Test unitaire `apps/mobile/src/modules/adventure/adventureLevelValidation.test.ts` enrichi pour garantir l'absence de tout `iaLevel < 3` en aventure, le confinement de Ch2 dans $[3, 6]$, Ch3 dans $[4, 7]$, et la présence obligatoire des styles `blocker` et `racer`.
+- **Lisibilité des carrés empilés & Propriété des cases unitaires :**
+  - _Propriété des cases au lieu de l'empilement :_ Remplacement de l'addition des couches semi-transparentes par une partition de la grille en cases unitaires. Fonction pure `computeCellOwnership(state)` dans `packages/game-core/src/squares/ownership.ts`, calculée une seule fois à chaque changement d'état (mémoïsée par `useMemo` dans `useBoardCanvasController.ts`) et jamais par frame d'animation. La grille renvoie `'none'`, `'player1'`, `'player2'` ou `'both'`.
+  - _Rendu Canvas & Ordre de dessin en 6 passes :_
+    1. Quadrillage gris de fond (`drawGrid`).
+    2. Remplissage des cases unitaires (`drawCellFills`) : opacité fixe de 0.12 (plafond max 0.14), jamais cumulée même si 10 carrés couvrent la case. Cases contestées (`'both'`) séparées en diagonale nette (triangle supérieur-droit J1, triangle inférieur-gauche J2) sans mélange boueux.
+    3. Contours des carrés (`drawSquares`) : trait fin de 1,5 px, opacité 0.55 par défaut, abaissée automatiquement à 0.35 quand plus de 8 carrés sont formés pour éviter la saturation visuelle. Les grands carrés ne dessinent plus qu'un contour sans aucun remplissage supplémentaire.
+    4. Points libres (`drawDots` passe 1) : 100% opaques (`palette.text.secondary`), cerclés d'un liseré clair (`palette.background.default` crème, rayon + 1px) garantissant leur parfaite lisibilité sur fond blanc ou sur zone teintée.
+    5. Points joueurs (`drawDots` passe 2) : dessinés systématiquement au-dessus de tous les remplissages et points libres.
+    6. Indicateur du dernier coup, indice anneau et combo.
+  - _Second indice daltonisme (Joueur 2) :_ En plus de la distinction native (point plein vs anneau), les points du Joueur 2 arborent un point clair central (rayon = 28% du rayon du point, couleur crème du thème).
+  - _Scénario dev et tests automatisés (?scenario=stacked) :_ Scénario dev actif sur `/dev/board?scenario=stacked` avec grilles pré-remplies en 4x4, 8x8 et 9x9 (13 carrés imbriqués et contestés des deux joueurs, plus de 10 points libres). Test E2E Playwright `stackedScenario.spec.ts` lisant les pixels du canvas via `getImageData` pour vérifier un contraste WCAG d'au moins 3:1 (atteignant 5.98:1 à 7.28:1 après composition sur le fond) et une opacité n'excédant jamais 0.14. Captures 360x800 enregistrées en 4x4, 8x8 et 9x9.
+- **Correction affichage objectif 'former 0 carré' (Niveau 11 & 19) :**
+  - Cause racine : les niveaux en mode `chronoTurn` avec `victoryCondition: "maxSquares"` (Niveau 11 et 19) n'ont pas de cible de carrés fixe (`totalPoint: 0`). Les fonctions `describeTimedObjective` (`objective.ts`) et `describeShortTimed` (`objectiveShort.ts`) supposaient un duel à score cible (`totalPoint > 0`) et interpolait `totalPoint` ("formez 0 carrés").
+  - Solution : branchement sur `config.totalPoint <= 0` dans les générateurs d'objectifs pour orienter vers la clé dédiée `adventure.objectives.chronoTurnMaxSquares` ("Duel chrono ({{turnTimer}} s par tour) : faites plus de carrés que l'adversaire.") et `adventure.objectivesShort.chronoTurnMaxSquares` ("Plus de carrés · {{turnTimer}} s/tour").
+  - Garde-fous : test unitaire dans `objectiveShort.test.ts`, audit i18n dans `i18nAudit.test.ts` garantissant qu'aucun niveau n'affiche "0 carré(s)" / "0 square(s)", et test E2E Playwright vérifiant l'ouverture réelle de la modale du Niveau 11.
+- **Vérifications de cohérence (1a à 1d) :**
+  - Compteur de coups (1a) : compte tout point posé par l'humain, y compris en tour bonus. Test unitaire `bonusTurnMovesCount.test.ts` (3 -> 4 -> 5 -> 6 coups).
+  - Niveau 9 (1b) : `totalPoint: 2` (2 carrés, non 3). 2 carrés adjacents sur 5x5 requièrent un minimum théorique de 6 coups ($4+2=6$). Les 6 coups donnaient 3★ selon l'ancienne métrique `moves`. Recalibré en sprint secondes : 3★ à 15 s ($6 \times 2,5$), 2★ à 24 s ($6 \times 4$).
+  - Niveaux 3 et 12 (1c) : durée et coups identiques (8 coups, 24 553 ms) dans tester-01.json dus à un copier-coller de test, et non à un bug d'enregistrement. Vérification moteur : `AdventurePlayScreen` se remonte complètement (`key={level.id}`), `turnStartTimeRef` est réinitialisé à chaque niveau, et `statsStorage.ts` isole strictement chaque clé `levelId`. Test dédié `statsLevelSeparation.test.ts`.
+  - Définition `averageMoves` et `averageDurationMs` (1d) : documentées dans `statsSchema.ts` et `docs/level-design.md` comme des moyennes **par tentative terminée** (`totalMoves / attempts` et `totalDurationMs / attempts`).
+- **Calibration Niveaux 1 à 7 & Rythme (Zuma) :**
+  - Pacing tags : 1 rest, 2 rise, 3 rise, 4 puzzle, 5 rise, 6 peak, 7 rest.
+  - Niveau 2 : `iaLevel: 2`, `totalPoint: 1`, `preList: [{ row: 2, col: 2 }]`. Novice : 72.2% (bande 70-85), Occasionnel : 95.8% (90+), Expert : 99.2% (95+).
+  - Niveau 3 : `iaLevel: 3`, `totalPoint: 2`, `preList: [{ 0,0 }, { 0,1 }]`. Novice : 64.0% (bande 60-75), Occasionnel : 93.6% (85-95), Expert : 97.6% (95+).
+  - Niveau 5 : `iaLevel: 3`, `totalPoint: 2`, `inactiveDots: [{ 2,2 }]`, `preList: [{ 1,1 }, { 1,2 }]`. Novice : 67.6% (bande 60-75), Occasionnel : 92.8% (85-95), Expert : 99.4% (95+).
+  - Niveau 6 : `iaLevel: 2`, `aiStyle: "blocker"`, `coups: 12`. Novice : 49.0% (bande 45-60), Occasionnel : 80.6% (70-85), Expert : 92.4% (85-95).
+  - Niveau 7 : `iaLevel: 3`, `totalPoint: 1`, `coups: 10`, `preList: [{ 2,1 }, { 2,2 }]`. Novice : 76.4% (bande 75-90), Occasionnel : 93.8% (90+), Expert : 99.2% (95+).
+- **Étoiles resserrées (Expert 3★ $\le$ 45%, Novice 3★ $\le$ 15%) :**
+  - L2 : 2★ = 6, 3★ = 4 coups (Exp 39.0%, Nov 16.3%).
+  - L3 : 2★ = 8, 3★ = 6 coups (Exp 37.5%, Nov 8.8%).
+  - L5 : 2★ = 7, 3★ = 5 coups (Exp 28.6%, Nov 3.3%).
+  - L6 : 2★ = 12, 3★ = 10 coups (Exp 35.1%, Nov 3.7%).
+  - L7 : 2★ = 4, 3★ = 2 coups (Exp 12.3%, Nov 10.8%).
+  - Sprints : L9 = 15 s / 24 s ; L16 = 23 s / 36 s.
+- **Puzzle Niveau 4 enrichi :**
+  - Grille 4x4 avec 9 points pré-posés offrant de multiples candidats plausibles, mais dont le seul point bloquant immédiatement la victoire de l'adversaire est (1,1).
+  - Validé par solveur `solveBlockingPuzzle` et `validatePuzzle`.
+- **Cycle Zuma & Rapport 22 niveaux :**
+  - Règles Zuma vérifiées sur les 22 niveaux : (a) Boss le plus difficile du chapitre (L6: 80.6%, L12: 66.8%, L22: 20.6%), (b) Premier niveau chapitre N+1 entre boss précédent et premier niveau précédent (L6 < L7 < L2 et L12 < L13 < L7), (c) Rest plus facile que précédent (L7 > L6, L13 > L12, L20 > L19). 0 violation.
+- **Rapport de playtests (`stats:report`) :**
+  - Script CLI `pnpm --filter mobile stats:report docs/playtests/*.json` affichant par niveau : testeurs, victoires 1er essai, 3★ 1er essai, durée médiane, tentatives moyennes, et drapeaux automatiques `[DONNÉES INSUFFISANTES]`, `[TROP FACILE]`, `[TROP DIFFICILE]`.
+- **Règles :** carrés droits uniquement ; 1 point par carré ; un seul tour bonus par coup, même si le coup ferme plusieurs carrés ; l'enchaînement continue tant qu'un coup ferme un carré. Un « combo bonus » pour les doubles carrés pourra être ajouté plus tard (un seul fichier : `turn/bonusTurnPolicy.ts`).
+- **IA :** 8 paliers pilotés par des données.
+- **Calibration tri-référentielle (`levels:report`) :**
+  - Profil novice : `beginner-easy` joué comme joueur humain.
+  - Profil occasionnel : `easy-moyen` joué comme joueur humain.
+  - Profil expert : `moyen` joué comme joueur humain.
+  - Bandes cibles par archétype : `rest` (75–90% / 90%+ / 95%+), `rise` (60–75% / 80–92% / 90%+), `peak` (45–60% / 70–85% / 85–95%), `boss` Ch2 (25–40% / 55–70% / 80–90%).
+  - Lvl 6 (mini-boss Ch1) : 48.8% novice (accessible en 2 à 3 essais pour débloquer l'Arène), 82.6% occasionnel, 92.4% expert (100% OK).
+  - Lvl 9 (peak Ch2) : 45.2% novice, 82.4% occasionnel, 91.8% expert (100% OK).
+  - Lvl 12 (boss Ch2) : 32.2% novice, 69.2% occasionnel, 84.8% expert (100% OK). _Note d'ajustement du palier : palier initial du CDC fixé à iaLevel 4 (beginner-easy), ajusté à iaLevel 3 (`easy-beginner`, style `balanced`, `coups: 9`, `totalPoint: 3`, `stars: { two: 9, three: 8 }`) afin d'entrer précisément dans les bandes strictes 25–40% novice / 55–70% occasionnel / 80–90% expert._
+- **Pacing & Détection d'anomalies de rythme :**
+  - Tags de rythme 1 à 12 : `1 rest, 2 rise, 3 rise, 4 puzzle, 5 rise, 6 peak, 7 rest, 8 rise, 9 peak, 10 puzzle, 11 rise, 12 boss`.
+  - Trois anomalies détectées et signalées dans le rapport :
+    1. Deux pics consécutifs (`cur.lvl.pacing === 'peak' && prev.lvl.pacing === 'peak' && cur.number === prev.number + 1`)
+    2. Pic avant le niveau 6 (`cur.lvl.pacing === 'peak' && cur.number < 6`)
+    3. Niveau rest moins facile que le précédent (`cur.lvl.pacing === 'rest' && cur.casualRate <= prev.casualRate`)
+- **Régulation adaptative précoce (`adaptiveStart`) :**
+  - Champ optionnel `adaptiveStart` dans le schéma de niveau (défaut 2).
+  - Fixé à 1 sur les niveaux clés 6 et 9 : l'échelle d'allègement de `computeAdaptiveTuning` s'active dès le premier échec (streak 1 -> échelon 1 malus -5% déf/-3% att, streak 2 -> échelon 2, streak 3 -> échelon 3 + anneau hint 6s, streak 4+ -> échelon 4 + anneau hint 6s). Planchers par palier préservés.
+- **Resserrement des 3★ sur les niveaux 2 à 5 (10 à 25% victoires novice) :**
+  - Critères de victoire inchangés (accessibilité préservée).
+  - Niveau 2 : 3★ à $\le$ 5 coups (16.7% des victoires novice).
+  - Niveau 3 : 3★ à $\le$ 8 coups (17.8% des victoires novice).
+  - Niveau 4 : puzzle 1 coup, réussi = 3★.
+  - Niveau 5 : 3★ à $\le$ 8 coups (11.3% des victoires novice).
+- **Régulation adaptative (ADR 0006) :** remplace l'ancien pity timer brutal d'ADR 0003. Fonction pure `computeAdaptiveTuning(profile, failStreak)` appliquant des ajustements progressifs (-3%/-5% à 2 échecs, -5%/-10% à 3 échecs, -8%/-15% + indice 6 s à 4 échecs, -10%/-20% + indice 6 s à 5+ échecs). Plancher strict sur les taux d'attaque et de défense du palier d'IA immédiatement inférieur (et $\ge 0$ au palier beginner). Remise à zéro à la victoire. Appliqué aux duels IA (boss inclus), exclu pour les solos et tutoriels. Indice silencieux via anneau coach (`intent: 'best'`).
+- **Statistiques locales & Dev :** schéma versionné `fourandsquare_adventure_stats_v1` (`attempts`, `victories`, `consecutiveFailures`, `bestStars`, `averageMoves`, `averageDurationMs`). Écran dev `/dev/stats` avec bouton « Copier en JSON ». Aucune donnée réseau.
+- **Fourchette & Tactique :** intent `'fork'` ajouté à `getHint` (priorité 4, création simultanée de deux menaces de carrés). Enseignement au niveau 14 avec bulle concise après 10 s d'inactivité : « Deux menaces à la fois » / « Two threats at once ».
+- **Pacing & Calibration :** calibration bi-référentielle (`expert` = profil `moyen`, `casual` = profil `easy-moyen`). Pacing tags (`rise`, `peak`, `rest`, `boss`) avec affichage de la courbe de difficulté et détection d'anomalies de respiration (`rest` pas plus facile) et de sommet (`boss` pas plus difficile).
+- **Recalibration Chapitre 3 (pacing, bandes, étoiles) :** recalibrage complet sur les bandes cibles avec leviers ordonnés (palier d'IA, style d'IA, contraintes, avance IA dans `preList` max 3 points sans 3 coins, taille de grille) :
+  - Lvl 13 (`rest`) : `iaLevel: 4` (`easy`), style `blocker`, cible 3 carrés sur 6x6. 2★ = 12 coups, 3★ = 10 coups.
+  - Lvl 14 (`rise`) : `iaLevel: 5` (`easy-moyen`), style `blocker`, 7x7 cible 4 carrés, tuto fourchette. 2★ = 16 coups, 3★ = 13 coups.
+  - Lvl 16 (`peak`) : `iaLevel: 5` (`easy-moyen`), style `blocker`, 6x6 cible 4 carrés, chrono 75 s. 2★ = 40 s, 3★ = 33 s.
+  - Lvl 18 (`peak`) : `iaLevel: 5` (`easy-moyen`), style `racer`, 8x8 maxSquares, avance IA 2 points périphériques à (1,1) et (6,6). 2★ = +25 éct, 3★ = +36 éct.
+  - Lvl 19 (`peak`) : `iaLevel: 6` (`moyen`), style `balanced`, 8x8 maxSquares, chronoTurn 8 s, 4 obstacles inactifs symétriques. 2★ = +10 éct, 3★ = +19 éct.
+  - Lvl 20 (`rest`) : `iaLevel: 5` (`easy-moyen`), style `racer`, 7x7 cible 3 carrés, 18 coups. 2★ = 13 coups, 3★ = 10 coups.
+  - Lvl 22 (`boss`) : `iaLevel: 6` (`moyen`), style `racer`, 9x9 maxSquares, avance IA 1 point périphérique à (0,1). 2★ = +50 éct, 3★ = +62 éct.
+  - Puzzles solo (15, 17, 21) : inchangés, sans bandes de calibration d'IA.
+  - Résultat calibration : 100% OK sur Chapitre 3, 0 anomalie détectée, courbe de difficulté continue.
+- **IA et effets :** l'IA joue sans son, sans vibration, sans animation ni bandeau.
+- **Stack :** monorepo pnpm : `packages/game-core` (TypeScript pur), `apps/mobile` (React, Vite, Capacitor, MUI), Supabase à partir de la Release 2. Pas d'Ionic, pas de serveur Node.
+- **Règles de code :** fichiers de 150 lignes maximum, fonctions de 40 lignes maximum, aucune couleur en dur hors `app/theme`, composants et icônes MUI uniquement.
+- **Couleurs :** primaire `#2E3192` (logo), fond `#FDFDF8`, adversaire corail `#F2594B`. Polices Outfit (titres) et Inter (texte).
+- **Daltonisme natif :** joueur 1 = point plein, joueur 2 = anneau.
+- **Audio :** sons chargés par imports Vite, jamais par chemin en dur. Audio débloqué au premier geste.
+- **Décor de la Map :** Noto Animated Emoji (CC BY 4.0), attribution à afficher dans un futur écran Crédits (`docs/credits.md`).
+- **Tutoriel :** indices progressifs (anneau puis bulle de 6 mots maximum), sans pénalité, scripts en données, `getHint` dans game-core (resservira pour le bonus Radar).
+- **Chapitres :** chapitre 1 = niveaux 1 à 6 ; chapitre 2 = niveaux 7 à 12 ; portail du chapitre 2 : 9 étoiles ou 500 pièces (provisoire).
+- **Boucle Aventure (P8b) :** `applyLevelResult` pur et idempotent (garde par `attemptId`) ; XP (10 * niveau) et 100 pièces à la 1re victoire ; `winStreak` incrémenté en victoire et reset à 0 en défaite ; `consumesLife` conditionne la perte de vie et la boîte de confirmation d'abandon ; pity timer de 3 défaites consécutives activant 0.15 malus de défense IA à la 4e tentative ; déblocage d'Arène à 210 XP avec dialogue unique chaîné après le résultat ; portail de chapitre listant les niveaux avec 1-2 étoiles des chapitres précédents pour combler les étoiles manquantes ; champ `coups` optionnel (>=1 si présent, illimité si omis).
+- **Aventure (retours d'usage) :**
+  - Modale d'abandon sur niveaux sans perte de vie (1-5) : modale de confirmation affichée avec titre et message simplifiés sans mention de perte de vie (`titleFree`, `messageFree`).
+  - Anti ghost-click / fermeture prématurée de modale : `e.preventDefault()` sur pointer handlers du canvas, délai 500 ms avant activation de `playResult`, et interaction cooldown de 350 ms sur les actions de dialogue.
+  - Header sticky : barre supérieure d'économie fixe en haut (`position: sticky, top: 0, zIndex: appBar`) laissant glisser la carte d'aventure en dessous.
+  - Affichage des contraintes en jeu : `PlayConstraintBar` intégrant les puces MUI des coups restants et du décompte chronométrique live (si `totalTime > 0`).
+  - Étoiles pour `maxSquares` : seuils 2 et 3 étoiles basés sur le nombre de carrés formés par le joueur lorsque `victoryCondition === 'maxSquares'` (`coup3 > coup2`), 1 étoile conservée pour la victoire.
+  - Persistance du scroll Map et ancre FAB : position de scroll mémorisée en `localStorage` (`fas_map_scroll_y`) et restaurée à chaque navigation ; bouton flottant ancre (MUI Fab + AnchorIcon) affiché quand l'écran est éloigné du niveau courant pour un recentrage fluide.
+  - Refonte barre d'état (TopStatusBar / EconomyBar) : suppression du logo en doublon dans le header global, passage sur un format capsules/pilules arrondies thémées (`borderColor: 'divider'`, `bgcolor: 'background.paper'`) avec `whiteSpace: 'nowrap'` pour chaque indicateur (Profil/XP à gauche, Vies ❤️ avec timer compact, Étoiles ⭐, Pièces 💰 à droite, et puce compacte avec infobulle pour l'état Hors-ligne).
+  - Cadrage de l'écran de jeu (AdventurePlayScreen) : verrouillage de la hauteur à `100dvh` avec `overflow: hidden` sur l'écran de jeu (versus défilement libre sur la carte), suppression du composant `AppScreen` (qui imposait un `pb: 10` de 80px) au profit d'un `Container` flex sans débordement, et reset automatique du scroll fenêtre (`window.scrollTo({ top: 0, behavior: 'instant' })`) dès la navigation vers un niveau.
+- **Séquence de fin de partie animée (P8c) :**
+  - Machine d'états pure (`idle`, `illuminate`, `celebrate`, `ready`, `flight`, `pawn`, `done`) avec hook `useResultSequence`. Tap n'importe où ou clic Continuer termine instantanément la phase en cours (zéro attente forcée). Mode `prefers-reduced-motion` actif = transitions immédiates (durées à 0).
+  - Illumination grille (`drawWinnerIllumination`) : remplissage progressif des carrés sans aucun halo flou (`shadowBlur = 0`), sobre sur défaite, zéro son pendant le tour adverse.
+  - Célébration (ResultDialog) : étoiles révélées une à une (350 ms) avec son combo à pitch ascendant (1.0, 1.25, 1.5) puis son win et haptics léger ; compteurs XP/pièces animés via ease-out cubique pur ; pulsation de la puce de série de victoires. Défaite sobre sans étoiles avec son lose.
+  - Vol des jetons & déliaison modules : Web Animations API mesurée dans le DOM (`flightPlan.ts`) vers les capsules de la barre supérieure. Valeurs stockées dans `useEconomyStore.displayOverrides` synchronisées par `resultSequenceStore`, préservant l'isolation stricte entre `AppLayout` et `modules/adventure`.
+  - Déplacement du pion : trajectoire interpolée fluide (`computePawnPath` + `animatePawnMovement`) en 700 ms le long des nœuds de la Map, suivie du déverrouillage rebondissant du nœud / portail.
+  - Outils de test : hook et registre debug `window.__FAS_SEQUENCE_DEBUG__` exposant la phase et les valeurs d'affichage.
+- **Animations modales, grille & nouveaux sons :**
+  - Modales MUI : transition fluide globale en `Fade` avec `enter: 220ms, exit: 180ms` dans `theme/components.ts` (conformément aux spécifications de réactivité).
+  - Grille de jeu : 6 animations d'entrée CSS pures aléatoires (`zoom`, `bounce`, `swirl`, `pop`, `slideUp`, `flip`) sélectionnées au montage de chaque niveau dans `ActiveGameBoard` avec désactivation instantanée sous `prefers-reduced-motion: reduce`.
+  - Nouveaux assets audio renommés en kebab-case anglais dans le manifeste et port audio : `level-click.mp3` (`levelClick`), `dialog-open.mp3` (`dialogOpen`), `victory-modal.mp3` (`victoryModal`), et `star.mp3` (`star` avec pitch ascendant). Tous déclarés dans `docs/ASSETS.md`.
+- **Orchestration audio & réactivité immédiate (résolution des retours utilisateur) :**
+  - Déclenchement au premier clic (plus de délai de 2 ou 3 clics) : `HowlerAudioAdapter` précharge le manifeste dès son constructeur (au boot via `main.tsx`). Des écouteurs globaux sur `document` en phase de capture (`pointerdown`, `touchstart`, `mousedown`, `click`, `keydown`) interceptent le tout premier geste tactile ou souris de l'utilisateur pour appeler `Howler.ctx.resume()` de manière synchrone pendant l'interaction utilisateur. `play()` invoque aussi directement `unlock()` si besoin, garantissant qu'aucun son n'est ignoré ni mis en attente.
+  - Fin du chevauchement modale victoire / étoiles : `PlayResultDialog` ne joue plus `victoryModal` en doublon. C'est `useCelebratePhase` qui orchestre la séquence : `victoryModal` est joué en introduction, puis à `starInitialDelayMs: 1500ms`, `victoryModal` est stoppé proprement pour laisser place aux étoiles successives (`starIntervalMs: 400ms`), chaque son d'étoile coupant le précédent avant son tintement à pitch ascendant. En cas d'interruption (clic / tap / démontage), les sons `victoryModal` et `star` sont coupés immédiatement.
+- **Durcissement post-P8c :**
+  - Animations d'entrée : fonction pure `pickEntrance(levelId, previous, random)` via `RandomPort`, interdisant deux animations consécutives identiques. Durée max 450 ms (`ENTRANCE_MAX_DURATION_MS`) dans `modules/board/config/animationConfig.ts`. Saisie ignorée tant que l'animation n'est pas terminée (`pointerEvents: none` sur le canvas). Minuteurs du coach (`useCoach`) et des chronos (barre de niveau et 10s tour) suspendus jusqu'à la fin de l'animation. Coordonnées de saisie `getBoundingClientRect` strictement exactes après animation sur les 6 variantes CSS.
+  - Assets audio : renommage `git mv` en minuscules kebab-case anglais (`dialog-open.mp3`, `level-click.mp3`, `victory-modal.mp3`, `star.mp3`). Suppression de `win.mp3`. Test de garde `assets.guard.test.ts` interdisant majuscules et espaces dans `src/assets/`.
+  - ADR 0005 (`docs/adr/0005-audio-preload.md`) : formalisation du compromis réactivité sonore immédiate vs avertissement navigateur au préchargement. Test e2e `audioLoading.spec.ts` rendu strict en ignorant explicitement le seul warning exact d'AudioContext.
+  - Performance : benchmark e2e `perfHardening.spec.ts` sous CPU x6 (CDP) sur grille 9x9 validant 0 tâche longue (> 50 ms) sur l'entrée de grille, la fin de partie et le vol de jetons. Résultats consignés dans `docs/performance.md`.
+  - Transitions dialogues : 220 ms (entrée) et 180 ms (sortie) configurées dans le thème MUI.
+- **Peaufinage Aventure (Combo & Rappel d'objectif) :**
+  - Indicateur de combo : fonction pure `computeComboChain(events)` calculant la longueur de chaîne consécutive de carrés pour un même joueur. Activé uniquement pour les coups humains (l'IA reste strictement silencieuse et sans animation). Rendu directement sur le Canvas (`drawComboIndicator.ts`) en couleur du thème (`palette.primary`), s'élevant de 28 px en 800 ms avec fondu cubique (opacité max 0.75). Synchronisé au déclenchement avec le son combo existant. En mode `prefers-reduced-motion: reduce`, apparition en fondu sur place sans élévation. Zéro capture d'événements de pointeur, cosmétique sans attribution d'XP.
+  - Rappel d'objectif : composant discret `ObjectiveReminderLine` inséré sous les scores et au-dessus de la bande de coach (`PlayHeaderArea.tsx`). Typographie caption, couleur atténuée `text.secondary`, icône MUI `InfoOutlined`. Texte court généré par `describeObjectiveShort(config)` pour chaque archétype (solo, duel, puzzle, constraints, sprint, precision). Progression en direct : compteur de carrés (« 1/3 carrés »), coups restants pour les contraintes de coups, et composant isolé `ObjectiveTimerCountdown` rafraîchi à 4 Hz (250 ms) pour les niveaux chronométrés. Un tap ouvre `ObjectiveDialog` en mode lecture seule (`readOnly={true}`) avec bouton Fermer. Affiché dès le niveau 6 et dans tout niveau sans tutoriel actif (`level.number >= 6 || !isTutorialActive`).
+- **Garde-fous Level Design, Étoiles Généralisées, Solveur & Validateur :**
+  - Étoiles généralisées : remplacement de `coup2`/`coup3` par `stars: { metric: 'moves' | 'seconds' | 'margin', two, three }` avec `moves` par défaut. Règles de schéma : `moves` et `seconds` exigent `three < two` ; `margin` exige `three > two`. `moves` et `seconds` mesurent exclusivement le joueur humain (l'horloge est en pause pendant le tour de l'IA et ses délais de réflexion). `totalTime` mesure lui aussi le temps joueur pur. `computeStars` adapté et testé sur les 3 métriques.
+  - Solveur de puzzles (`packages/game-core/src/tools/solver`) : calcul de l'optimum, du nombre de solutions optimales (`optimalCount`) et de la stratégie gloutonne (`greedyMoves`). Testé et validé sur le puzzle de référence 5x5 solo (optimum 3, greedy 4, 6 solutions optimales).
+  - Validateur de niveaux (`LevelValidator`) : test exécuté par `pnpm check` sur tous les JSON vérifiant (a) le minimum théorique de points pour $N$ carrés (`minPoints` : 4, 6, 8, 9 pour 1 à 4 carrés sur 5x5), (b) le plafond de coups strictement inférieur au maximum possible sur la grille (`movesCeiling`), (c) la présence obligatoire d'un `iaLevel` explicite si `only: false`, et (d) la cohérence des seuils en secondes avec `totalTime`. Le chapitre 2 est temporairement exclu via `TEMPORARY_EXCLUDED_CHAPTERS` avec `TODO(spec)` et ses défauts prouvés en console.
+  - Styles d'IA : champ optionnel `aiStyle` (`balanced`, `racer`, `blocker`) modulant l'attaque et la défense sans modifier les règles de jeu, borné entre 0 et 100 %.
+  - Rapport de calibration (`pnpm --filter game-core levels:report`) : simulation de 300 parties du joueur de référence (`easy-moyen`, 70-90 %) et du joueur faible (`easy-beginner`, 40-70 %) contre l'IA de chaque niveau. Signalement systématique des niveaux hors bande.
+  - **Refonte Chapitre 2 & Création Chapitre 3 (Niveaux 7 à 22) :**
+  - Chapitre 2 refondu et validé : suppression de l'exclusion `TEMPORARY_EXCLUDED_CHAPTERS` dans le schéma et le validateur (`levelValidator.ts`). Tous les chapitres (1, 2, 3) sont validés formellement par le validateur et le solveur.
+  - Étoiles calibrées selon les spécifications :
+    - Niveaux duels (7, 11, 13, 18, 19, 22) : métrique `margin` (écart de carrés en faveur du joueur).
+    - Alignement Niveaux 7 et 8 : le Niveau 7 (« Endurance 25 Coups ») porte le plafond de coups `coups: 25` et le composant visuel de coups en jeu, sur grille 8x8 (garantissant $25 < 32$ coups max, règle `movesCeiling`). Le Niveau 8 (« Face aux Rouges ») est un niveau de précision (objectif 4 carrés sans plafond de coups, étoiles en coups). `adventureCeilings.test.ts` teste le Niveau 7.
+    - Niveaux contraintes/obstacles (8, 14, 20) : métrique `moves` avec seuils calibrés par simulation.
+    - Sprints (9, 16) : métrique `seconds` (temps joueur pur, horloge en pause lors du tour de l'IA).
+    - Puzzles solo (10, 15, 17, 21) : métrique `moves` (3★ = optimum absolu calculé par le solveur).
+  - Puzzles d'efficacité validés par le solveur :
+    - Niveau 10 : grille 5x5, preList 9 points, 3 carrés, 3★ = 3 coups, 2★ = 4 coups, optimum < greedy (4 coups).
+    - Niveau 17 : grille 5x5, obstacle (3,0), preList 7 points, 3 carrés, 3★ = 3 coups, 2★ = 4 coups (2 solutions optimales confirmées par solveur).
+    - Niveau 21 : puzzle de perception « Vois grand » sur grille 6x6, généré par `searchPerceptionPuzzle` (graine 3), 2 coups de complétion immédiate dont un carré de côté $\ge 3$, aucun point double-carré, 4 leurres, validé par le solveur (3★ = 2, 2★ = 3).
+  - Rendu Canvas :
+    - Points inactifs `inactiveDots` : dessinés en point grisé avec croix d'interdiction (`dotInactive`), non sélectionnables.
+    - Point imposé `pointToHit` : mis en valeur par un point doré `dotToHit` et un anneau/halo d'accentuation. Un carré ne compte que s'il inclut ce point (moteur et solveur alignés).
+  - Tutoriel à usage unique (système de bulles existant, <= 6 mots) :
+    - Niveau 14 : « Les points gris sont bloqués » / « Grey dots are blocked ».
+    - Niveau 15 : « Utilise le point doré » / « Use the golden point ».
+  - Portail Chapitre 3 : déblocage à 20 étoiles OU 800 pièces (`TODO(spec)` dans `apps/mobile/src/modules/adventure/config/adventureConfig.ts`).
+  - Thème Chapitre 3 : palette `chapter-3` (`bg: '#F0FDF4'`, `border: '#BBF7D0'`, `accent: '#16A34A'`) dans `app/theme/palette.ts`.
+  - Décor Lottie Chapitre 3 : rendu optionnel et silencieux en l'absence de fichier `assets/decor/chapter-3.json`.
+  - Boss Niveau 22 : bande de calibration redéfinie dans les données (`ref: 50-70%`, `weak: 20-45%`).
+  - Outil de debug : hook global `window.__FAS_DEBUG__.openLevel(levelNumber)` injecté pour les tests automatisés Playwright.
+- **Barre de navigation MUI (`BottomNavBar`) :** MUI `BottomNavigation` injecte dynamiquement `onChange`, `selected` et `value` à ses enfants directs via `React.Children.map` et `cloneElement`. L'encapsulation dans des sous-composants wrappers (`<NavigationActions>`, `<ArenaNavAction>`) coupait la propagation des props et rendait les clics inopérants. Refactorisé en enfants directs avec un générateur pur de descripteurs `buildTabs(isArenaUnlocked)` respectant la limite de 40 lignes par fonction.
+- **Classification d'objectifs (Puzzle vs Duels avec avance IA) :** `describePuzzleObjective` et `describeShortPuzzle` vérifiaient uniquement la présence de `preList`. Or dans le Chapitre 3, les niveaux de duel 18 et 22 utilisent `preList` pour attribuer des points d'avance à l'IA (`only: false`, `victoryCondition: 'maxSquares'`), ce qui les catégorisait à tort comme puzzles d'efficacité et produisait la chaîne `"Complétez le puzzle en formant 0 carrés en {{coups}} coups max."`. Corrigé avec la condition `config.only || config.victoryCondition === 'noConcede'` et `coups: config.coups ?? 0`.
+- **Clés de tutoriel Chapitre 3 :** Correction des clés courtes `"level14"` et `"level15"` en `"adventure.tutorial.level14"` et `"adventure.tutorial.level15"` dans `chapter-3.json`.
+- **Audit de non-régression i18n :** Ajout d'une suite de tests unitaires exhaustive (`i18nAudit.test.ts`) inspectant les 22 niveaux dans les deux langues (`fr` et `en`), les libellés longs et courts d'objectifs, les bulles de coach, et les critères d'étoiles pour interdire toute occurrence résiduelle de `{{`.

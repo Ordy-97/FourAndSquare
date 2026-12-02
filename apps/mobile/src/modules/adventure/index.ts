@@ -80,6 +80,9 @@ export {
   loadAdventureStats,
   recordLevelResult,
   setAdventureStatsStoragePort,
+  STATS_STORAGE_KEY,
+  STATS_SCHEMA_VERSION,
+  adventureStatsSchema,
 } from './storage/index.js';
 export type { AdventureStats, LevelStats, RecordResultInput } from './storage/index.js';
 

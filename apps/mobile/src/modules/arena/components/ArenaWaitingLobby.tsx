@@ -25,51 +25,27 @@ async function copyToClipboard(text: string): Promise<void> {
   }
 }
 
-function useLobbyShare(code: string) {
-  const { t } = useTranslation();
-  const [copiedMode, setCopiedMode] = useState<'code' | 'link' | null>(null);
-  const flash = (mode: 'code' | 'link') => {
-    setCopiedMode(mode);
-    setTimeout(() => setCopiedMode(null), 2000);
-  };
+function useLobbyCodeCopy(code: string) {
+  const [copied, setCopied] = useState(false);
   const onCopy = () => {
     void copyToClipboard(code);
-    flash('code');
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
-  const onShare = async () => {
-    const shareUrl =
-      typeof window !== 'undefined'
-        ? `${window.location.origin}/#/arena?join=${code}`
-        : `/#/arena?join=${code}`;
-    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({
-          title: t('common.appName'),
-          text: t('arena.shareMessage', { code }),
-          url: shareUrl,
-        });
-        return;
-      } catch {
-        /* fallback */
-      }
-    }
-    await copyToClipboard(shareUrl);
-    flash('link');
-  };
-  return { copiedMode, onCopy, onShare };
+  return { copied, onCopy };
 }
 
 const LOBBY_CARD_SX = {
-  p: 2.5,
+  p: 2,
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  gap: 2,
+  gap: 1.5,
 } as const;
 
 export function ArenaWaitingLobby({ room, busy, onCancel }: ArenaWaitingLobbyProps): ReactNode {
   const { t } = useTranslation();
-  const { copiedMode, onCopy, onShare } = useLobbyShare(room.code);
+  const { copied, onCopy } = useLobbyCodeCopy(room.code);
   const cancelProps = {
     variant: 'text' as const,
     color: 'error' as const,
@@ -99,7 +75,7 @@ export function ArenaWaitingLobby({ room, busy, onCancel }: ArenaWaitingLobbyPro
           </Box>
         ))}
       </Box>
-      <WaitingActions copiedMode={copiedMode} onCopy={onCopy} onShare={() => void onShare()} />
+      <WaitingActions roomCode={room.code} copied={copied} onCopy={onCopy} />
       <WaitingBadges room={room} />
       <Button {...cancelProps}>
         {room.stakeAmount > 0 ? t('arena.cancelRoom') : t('arena.cancelRoomFree')}

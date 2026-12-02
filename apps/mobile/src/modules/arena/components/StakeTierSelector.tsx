@@ -41,7 +41,7 @@ function PotBanner({ stakeTier }: { readonly stakeTier: ArenaStakeTierId }): Rea
       <Chip
         size="small"
         label={t('arena.xpMultiplierHint', { factor: tier.winXpFactor })}
-        sx={{ fontWeight: 800, bgcolor: 'common.white', flexShrink: 0 }}
+        sx={{ fontWeight: 800, bgcolor: 'background.paper', color: 'text.primary', flexShrink: 0 }}
       />
     </Box>
   );

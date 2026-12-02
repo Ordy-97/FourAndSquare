@@ -59,7 +59,7 @@ export function ResultHeroBanner({
         <Chip
           size="small"
           label={t(ARENA_END_REASON_KEY[room.endReason])}
-          sx={{ fontWeight: 800, bgcolor: 'common.white', mt: 0.25 }}
+          sx={{ fontWeight: 800, bgcolor: 'background.paper', color: 'text.primary', mt: 0.25 }}
         />
       )}
     </Box>

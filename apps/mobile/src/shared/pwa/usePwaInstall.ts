@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { checkIsStandalone } from './displayMode.js';
+
+export { checkIsStandalone };
 
 export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -8,15 +11,6 @@ export interface BeforeInstallPromptEvent extends Event {
 export type PwaPlatform = 'ios' | 'android' | 'desktop';
 
 const BANNER_SESSION_KEY = 'fas_pwa_banner_dismissed';
-
-export function checkIsStandalone(): boolean {
-  if (typeof window === 'undefined') return false;
-  const isDisplayStandalone = window.matchMedia('(display-mode: standalone)').matches;
-  const isNavigatorStandalone =
-    'standalone' in window.navigator &&
-    Boolean((window.navigator as unknown as { standalone?: boolean }).standalone);
-  return isDisplayStandalone || isNavigatorStandalone;
-}
 
 export function detectPwaPlatform(): PwaPlatform {
   if (typeof window === 'undefined') return 'desktop';
@@ -32,6 +26,17 @@ export function detectPwaPlatform(): PwaPlatform {
 let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
 const guideSubscribers = new Set<(open: boolean) => void>();
 let globalGuideOpen = false;
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e: Event) => {
+    e.preventDefault();
+    globalDeferredPrompt = e as BeforeInstallPromptEvent;
+  });
+}
+
+export interface UsePwaInstallOptions {
+  readonly onInstallAccepted?: () => void | Promise<void>;
+}
 
 function setGlobalGuideOpen(open: boolean) {
   globalGuideOpen = open;
@@ -106,7 +111,7 @@ function useBeforeInstallPromptListener(onInstalled: () => void) {
   return { deferredPrompt, setDeferredPrompt };
 }
 
-export function usePwaInstall() {
+export function usePwaInstall(options?: UsePwaInstallOptions) {
   const [isStandalone, setIsStandalone] = useState<boolean>(checkIsStandalone);
   const { isGuideOpen, openGuide, closeGuide } = useGuideState();
   const { isBannerDismissed, dismissBanner } = useBannerDismissal();
@@ -119,23 +124,25 @@ export function usePwaInstall() {
   const { deferredPrompt, setDeferredPrompt } = useBeforeInstallPromptListener(handleInstalled);
 
   const promptInstall = useCallback(async (): Promise<boolean> => {
-    if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
+    const prompt = deferredPrompt ?? globalDeferredPrompt;
+    if (prompt) {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
       if (choice.outcome === 'accepted') {
         globalDeferredPrompt = null;
         setDeferredPrompt(null);
+        await options?.onInstallAccepted?.();
         return true;
       }
       return false;
     }
     openGuide();
     return false;
-  }, [deferredPrompt, openGuide, setDeferredPrompt]);
+  }, [deferredPrompt, openGuide, setDeferredPrompt, options]);
 
   return {
     isStandalone,
-    canPromptNative: deferredPrompt !== null,
+    canPromptNative: (deferredPrompt ?? globalDeferredPrompt) !== null,
     platform: detectPwaPlatform(),
     isGuideOpen,
     isBannerDismissed,

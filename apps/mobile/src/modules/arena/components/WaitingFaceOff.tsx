@@ -7,8 +7,8 @@ import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/Check';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
-import ShareIcon from '@mui/icons-material/Share';
 import { useTranslation } from 'react-i18next';
+import { InviteFriendButton } from '../../../features/invite/index.js';
 import type { ArenaRoom } from '../model/index.js';
 import { getArenaAvatarDataUri } from '../services/avatarService.js';
 import { tactileCtaSx } from './arenaButtonSx.js';
@@ -80,13 +80,13 @@ export function WaitingFaceOffStrip({ room }: { readonly room: ArenaRoom }): Rea
 }
 
 export function WaitingActions({
-  copiedMode,
+  roomCode,
+  copied,
   onCopy,
-  onShare,
 }: {
-  readonly copiedMode: 'code' | 'link' | null;
+  readonly roomCode: string;
+  readonly copied: boolean;
   readonly onCopy: () => void;
-  readonly onShare: () => void;
 }): ReactNode {
   const { t } = useTranslation();
   return (
@@ -94,23 +94,21 @@ export function WaitingActions({
       <Button
         variant="contained"
         fullWidth
-        startIcon={copiedMode === 'code' ? <CheckIcon /> : <ContentCopyIcon />}
+        startIcon={copied ? <CheckIcon /> : <ContentCopyIcon />}
         data-testid="arena-copy-code-btn"
         onClick={onCopy}
         sx={tactileCtaSx('primary', 46)}
       >
-        {copiedMode === 'code' ? t('arena.codeCopied') : t('arena.copyCode')}
+        {copied ? t('arena.codeCopied') : t('arena.copyCode')}
       </Button>
-      <Button
+      <InviteFriendButton
+        context="arena_lobby"
+        roomCode={roomCode}
         variant="outlined"
         fullWidth
-        startIcon={copiedMode === 'link' ? <CheckIcon /> : <ShareIcon />}
-        data-testid="arena-share-link-btn"
-        onClick={onShare}
-        sx={{ minHeight: 46, borderRadius: '14px', fontWeight: 800 }}
-      >
-        {copiedMode === 'link' ? t('arena.linkCopied') : t('arena.shareLink')}
-      </Button>
+        testId="arena-invite-friend-btn"
+        sx={{ minHeight: 46, borderRadius: '14px', fontWeight: 800, px: 1.25 }}
+      />
     </Box>
   );
 }

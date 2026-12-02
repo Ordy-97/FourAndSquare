@@ -1,15 +1,50 @@
-import type { ReactNode } from 'react';
-import { ThemeProvider } from '@mui/material/styles';
+import { useEffect, type ReactNode } from 'react';
+import { ThemeProvider, useColorScheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
-import { theme } from '../theme/index.js';
+import { useSettingsStore } from '../../modules/settings/index.js';
+import { analyticsService } from '../../services/analyticsService.js';
+import { THEME_META_COLORS, theme } from '../theme/index.js';
 
 interface AppProvidersProps {
   readonly children: ReactNode;
 }
 
+function ThemeModeSync(): null {
+  const themeMode = useSettingsStore((s) => s.themeMode);
+  const { mode, systemMode, setMode } = useColorScheme();
+
+  useEffect(() => {
+    setMode(themeMode);
+  }, [themeMode, setMode]);
+
+  useEffect(() => {
+    const effective = mode ?? themeMode;
+    const resolved =
+      effective === 'dark' || (effective === 'system' && systemMode === 'dark') ? 'dark' : 'light';
+    if (typeof document === 'undefined') return;
+    document.documentElement.style.colorScheme = resolved;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', THEME_META_COLORS[resolved]);
+    }
+  }, [mode, systemMode, themeMode]);
+
+  return null;
+}
+
+function AnalyticsBootstrap(): null {
+  useEffect(() => {
+    analyticsService.bootstrapAnalytics();
+  }, []);
+  return null;
+}
+
 export function AppProviders({ children }: AppProvidersProps): ReactNode {
+  const defaultMode = useSettingsStore.getState().themeMode;
   return (
-    <ThemeProvider theme={theme}>
+    <ThemeProvider theme={theme} defaultMode={defaultMode} noSsr storageManager={null}>
+      <ThemeModeSync />
+      <AnalyticsBootstrap />
       <CssBaseline />
       {children}
     </ThemeProvider>

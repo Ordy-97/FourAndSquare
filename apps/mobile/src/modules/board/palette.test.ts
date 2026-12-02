@@ -39,4 +39,19 @@ describe('Board Palette', () => {
     const serialized = JSON.stringify(palette);
     expect(serialized).not.toContain('#1976d2');
   });
+
+  it('builds dark mode board palette from theme.colorSchemes.dark', () => {
+    const dark = theme.colorSchemes?.dark?.palette;
+    const palette = buildBoardPalette(theme, 'dark');
+
+    expect(palette.player1).toBe(dark?.primary.main);
+    expect(palette.player1).toBe('#6E78FF');
+    expect(palette.player2).toBe(dark?.secondary.main);
+    expect(palette.player2).toBe('#FF7265');
+    expect(palette.gridLine).toBe(dark?.divider);
+    expect(palette.dotEmptyBorder).toBe(dark?.background.default);
+    expect(palette.player2InnerDot).toBe('#0E111B');
+    expect(palette.comboShadow).toContain('14, 17, 27');
+    expect(JSON.stringify(palette)).not.toContain('#1976d2');
+  });
 });

@@ -10,8 +10,6 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import InstallMobileIcon from '@mui/icons-material/InstallMobile';
-import FlashOnIcon from '@mui/icons-material/FlashOn';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { useTranslation } from 'react-i18next';
 import { PwaInstallSteps } from './PwaInstallSteps.js';
 import type { PwaPlatform } from './usePwaInstall.js';
@@ -22,30 +20,7 @@ export interface PwaInstallDialogProps {
   readonly platform: PwaPlatform;
   readonly canPromptNative?: boolean;
   readonly onPromptNative?: () => void;
-}
-
-function BenefitsRow(): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mt: 1 }}>
-      <Chip
-        icon={<FlashOnIcon sx={{ fontSize: '1rem !important' }} />}
-        label={t('pwa.dialog.benefits.fullscreen')}
-        size="small"
-        variant="outlined"
-        color="primary"
-        sx={{ fontSize: '0.72rem' }}
-      />
-      <Chip
-        icon={<AutoAwesomeIcon sx={{ fontSize: '1rem !important' }} />}
-        label={t('pwa.dialog.benefits.offline')}
-        size="small"
-        variant="outlined"
-        color="secondary"
-        sx={{ fontSize: '0.72rem' }}
-      />
-    </Box>
-  );
+  readonly transferCodeSlot?: ReactNode;
 }
 
 function PwaDialogHeader({ onClose }: { readonly onClose: () => void }): ReactNode {
@@ -53,13 +28,7 @@ function PwaDialogHeader({ onClose }: { readonly onClose: () => void }): ReactNo
   return (
     <DialogTitle
       id="pwa-install-dialog-title"
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        pb: 1,
-        pt: 2,
-      }}
+      sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1, pt: 2 }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <InstallMobileIcon color="primary" />
@@ -112,7 +81,7 @@ function PwaDialogFooter({
 }
 
 export function PwaInstallDialog(props: PwaInstallDialogProps): ReactNode {
-  const { open, onClose, platform, canPromptNative, onPromptNative } = props;
+  const { open, onClose, platform, canPromptNative, onPromptNative, transferCodeSlot } = props;
   const { t } = useTranslation();
 
   return (
@@ -126,17 +95,15 @@ export function PwaInstallDialog(props: PwaInstallDialogProps): ReactNode {
     >
       <PwaDialogHeader onClose={onClose} />
       <DialogContent sx={{ pt: 0.5, pb: 1.5 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          {t('pwa.dialog.subtitle')}
-        </Typography>
         <Chip
           label={t(`pwa.dialog.${platform}.badge`)}
           size="small"
-          color="default"
-          sx={{ fontWeight: 600, mb: 1 }}
+          color="primary"
+          variant="outlined"
+          sx={{ fontWeight: 700, mb: 0.5 }}
         />
         <PwaInstallSteps platform={platform} />
-        <BenefitsRow />
+        {transferCodeSlot ?? null}
       </DialogContent>
       <PwaDialogFooter
         canPromptNative={canPromptNative}

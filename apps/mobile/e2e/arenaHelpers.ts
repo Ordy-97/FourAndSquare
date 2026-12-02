@@ -4,28 +4,19 @@ interface FasDebugWindow {
   pointToClient(col: number, row: number): { x: number; y: number } | null;
 }
 
-export function initArenaE2eTab(opts: {
-  readonly channel: string;
-  readonly seedCoins: number;
-}): void {
-  (globalThis as unknown as { __FAS_ARENA_E2E_CHANNEL__?: string }).__FAS_ARENA_E2E_CHANNEL__ =
-    opts.channel;
-  if (sessionStorage.getItem('__init_arena_done__')) return;
-  sessionStorage.setItem('__init_arena_done__', '1');
-
-  const completed = Object.fromEntries(
+function buildArenaSeedEntries(seedCoins: number): Record<string, string> {
+  const completedLevels = Object.fromEntries(
     Array.from({ length: 22 }, (_, i) => [String(i + 1), { stars: 3 }]),
   );
   const eco = {
     xp: 2600,
-    coins: opts.seedCoins,
+    coins: seedCoins,
     lives: 5,
     lastLifeLostTimestamp: null,
-    completedLevels: completed,
+    completedLevels,
     winStreak: 0,
     arenaUnlockSeen: true,
   };
-  const tut = { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true };
   const tour = {
     completedTourIds: ['level1-onboarding-v1'],
     skippedTourIds: [],
@@ -38,18 +29,41 @@ export function initArenaE2eTab(opts: {
     accepted: false,
     preferredHour: 17,
   };
-  for (const [k, v] of Object.entries({
-    fourandsquare_economy_v1: { version: 2, data: eco },
-    fas_tutorial_v1: { version: 1, data: tut },
-    'fourandsquare:tour:v1': { version: 1, data: tour },
-    fas_push_prompt_v1: prompt,
-  })) {
-    if (!localStorage.getItem(k)) {
-      const s = JSON.stringify(v);
-      localStorage.setItem(k, s);
-      localStorage.setItem(`CapacitorStorage.${k}`, s);
-    }
+  return {
+    fourandsquare_economy_v1: JSON.stringify({ version: 2, data: eco }),
+    fas_tutorial_v1: JSON.stringify({
+      version: 1,
+      data: { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true },
+    }),
+    'fourandsquare:tour:v1': JSON.stringify({ version: 1, data: tour }),
+    fas_push_prompt_v1: JSON.stringify(prompt),
+  };
+}
+
+function applyArenaTabInit(seed: {
+  readonly channel: string;
+  readonly entries: Record<string, string>;
+}): void {
+  const g = globalThis as unknown as { __FAS_ARENA_E2E_CHANNEL__?: string };
+  g.__FAS_ARENA_E2E_CHANNEL__ = seed.channel;
+  if (sessionStorage.getItem('__init_arena_done__')) return;
+  sessionStorage.setItem('__init_arena_done__', '1');
+  for (const [k, s] of Object.entries(seed.entries)) {
+    if (localStorage.getItem(k)) continue;
+    localStorage.setItem(k, s);
+    localStorage.setItem(`CapacitorStorage.${k}`, s);
   }
+}
+
+export async function initArenaE2eTab(
+  page: Page,
+  channel: string,
+  seedCoins: number,
+): Promise<void> {
+  await page.addInitScript(applyArenaTabInit, {
+    channel,
+    entries: buildArenaSeedEntries(seedCoins),
+  });
 }
 
 export async function playTurn(

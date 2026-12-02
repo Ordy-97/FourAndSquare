@@ -71,7 +71,7 @@ function getModeBtnSx(active: boolean) {
     alignItems: 'center',
     justifyContent: 'center',
     gap: 0.5,
-    bgcolor: active ? 'common.white' : 'transparent',
+    bgcolor: active ? 'background.paper' : 'transparent',
     color: active ? 'primary.main' : 'var(--fas-shop-hero-subtext)',
     boxShadow: active ? 2 : 0,
   } as const;

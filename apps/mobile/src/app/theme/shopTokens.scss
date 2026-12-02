@@ -46,3 +46,33 @@
   --fas-cloud-fill: rgb(255 255 255 / 92%);
   --fas-cloud-fill-back: rgb(241 245 252 / 85%);
 }
+
+[data-theme='dark'] {
+  --fas-shop-dot-grid: rgb(110 120 255 / 12%);
+  --fas-shop-surface-muted: #1f2538;
+  --fas-shop-card-shadow: 0 4px 0 #090c14, 0 8px 18px rgb(0 0 0 / 35%);
+  --fas-shop-card-shadow-hover: 0 6px 0 #0c101c, 0 12px 24px rgb(0 0 0 / 48%);
+  --fas-shop-hero-bg: linear-gradient(135deg, #1b1f5c 0%, #272d80 55%, #1e3a8a 100%);
+  --fas-shop-hero-shadow: 0 5px 0 #0b0e2e, 0 12px 24px rgb(0 0 0 / 45%);
+  --fas-shop-switch-track: rgb(7 10 25 / 55%);
+  --fas-shop-btn-primary-bg: linear-gradient(180deg, #4b52cc 0%, #373da6 100%);
+  --fas-shop-btn-primary-shadow: 0 4px 0 #1c2063;
+  --fas-shop-btn-primary-shadow-active: 0 1px 0 #1c2063;
+  --fas-shop-btn-disabled-shadow: 0 3px 0 #1e2436;
+  --fas-shop-ring-pulse: 0 0 0 8px rgb(110 120 255 / 42%);
+  --fas-shop-ring-pulse-fade: 0 0 0 0 rgb(110 120 255 / 0%);
+  --fas-shop-emerald-soft: rgb(52 211 153 / 16%);
+  --fas-shop-emerald-text: #6ee7b7;
+  --fas-shop-coral-soft: #2b1518;
+  --fas-shop-coral-border: rgb(255 114 101 / 42%);
+  --fas-shop-spark-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+  --fas-cloud-veil-bg: linear-gradient(
+    180deg,
+    rgb(14 17 27 / 0%) 0%,
+    rgb(14 17 27 / 86%) 38%,
+    rgb(11 14 23 / 96%) 100%
+  );
+  --fas-cloud-shadow: rgb(0 0 0 / 45%);
+  --fas-cloud-fill: rgb(42 50 77 / 92%);
+  --fas-cloud-fill-back: rgb(28 34 54 / 88%);
+}

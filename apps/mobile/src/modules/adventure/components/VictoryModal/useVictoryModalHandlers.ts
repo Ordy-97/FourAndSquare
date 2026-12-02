@@ -41,6 +41,7 @@ export function useVictoryModalHandlers(
   };
 
   const handleModalClose = (_?: object, reason?: 'backdropClick' | 'escapeKeyDown') => {
+    if (props.disableEscapeOrClose) return;
     if (reason === 'backdropClick') {
       props.onSkip?.();
       return;

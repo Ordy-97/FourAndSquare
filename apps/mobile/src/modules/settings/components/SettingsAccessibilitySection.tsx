@@ -8,6 +8,11 @@ import MotionPhotosOffOutlinedIcon from '@mui/icons-material/MotionPhotosOffOutl
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '../store/settingsStore.js';
 import { SettingsSwitchItem } from './SettingsSwitchItem.js';
+import {
+  SETTINGS_CARD_CONTENT_SX,
+  SETTINGS_CARD_SX,
+  SETTINGS_TITLE_SX,
+} from './settingsLayoutSx.js';
 
 export function SettingsAccessibilitySection(): ReactNode {
   const { t } = useTranslation();
@@ -17,9 +22,9 @@ export function SettingsAccessibilitySection(): ReactNode {
   const toggleReduceMotion = useSettingsStore((s) => s.toggleReduceMotion);
 
   return (
-    <Card variant="outlined" sx={{ borderRadius: 2 }}>
-      <CardContent sx={{ p: { xs: 1.5, sm: 2 }, '&:last-child': { pb: 2 } }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
+    <Card variant="outlined" sx={SETTINGS_CARD_SX}>
+      <CardContent sx={SETTINGS_CARD_CONTENT_SX}>
+        <Typography variant="subtitle1" sx={{ ...SETTINGS_TITLE_SX, mb: 0.25 }}>
           {t('settings.accessibility.title')}
         </Typography>
         <List disablePadding>

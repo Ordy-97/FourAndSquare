@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { DEVICE_ID_STORAGE_KEY } from '../shared/device/index.js';
 import { supabase } from './supabaseClient.js';
 import {
   initSession,
@@ -26,24 +27,20 @@ describe('analyticsService', () => {
     expect(session1).toBeDefined();
     expect(session1.length).toBeGreaterThan(0);
     expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBe(session1);
-
-    const session2 = initSession();
-    expect(session2).toBe(session1);
+    expect(initSession()).toBe(session1);
   });
 
   it('optOut and optIn manage the localStorage flag', () => {
     expect(isOptedOut()).toBe(false);
-
     optOut();
     expect(isOptedOut()).toBe(true);
     expect(localStorage.getItem(OPT_OUT_KEY)).toBe('1');
-
     optIn();
     expect(isOptedOut()).toBe(false);
     expect(localStorage.getItem(OPT_OUT_KEY)).toBeNull();
   });
 
-  it('track inserts single event into supabase analytics_events', async () => {
+  it('track inserts single event with device_id and display_mode into analytics_events', async () => {
     const mockInsert = vi.fn().mockResolvedValue({ error: null });
     const mockFrom = vi.spyOn(supabase, 'from').mockReturnValue({
       insert: mockInsert,
@@ -53,15 +50,17 @@ describe('analyticsService', () => {
       eventName: 'level_started',
       properties: { levelId: 'level-1', chapterId: 'chapter-1' },
     });
-
     await new Promise((r) => setTimeout(r, 40));
 
+    const storedDeviceId = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+    expect(storedDeviceId).toBeTruthy();
     expect(mockFrom).toHaveBeenCalledWith('analytics_events');
     expect(mockInsert).toHaveBeenCalledWith(
       expect.objectContaining({
         event_name: 'level_started',
-        properties: { levelId: 'level-1', chapterId: 'chapter-1' },
+        device_id: storedDeviceId,
         session_id: expect.any(String),
+        properties: { levelId: 'level-1', chapterId: 'chapter-1', display_mode: 'browser' },
       }),
     );
   });
@@ -74,7 +73,6 @@ describe('analyticsService', () => {
 
     track({ eventName: 'screen_viewed', properties: { screen: 'map' } });
     track({ eventName: 'screen_viewed', properties: { screen: 'map' } });
-
     await new Promise((r) => setTimeout(r, 40));
 
     expect(mockInsert).toHaveBeenCalledTimes(1);
@@ -87,8 +85,7 @@ describe('analyticsService', () => {
     } as unknown as ReturnType<typeof supabase.from>);
 
     track({ eventName: 'screen_viewed', properties: { screen: 'arena' } });
-    track({ eventName: 'arena_match_started', properties: { mode: 'ranked' } });
-
+    track({ eventName: 'arena_match_started', properties: { stake: 'classic' } });
     await new Promise((r) => setTimeout(r, 40));
 
     expect(mockInsert).toHaveBeenCalledTimes(1);
@@ -107,24 +104,22 @@ describe('analyticsService', () => {
       insert: mockInsert,
     } as unknown as ReturnType<typeof supabase.from>);
 
-    expect(() => {
-      track({ eventName: 'level_failed', properties: { reason: 'moves' } });
-    }).not.toThrow();
-
+    expect(() =>
+      track({ eventName: 'level_failed', properties: { reason: 'moves' } }),
+    ).not.toThrow();
     await new Promise((r) => setTimeout(r, 40));
 
     expect(mockInsert).toHaveBeenCalled();
     expect(warnSpy).toHaveBeenCalledWith('[Analytics] Insert error:', 'Network error');
   });
 
-  it('track does not insert anything when user is opted out', async () => {
+  it('track does not insert anything or create device_id when user is opted out', async () => {
     optOut();
     const mockFrom = vi.spyOn(supabase, 'from');
-
     track({ eventName: 'level_completed', properties: { levelId: 'level-2' } });
-
     await flush();
 
     expect(mockFrom).not.toHaveBeenCalled();
+    expect(localStorage.getItem(DEVICE_ID_STORAGE_KEY)).toBeNull();
   });
 });

@@ -1,4 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
+import { checkIsStandalone } from '../shared/pwa/displayMode.js';
+
+export { checkIsStandalone };
 
 export interface BeforeInstallPromptEvent extends Event {
   readonly platforms?: readonly string[];
@@ -19,15 +22,6 @@ export interface UsePwaInstallReturn {
   readonly platform: PwaPlatform;
   readonly triggerInstall: () => Promise<void>;
   readonly dismissInstall: () => void;
-}
-
-export function checkIsStandalone(): boolean {
-  if (typeof window === 'undefined') return false;
-  const isDisplayStandalone = window.matchMedia('(display-mode: standalone)').matches;
-  const isNavigatorStandalone =
-    'standalone' in window.navigator &&
-    Boolean((window.navigator as unknown as { standalone?: boolean }).standalone);
-  return isDisplayStandalone || isNavigatorStandalone;
 }
 
 export function detectPwaPlatform(): PwaPlatform {
@@ -88,7 +82,11 @@ function useDeferredPrompt() {
   return [prompt, setPrompt] as const;
 }
 
-export function usePwaInstall(): UsePwaInstallReturn {
+export interface UsePwaInstallOptions {
+  readonly onInstallAccepted?: () => void | Promise<void>;
+}
+
+export function usePwaInstall(options?: UsePwaInstallOptions): UsePwaInstallReturn {
   const [deferredPrompt, setDeferredPrompt] = useDeferredPrompt();
   const [dismissed, setDismissed] = useState<boolean>(getIsDismissed);
 
@@ -97,7 +95,10 @@ export function usePwaInstall(): UsePwaInstallReturn {
     if (prompt) {
       try {
         await prompt.prompt();
-        await prompt.userChoice;
+        const choice = await prompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          await options?.onInstallAccepted?.();
+        }
       } finally {
         globalDeferredPrompt = null;
         setDeferredPrompt(null);
@@ -105,7 +106,7 @@ export function usePwaInstall(): UsePwaInstallReturn {
     }
     setDismissedFlag();
     setDismissed(true);
-  }, [deferredPrompt, setDeferredPrompt]);
+  }, [deferredPrompt, setDeferredPrompt, options]);
 
   const dismissInstall = useCallback(() => {
     setDismissedFlag();

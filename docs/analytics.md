@@ -1,0 +1,203 @@
+# Analytics FourAndSquare
+
+## Ordre de déploiement (obligatoire)
+
+1. Appliquer la migration [`20261202010000_analytics_device_id.sql`](../supabase/migrations/20261202010000_analytics_device_id.sql) sur Supabase **avant** de déployer le frontend :
+   - Ajoute `device_id text` (nullable) sur `analytics_events`.
+   - Ajoute l'index `idx_analytics_events_device_time (device_id, created_at)`.
+   - Vérifié : la policy RLS `"insert_only"` (`FOR INSERT WITH CHECK (true)`) accepte la nouvelle colonne sans modification.
+2. Déployer ensuite le build frontend. Les événements antérieurs à la migration restent avec `device_id = null`.
+
+## Identifiants, contexte et vie privée
+
+| Clé `localStorage`          | Rôle                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `fas_push_device_id`        | Identifiant persistant partagé entre analytics et Web Push (créé paresseusement au premier `track()` ou à l'activation des notifications). |
+| `fas_acq_src`               | Paramètre `?src=` capturé au premier chargement (format `^[a-z0-9_-]{1,24}$`), jamais écrasé ensuite.                                      |
+| `fas_pwa_installed_tracked` | Flag garantissant l'émission unique de `pwa_installed` (`{ source: 'detected' }`) en mode standalone.                                      |
+| `analytics_opt_out`         | `'1'` désactive tout envoi d'événement, toute création de `device_id` et tout flag analytics.                                              |
+
+> **Note iOS (Safari vs PWA installée)** : sur iOS, la PWA ajoutée à l'écran d'accueil dispose d'un stockage isolé de Safari. Un même joueur peut donc avoir deux `device_id` distincts (un dans Safari, un dans la PWA).
+
+### Propriétés enrichies automatiquement
+
+Chaque ligne insérée dans `analytics_events` contient :
+
+- `device_id` : identifiant d'appareil persistant (`fas_push_device_id`)
+- `properties.display_mode` : `'standalone'` (`matchMedia('(display-mode: standalone)')` ou `navigator.standalone`) ou `'browser'`
+- `properties.acq_src` : présent uniquement si `fas_acq_src` est défini
+
+---
+
+## Requêtes de contrôle (Supabase SQL Editor)
+
+### 1. Joueurs actifs ≥ 3 jours distincts
+
+```sql
+with active_days as (
+  select
+    device_id,
+    count(distinct (created_at at time zone 'UTC')::date) as distinct_days,
+    min(created_at) as first_seen_at,
+    max(created_at) as last_seen_at
+  from analytics_events
+  where device_id is not null
+  group by device_id
+)
+select
+  count(*) filter (where distinct_days >= 3) as players_3plus_days,
+  count(*) as total_devices
+from active_days;
+
+-- Détail par appareil (optionnel) :
+select
+  device_id,
+  count(distinct (created_at at time zone 'UTC')::date) as distinct_days,
+  min(created_at) as first_seen_at,
+  max(created_at) as last_seen_at
+from analytics_events
+where device_id is not null
+group by device_id
+having count(distinct (created_at at time zone 'UTC')::date) >= 3
+order by distinct_days desc, last_seen_at desc;
+```
+
+### 2. Retour J+1 / J+7 par `device_id`
+
+```sql
+with device_days as (
+  select distinct
+    device_id,
+    (created_at at time zone 'UTC')::date as activity_day
+  from analytics_events
+  where device_id is not null
+),
+cohorts as (
+  select
+    device_id,
+    min(activity_day) as first_day
+  from device_days
+  group by device_id
+)
+select
+  count(*) filter (where c.first_day <= (current_date - 1)) as eligible_d1,
+  count(*) filter (
+    where exists (
+      select 1 from device_days d
+      where d.device_id = c.device_id and d.activity_day = c.first_day + 1
+    )
+  ) as retained_d1,
+  round(
+    100.0 * count(*) filter (
+      where exists (
+        select 1 from device_days d
+        where d.device_id = c.device_id and d.activity_day = c.first_day + 1
+      )
+    ) / nullif(count(*) filter (where c.first_day <= (current_date - 1)), 0),
+    1
+  ) as retention_d1_pct,
+  count(*) filter (where c.first_day <= (current_date - 7)) as eligible_d7,
+  count(*) filter (
+    where exists (
+      select 1 from device_days d
+      where d.device_id = c.device_id and d.activity_day = c.first_day + 7
+    )
+  ) as retained_d7,
+  round(
+    100.0 * count(*) filter (
+      where exists (
+        select 1 from device_days d
+        where d.device_id = c.device_id and d.activity_day = c.first_day + 7
+      )
+    ) / nullif(count(*) filter (where c.first_day <= (current_date - 7)), 0),
+    1
+  ) as retention_d7_pct
+from cohorts c;
+```
+
+### 3. Entonnoir `level_started` → `level_completed` (niveau 1 puis 5)
+
+```sql
+with steps as (
+  select
+    count(distinct device_id) filter (
+      where event_name = 'level_started' and properties->>'levelId' = 'level-1'
+    ) as lvl1_started,
+    count(distinct device_id) filter (
+      where event_name = 'level_completed' and properties->>'levelId' = 'level-1'
+    ) as lvl1_completed,
+    count(distinct device_id) filter (
+      where event_name = 'level_started' and properties->>'levelId' = 'level-5'
+    ) as lvl5_started,
+    count(distinct device_id) filter (
+      where event_name = 'level_completed' and properties->>'levelId' = 'level-5'
+    ) as lvl5_completed
+  from analytics_events
+  where device_id is not null
+)
+select
+  lvl1_started,
+  lvl1_completed,
+  round(100.0 * lvl1_completed / nullif(lvl1_started, 0), 1) as lvl1_completion_pct,
+  lvl5_started,
+  lvl5_completed,
+  round(100.0 * lvl5_completed / nullif(lvl5_started, 0), 1) as lvl5_completion_pct,
+  round(100.0 * lvl5_completed / nullif(lvl1_started, 0), 1) as funnel_lvl1_to_lvl5_pct
+from steps;
+```
+
+### 4. Répartition `display_mode`
+
+```sql
+-- Répartition globale des événements et appareils par display_mode
+select
+  coalesce(properties->>'display_mode', 'unknown') as display_mode,
+  count(*) as events_count,
+  count(distinct device_id) as unique_devices
+from analytics_events
+where device_id is not null
+group by 1
+order by unique_devices desc;
+
+-- Détail des détections d'installation PWA (modal vs détecté en standalone)
+select
+  coalesce(properties->>'source', 'modal') as install_source,
+  count(*) as events_count,
+  count(distinct device_id) as unique_devices
+from analytics_events
+where event_name = 'pwa_installed'
+group by 1
+order by unique_devices desc;
+```
+
+### 5. Invitations envoyées par `channel` et nouveaux `device_id` avec `acq_src = 'invite'`
+
+```sql
+-- Invitations envoyées par canal et contexte
+select
+  properties->>'channel' as channel,
+  properties->>'context' as context,
+  count(*) as invites_sent,
+  count(distinct device_id) as unique_senders
+from analytics_events
+where event_name = 'friend_invite_sent'
+group by 1, 2
+order by invites_sent desc;
+
+-- Nouveaux device_id acquis avec acq_src = 'invite'
+with first_invite_seen as (
+  select
+    device_id,
+    min((created_at at time zone 'UTC')::date) as first_day
+  from analytics_events
+  where device_id is not null
+    and properties->>'acq_src' = 'invite'
+  group by device_id
+)
+select
+  first_day,
+  count(*) as new_invited_devices
+from first_invite_seen
+group by first_day
+order by first_day desc;
+```

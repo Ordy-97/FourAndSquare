@@ -26,7 +26,7 @@ const HEADER_BADGE_SX = {
   mx: 'auto',
   borderRadius: '50%',
   bgcolor: 'primary.main',
-  color: 'common.white',
+  color: 'primary.contrastText',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',

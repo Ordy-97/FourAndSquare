@@ -5,6 +5,7 @@ import { resolveArenaTransport } from '../services/resolveTransport.js';
 import { loadArenaSession } from '../storage/arenaStorage.js';
 import { useArenaChat } from './useArenaChat.js';
 import { useArenaMatchActions } from './useArenaMatchActions.js';
+import { useTrackArenaMatchStarted } from './useArenaMatchAnalytics.js';
 import { useApplyRoomUpdate, useRoomRealtimeSync } from './useArenaMatchSync.js';
 import { useArenaTimers } from './useArenaTimers.js';
 
@@ -80,6 +81,7 @@ export function useArenaMatch(code: string, onNavigateRoom: (nextCode: string) =
     room,
     applyRoomUpdate,
   );
+  useTrackArenaMatchStarted(room);
   const chat = useArenaChat(room?.id ?? null, myRole, sessionToken);
   useRoomRealtimeSync({
     roomId: room?.id ?? null,

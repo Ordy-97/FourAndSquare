@@ -38,7 +38,30 @@
     <meta name="twitter:image" content="https://four-and-square.vercel.app/logo.png" />
 
     <!-- PWA, Theme & Apple Web App -->
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#FDFDF8" />
+    <script>
+      (function () {
+        try {
+          var raw =
+            localStorage.getItem('CapacitorStorage.fourandsquare:settings:v1') ||
+            localStorage.getItem('fourandsquare:settings:v1');
+          var parsed = raw ? JSON.parse(raw) : null;
+          var data = parsed && typeof parsed === 'object' && 'data' in parsed ? parsed.data : parsed;
+          var pref = data && (data.themeMode === 'light' || data.themeMode === 'dark') ? data.themeMode : 'system';
+          var isDark =
+            pref === 'dark' ||
+            (pref === 'system' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var resolved = isDark ? 'dark' : 'light';
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.style.colorScheme = resolved;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isDark ? '#0E111B' : '#FDFDF8');
+        } catch (e) {}
+      })();
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />

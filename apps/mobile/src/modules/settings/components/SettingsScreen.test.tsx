@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { I18nextProvider } from 'react-i18next';
 import { i18n } from '../../../shared/i18n/index.js';
+import { useSettingsStore } from '../store/settingsStore.js';
 import { SettingsScreen } from './SettingsScreen.js';
 
 function renderSettings() {
@@ -23,11 +24,15 @@ describe('SettingsScreen Component', () => {
     expect(heading.textContent).toContain('Paramètres');
     expect(screen.getByTestId('settings-sound-switch')).toBeDefined();
     expect(screen.getByTestId('settings-haptics-switch')).toBeDefined();
+    expect(screen.getByTestId('settings-theme-system')).toBeDefined();
+    expect(screen.getByTestId('settings-theme-light')).toBeDefined();
+    expect(screen.getByTestId('settings-theme-dark')).toBeDefined();
     expect(screen.getByTestId('settings-lang-fr')).toBeDefined();
     expect(screen.getByTestId('settings-lang-en')).toBeDefined();
     expect(screen.getByTestId('settings-colorblind-switch')).toBeDefined();
     expect(screen.getByTestId('settings-reducemotion-switch')).toBeDefined();
     expect(screen.getByTestId('settings-reset-tour-button')).toBeDefined();
+    expect(screen.getByTestId('settings-invite-friend-btn')).toBeDefined();
     expect(screen.getByText(/Application & Installation/i)).toBeDefined();
     expect(screen.getByText('Release 1 (v1.0.0)')).toBeDefined();
   });
@@ -40,5 +45,18 @@ describe('SettingsScreen Component', () => {
 
     const alert = await screen.findByTestId('settings-reset-success-alert', {}, { timeout: 4000 });
     expect(alert).not.toBeNull();
+  });
+
+  it('switches themeMode when clicking appearance buttons', () => {
+    renderSettings();
+
+    fireEvent.click(screen.getByTestId('settings-theme-dark'));
+    expect(useSettingsStore.getState().themeMode).toBe('dark');
+
+    fireEvent.click(screen.getByTestId('settings-theme-light'));
+    expect(useSettingsStore.getState().themeMode).toBe('light');
+
+    fireEvent.click(screen.getByTestId('settings-theme-system'));
+    expect(useSettingsStore.getState().themeMode).toBe('system');
   });
 });

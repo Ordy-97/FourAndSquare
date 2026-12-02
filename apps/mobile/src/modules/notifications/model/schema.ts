@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import { DEVICE_ID_STORAGE_KEY } from '../../../shared/device/index.js';
 import { DEFAULT_REMINDER_HOUR, type PushPromptState } from './types.js';
 
 export const PUSH_PROMPT_STORAGE_KEY = 'fas_push_prompt_v1';
-export const PUSH_DEVICE_ID_KEY = 'fas_push_device_id';
+export const PUSH_DEVICE_ID_KEY = DEVICE_ID_STORAGE_KEY;
 
 export const pushPromptStateSchema = z.object({
   dismissedPermanently: z.boolean().default(false),

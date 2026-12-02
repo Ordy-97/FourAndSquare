@@ -12,6 +12,9 @@ import { frAdventure } from './locales/fr/adventure.js';
 import { frTour } from './locales/fr/tour.js';
 import { frSettings } from './locales/fr/settings.js';
 import { frPwa } from './locales/fr/pwa.js';
+import { frFeedback } from './locales/fr/feedback.js';
+import { frSaveTransfer } from './locales/fr/saveTransfer.js';
+import { frInvite } from './locales/fr/invite.js';
 
 import { enCommon } from './locales/en/common.js';
 import { enNav } from './locales/en/nav.js';
@@ -27,6 +30,9 @@ import { enAdventure } from './locales/en/adventure.js';
 import { enTour } from './locales/en/tour.js';
 import { enSettings } from './locales/en/settings.js';
 import { enPwa } from './locales/en/pwa.js';
+import { enFeedback } from './locales/en/feedback.js';
+import { enSaveTransfer } from './locales/en/saveTransfer.js';
+import { enInvite } from './locales/en/invite.js';
 
 export const resources = {
   fr: {
@@ -45,6 +51,9 @@ export const resources = {
       tour: frTour,
       settings: frSettings,
       pwa: frPwa,
+      feedback: frFeedback,
+      saveTransfer: frSaveTransfer,
+      invite: frInvite,
     },
   },
   en: {
@@ -63,6 +72,9 @@ export const resources = {
       tour: enTour,
       settings: enSettings,
       pwa: enPwa,
+      feedback: enFeedback,
+      saveTransfer: enSaveTransfer,
+      invite: enInvite,
     },
   },
 } as const;

@@ -10,6 +10,7 @@ export type {
   UseProductTourOptions,
   UseProductTourResult,
 } from './model/types.js';
+export { tourStorageDataSchema } from './model/types.js';
 
 export {
   LEVEL1_ONBOARDING_TOUR_ID,

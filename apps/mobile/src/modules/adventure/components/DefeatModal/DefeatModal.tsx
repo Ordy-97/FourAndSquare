@@ -29,6 +29,7 @@ export interface DefeatModalProps {
   readonly backToMapTestId?: string;
   readonly isShopUnlocked?: boolean;
   readonly onOpenShop?: () => void;
+  readonly feedbackSlot?: ReactNode;
 }
 
 function DefeatReasonContent({
@@ -108,6 +109,7 @@ export function DefeatModal(props: DefeatModalProps): ReactNode {
     >
       <DefeatModalHeader onClose={props.onClose} closeTestId={props.closeTestId} />
       <DefeatReasonContent reason={effectiveReason} showLifeLoss={showLife} />
+      {props.feedbackSlot ?? null}
       <DefeatModalActions
         onRetry={props.onRetry}
         onBackToMap={handleBackToMap}

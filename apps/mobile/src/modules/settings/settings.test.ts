@@ -16,6 +16,7 @@ describe('Settings Module Store & Persistence', () => {
     expect(useSettingsStore.getState().language).toBe('fr');
     expect(useSettingsStore.getState().colorBlindMode).toBe(false);
     expect(useSettingsStore.getState().reduceMotion).toBe(false);
+    expect(useSettingsStore.getState().themeMode).toBe('system');
 
     await useSettingsStore.getState().toggleSound();
     expect(useSettingsStore.getState().soundEnabled).toBe(false);
@@ -33,6 +34,10 @@ describe('Settings Module Store & Persistence', () => {
     await useSettingsStore.getState().setReduceMotion(true);
     expect(useSettingsStore.getState().reduceMotion).toBe(true);
 
+    await useSettingsStore.getState().setThemeMode('dark');
+    expect(useSettingsStore.getState().themeMode).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
     const stored = await memory.getItem('fourandsquare:settings:v1');
     expect(stored).not.toBeNull();
     expect(JSON.parse(stored ?? '{}')).toMatchObject({
@@ -43,11 +48,39 @@ describe('Settings Module Store & Persistence', () => {
         language: 'en',
         colorBlindMode: true,
         reduceMotion: true,
+        themeMode: 'dark',
       },
     });
+
+    await useSettingsStore.getState().setThemeMode('light');
+    expect(document.documentElement.dataset.theme).toBe('light');
 
     // Re-enable haptics and verify sync
     await useSettingsStore.getState().setHapticsEnabled(true);
     expect(capacitorHapticsPort.isEnabled?.()).toBe(true);
+  });
+
+  it('defaults themeMode to system when loading legacy v1 settings without themeMode', async () => {
+    const memory = createMemoryStorage();
+    await memory.setItem(
+      'fourandsquare:settings:v1',
+      JSON.stringify({
+        version: 1,
+        data: {
+          soundEnabled: false,
+          hapticsEnabled: true,
+          language: 'en',
+          colorBlindMode: true,
+          reduceMotion: false,
+        },
+      }),
+    );
+    setSettingsStoragePort(memory);
+
+    await useSettingsStore.getState().load();
+
+    expect(useSettingsStore.getState().soundEnabled).toBe(false);
+    expect(useSettingsStore.getState().language).toBe('en');
+    expect(useSettingsStore.getState().themeMode).toBe('system');
   });
 });

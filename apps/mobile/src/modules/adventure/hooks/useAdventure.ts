@@ -53,6 +53,7 @@ export function useAdventure() {
     isLevelUnlocked: progression.isLevelUnlocked,
     isLastLevelCompleted: progression.isLastCompleted,
     isShopUnlocked,
+    boughtChapters,
     buyChapter,
     isLoaded,
     totalStars,

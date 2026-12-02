@@ -9,6 +9,7 @@ import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import { useTranslation } from 'react-i18next';
 import type { UsePushNotificationsResult } from '../../../hooks/usePushNotifications.js';
 import { REMINDER_HOUR_OPTIONS } from '../../notifications/index.js';
+import { SETTINGS_ACTION_BTN_SX } from './settingsLayoutSx.js';
 
 function SubscribedControls({
   loading,
@@ -69,6 +70,7 @@ export function NotificationStatusControl(p: NotificationStatusProps): ReactNode
       onClick={p.onRequest}
       disabled={p.loading}
       data-testid="enable-push-notifications-btn"
+      sx={SETTINGS_ACTION_BTN_SX}
     >
       {t('settings.notifications.enableBtn')}
     </Button>
@@ -84,11 +86,11 @@ export function ReminderHourRow({
 }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
       <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
         {t('settings.notifications.reminderTimeLabel')}
       </Typography>
-      <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
+      <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
         {REMINDER_HOUR_OPTIONS.map((opt) => (
           <Chip
             key={opt}
@@ -112,7 +114,9 @@ export function NotificationAlerts({ push }: { readonly push: UsePushNotificatio
   return (
     <>
       {push.needsIosInstall && (
-        <Alert severity="info">{t('settings.notifications.iosInstallHint')}</Alert>
+        <Alert severity="info" sx={{ py: 0.5 }}>
+          {t('settings.notifications.iosInstallHint')}
+        </Alert>
       )}
       {push.permission === 'denied' && !push.isSubscribed && (
         <Typography variant="caption" color="error" sx={{ width: '100%' }}>
@@ -120,7 +124,9 @@ export function NotificationAlerts({ push }: { readonly push: UsePushNotificatio
         </Typography>
       )}
       {push.errorReason && (
-        <Alert severity="warning">{t(`settings.notifications.errors.${push.errorReason}`)}</Alert>
+        <Alert severity="warning" sx={{ py: 0.5 }}>
+          {t(`settings.notifications.errors.${push.errorReason}`)}
+        </Alert>
       )}
     </>
   );

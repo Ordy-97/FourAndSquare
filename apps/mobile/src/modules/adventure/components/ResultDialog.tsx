@@ -32,6 +32,8 @@ export interface ResultDialogProps {
   readonly onClose?: () => void;
   readonly isShopUnlocked?: boolean;
   readonly onOpenShop?: () => void;
+  readonly feedbackSlot?: ReactNode;
+  readonly disableEscapeOrClose?: boolean;
 }
 
 function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
@@ -55,6 +57,8 @@ function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
       bonusesOffered={props.bonusesOffered}
       hasNextLevel={props.hasNextLevel}
       nextLevelId={props.nextLevelId}
+      feedbackSlot={props.feedbackSlot}
+      disableEscapeOrClose={props.disableEscapeOrClose}
     />
   );
 }
@@ -74,6 +78,7 @@ function renderDefeat(props: ResultDialogProps, close: () => void): ReactNode {
       isTutorial={props.isTutorial}
       isShopUnlocked={props.isShopUnlocked}
       onOpenShop={props.onOpenShop}
+      feedbackSlot={props.feedbackSlot}
     />
   );
 }

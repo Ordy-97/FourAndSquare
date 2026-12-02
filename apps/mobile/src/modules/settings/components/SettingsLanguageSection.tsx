@@ -9,6 +9,14 @@ import TranslateOutlinedIcon from '@mui/icons-material/TranslateOutlined';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '../store/settingsStore.js';
 import type { SupportedLanguage } from '../model/types.js';
+import {
+  SETTINGS_CARD_STACK_SX,
+  SETTINGS_CARD_SX,
+  SETTINGS_DESC_SX,
+  SETTINGS_TITLE_SX,
+} from './settingsLayoutSx.js';
+
+const LANG_BTN_SX = { minHeight: 44, py: 0.5, px: 1, fontSize: '0.82rem' } as const;
 
 export function SettingsLanguageSection(): ReactNode {
   const { t } = useTranslation();
@@ -22,15 +30,15 @@ export function SettingsLanguageSection(): ReactNode {
   };
 
   return (
-    <Card variant="outlined" sx={{ borderRadius: 2 }}>
-      <CardContent sx={{ p: { xs: 1.5, sm: 2 }, '&:last-child': { pb: 2 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+    <Card variant="outlined" sx={SETTINGS_CARD_SX}>
+      <CardContent sx={SETTINGS_CARD_STACK_SX}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <TranslateOutlinedIcon color="primary" fontSize="small" />
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+          <Typography variant="subtitle1" sx={SETTINGS_TITLE_SX}>
             {t('settings.language.title')}
           </Typography>
         </Box>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+        <Typography variant="caption" color="text.secondary" sx={SETTINGS_DESC_SX}>
           {t('settings.language.select')}
         </Typography>
         <ToggleButtonGroup
@@ -41,10 +49,10 @@ export function SettingsLanguageSection(): ReactNode {
           fullWidth
           size="small"
         >
-          <ToggleButton value="fr" data-testid="settings-lang-fr">
+          <ToggleButton value="fr" data-testid="settings-lang-fr" sx={LANG_BTN_SX}>
             {t('settings.language.fr')}
           </ToggleButton>
-          <ToggleButton value="en" data-testid="settings-lang-en">
+          <ToggleButton value="en" data-testid="settings-lang-en" sx={LANG_BTN_SX}>
             {t('settings.language.en')}
           </ToggleButton>
         </ToggleButtonGroup>

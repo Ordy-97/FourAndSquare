@@ -37,7 +37,15 @@ export const BONUS_COLORS: Record<
   replay: { main: '#0D9488', soft: '#F0FDFA', border: '#99F6E4' },
 };
 
+export const THEME_META_COLORS = {
+  light: '#FDFDF8',
+  dark: '#0E111B',
+} as const;
+
 declare module '@mui/material/styles' {
+  interface CssThemeVariables {
+    enabled: true;
+  }
   interface Palette {
     chapters: Record<string, ChapterColors>;
     bonuses: Record<'hint' | 'undo' | 'hourglass' | 'lock' | 'replay', BonusAccentColors>;

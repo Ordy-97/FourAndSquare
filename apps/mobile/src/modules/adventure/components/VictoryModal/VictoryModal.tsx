@@ -34,6 +34,8 @@ export interface VictoryModalProps {
   readonly closeTestId?: string;
   readonly nextLevelTestId?: string;
   readonly replayTestId?: string;
+  readonly feedbackSlot?: ReactNode;
+  readonly disableEscapeOrClose?: boolean;
 }
 
 function resolveEarned(stars?: number, earned?: number): EarnedStars {
@@ -124,6 +126,7 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
         bonusesOffered={props.bonusesOffered}
         streak={effectiveStreak}
       />
+      {props.feedbackSlot ?? null}
       <VictoryActions
         onNext={handleNext}
         onReplay={handleReplay}

@@ -99,4 +99,21 @@ describe('usePwaInstall hook', () => {
 
     expect(result.current.isInstallable).toBe(false);
   });
+
+  it('is never installable in standalone display-mode even without pwa_install_dismissed', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query === '(display-mode: standalone)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    const { result } = renderHook(() => usePwaInstall());
+    expect(result.current.isInstallable).toBe(false);
+    expect(window.localStorage.getItem(PWA_DISMISSED_KEY)).toBeNull();
+  });
 });

@@ -8,6 +8,7 @@ import { MapChaptersList } from './MapChaptersList.js';
 import { MapCloudHorizon } from './MapCloudHorizon.js';
 import { MapSidebar } from './MapSidebar.js';
 import { PwaInstallBanner } from '../../../shared/pwa/index.js';
+import { StandaloneRecoveryCard } from '../../save-transfer/index.js';
 import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
 function MapLoading(): ReactNode {
@@ -66,6 +67,7 @@ export function MapScreen(): ReactNode {
           onDismiss={state.pwa.dismissBanner}
         />
       )}
+      <StandaloneRecoveryCard boughtChapters={state.adventure.boughtChapters} />
       <MapSidebar />
       <MapChaptersList
         adventure={state.adventure}

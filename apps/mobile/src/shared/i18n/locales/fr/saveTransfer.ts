@@ -1,0 +1,57 @@
+export const frSaveTransfer = {
+  installCode: {
+    label: 'Ton code de progression :',
+    copy: 'Copier',
+    copied: 'Copié',
+    hint: 'Valable 24 h si l’app repart à zéro après ajout à l’accueil.',
+    loading: 'Génération du code...',
+  },
+  recoveryCard: {
+    title: 'Tu as déjà joué dans le navigateur ?',
+    subtitle: 'Récupère ta progression en saisissant ton code à 6 caractères.',
+    action: 'Récupérer ma progression',
+    dismiss: 'Ignorer',
+  },
+  redeemSheet: {
+    title: 'Récupérer ma progression',
+    subtitle:
+      'Saisis le code à 6 caractères affiché lors de l’installation ou dans les Paramètres.',
+    codeLabel: 'Code à 6 caractères',
+    codePlaceholder: 'Ex. K7M2QX',
+    submit: 'Récupérer',
+    submitting: 'Récupération...',
+    close: 'Fermer',
+    success: 'Progression restaurée !',
+    errors: {
+      invalidFormat: 'Saisis un code valide à 6 caractères.',
+      invalidOrExpired: 'Code invalide, expiré ou déjà utilisé.',
+      rateLimited: 'Trop de tentatives. Réessaie plus tard.',
+      network: 'Connexion requise pour récupérer la progression.',
+    },
+  },
+  mergeSheet: {
+    title: 'Deux sauvegardes détectées',
+    subtitle: 'Choisis quelle progression tu souhaites conserver sur cet appareil.',
+    localLabel: 'Partie sur cet appareil',
+    browserLabel: 'Partie du navigateur',
+    summary: 'Niveau {{level}} · {{stars}} ★ · {{coins}} pièces',
+    keepLocal: 'Garder ma partie ici',
+    useBrowser: 'Récupérer celle du navigateur',
+  },
+  settings: {
+    title: 'Sauvegarde & Transfert',
+    desc: 'Transfère ta progression du navigateur vers l’application installée (code valable 24 h).',
+    generateBtn: 'Transférer ma progression',
+    generating: 'Génération...',
+    redeemBtn: 'J’ai un code',
+    codeReady: 'Code prêt : {{code}} (valable 24 h)',
+    copyCode: 'Copier le code',
+    copied: 'Copié !',
+    generateError: 'Impossible de générer le code hors-ligne.',
+  },
+  toast: {
+    restored: 'Progression récupérée avec succès !',
+    keptLocal: 'Progression locale conservée.',
+    urlFailed: 'Lien expiré ou déjà utilisé. Saisis un nouveau code si besoin.',
+  },
+} as const;

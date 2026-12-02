@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { i18n } from './index.js';
+import { frFeedback } from './locales/fr/feedback.js';
+import { enFeedback } from './locales/en/feedback.js';
+import { frPwa } from './locales/fr/pwa.js';
+import { enPwa } from './locales/en/pwa.js';
+import { frSaveTransfer } from './locales/fr/saveTransfer.js';
+import { enSaveTransfer } from './locales/en/saveTransfer.js';
+import { frInvite } from './locales/fr/invite.js';
+import { enInvite } from './locales/en/invite.js';
 import {
   chapter1Raw,
   chapter2Raw,
@@ -106,5 +114,24 @@ describe('i18n Audit - Levels and Objectives', () => {
     const timeText = i18n.t('adventure.play.totalTime', { time: '30 s', lng: 'fr' });
     expect(timeText).not.toMatch(/\{\{.*\}\}/);
     expect(timeText).toBe('Temps restant : 30 s');
+  });
+
+  it('feedback, pwa, saveTransfer and invite namespaces have full FR/EN key parity', () => {
+    const collectLeaves = (obj: Record<string, unknown>, ns: string, prefix = ''): string[] =>
+      Object.entries(obj).flatMap(([key, val]) => {
+        const path = prefix ? `${prefix}.${key}` : key;
+        if (typeof val === 'object' && val !== null) {
+          return collectLeaves(val as Record<string, unknown>, ns, path);
+        }
+        expect(typeof val, `${ns}.${path}`).toBe('string');
+        expect(String(val).trim().length, `${ns}.${path} non-empty`).toBeGreaterThan(0);
+        return [path];
+      });
+    expect(collectLeaves(frFeedback, 'feedback')).toEqual(collectLeaves(enFeedback, 'feedback'));
+    expect(collectLeaves(frPwa, 'pwa')).toEqual(collectLeaves(enPwa, 'pwa'));
+    expect(collectLeaves(frSaveTransfer, 'saveTransfer')).toEqual(
+      collectLeaves(enSaveTransfer, 'saveTransfer'),
+    );
+    expect(collectLeaves(frInvite, 'invite')).toEqual(collectLeaves(enInvite, 'invite'));
   });
 });
