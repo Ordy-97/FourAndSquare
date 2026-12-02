@@ -74,4 +74,22 @@ describe('LevelModal Component', () => {
     fireEvent.click(closeBtn);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('shows enabled Play Free Lounge button when lives are 0', () => {
+    const onOpenLounge = vi.fn();
+    const consumesLevel = { ...mockLevel, consumesLife: true };
+    const { onClose } = renderLevelModal({
+      level: consumesLevel,
+      lives: 0,
+      countdown: '02:39',
+      onOpenLounge,
+    });
+
+    const loungeBtn = screen.getByTestId('free-lounge-button');
+    expect(loungeBtn).toHaveProperty('disabled', false);
+    expect(loungeBtn.textContent).toBe('Jouer en Salon libre');
+    fireEvent.click(loungeBtn);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onOpenLounge).toHaveBeenCalledTimes(1);
+  });
 });

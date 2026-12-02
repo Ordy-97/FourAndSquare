@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/push-notifications-retention`
-- Dernier commit : `b1701f9` (`docs(analytics): add SQL control queries and update session logs`) + suivi migrations Supabase appliquées
-- Dernier `pnpm check` : vert — 831 tests (255 game-core + 10 ui + 566 mobile), lint, stylelint, typecheck et build PWA (2 décembre 2026)
-- Dernier `pnpm e2e` : vert — 90/90 (`13.0m`, inclut `analyticsAndInvite.spec.ts`) (2 décembre 2026)
+- Dernier commit : `79262d7` (`docs(session): mark supabase migrations applied`) + correctif modale 0 vie (`FIX-LIVES`)
+- Dernier `pnpm check` : vert — 832 tests (255 game-core + 10 ui + 567 mobile), lint, stylelint, typecheck et build PWA (2 décembre 2026)
+- Dernier `pnpm e2e` : vert — 90/90 (`13.0m`) + 8/8 ciblés (`adventureLoop.spec.ts`, `adventure.spec.ts`) (2 décembre 2026)
 - Mis à jour le : 2 décembre 2026
 
 ## Reprise rapide
@@ -117,6 +117,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | FB-1                                                             | Avis et feedback joueur (PWA prête natif, ADR 0009)   | Validé      | [r2-plus.md](history/r2-plus.md) |
 | PWA-SAVE-1                                                       | Transfert de progression PWA (ADR 0010)               | Validé      | [r2-plus.md](history/r2-plus.md) |
 | AN-RET-1                                                         | Analytics rétention/acquisition, Invite & UI compacte | Validé      | [r2-plus.md](history/r2-plus.md) |
+| FIX-LIVES                                                        | CTA actif Salon libre quand vies = 0                  | Validé      | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 

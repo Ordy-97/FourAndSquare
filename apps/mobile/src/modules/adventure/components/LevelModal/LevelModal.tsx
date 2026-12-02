@@ -21,6 +21,7 @@ export interface LevelModalProps {
   readonly open: boolean;
   readonly onClose: () => void;
   readonly onStart?: (level: AdventureLevel) => void;
+  readonly onOpenLounge?: () => void;
   readonly lives?: number;
   readonly countdown?: string | null;
   readonly readOnly?: boolean;
@@ -112,7 +113,7 @@ function useLevelModalEffects(
 }
 
 export function LevelModal(props: LevelModalProps): ReactNode {
-  const { level, open, onClose, onStart, lives, countdown, readOnly } = props;
+  const { level, open, onClose, onStart, onOpenLounge, lives, countdown, readOnly } = props;
   const isShopUnlocked = useEconomyStore((s) => s.isShopUnlocked);
   useLevelModalEffects(open, level, isShopUnlocked);
 
@@ -139,6 +140,7 @@ export function LevelModal(props: LevelModalProps): ReactNode {
         readOnly={readOnly}
         onClose={onClose}
         onStart={onStart}
+        onOpenLounge={onOpenLounge}
       />
     </GameModal>
   );

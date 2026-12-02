@@ -16,6 +16,7 @@ export interface MapActionOverlaysProps {
   readonly onOpenObjective: (level: AdventureLevel) => void;
   readonly onCloseObjective: () => void;
   readonly onStartLevel: (level: AdventureLevel) => void;
+  readonly onOpenLounge: () => void;
 }
 
 export function MapActionOverlays(props: MapActionOverlaysProps): ReactNode {
@@ -31,6 +32,7 @@ export function MapActionOverlays(props: MapActionOverlaysProps): ReactNode {
     onOpenObjective,
     onCloseObjective,
     onStartLevel,
+    onOpenLounge,
   } = props;
 
   return (
@@ -48,6 +50,7 @@ export function MapActionOverlays(props: MapActionOverlaysProps): ReactNode {
         lives={lives}
         onClose={onCloseObjective}
         onStart={onStartLevel}
+        onOpenLounge={onOpenLounge}
       />
     </>
   );

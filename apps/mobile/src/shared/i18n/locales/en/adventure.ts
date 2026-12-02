@@ -55,7 +55,7 @@ export const enAdventure = {
     playButton: 'PLAY',
     noLives: 'No lives available',
     nextLifeIn: 'Next life in {{time}}',
-    freeLoungeButton: 'Free Lounge (Coming Soon)',
+    freeLoungeButton: 'Play Free Lounge',
   },
   abandon: {
     title: 'Abandon? -1 life',

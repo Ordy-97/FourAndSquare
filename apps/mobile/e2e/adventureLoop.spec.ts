@@ -134,4 +134,34 @@ test.describe('Adventure Loop E2E', () => {
     await expect(page).toHaveURL(/.*#\//);
     await expect(page.getByTestId('economy-lives-indicator')).toContainText('4/5');
   });
+
+  test('6. At 0 lives, level modal offers active "Jouer en Salon libre" CTA and navigates to /lounge', async ({
+    page,
+  }) => {
+    await page.addInitScript(setupLocalStorage, {
+      lives: 0,
+      lastLifeLostTimestamp: Date.now(),
+      completedLevels: {
+        '1': { stars: 3, firstWinBonusAwarded: true },
+        '2': { stars: 3, firstWinBonusAwarded: true },
+        '3': { stars: 3, firstWinBonusAwarded: true },
+        '4': { stars: 3, firstWinBonusAwarded: true },
+        '5': { stars: 3, firstWinBonusAwarded: true },
+      },
+    });
+    await page.goto('/#/');
+    await expect(page.getByTestId('adventure-map')).toBeVisible({ timeout: 5000 });
+
+    await page.getByTestId('level-node-6').click();
+    await expect(page.getByTestId('no-lives-container')).toBeVisible();
+    await expect(page.getByText('Aucune vie disponible')).toBeVisible();
+
+    const loungeBtn = page.getByTestId('free-lounge-button');
+    await expect(loungeBtn).toBeEnabled();
+    await expect(loungeBtn).toHaveText('Jouer en Salon libre');
+    await expect(loungeBtn).not.toContainText('Bientôt');
+
+    await loungeBtn.click();
+    await expect(page).toHaveURL(/.*#\/lounge/);
+  });
 });

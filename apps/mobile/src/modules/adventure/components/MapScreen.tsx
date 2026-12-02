@@ -45,6 +45,7 @@ function MapScreenOverlays({
       onOpenObjective={state.adventure.openObjective}
       onCloseObjective={() => state.adventure.setIsObjectiveOpen(false)}
       onStartLevel={state.handleStartLevel}
+      onOpenLounge={state.handleOpenLounge}
     />
   );
 }

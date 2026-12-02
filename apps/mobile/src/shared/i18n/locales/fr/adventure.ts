@@ -55,7 +55,7 @@ export const frAdventure = {
     playButton: 'JOUER',
     noLives: 'Aucune vie disponible',
     nextLifeIn: 'Prochaine vie dans {{time}}',
-    freeLoungeButton: 'Salon libre (Bientôt)',
+    freeLoungeButton: 'Jouer en Salon libre',
   },
   abandon: {
     title: 'Abandonner ? -1 vie',

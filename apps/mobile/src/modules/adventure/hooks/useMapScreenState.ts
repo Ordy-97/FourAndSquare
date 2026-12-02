@@ -32,11 +32,16 @@ function useChapterGradientStyle(chapters: readonly Chapter[]): string {
 
 function useStartLevelHandler(adventure: AdventureHookResult) {
   const navigate = useNavigate();
-  return (level: AdventureLevel) => {
+  const handleStartLevel = (level: AdventureLevel) => {
     if (level.consumesLife && adventure.lives <= 0) return;
     adventure.setIsObjectiveOpen(false);
     void navigate(`/adventure/play/${level.id}`);
   };
+  const handleOpenLounge = () => {
+    adventure.setIsObjectiveOpen(false);
+    void navigate('/lounge');
+  };
+  return { handleStartLevel, handleOpenLounge };
 }
 
 function useMapCoordinator(adventure: AdventureHookResult, isReady: boolean) {
@@ -74,7 +79,7 @@ export function useMapScreenState() {
     [adventure.chapters, adventure.completedLevels, adventure.isLevelUnlocked],
   );
   const backgroundGradient = useChapterGradientStyle(chapterVisibility.visibleChapters);
-  const handleStartLevel = useStartLevelHandler(adventure);
+  const { handleStartLevel, handleOpenLounge } = useStartLevelHandler(adventure);
   const isSequenceActive = useResultSequenceStore((s) => s.phase !== 'idle' && s.phase !== 'done');
   const scroll = useMapScrollPersistence(isReady, adventure.activeLevel, isSequenceActive);
   const pwa = usePwaInstall();
@@ -90,6 +95,7 @@ export function useMapScreenState() {
     chapterVisibility,
     backgroundGradient,
     handleStartLevel,
+    handleOpenLounge,
     handleReplayMap,
     scroll,
     pwa,
