@@ -1,7 +1,7 @@
+import { getOrCreateDeviceId } from '../../../shared/device/index.js';
 import {
   DEFAULT_PUSH_PROMPT_STATE,
   DEFAULT_REMINDER_HOUR,
-  PUSH_DEVICE_ID_KEY,
   PUSH_PROMPT_COOLDOWN_MS,
   PUSH_PROMPT_MAX_DISMISSALS,
   PUSH_PROMPT_STORAGE_KEY,
@@ -56,19 +56,7 @@ export function resetPushPromptState(): PushPromptState {
 }
 
 export function getOrCreatePushDeviceId(): string {
-  if (typeof window === 'undefined') return 'device-ssr';
-  try {
-    const existing = window.localStorage.getItem(PUSH_DEVICE_ID_KEY);
-    if (existing) return existing;
-    const generated =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? crypto.randomUUID()
-        : `dev-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
-    window.localStorage.setItem(PUSH_DEVICE_ID_KEY, generated);
-    return generated;
-  } catch {
-    return `dev-${Date.now()}`;
-  }
+  return getOrCreateDeviceId();
 }
 
 export function buildPushMetadataRow(

@@ -1,4 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
+import { checkIsStandalone } from '../shared/pwa/displayMode.js';
+
+export { checkIsStandalone };
 
 export interface BeforeInstallPromptEvent extends Event {
   readonly platforms?: readonly string[];
@@ -19,15 +22,6 @@ export interface UsePwaInstallReturn {
   readonly platform: PwaPlatform;
   readonly triggerInstall: () => Promise<void>;
   readonly dismissInstall: () => void;
-}
-
-export function checkIsStandalone(): boolean {
-  if (typeof window === 'undefined') return false;
-  const isDisplayStandalone = window.matchMedia('(display-mode: standalone)').matches;
-  const isNavigatorStandalone =
-    'standalone' in window.navigator &&
-    Boolean((window.navigator as unknown as { standalone?: boolean }).standalone);
-  return isDisplayStandalone || isNavigatorStandalone;
 }
 
 export function detectPwaPlatform(): PwaPlatform {

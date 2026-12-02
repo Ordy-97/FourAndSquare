@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ThemeProvider, useColorScheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { useSettingsStore } from '../../modules/settings/index.js';
+import { analyticsService } from '../../services/analyticsService.js';
 import { THEME_META_COLORS, theme } from '../theme/index.js';
 
 interface AppProvidersProps {
@@ -31,11 +32,19 @@ function ThemeModeSync(): null {
   return null;
 }
 
+function AnalyticsBootstrap(): null {
+  useEffect(() => {
+    analyticsService.bootstrapAnalytics();
+  }, []);
+  return null;
+}
+
 export function AppProviders({ children }: AppProvidersProps): ReactNode {
   const defaultMode = useSettingsStore.getState().themeMode;
   return (
     <ThemeProvider theme={theme} defaultMode={defaultMode} noSsr storageManager={null}>
       <ThemeModeSync />
+      <AnalyticsBootstrap />
       <CssBaseline />
       {children}
     </ThemeProvider>

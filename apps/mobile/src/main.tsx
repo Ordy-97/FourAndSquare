@@ -14,9 +14,14 @@ import './app/theme/index.scss';
 import './shared/i18n/index.js';
 import { getBoardAudio } from './modules/board/index.js';
 import { useSettingsStore } from './modules/settings/index.js';
+import { captureAcquisitionSource } from './services/acquisitionSource.js';
+import { isOptedOut } from './services/analyticsService.js';
 import { App } from './App.js';
 
 if (typeof window !== 'undefined') {
+  if (!isOptedOut()) {
+    captureAcquisitionSource();
+  }
   getBoardAudio();
   void useSettingsStore.getState().load();
   if ('serviceWorker' in navigator) {
