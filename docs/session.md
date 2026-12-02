@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/push-notifications-retention`
-- Dernier commit : `09788b7` (`test(feedback): add unit, component and e2e coverage`) + commit doc FB-1 à suivre
-- Dernier `pnpm check` : vert — 803 tests (255 game-core + 10 ui + 538 mobile), lint, stylelint, typecheck et build PWA (1er décembre 2026)
-- Dernier `pnpm e2e` : vert — 83/83 sur 3 exécutions consécutives (`8.6m`, `8.6m`, `8.2m`, 1er décembre 2026)
+- Dernier commit : `f4e28a5` (`refactor(mobile): keep feedback and save-transfer functions under 40 lines`) + commit doc PWA-SAVE-1 à suivre
+- Dernier `pnpm check` : vert — 810 tests (255 game-core + 10 ui + 545 mobile), lint, stylelint, typecheck et build PWA (1er décembre 2026)
+- Dernier `pnpm e2e` : vert — 86/86 sur 3 exécutions consécutives (`9.9m`, `10.2m`, `10.1m`) + 9/9 ciblés post-refactor (1er décembre 2026)
 - Mis à jour le : 1er décembre 2026
 
 ## Reprise rapide
@@ -115,6 +115,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | Doc-CdC-1                                                        | Cahier des charges complet v2.0 (MD + PDF)          | Validé      | [r2-plus.md](history/r2-plus.md) |
 | HYG-1                                                            | Hygiène dépôt, E2E Arène x3 et session.md           | Validé      | [r2-plus.md](history/r2-plus.md) |
 | FB-1                                                             | Avis et feedback joueur (PWA prête natif, ADR 0009) | Validé      | [r2-plus.md](history/r2-plus.md) |
+| PWA-SAVE-1                                                       | Transfert de progression PWA (ADR 0010)             | Validé      | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
@@ -124,6 +125,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 - Pas entre intersections à 360 px CSS réels en 8x8 et 9x9 : valeurs à noter.
 - Mode Arène `TODO(spec)` (`arena/config.ts`, ADR 0008) : facteurs XP duel amical (`10 × score` / `5 × score`), options de salon privé (`gridSize`, `turnSeconds`, `targetScore`), et règle du coffre de bienvenue `+400` pièces.
 - Feedback joueur `TODO_SPEC_P10_STORE_REVIEW` (`feedback/services/storeReviewPort.ts`, ADR 0009) : choix et branchement du plugin natif In-App Review lors de P10 Capacitor ; migration `20261201000000_feedback_entries.sql` à appliquer sur l'instance Supabase cible.
+- Transfert PWA (ADR 0010) : migration `20261202000000_save_transfers.sql` et Edge Function `save-transfer` à déployer sur Supabase ; validation terrain sur iPhone (Safari → Écran d'accueil) et Android (Chrome) à effectuer.
 
 ## Incidents
 
