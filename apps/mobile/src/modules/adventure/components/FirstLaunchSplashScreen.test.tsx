@@ -122,4 +122,25 @@ describe('FirstLaunchSplashScreen', () => {
     });
     expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true });
   });
+
+  it('never shows PwaInstallModal or PwaInstallDialog when already in standalone mode', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query === '(display-mode: standalone)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    const markDoneSpy = vi.spyOn(tutorialStorage, 'markFirstLaunchDone').mockResolvedValue();
+    renderSplash();
+    await act(async () => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.queryByTestId('pwa-install-modal')).toBeNull();
+    expect(screen.queryByTestId('pwa-install-dialog')).toBeNull();
+    expect(markDoneSpy).toHaveBeenCalled();
+  });
 });

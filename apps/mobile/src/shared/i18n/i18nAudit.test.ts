@@ -6,6 +6,8 @@ import { frPwa } from './locales/fr/pwa.js';
 import { enPwa } from './locales/en/pwa.js';
 import { frSaveTransfer } from './locales/fr/saveTransfer.js';
 import { enSaveTransfer } from './locales/en/saveTransfer.js';
+import { frInvite } from './locales/fr/invite.js';
+import { enInvite } from './locales/en/invite.js';
 import {
   chapter1Raw,
   chapter2Raw,
@@ -114,7 +116,7 @@ describe('i18n Audit - Levels and Objectives', () => {
     expect(timeText).toBe('Temps restant : 30 s');
   });
 
-  it('feedback, pwa and saveTransfer namespaces have full FR/EN key parity', () => {
+  it('feedback, pwa, saveTransfer and invite namespaces have full FR/EN key parity', () => {
     const collectLeaves = (obj: Record<string, unknown>, ns: string, prefix = ''): string[] =>
       Object.entries(obj).flatMap(([key, val]) => {
         const path = prefix ? `${prefix}.${key}` : key;
@@ -130,5 +132,6 @@ describe('i18n Audit - Levels and Objectives', () => {
     expect(collectLeaves(frSaveTransfer, 'saveTransfer')).toEqual(
       collectLeaves(enSaveTransfer, 'saveTransfer'),
     );
+    expect(collectLeaves(frInvite, 'invite')).toEqual(collectLeaves(enInvite, 'invite'));
   });
 });
