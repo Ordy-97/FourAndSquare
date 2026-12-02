@@ -23,8 +23,8 @@ export function SettingsHeader(): ReactNode {
       sx={{
         display: 'flex',
         alignItems: 'center',
-        gap: 1.5,
-        py: 1,
+        gap: 1.25,
+        py: 0.5,
         px: { xs: 1.5, sm: 2 },
         borderBottom: '1px solid',
         borderColor: 'divider',

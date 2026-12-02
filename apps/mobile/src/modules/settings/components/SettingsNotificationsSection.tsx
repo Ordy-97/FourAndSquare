@@ -12,21 +12,27 @@ import {
   NotificationStatusControl,
   ReminderHourRow,
 } from './SettingsNotificationParts.js';
+import {
+  SETTINGS_CARD_STACK_SX,
+  SETTINGS_CARD_SX,
+  SETTINGS_DESC_SX,
+  SETTINGS_TITLE_SX,
+} from './settingsLayoutSx.js';
 
 export function SettingsNotificationsSection(): ReactNode {
   const { t } = useTranslation();
   const push = usePushNotifications();
   const hour = push.preferredHour ?? DEFAULT_REMINDER_HOUR;
   return (
-    <Card variant="outlined" data-testid="settings-notifications-section">
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 2 }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+    <Card variant="outlined" sx={SETTINGS_CARD_SX} data-testid="settings-notifications-section">
+      <CardContent sx={SETTINGS_CARD_STACK_SX}>
+        <Typography variant="subtitle1" sx={SETTINGS_TITLE_SX}>
           {t('settings.notifications.title')}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="caption" color="text.secondary" sx={SETTINGS_DESC_SX}>
           {t('settings.notifications.desc', { hour })}
         </Typography>
-        <Box sx={{ pt: 0.5, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
           <NotificationStatusControl
             isSupported={push.isSupported}
             isSubscribed={push.isSubscribed}

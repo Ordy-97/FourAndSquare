@@ -11,6 +11,11 @@ import { getBoardAudio } from '../../board/index.js';
 import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
 import { useSettingsStore } from '../store/settingsStore.js';
 import { SettingsSwitchItem } from './SettingsSwitchItem.js';
+import {
+  SETTINGS_CARD_CONTENT_SX,
+  SETTINGS_CARD_SX,
+  SETTINGS_TITLE_SX,
+} from './settingsLayoutSx.js';
 
 function useAudioToggles(soundEnabled: boolean, hapticsEnabled: boolean) {
   const toggleSound = useSettingsStore((s) => s.toggleSound);
@@ -38,9 +43,9 @@ export function SettingsAudioSection(): ReactNode {
   const { onToggleSound, onToggleHaptics } = useAudioToggles(soundEnabled, hapticsEnabled);
 
   return (
-    <Card variant="outlined" sx={{ borderRadius: 2 }}>
-      <CardContent sx={{ p: { xs: 1.5, sm: 2 }, '&:last-child': { pb: 2 } }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
+    <Card variant="outlined" sx={SETTINGS_CARD_SX}>
+      <CardContent sx={SETTINGS_CARD_CONTENT_SX}>
+        <Typography variant="subtitle1" sx={{ ...SETTINGS_TITLE_SX, mb: 0.25 }}>
           {t('settings.audio.title')}
         </Typography>
         <List disablePadding>

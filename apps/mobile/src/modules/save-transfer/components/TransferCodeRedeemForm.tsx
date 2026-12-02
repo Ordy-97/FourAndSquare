@@ -68,15 +68,16 @@ export function TransferCodeRedeemForm({
     <>
       <TextField
         fullWidth
+        size="small"
         label={t('saveTransfer.redeemSheet.codeLabel')}
         placeholder={t('saveTransfer.redeemSheet.codePlaceholder')}
         value={code}
         onChange={(e) => onChange(e.target.value)}
         inputProps={inputProps}
-        sx={{ my: 1.5 }}
+        sx={{ my: 1 }}
       />
       {errorKey ? (
-        <Alert severity="error" data-testid="transfer-redeem-error" sx={{ mb: 1.5 }}>
+        <Alert severity="error" data-testid="transfer-redeem-error" sx={{ mb: 1, py: 0.5 }}>
           {t(errorKey)}
         </Alert>
       ) : null}

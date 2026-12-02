@@ -37,7 +37,7 @@ function RecoveryCardHeader({ onDismiss }: { readonly onDismiss: () => void }): 
         onClick={onDismiss}
         aria-label={t('saveTransfer.recoveryCard.dismiss')}
         data-testid="standalone-recovery-dismiss"
-        sx={{ minWidth: 44, minHeight: 44 }}
+        sx={{ minWidth: 44, minHeight: 44, mt: -0.5, mr: -0.5 }}
       >
         <CloseIcon fontSize="small" />
       </IconButton>
@@ -54,18 +54,19 @@ function RecoveryCardView({
 }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box sx={{ pl: 1.5, pr: { xs: 8.5, sm: 2 }, pt: 1.5, maxWidth: 460, mx: 'auto' }}>
-      <Card variant="outlined" sx={{ borderRadius: 3 }} data-testid="standalone-recovery-card">
-        <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+    <Box sx={{ pl: 1.5, pr: { xs: 8.5, sm: 2 }, pt: 0.75, maxWidth: 460, mx: 'auto' }}>
+      <Card variant="outlined" sx={{ borderRadius: 2.5 }} data-testid="standalone-recovery-card">
+        <CardContent sx={{ p: 1.25, '&:last-child': { pb: 1.25 } }}>
           <RecoveryCardHeader onDismiss={onDismiss} />
           <Button
             variant="outlined"
             color="primary"
             fullWidth
+            size="small"
             startIcon={<RestoreIcon />}
             onClick={onOpen}
             data-testid="standalone-recovery-open-btn"
-            sx={{ mt: 1.25, borderRadius: '50px', minHeight: 44, fontWeight: 700 }}
+            sx={{ mt: 0.75, borderRadius: '50px', minHeight: 44, py: 0.5, fontWeight: 700 }}
           >
             {t('saveTransfer.recoveryCard.action')}
           </Button>

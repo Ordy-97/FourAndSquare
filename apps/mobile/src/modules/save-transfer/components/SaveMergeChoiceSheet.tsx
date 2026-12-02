@@ -9,7 +9,7 @@ const DRAWER_PAPER_SX = {
   mx: 'auto',
   borderTopLeftRadius: 20,
   borderTopRightRadius: 20,
-  p: 2.5,
+  p: 2,
 } as const;
 
 export function SaveMergeChoiceSheet(): ReactNode {

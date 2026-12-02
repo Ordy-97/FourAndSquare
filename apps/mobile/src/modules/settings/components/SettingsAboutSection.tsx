@@ -13,11 +13,11 @@ export function SettingsAboutSection(): ReactNode {
     <Box
       sx={{
         textAlign: 'center',
-        py: 2,
+        py: 1,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: 1,
+        gap: 0.75,
       }}
     >
       <SettingsFeedbackEntry />

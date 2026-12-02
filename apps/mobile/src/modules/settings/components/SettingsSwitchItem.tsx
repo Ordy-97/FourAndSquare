@@ -25,10 +25,11 @@ export function SettingsSwitchItem({
     <ListItem
       disableGutters
       onClick={onToggle}
-      sx={{ cursor: 'pointer', userSelect: 'none' }}
+      sx={{ cursor: 'pointer', userSelect: 'none', py: 0.25, minHeight: 44 }}
       secondaryAction={
         <Switch
           edge="end"
+          size="small"
           checked={checked}
           onClick={(e) => e.stopPropagation()}
           onChange={onToggle}
@@ -37,10 +38,16 @@ export function SettingsSwitchItem({
         />
       }
     >
-      <ListItemIcon sx={{ minWidth: 40, color: checked ? 'primary.main' : 'text.disabled' }}>
+      <ListItemIcon sx={{ minWidth: 34, color: checked ? 'primary.main' : 'text.disabled' }}>
         {icon}
       </ListItemIcon>
-      <ListItemText primary={title} secondary={description} />
+      <ListItemText
+        primary={title}
+        secondary={description}
+        sx={{ my: 0.25, pr: 5 }}
+        primaryTypographyProps={{ variant: 'body2', fontWeight: 600, lineHeight: 1.25 }}
+        secondaryTypographyProps={{ variant: 'caption', sx: { lineHeight: 1.25 } }}
+      />
     </ListItem>
   );
 }

@@ -23,9 +23,9 @@ function SummaryOptionCard({
     <Card
       variant="outlined"
       data-testid={testId}
-      sx={{ borderRadius: 2, borderColor: highlight ? 'primary.main' : 'divider', mb: 1.25 }}
+      sx={{ borderRadius: 2, borderColor: highlight ? 'primary.main' : 'divider', mb: 0.75 }}
     >
-      <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+      <CardContent sx={{ p: 1.25, '&:last-child': { pb: 1.25 } }}>
         <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
           {label}
         </Typography>
@@ -83,13 +83,11 @@ function MergeHeader(): ReactNode {
   const { t } = useTranslation();
   return (
     <>
-      <Box
-        sx={{ width: 40, height: 4, bgcolor: 'divider', borderRadius: 2, mx: 'auto', mb: 1.5 }}
-      />
+      <Box sx={{ width: 40, height: 4, bgcolor: 'divider', borderRadius: 2, mx: 'auto', mb: 1 }} />
       <Typography variant="h6" sx={{ fontWeight: 800 }}>
         {t('saveTransfer.mergeSheet.title')}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
         {t('saveTransfer.mergeSheet.subtitle')}
       </Typography>
     </>

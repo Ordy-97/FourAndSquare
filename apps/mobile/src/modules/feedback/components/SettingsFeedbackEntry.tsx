@@ -10,10 +10,10 @@ import { FeedbackSheet } from './FeedbackSheet.js';
 const ENTRY_BUTTON_SX = {
   justifyContent: 'space-between',
   textAlign: 'left',
-  minHeight: 48,
-  px: 1.75,
-  py: 1,
-  mb: 1.5,
+  minHeight: 44,
+  px: 1.25,
+  py: 0.5,
+  mb: 0.5,
   borderRadius: 2,
   textTransform: 'none',
 } as const;

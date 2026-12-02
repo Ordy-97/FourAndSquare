@@ -24,8 +24,16 @@ function CodeResultBanner({ code }: { readonly code: string }): ReactNode {
   };
 
   return (
-    <Alert severity="success" data-testid="settings-transfer-code-alert">
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.75 }}>
+    <Alert severity="success" sx={{ py: 0.5, px: 1.25 }} data-testid="settings-transfer-code-alert">
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 0.75,
+        }}
+      >
         <Typography
           variant="body2"
           sx={{ fontWeight: 700 }}
@@ -39,7 +47,7 @@ function CodeResultBanner({ code }: { readonly code: string }): ReactNode {
           size="small"
           startIcon={copied ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
           onClick={handleCopy}
-          sx={{ whiteSpace: 'nowrap' }}
+          sx={{ whiteSpace: 'nowrap', minHeight: 34, py: 0.25, px: 1 }}
         >
           {copied ? t('saveTransfer.settings.copied') : t('saveTransfer.settings.copyCode')}
         </Button>
@@ -47,6 +55,8 @@ function CodeResultBanner({ code }: { readonly code: string }): ReactNode {
     </Alert>
   );
 }
+
+const TRANSFER_BTN_SX = { minHeight: 44, py: 0.5, px: 1.25, fontSize: '0.8rem' } as const;
 
 function SaveTransferButtons({
   isGenerating,
@@ -59,7 +69,7 @@ function SaveTransferButtons({
 }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
       <Button
         variant="outlined"
         color="primary"
@@ -68,7 +78,7 @@ function SaveTransferButtons({
         startIcon={<CloudUploadOutlinedIcon />}
         onClick={onGenerate}
         data-testid="settings-transfer-generate-btn"
-        sx={{ minHeight: 40 }}
+        sx={TRANSFER_BTN_SX}
       >
         {isGenerating
           ? t('saveTransfer.settings.generating')
@@ -81,13 +91,21 @@ function SaveTransferButtons({
         startIcon={<KeyOutlinedIcon />}
         onClick={onOpenRedeem}
         data-testid="settings-transfer-redeem-btn"
-        sx={{ minHeight: 40 }}
+        sx={TRANSFER_BTN_SX}
       >
         {t('saveTransfer.settings.redeemBtn')}
       </Button>
     </Box>
   );
 }
+
+const CARD_STACK_SX = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 0.75,
+  p: 1.25,
+  '&:last-child': { pb: 1.25 },
+} as const;
 
 export function SettingsSaveTransferSection(): ReactNode {
   const { t } = useTranslation();
@@ -97,12 +115,15 @@ export function SettingsSaveTransferSection(): ReactNode {
   const setRedeemSheetOpen = useSaveTransferStore((s) => s.setRedeemSheetOpen);
 
   return (
-    <Card variant="outlined" data-testid="settings-save-transfer-section">
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 2 }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+    <Card variant="outlined" sx={{ borderRadius: 2 }} data-testid="settings-save-transfer-section">
+      <CardContent sx={CARD_STACK_SX}>
+        <Typography
+          variant="subtitle1"
+          sx={{ fontWeight: 700, fontSize: '0.9rem', lineHeight: 1.25 }}
+        >
           {t('saveTransfer.settings.title')}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
           {t('saveTransfer.settings.desc')}
         </Typography>
         <SaveTransferButtons
@@ -112,7 +133,7 @@ export function SettingsSaveTransferSection(): ReactNode {
         />
         {generatedCode ? <CodeResultBanner code={generatedCode} /> : null}
         {generateError ? (
-          <Alert severity="warning" data-testid="settings-transfer-error">
+          <Alert severity="warning" sx={{ py: 0.5 }} data-testid="settings-transfer-error">
             {t('saveTransfer.settings.generateError')}
           </Alert>
         ) : null}

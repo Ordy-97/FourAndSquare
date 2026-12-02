@@ -13,8 +13,8 @@ export interface InstallTransferCodeBoxProps {
 }
 
 const BOX_SX = {
-  mt: 1.5,
-  p: 1.25,
+  mt: 1,
+  p: 1,
   borderRadius: 2,
   border: '1px solid',
   borderColor: 'divider',
@@ -93,7 +93,11 @@ export function InstallTransferCodeBox({ open }: InstallTransferCodeBoxProps): R
         copied={copied}
         onCopy={handleCopy}
       />
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ display: 'block', mt: 0.5, lineHeight: 1.2 }}
+      >
         {t('saveTransfer.installCode.hint')}
       </Typography>
     </Box>

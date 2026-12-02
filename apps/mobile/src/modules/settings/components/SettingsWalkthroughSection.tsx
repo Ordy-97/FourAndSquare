@@ -10,6 +10,13 @@ import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import { useTranslation } from 'react-i18next';
 import { resetTourStorage } from '../../../shared/tour/index.js';
 import { resetTutorialData } from '../../../shared/tutorial/index.js';
+import {
+  SETTINGS_ACTION_BTN_SX,
+  SETTINGS_CARD_STACK_SX,
+  SETTINGS_CARD_SX,
+  SETTINGS_DESC_SX,
+  SETTINGS_TITLE_SX,
+} from './settingsLayoutSx.js';
 
 async function executeWalkthroughReset(): Promise<void> {
   await resetTourStorage();
@@ -32,29 +39,30 @@ export function SettingsWalkthroughSection(): ReactNode {
   };
 
   return (
-    <Card variant="outlined" sx={{ borderRadius: 2 }}>
-      <CardContent sx={{ p: { xs: 1.5, sm: 2 }, '&:last-child': { pb: 2 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+    <Card variant="outlined" sx={SETTINGS_CARD_SX}>
+      <CardContent sx={SETTINGS_CARD_STACK_SX}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <HelpOutlineOutlinedIcon color="primary" fontSize="small" />
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+          <Typography variant="subtitle1" sx={SETTINGS_TITLE_SX}>
             {t('settings.walkthrough.title')}
           </Typography>
         </Box>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography variant="caption" color="text.secondary" sx={SETTINGS_DESC_SX}>
           {t('settings.walkthrough.resetDesc')}
         </Typography>
         <Button
           variant="outlined"
           color="primary"
+          size="small"
           startIcon={<RestartAltOutlinedIcon />}
           onClick={() => void handleReset()}
           data-testid="settings-reset-tour-button"
-          fullWidth
+          sx={SETTINGS_ACTION_BTN_SX}
         >
           {t('settings.walkthrough.resetBtn')}
         </Button>
         {isResetDone && (
-          <Alert severity="success" sx={{ mt: 1.5 }} data-testid="settings-reset-success-alert">
+          <Alert severity="success" sx={{ py: 0.5 }} data-testid="settings-reset-success-alert">
             {t('settings.walkthrough.resetSuccess')}
           </Alert>
         )}
