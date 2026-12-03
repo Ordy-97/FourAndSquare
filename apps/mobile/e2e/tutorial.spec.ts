@@ -71,13 +71,25 @@ test.describe('Tutorial Gamifié E2E', () => {
 
     // Complete Stage 1 -> transitions to Stage 2
     await clickPt(2, 2);
-    await page.waitForTimeout(450);
+    await expect(page.getByTestId('guided-stage-indicator')).toHaveAttribute(
+      'data-stage-index',
+      '1',
+      {
+        timeout: 3000,
+      },
+    );
 
     // Complete Stage 2 -> transitions to Stage 3 (free grid)
     await clickPt(2, 1);
     await page.waitForTimeout(150);
     await clickPt(2, 2);
-    await page.waitForTimeout(450);
+    await expect(page.getByTestId('guided-stage-indicator')).toHaveAttribute(
+      'data-stage-index',
+      '2',
+      {
+        timeout: 3000,
+      },
+    );
 
     // Stage 3: idle ring & "Relie 4 points en carré" appear, then 4 moves close square
     await page.waitForTimeout(1700);

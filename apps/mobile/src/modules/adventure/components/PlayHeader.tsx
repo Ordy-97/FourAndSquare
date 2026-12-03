@@ -6,13 +6,15 @@ import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useTranslation } from 'react-i18next';
 import type { AdventureLevel } from '../model/types.js';
+import { GuidedStageIndicator, type GuidedStageIndicatorProps } from './GuidedStageIndicator.js';
 
 export interface PlayHeaderProps {
   readonly level: AdventureLevel;
   readonly onBack: () => void;
+  readonly guidedProgress?: GuidedStageIndicatorProps | null;
 }
 
-export function PlayHeader({ level, onBack }: PlayHeaderProps): ReactNode {
+export function PlayHeader({ level, onBack, guidedProgress }: PlayHeaderProps): ReactNode {
   const { t } = useTranslation();
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
@@ -29,7 +31,11 @@ export function PlayHeader({ level, onBack }: PlayHeaderProps): ReactNode {
           </Typography>
         </Box>
       </Box>
-      {level.config.only && <Chip size="small" color="primary" label="Solo" />}
+      {guidedProgress ? (
+        <GuidedStageIndicator {...guidedProgress} />
+      ) : (
+        level.config.only && <Chip size="small" color="primary" label="Solo" />
+      )}
     </Box>
   );
 }

@@ -72,6 +72,27 @@ function AvatarBadge({
   );
 }
 
+function AvatarPair(): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, mb: 1.5 }}>
+      <AvatarBadge
+        seed={ONBOARDING_AVATAR_SEEDS.player1}
+        label={t('adventure.play.turnPills.you')}
+        borderColor="primary.main"
+      />
+      <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+        VS
+      </Typography>
+      <AvatarBadge
+        seed={ONBOARDING_AVATAR_SEEDS.ai}
+        label={t('adventure.play.turnPills.opponentRed')}
+        borderColor="secondary.main"
+      />
+    </Box>
+  );
+}
+
 export function OpponentIntroCard({ open, onDismiss }: OpponentIntroCardProps): ReactNode {
   const { t } = useTranslation();
   if (!open) return null;
@@ -88,23 +109,7 @@ export function OpponentIntroCard({ open, onDismiss }: OpponentIntroCardProps): 
         <Typography variant="h6" sx={{ fontWeight: 800, mb: 1.5 }}>
           {t('adventure.play.opponentIntro.title')}
         </Typography>
-        <Box
-          sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, mb: 1.5 }}
-        >
-          <AvatarBadge
-            seed={ONBOARDING_AVATAR_SEEDS.player1}
-            label={t('adventure.play.turnPills.you')}
-            borderColor="primary.main"
-          />
-          <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'text.secondary' }}>
-            VS
-          </Typography>
-          <AvatarBadge
-            seed={ONBOARDING_AVATAR_SEEDS.ai}
-            label={t('adventure.play.turnPills.opponentRed')}
-            borderColor="secondary.main"
-          />
-        </Box>
+        <AvatarPair />
         <Typography variant="body2" color="text.secondary" sx={{ mb: 0.75 }}>
           {t('adventure.play.opponentIntro.subtitle')}
         </Typography>

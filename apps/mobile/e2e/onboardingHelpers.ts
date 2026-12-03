@@ -29,14 +29,26 @@ export async function clickCell(page: Page, row: number, col: number): Promise<v
   if (pt) await page.mouse.click(pt.x, pt.y);
 }
 
-export async function completeGuidedLevel1(page: Page, stepDelayMs = 450): Promise<void> {
+export async function completeGuidedLevel1(page: Page): Promise<void> {
   await clickCell(page, 2, 2);
-  await page.waitForTimeout(stepDelayMs);
+  await expect(page.getByTestId('guided-stage-indicator')).toHaveAttribute(
+    'data-stage-index',
+    '1',
+    {
+      timeout: 3000,
+    },
+  );
 
   await clickCell(page, 2, 1);
   await page.waitForTimeout(150);
   await clickCell(page, 2, 2);
-  await page.waitForTimeout(stepDelayMs);
+  await expect(page.getByTestId('guided-stage-indicator')).toHaveAttribute(
+    'data-stage-index',
+    '2',
+    {
+      timeout: 3000,
+    },
+  );
 
   const stage3Moves = [
     { r: 1, c: 1 },
@@ -46,6 +58,45 @@ export async function completeGuidedLevel1(page: Page, stepDelayMs = 450): Promi
   ];
   for (const m of stage3Moves) {
     await clickCell(page, m.r, m.c);
+    await page.waitForTimeout(150);
+  }
+}
+
+export async function verifyGuidedLevel1Transitions(page: Page): Promise<void> {
+  const indicator = page.getByTestId('guided-stage-indicator');
+  await clickCell(page, 2, 2);
+  await expect(page.getByTestId('coach-checkmark')).toBeVisible({ timeout: 1000 });
+  await expect(page.getByTestId('coach-strip')).toHaveAttribute(
+    'data-coach-completed-message',
+    'adventure.tutorial.level1Step1Done',
+  );
+  await expect(indicator).toHaveAttribute('data-stage-index', '1', { timeout: 3000 });
+  await expect(page.getByTestId('coach-strip')).toHaveAttribute(
+    'data-coach-message',
+    'adventure.tutorial.level1Step2',
+  );
+
+  await clickCell(page, 2, 1);
+  await page.waitForTimeout(150);
+  await clickCell(page, 2, 2);
+  await expect(page.getByTestId('coach-strip')).toHaveAttribute(
+    'data-coach-completed-message',
+    'adventure.tutorial.level1Step2Done',
+    { timeout: 1000 },
+  );
+  await expect(indicator).toHaveAttribute('data-stage-index', '2', { timeout: 3000 });
+  await expect(page.getByTestId('coach-strip')).toHaveAttribute(
+    'data-coach-message',
+    'adventure.tutorial.level1',
+  );
+
+  for (const [r, c] of [
+    [1, 1],
+    [1, 2],
+    [2, 2],
+    [2, 1],
+  ] as const) {
+    await clickCell(page, r, c);
     await page.waitForTimeout(150);
   }
 }

@@ -22,6 +22,7 @@ export interface BoardCanvasProps {
   readonly pulsingCells?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
   readonly entranceAnimation?: BoardEntranceAnimation;
+  readonly stageFading?: boolean;
 }
 
 const CONTAINER_SX = {
@@ -72,17 +73,25 @@ function formatPointListAttr(points?: readonly Point[]): string | undefined {
 
 interface BoardWrapperProps {
   readonly entranceAnimation?: BoardEntranceAnimation;
+  readonly stageFading?: boolean;
   readonly borderColor: string;
   readonly children: ReactNode;
 }
 
-function BoardWrapper({ entranceAnimation, borderColor, children }: BoardWrapperProps): ReactNode {
-  const entranceClass = entranceAnimation ? styles[entranceAnimation] : undefined;
+function BoardWrapper({
+  entranceAnimation,
+  stageFading,
+  borderColor,
+  children,
+}: BoardWrapperProps): ReactNode {
+  const entranceClass = entranceAnimation ? styles[entranceAnimation] : '';
+  const fadeClass = stageFading ? styles.stageFading : '';
+  const wrapperClass = [styles.stageTransition, entranceClass, fadeClass].filter(Boolean).join(' ');
   return (
     <Box
       data-testid="board-wrapper"
       data-entrance-animation={entranceAnimation}
-      className={entranceClass}
+      className={wrapperClass || undefined}
       sx={{
         border: '2px solid',
         borderColor,
@@ -117,7 +126,11 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
 
   return (
     <Box ref={containerRef} sx={CONTAINER_SX}>
-      <BoardWrapper entranceAnimation={props.entranceAnimation} borderColor={borderColor}>
+      <BoardWrapper
+        entranceAnimation={props.entranceAnimation}
+        stageFading={props.stageFading}
+        borderColor={borderColor}
+      >
         <canvas
           ref={canvasRef}
           role="application"

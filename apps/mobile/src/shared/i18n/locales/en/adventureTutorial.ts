@@ -1,7 +1,9 @@
 export const enAdventureTutorial = {
   level1: 'Connect 4 dots into square',
   level1Step1: 'Tap the 4th square corner',
-  level1Step2: 'Add a corner to build',
+  level1Step1Done: 'Square formed!',
+  level1Step2: 'Place 2 corners to close',
+  level1Step2Done: 'Nice! Now on your own',
   level2: 'Make more squares than him',
   aiTurn: 'His turn to play',
   yourTurn: 'Your turn!',

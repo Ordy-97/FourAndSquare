@@ -1,25 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
-import type {
-  AdaptiveTuning,
-  BonusId,
-  GameState,
-  Point,
-  TacticalMoveType,
-} from '@fourandsquare/game-core';
+import { useCallback, useState } from 'react';
+import type { GameState, Point } from '@fourandsquare/game-core';
 import { applyMove } from '@fourandsquare/game-core';
-import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
-import {
-  createEffectsHandler,
-  getBoardAudio,
-  useAnimationEngine,
-  useGameSession,
-  type BoardAnimation,
-} from '../../board/index.js';
-import { SHOP_UNLOCK_LEVEL, useEconomyStore } from '../../economy/index.js';
-import { useSettingsStore } from '../../settings/index.js';
-import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
-import type { AdventureLevel } from '../model/types.js';
-import { useBonusEquipmentStore } from '../services/bonusEquipmentStore.js';
+import { useAnimationEngine, useGameSession } from '../../board/index.js';
 import {
   clearInteractiveCoach,
   evaluateAndTrackMove,
@@ -28,35 +10,13 @@ import {
 } from './useActiveBoardOnboarding.js';
 import { useActiveGameBoardBonuses } from './useActiveGameBoardBonuses.js';
 import { useDebugGameOver, useGameOverEffect } from './useActiveGameBoardGameOver.js';
-
-interface UseActiveGameBoardProps {
-  readonly level: AdventureLevel;
-  readonly attemptId?: string;
-  readonly attemptCount: number;
-  readonly defenseMalus: number;
-  readonly adaptiveTuning?: AdaptiveTuning;
-  readonly onGameOver: (state: GameState, metrics?: OnboardingAttemptMetrics) => void;
-  readonly isEntranceAnimating?: boolean;
-}
-
-function useBoardEffects(
-  addAnimation: (anim: BoardAnimation) => void,
-  onTacticalMove: (type: TacticalMoveType) => void,
-) {
-  const audio = useMemo(() => getBoardAudio(), []);
-  return useMemo(
-    () =>
-      createEffectsHandler({
-        audio,
-        haptics: capacitorHapticsPort,
-        triggerAnimation: addAnimation,
-        onTacticalMove,
-        soundEnabled: () => useSettingsStore.getState().soundEnabled,
-        hapticsEnabled: () => useSettingsStore.getState().hapticsEnabled,
-      }),
-    [audio, addAnimation, onTacticalMove],
-  );
-}
+import {
+  buildGuidedProgress,
+  buildSessionOpts,
+  useBoardEffects,
+  useEquippedBonuses,
+  type UseActiveGameBoardProps,
+} from './useActiveGameBoardHelpers.js';
 
 function useBoardPlayHandler(
   session: ReturnType<typeof useGameSession>,
@@ -95,41 +55,6 @@ function useBoardPlayHandler(
   );
 }
 
-function useEquippedBonuses(levelNumber: number) {
-  const isShopUnlocked = useEconomyStore((s) => s.isShopUnlocked);
-  const areBonusesEnabled = isShopUnlocked || levelNumber >= SHOP_UNLOCK_LEVEL;
-  const storedBonuses = useBonusEquipmentStore((s) => s.equippedSlots);
-  const equippedBonuses = useMemo(
-    () => (areBonusesEnabled ? storedBonuses : ([null, null] as const)),
-    [areBonusesEnabled, storedBonuses],
-  );
-  return { areBonusesEnabled, equippedBonuses };
-}
-
-function buildSessionOpts(
-  props: UseActiveGameBoardProps,
-  equippedBonuses: readonly (BonusId | null)[],
-  effectsHandler: ReturnType<typeof useBoardEffects>,
-  pre: ReturnType<typeof usePreSessionOnboarding>,
-) {
-  return {
-    vsAi: !props.level.config.only,
-    aiLevel: props.level.config.iaLevel,
-    aiStyle: props.level.config.aiStyle,
-    controllers: {
-      player1: 'human' as const,
-      player2: props.level.config.only ? ('human' as const) : ('ai' as const),
-    },
-    equippedBonuses,
-    defenseMalus: props.defenseMalus,
-    attackDelta: props.adaptiveTuning?.attackDelta,
-    defenseDelta: props.adaptiveTuning?.defenseDelta,
-    tacticalFeedback: pre.tactical.tacticalFeedback,
-    stageKey: pre.guided.stageKey,
-    onEvent: effectsHandler,
-  };
-}
-
 export function useActiveGameBoard(props: UseActiveGameBoardProps) {
   const { areBonusesEnabled, equippedBonuses } = useEquippedBonuses(props.level.number);
   const [, setFrameTick] = useState(0);
@@ -162,6 +87,8 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
     coach: post.effectiveCoach,
     opponentIntro: pre.opponentIntro,
     isGuidedTransitioning: pre.guided.isTransitioning,
+    isGuidedStageFading: pre.guided.isStageFading,
+    guidedProgress: buildGuidedProgress(pre.guided),
     animations,
     handlePlay: useBoardPlayHandler(session, bonuses, pre, post),
     bonuses,

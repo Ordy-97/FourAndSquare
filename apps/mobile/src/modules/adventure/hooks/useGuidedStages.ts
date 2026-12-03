@@ -2,10 +2,10 @@ import { useState } from 'react';
 import type { BoardAnimation } from '../../board/index.js';
 import { GUIDED_REFUSED_BUBBLE_THRESHOLD } from '../config/index.js';
 import type { AdventureLevel } from '../model/types.js';
+import { useGuidedStageAdvance } from './useGuidedStageAdvance.js';
 import {
   isLevelGuided,
   useGuidedIdleTimer,
-  useGuidedStageAdvance,
   useGuidedStepDerived,
   useGuidedTapValidator,
 } from './useGuidedStagesHelpers.js';
@@ -23,6 +23,7 @@ function buildGuidedReturn(p: {
   readonly isGuided: boolean;
   readonly levelId: string;
   readonly stageIndex: number;
+  readonly totalStages: number;
   readonly currentStep: ReturnType<typeof useGuidedStagesHelpersStep>;
   readonly isFinalStage: boolean;
   readonly adv: ReturnType<typeof useGuidedStageAdvance>;
@@ -31,14 +32,18 @@ function buildGuidedReturn(p: {
 }) {
   return {
     isGuided: p.isGuided,
+    stageIndex: p.stageIndex,
+    totalStages: p.totalStages,
     currentStep: p.currentStep,
     stageKey: p.isGuided ? `${p.levelId}-stage-${p.stageIndex}` : undefined,
     isFinalStage: p.isFinalStage,
     isTransitioning: p.adv.isTransitioning,
+    isStageFading: p.adv.isStageFading,
     effectiveConfig: p.derived.effectiveConfig,
     forceBubble: p.derived.forceBubble,
     guidedBubbleKey: p.derived.forceBubble ? (p.currentStep?.bubbleKey ?? null) : null,
     completedRecently: p.adv.completedRecently,
+    completedMessageKey: p.adv.completedMessageKey,
     validateTap: p.tap.validateTap,
     handleStageSquareFormed: p.adv.handleStageSquareFormed,
     getPulsingCells: p.derived.getPulsingCells,
@@ -67,6 +72,7 @@ export function useGuidedStages(params: UseGuidedStagesParams) {
   const adv = useGuidedStageAdvance({
     isGuided,
     levelId: level.id,
+    stageIndex,
     currentStep,
     isFinalStage,
     tap,
@@ -84,12 +90,14 @@ export function useGuidedStages(params: UseGuidedStagesParams) {
     consecutiveRefused: tap.consecutiveRefused,
     idleMs,
     threshold: GUIDED_REFUSED_BUBBLE_THRESHOLD,
+    stagePromptVisible: adv.stagePromptVisible,
   });
 
   return buildGuidedReturn({
     isGuided,
     levelId: level.id,
     stageIndex,
+    totalStages: level.tutorial.length,
     currentStep,
     isFinalStage,
     adv,

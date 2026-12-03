@@ -43,12 +43,12 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
     };
 
     await clickAt(2, 2);
-    await page.clock.runFor(450);
+    await page.clock.runFor(950);
 
     await clickAt(2, 1);
     await page.clock.runFor(150);
     await clickAt(2, 2);
-    await page.clock.runFor(450);
+    await page.clock.runFor(950);
 
     for (const { r, c } of [
       { r: 1, c: 1 },

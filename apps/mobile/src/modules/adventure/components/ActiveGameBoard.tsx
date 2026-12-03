@@ -65,6 +65,7 @@ function CanvasArea({
         animations={animations}
         illumination={illumination}
         entranceAnimation={entranceAnimation}
+        stageFading={game.isGuidedStageFading}
       />
     </Box>
   );
@@ -127,6 +128,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         props={props}
         session={game.session}
         coach={game.coach}
+        guidedProgress={game.guidedProgress}
         isEntranceAnimating={isEntranceAnimating}
         isOpponentIntroPending={game.opponentIntro.isPending}
         showHourglassBonus={game.bonuses.showHourglassBonus}

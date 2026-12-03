@@ -8,15 +8,8 @@ import {
   type SetStateAction,
 } from 'react';
 import { getCell, getHint, isCellFree, type GameState, type Point } from '@fourandsquare/game-core';
-import { analyticsService } from '../../../services/analyticsService.js';
-import {
-  GUIDED_REFUSED_SHAKE_MS,
-  isReducedMotionPreferred,
-  type BoardAnimation,
-} from '../../board/index.js';
-import { COACH_CHECKMARK_DURATION_MS, GUIDED_STAGE_TRANSITION_MS } from '../config/index.js';
+import { GUIDED_REFUSED_SHAKE_MS, type BoardAnimation } from '../../board/index.js';
 import type { AdventureLevel, TutorialStep } from '../model/types.js';
-import { markStepCompleted } from '../storage/tutorialStorage.js';
 
 export function getFreeAllowedCells(
   step: TutorialStep | undefined,
@@ -88,57 +81,6 @@ export function useGuidedTapValidator(params: {
   return { showPulsing, consecutiveRefused, stepRefusedRef, resetForNextStep, validateTap };
 }
 
-export function useGuidedStageAdvance(params: {
-  readonly isGuided: boolean;
-  readonly levelId: string;
-  readonly currentStep: TutorialStep | null;
-  readonly isFinalStage: boolean;
-  readonly tap: ReturnType<typeof useGuidedTapValidator>;
-  readonly setStageIndex: Dispatch<SetStateAction<number>>;
-  readonly setIdleMs: Dispatch<SetStateAction<number>>;
-}) {
-  const { isGuided, levelId, currentStep, isFinalStage, tap, setStageIndex, setIdleMs } = params;
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [completedRecently, setCompletedRecently] = useState(false);
-  const stageStartRef = useRef(Date.now());
-  const checkmarkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const handleStageSquareFormed = useCallback((): boolean => {
-    if (!isGuided || !currentStep) return false;
-    analyticsService.track({
-      eventName: 'tutorial_step_completed',
-      properties: {
-        levelId,
-        step: currentStep.id,
-        durationMs: Math.max(0, Date.now() - stageStartRef.current),
-        refusedTaps: tap.stepRefusedRef.current,
-      },
-    });
-    void markStepCompleted(currentStep.id);
-    if (checkmarkTimerRef.current) clearTimeout(checkmarkTimerRef.current);
-    setCompletedRecently(true);
-    checkmarkTimerRef.current = setTimeout(
-      () => setCompletedRecently(false),
-      COACH_CHECKMARK_DURATION_MS,
-    );
-    if (isFinalStage) return false;
-    setIsTransitioning(true);
-    setTimeout(
-      () => {
-        stageStartRef.current = Date.now();
-        tap.resetForNextStep();
-        setStageIndex((i) => i + 1);
-        setIdleMs(0);
-        setIsTransitioning(false);
-      },
-      isReducedMotionPreferred() ? 0 : GUIDED_STAGE_TRANSITION_MS,
-    );
-    return true;
-  }, [isGuided, currentStep, levelId, isFinalStage, tap, setStageIndex, setIdleMs]);
-
-  return { isTransitioning, completedRecently, handleStageSquareFormed };
-}
-
 export function useGuidedStepDerived(params: {
   readonly level: AdventureLevel;
   readonly currentStep: TutorialStep | null;
@@ -146,8 +88,17 @@ export function useGuidedStepDerived(params: {
   readonly consecutiveRefused: number;
   readonly idleMs: number;
   readonly threshold: number;
+  readonly stagePromptVisible: boolean;
 }) {
-  const { level, currentStep, showPulsing, consecutiveRefused, idleMs, threshold } = params;
+  const {
+    level,
+    currentStep,
+    showPulsing,
+    consecutiveRefused,
+    idleMs,
+    threshold,
+    stagePromptVisible,
+  } = params;
   const effectiveConfig = useMemo(
     () =>
       currentStep
@@ -173,6 +124,7 @@ export function useGuidedStepDerived(params: {
   );
   const bubbleLimit = currentStep?.bubbleMs ?? Number.MAX_SAFE_INTEGER;
   const forceBubble =
-    Boolean(currentStep) && (consecutiveRefused >= threshold || idleMs >= bubbleLimit);
+    Boolean(currentStep) &&
+    (stagePromptVisible || consecutiveRefused >= threshold || idleMs >= bubbleLimit);
   return { effectiveConfig, getPulsingCells, getIdleHintPoint, forceBubble };
 }

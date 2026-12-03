@@ -93,8 +93,9 @@ function buildEffectiveCoach(params: {
   const completedRecently = pre.guided.isGuided
     ? pre.guided.completedRecently
     : coach.completedRecently;
+  const completedMessageKey = pre.guided.isGuided ? pre.guided.completedMessageKey : null;
 
-  return { ...coach, hintPoint, pulsingCells, bubbleKey, completedRecently };
+  return { ...coach, hintPoint, pulsingCells, bubbleKey, completedRecently, completedMessageKey };
 }
 
 export function usePostSessionOnboarding(params: PostSessionOnboardingParams) {

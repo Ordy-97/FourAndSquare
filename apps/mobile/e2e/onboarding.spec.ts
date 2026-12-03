@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import {
   clickCell,
-  completeGuidedLevel1,
   readCell,
+  verifyGuidedLevel1Transitions,
   type FasDebugApi,
 } from './onboardingHelpers.js';
 import { setupLocalStorage, setupUnlockedLevels } from './testStorage.js';
@@ -16,6 +16,9 @@ test.describe('ONB-1 Onboarding & AI Visibility E2E', () => {
     await page.waitForSelector('canvas[data-testid="board-canvas"]');
     await page.waitForTimeout(500);
 
+    const indicator = page.getByTestId('guided-stage-indicator');
+    await expect(indicator).toHaveAttribute('data-stage-index', '0');
+
     const canvas = page.getByTestId('board-canvas');
     await clickCell(page, 0, 0);
     expect(await readCell(page, 0, 0)).toBe('empty');
@@ -28,7 +31,8 @@ test.describe('ONB-1 Onboarding & AI Visibility E2E', () => {
       'adventure.tutorial.level1Step1',
     );
 
-    await completeGuidedLevel1(page);
+    // Stages 1 -> 2 -> 3 with celebratory feedback & next-step prompts
+    await verifyGuidedLevel1Transitions(page);
     await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Victoire !')).toBeVisible();
   });

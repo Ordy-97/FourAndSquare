@@ -3,6 +3,7 @@ export const frAdventurePlay = {
   totalTime: 'Temps restant : {{time}}',
   tideTurns: 'Marée dans {{count}}',
   phase: 'Phase {{number}}',
+  guidedStageProgress: 'Étape {{current}} sur {{total}}',
   turnPills: {
     you: 'Toi',
     opponentRed: 'Rouge',

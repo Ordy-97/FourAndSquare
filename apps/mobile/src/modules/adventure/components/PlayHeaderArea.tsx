@@ -13,6 +13,7 @@ export interface PlayHeaderAreaProps {
   readonly props: ActiveGameBoardProps;
   readonly session: ReturnType<typeof useActiveGameBoard>['session'];
   readonly coach: ReturnType<typeof useActiveGameBoard>['coach'];
+  readonly guidedProgress?: ReturnType<typeof useActiveGameBoard>['guidedProgress'];
   readonly isEntranceAnimating: boolean;
   readonly isOpponentIntroPending?: boolean;
   readonly showHourglassBonus?: boolean;
@@ -70,8 +71,15 @@ function PlayTimerSection(p: {
 }
 
 export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
-  const { props, session, coach, isEntranceAnimating, isOpponentIntroPending, showHourglassBonus } =
-    areaProps;
+  const {
+    props,
+    session,
+    coach,
+    guidedProgress,
+    isEntranceAnimating,
+    isOpponentIntroPending,
+    showHourglassBonus,
+  } = areaProps;
   const { level, onBack, onGameOver } = props;
   const isOver = session.state.endResult.isGameOver;
   const isPausedBase = isEntranceAnimating || Boolean(isOpponentIntroPending);
@@ -81,7 +89,7 @@ export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
 
   return (
     <>
-      <PlayHeader level={level} onBack={() => onBack(isOver)} />
+      <PlayHeader level={level} onBack={() => onBack(isOver)} guidedProgress={guidedProgress} />
       {!level.config.only && (
         <TurnPillsBar
           state={session.state}
@@ -105,7 +113,11 @@ export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
         showHourglassBonus={showHourglassBonus}
         onTimeUp={onTimeUp}
       />
-      <CoachStrip messageKey={coach.bubbleKey} completedRecently={coach.completedRecently} />
+      <CoachStrip
+        messageKey={coach.bubbleKey}
+        completedRecently={coach.completedRecently}
+        completedMessageKey={coach.completedMessageKey}
+      />
     </>
   );
 }
