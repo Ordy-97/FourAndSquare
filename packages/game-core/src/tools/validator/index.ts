@@ -1,3 +1,9 @@
 export { validateLevel } from './levelValidator.js';
 export { computeMinPointsForSquares } from './minPoints.js';
-export type { LevelValidationIssue, LevelValidationResult, ValidationRule } from './types.js';
+export type {
+  LevelMetadata,
+  LevelValidationIssue,
+  LevelValidationResult,
+  TutorialStepMetadata,
+  ValidationRule,
+} from './types.js';
