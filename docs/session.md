@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/push-notifications-retention`
-- Dernier commit : `edb27bf` (`ONB-1` polish transitions niveau 1 + migration `20261202020000` appliquée)
-- Dernier `pnpm check` : vert — 856 tests (267 game-core + 10 ui + 579 mobile), lint, stylelint, typecheck et build PWA (3 décembre 2026)
-- Dernier `pnpm e2e` : vert — 98/98 × 3 (`ONB-1`) + 21/21 ciblés niveau 1/plateau (`3.4m`) après polish transitions (3 décembre 2026)
+- Dernier commit : `49da87b` (`FIX-TRANSFER-PUSH` : correctifs Push SW/VAPID & erreurs `save-transfer` + Edge Function déployée)
+- Dernier `pnpm check` : rouge sur `eslint .` uniquement (6 erreurs préexistantes `max-lines`/`max-lines-per-function` dans `modules/adventure/` issues de `edb27bf`) ; lint ciblé des modules modifiés (`notifications`, `save-transfer`, `settings`, `main.tsx`, `i18n`), `stylelint`, `typecheck`, `pnpm test` (864 tests : 267 game-core + 10 ui + 587 mobile) et `pnpm build` verts (3 décembre 2026)
+- Dernier `pnpm e2e` : vert ciblé 5/5 (`saveTransfer.spec.ts` + `pushNotifications.spec.ts`, 3 décembre 2026) ; dernier complet 98/98 × 3 (`ONB-1`)
 - Mis à jour le : 3 décembre 2026
 
 ## Reprise rapide
@@ -119,6 +119,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | AN-RET-1                                                         | Analytics rétention/acquisition, Invite & UI compacte | Validé      | [r2-plus.md](history/r2-plus.md) |
 | FIX-LIVES                                                        | CTA actif Salon libre quand vies = 0                  | Validé      | [r2-plus.md](history/r2-plus.md) |
 | ONB-1                                                            | Onboarding par l'action, IA visible & stratégie       | Validé      | [r2-plus.md](history/r2-plus.md) |
+| FIX-TRANSFER-PUSH                                                | Déploiement save-transfer & fiabilisation Push        | Validé      | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
@@ -128,7 +129,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 - Pas entre intersections à 360 px CSS réels en 8x8 et 9x9 : valeurs à noter.
 - Mode Arène `TODO(spec)` (`arena/config.ts`, ADR 0008) : facteurs XP duel amical (`10 × score` / `5 × score`), options de salon privé (`gridSize`, `turnSeconds`, `targetScore`), et règle du coffre de bienvenue `+400` pièces.
 - Feedback joueur `TODO_SPEC_P10_STORE_REVIEW` (`feedback/services/storeReviewPort.ts`, ADR 0009) : choix et branchement du plugin natif In-App Review lors de P10 Capacitor (migration `20261201000000_feedback_entries.sql` appliquée sur Supabase).
-- Transfert PWA (ADR 0010) : migration `20261202000000_save_transfers.sql` appliquée sur Supabase ; Edge Function `save-transfer` à déployer et validation terrain iPhone / Android à effectuer.
+- Transfert PWA (ADR 0010) : migration `20261202000000_save_transfers.sql` appliquée et Edge Function `save-transfer` déployée (`--no-verify-jwt`, `ACTIVE`, smoke-test `create`/`redeem` OK) sur Supabase ; validation terrain iPhone / Android à effectuer.
 - Analytics rétention (`docs/analytics.md`) : migration `20261202010000_analytics_device_id.sql` appliquée sur Supabase (prête pour déploiement frontend).
 - Onboarding (`ONB-1`, ADR 0011) : migration `20261202020000_onboarding_funnel_view.sql` (vue `onboarding_funnel`, `service_role`) appliquée sur Supabase.
 
