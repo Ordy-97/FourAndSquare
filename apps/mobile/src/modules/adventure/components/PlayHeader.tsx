@@ -6,17 +6,18 @@ import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useTranslation } from 'react-i18next';
 import type { AdventureLevel } from '../model/types.js';
+import { GuidedStageIndicator, type GuidedStageIndicatorProps } from './GuidedStageIndicator.js';
 
 export interface PlayHeaderProps {
   readonly level: AdventureLevel;
   readonly onBack: () => void;
-  readonly activePlayer: string;
+  readonly guidedProgress?: GuidedStageIndicatorProps | null;
 }
 
-export function PlayHeader({ level, onBack, activePlayer }: PlayHeaderProps): ReactNode {
+export function PlayHeader({ level, onBack, guidedProgress }: PlayHeaderProps): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <IconButton onClick={onBack} size="small" aria-label={t('adventure.backToMap')}>
           <ArrowBackIcon />
@@ -30,11 +31,11 @@ export function PlayHeader({ level, onBack, activePlayer }: PlayHeaderProps): Re
           </Typography>
         </Box>
       </Box>
-      <Chip
-        size="small"
-        color={level.config.only || activePlayer === 'player1' ? 'primary' : 'secondary'}
-        label={level.config.only ? 'Solo' : activePlayer === 'player1' ? t('board.player1') : 'IA'}
-      />
+      {guidedProgress ? (
+        <GuidedStageIndicator {...guidedProgress} />
+      ) : (
+        level.config.only && <Chip size="small" color="primary" label="Solo" />
+      )}
     </Box>
   );
 }

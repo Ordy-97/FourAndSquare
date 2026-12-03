@@ -14,6 +14,7 @@ import {
   checkPuzzleGreedy,
   checkTideReachability,
 } from './rulesV2.js';
+import { checkTutorialSteps } from './rulesTutorial.js';
 import type { LevelMetadata, LevelValidationIssue, LevelValidationResult } from './types.js';
 
 export { computeMinPointsForSquares } from './minPoints.js';
@@ -21,6 +22,7 @@ export type {
   LevelMetadata,
   LevelValidationIssue,
   LevelValidationResult,
+  TutorialStepMetadata,
   ValidationRule,
 } from './types.js';
 
@@ -37,6 +39,7 @@ export function validateLevel(config: LevelConfig, meta?: LevelMetadata): LevelV
     checkPureForbidsGifted(config, meta),
     ...checkTideReachability(config, meta),
     checkPuzzleGreedy(config, meta),
+    ...checkTutorialSteps(config, meta),
   ].filter((x): x is LevelValidationIssue => x !== null);
 
   return { valid: issues.length === 0, issues };

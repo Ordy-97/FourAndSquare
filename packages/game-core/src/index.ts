@@ -5,6 +5,8 @@ export {
   STAR_RATING_TWO,
   STAR_RATING_THREE,
   TODO_SPEC_POINT_TO_HIT,
+  pointSchema,
+  prePlacedDotSchema,
   parseLevelConfig,
   levelConfigSchema,
   starMetricSchema,
@@ -30,17 +32,7 @@ export type {
   BonusId,
   CustomObjective,
 } from './config/index.js';
-export {
-  createPoint,
-  pointsEqual,
-  pointToKey,
-  isPointInBounds,
-  createGrid,
-  getCell,
-  setCell,
-  isCellFree,
-} from './grid/index.js';
-export type { PlayerId, Point, CellState, Grid } from './grid/index.js';
+export * from './grid/index.js';
 export {
   makeSquareKey,
   makeTiltedSquareKey,
@@ -83,14 +75,7 @@ export {
   computeLevelPhase,
 } from './modifiers/index.js';
 export type { ChooseThawParams } from './modifiers/index.js';
-export {
-  hasPotentialSquares,
-  canAnyPlayerFormSquare,
-  isGridFull,
-  evaluateGameOver,
-  getResult,
-} from './endgame/index.js';
-export type { GameEndReason, GameEndResult, EvaluateGameOverParams } from './endgame/index.js';
+export * from './endgame/index.js';
 export {
   createGame,
   legalMoves,
@@ -100,19 +85,7 @@ export {
   computeExtraTurn,
 } from './turn/index.js';
 export type { GameState, MoveResult, ApplyMoveOptions } from './turn/index.js';
-export {
-  initBonusSession,
-  validateBonusPreconditions,
-  isLockTargetValid,
-  executeBonus,
-} from './bonuses/index.js';
-export type {
-  BonusSlotState,
-  BonusSessionState,
-  BonusRejectionReason,
-  BonusCommandResult,
-  BonusExecuteOptions,
-} from './bonuses/index.js';
+export * from './bonuses/index.js';
 export * from './stars/index.js';
 export * from './economy/index.js';
 export {
@@ -134,12 +107,21 @@ export type {
   AdaptiveTuning,
 } from './ai/index.js';
 export * from './hint/index.js';
-export { solvePuzzle, validatePuzzle, solveGreedy } from './tools/solver/index.js';
-export { findOptimalSolutions } from './tools/solver/index.js';
+export * from './tactics/index.js';
+export {
+  solvePuzzle,
+  validatePuzzle,
+  solveGreedy,
+  findOptimalSolutions,
+} from './tools/solver/index.js';
 export type { PuzzleSolverResult, PuzzleValidationResult } from './tools/solver/index.js';
 export { validateLevel, computeMinPointsForSquares } from './tools/validator/index.js';
-export type { LevelValidationIssue, LevelValidationResult } from './tools/validator/index.js';
-export type { ValidationRule } from './tools/validator/index.js';
+export type {
+  LevelValidationIssue,
+  LevelValidationResult,
+  TutorialStepMetadata,
+  ValidationRule,
+} from './tools/validator/index.js';
 export { searchPerceptionPuzzle } from './tools/puzzleSearch/index.js';
 export type { PerceptionPuzzleResult } from './tools/puzzleSearch/index.js';
 export * from './arena/index.js';

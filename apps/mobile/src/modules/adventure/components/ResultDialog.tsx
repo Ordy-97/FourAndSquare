@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { BonusId } from '@fourandsquare/game-core';
+import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
 import type { AdventureDefeatReason } from '../services/applyLevelResultTypes.js';
 import { VictoryModal } from './VictoryModal/index.js';
 import { DefeatModal } from './DefeatModal/index.js';
@@ -7,6 +8,7 @@ import { DefeatModal } from './DefeatModal/index.js';
 export interface ResultDialogProps {
   readonly levelId?: string;
   readonly turnCount?: number;
+  readonly onboardingMetrics?: OnboardingAttemptMetrics;
   readonly open: boolean;
   readonly isVictory: boolean;
   readonly starsEarned: number;
@@ -41,6 +43,7 @@ function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
     <VictoryModal
       levelId={props.levelId}
       turnCount={props.turnCount}
+      onboardingMetrics={props.onboardingMetrics}
       open={props.open}
       onClose={close}
       onNextLevel={props.onNextLevel ?? props.onContinue}
@@ -67,6 +70,7 @@ function renderDefeat(props: ResultDialogProps, close: () => void): ReactNode {
   return (
     <DefeatModal
       levelId={props.levelId}
+      onboardingMetrics={props.onboardingMetrics}
       open={props.open}
       onClose={close}
       onRetry={props.onReplay}

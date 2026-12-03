@@ -3,9 +3,9 @@ import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import { useTranslation } from 'react-i18next';
 import type { GameState } from '@fourandsquare/game-core';
+import { PlayerScorePill } from '../../../shared/ui/index.js';
 import { TurnTimer } from '../../board/index.js';
 import type { SalonConfig } from '../model/index.js';
-import { PlayerScorePill } from './PlayerScorePill.js';
 
 export interface SalonScoreHudProps {
   readonly state: GameState;
@@ -13,6 +13,7 @@ export interface SalonScoreHudProps {
   readonly isBonusTurn: boolean;
   readonly isChrono: boolean;
   readonly turnDurationMs: number;
+  readonly aiThinking?: boolean;
 }
 
 const bannerPaperSx = {
@@ -31,10 +32,12 @@ function ScoreHudPills({
   state,
   config,
   isBonusTurn,
+  aiThinking,
 }: {
   readonly state: GameState;
   readonly config: SalonConfig;
   readonly isBonusTurn: boolean;
+  readonly aiThinking?: boolean;
 }): ReactNode {
   const { t } = useTranslation();
   const isAi = config.matchType === 'ai';
@@ -60,6 +63,7 @@ function ScoreHudPills({
         score={state.scores.player2}
         isActive={p2Active}
         showReplay={p2Active && isBonusTurn}
+        statusText={isAi && aiThinking ? t('board.aiThinking') : null}
       />
     </Paper>
   );
@@ -71,10 +75,16 @@ export function SalonScoreHud({
   isBonusTurn,
   isChrono,
   turnDurationMs,
+  aiThinking,
 }: SalonScoreHudProps): ReactNode {
   return (
     <Box sx={{ px: 1, pb: 0.5 }}>
-      <ScoreHudPills state={state} config={config} isBonusTurn={isBonusTurn} />
+      <ScoreHudPills
+        state={state}
+        config={config}
+        isBonusTurn={isBonusTurn}
+        aiThinking={aiThinking}
+      />
       <TurnTimer
         activePlayer={state.activePlayer}
         turnDurationMs={turnDurationMs}

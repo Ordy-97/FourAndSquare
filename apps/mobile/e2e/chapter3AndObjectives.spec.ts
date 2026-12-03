@@ -31,26 +31,28 @@ test.describe('Chapter 3, Objectives & Star Calibration E2E', () => {
   test('2. Levels 9, 14, and 15 display correct objective reminder format', async ({ page }) => {
     await page.addInitScript(setupUnlockedLevels, { upToLevel: 20, stars: 3 });
 
-    // Level 9: Sprint (time format: "3 carrés · 60 s")
+    // Level 9: Sprint (visual squares + time gauge "60 s")
     await page.goto('/#/adventure/play/level-9');
     await page.waitForSelector('canvas');
     const reminder9 = page.getByTestId('objective-reminder-line');
     await expect(reminder9).toBeVisible({ timeout: 5000 });
-    await expect(reminder9).toContainText('60 s');
+    await expect(page.getByTestId('total-time-counter')).toContainText('60 s');
 
-    // Level 19: Max squares / chrono turn ("Plus de carrés que l'IA")
+    // Level 19: Max squares / chrono turn (camp differential + aria-label "Plus de carrés que l'IA")
     await page.goto('/#/adventure/play/level-19');
     await page.waitForSelector('canvas');
     const reminder19 = page.getByTestId('objective-reminder-line');
     await expect(reminder19).toBeVisible({ timeout: 5000 });
-    await expect(reminder19).toContainText("Plus de carrés que l'IA");
+    await expect(reminder19).toHaveAttribute('aria-label', /Plus de carrés/i);
+    await expect(page.getByTestId('objective-max-squares')).toBeVisible();
 
-    // Level 15: Point imposé (golden dot format: "Point doré · 2 carrés")
+    // Level 15: Point imposé (golden dot visual + aria-label "Point doré")
     await page.goto('/#/adventure/play/level-15');
     await page.waitForSelector('canvas');
     const reminder15 = page.getByTestId('objective-reminder-line');
     await expect(reminder15).toBeVisible({ timeout: 5000 });
-    await expect(reminder15).toContainText('Point doré');
+    await expect(reminder15).toHaveAttribute('aria-label', /Point doré/i);
+    await expect(page.getByTestId('objective-squares-visual')).toBeVisible();
   });
 
   test('3. Winning Level 10 in 3 moves awards 3 stars', async ({ page }) => {

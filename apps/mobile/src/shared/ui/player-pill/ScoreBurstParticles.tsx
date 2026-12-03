@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import StarIcon from '@mui/icons-material/Star';
 import Typography from '@mui/material/Typography';
-import { BURST_PARTICLES } from '../config/hudConfig.js';
+import { BURST_PARTICLES } from './hudConfig.js';
 import { hudSxKeyframes } from './hudKeyframes.js';
 
 const plusOneWrapperSx = {

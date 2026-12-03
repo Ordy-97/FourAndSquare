@@ -28,5 +28,9 @@ export const frBoard = {
   vibration: 'Vibrations',
   aiThinking: "L'IA réfléchit…",
   combo: 'Combo x{{count}}',
+  tactical: {
+    block: 'Bloqué !',
+    fork: 'Double menace !',
+  },
   devStepInfo: 'Largeur : {{innerWidth}} px — dpr : {{dpr}} — Pas : {{step}} px',
 } as const;

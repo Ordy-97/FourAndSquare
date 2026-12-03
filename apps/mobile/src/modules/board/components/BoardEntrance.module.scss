@@ -28,6 +28,17 @@
   transform-origin: center center;
 }
 
+.stageTransition {
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+
+.stageFading {
+  opacity: 0.12;
+  transform: scale(0.985);
+}
+
 @keyframes entrance-zoom {
   0% {
     opacity: 0;
@@ -120,8 +131,11 @@
   .swirl,
   .pop,
   .slideUp,
-  .flip {
+  .flip,
+  .stageTransition,
+  .stageFading {
     animation: none !important;
+    transition: none !important;
     transform: none !important;
     opacity: 1 !important;
   }

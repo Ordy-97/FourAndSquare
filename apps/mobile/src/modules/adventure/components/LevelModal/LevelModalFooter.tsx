@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
-import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import { useTranslation } from 'react-i18next';
 import { useLives } from '../../../economy/index.js';
 import type { AdventureLevel } from '../../model/types.js';
+import { NoLivesView } from '../NoLivesView.js';
 import { analyticsService } from '../../../../services/analyticsService.js';
 
 export interface LevelModalFooterProps {
@@ -16,43 +13,7 @@ export interface LevelModalFooterProps {
   readonly readOnly?: boolean;
   readonly onClose: () => void;
   readonly onStart?: (level: AdventureLevel) => void;
-}
-
-function NoLivesView({ countdown }: { readonly countdown: string | null }): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Box sx={{ mt: 2, textAlign: 'center' }} data-testid="no-lives-container">
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 1,
-          color: 'error.main',
-          mb: 0.5,
-        }}
-      >
-        <FavoriteBorderIcon fontSize="small" />
-        <Typography variant="body2" sx={{ fontWeight: 700 }}>
-          {t('adventure.drawer.noLives')}
-        </Typography>
-      </Box>
-      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
-        {t('adventure.drawer.nextLifeIn', { time: countdown ?? '--:--' })}
-      </Typography>
-      <Button
-        disabled
-        variant="outlined"
-        color="inherit"
-        fullWidth
-        startIcon={<GroupsOutlinedIcon />}
-        data-testid="free-lounge-button"
-        sx={{ borderRadius: '50px', height: '48px' }}
-      >
-        {t('adventure.drawer.freeLoungeButton')}
-      </Button>
-    </Box>
-  );
+  readonly onOpenLounge?: () => void;
 }
 
 function ReadOnlyButton({ onClose }: { readonly onClose: () => void }): ReactNode {
@@ -106,7 +67,15 @@ function PlayButton({
 }
 
 export function LevelModalFooter(props: LevelModalFooterProps): ReactNode {
-  const { level, lives: propLives, countdown: propCountdown, readOnly, onClose, onStart } = props;
+  const {
+    level,
+    lives: propLives,
+    countdown: propCountdown,
+    readOnly,
+    onClose,
+    onStart,
+    onOpenLounge,
+  } = props;
   const economyLives = useLives();
 
   if (readOnly) {
@@ -116,7 +85,12 @@ export function LevelModalFooter(props: LevelModalFooterProps): ReactNode {
   const effectiveLives = propLives ?? economyLives.lives;
   const effectiveCountdown = propCountdown ?? economyLives.formattedCountdown;
   if (level.consumesLife && effectiveLives <= 0) {
-    return <NoLivesView countdown={effectiveCountdown} />;
+    const handleOpenLounge = () => {
+      onClose();
+      if (onOpenLounge) onOpenLounge();
+      else if (typeof window !== 'undefined') window.location.hash = '#/lounge';
+    };
+    return <NoLivesView countdown={effectiveCountdown} onOpenLounge={handleOpenLounge} />;
   }
 
   return <PlayButton level={level} onStart={onStart} />;

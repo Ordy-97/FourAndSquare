@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { completeGuidedLevel1 } from './onboardingHelpers.js';
 import { setupLocalStorage } from './testStorage.js';
 
 interface FasDebugWindow {
-  pointToClient(col: number, row: number): { x: number; y: number } | null;
   triggerGameOver(isVictory: boolean, reason?: string): void;
 }
 
@@ -13,24 +13,7 @@ test.describe('Adventure Loop E2E', () => {
     await page.waitForSelector('canvas');
     await page.waitForTimeout(500);
 
-    const points = [
-      { r: 1, c: 1 },
-      { r: 1, c: 2 },
-      { r: 2, c: 2 },
-      { r: 2, c: 1 },
-    ];
-    for (const { r, c } of points) {
-      const pt = await page.evaluate(
-        (target) =>
-          (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(
-            target.c,
-            target.r,
-          ),
-        { r, c },
-      );
-      if (pt) await page.mouse.click(pt.x, pt.y);
-      await page.waitForTimeout(300);
-    }
+    await completeGuidedLevel1(page);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Victoire !')).toBeVisible();
@@ -133,5 +116,35 @@ test.describe('Adventure Loop E2E', () => {
 
     await expect(page).toHaveURL(/.*#\//);
     await expect(page.getByTestId('economy-lives-indicator')).toContainText('4/5');
+  });
+
+  test('6. At 0 lives, level modal offers active "Jouer en Salon libre" CTA and navigates to /lounge', async ({
+    page,
+  }) => {
+    await page.addInitScript(setupLocalStorage, {
+      lives: 0,
+      lastLifeLostTimestamp: Date.now(),
+      completedLevels: {
+        '1': { stars: 3, firstWinBonusAwarded: true },
+        '2': { stars: 3, firstWinBonusAwarded: true },
+        '3': { stars: 3, firstWinBonusAwarded: true },
+        '4': { stars: 3, firstWinBonusAwarded: true },
+        '5': { stars: 3, firstWinBonusAwarded: true },
+      },
+    });
+    await page.goto('/#/');
+    await expect(page.getByTestId('adventure-map')).toBeVisible({ timeout: 5000 });
+
+    await page.getByTestId('level-node-6').click();
+    await expect(page.getByTestId('no-lives-container')).toBeVisible();
+    await expect(page.getByText('Aucune vie disponible')).toBeVisible();
+
+    const loungeBtn = page.getByTestId('free-lounge-button');
+    await expect(loungeBtn).toBeEnabled();
+    await expect(loungeBtn).toHaveText('Jouer en Salon libre');
+    await expect(loungeBtn).not.toContainText('Bientôt');
+
+    await loungeBtn.click();
+    await expect(page).toHaveURL(/.*#\/lounge/);
   });
 });

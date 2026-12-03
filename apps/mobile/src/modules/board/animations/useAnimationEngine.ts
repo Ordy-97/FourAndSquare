@@ -2,9 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BoardAnimation } from './types.js';
 
 function pushAnimation(list: BoardAnimation[], anim: BoardAnimation): BoardAnimation[] {
-  const filtered =
-    anim.type === 'combo_indicator' ? list.filter((a) => a.type !== 'combo_indicator') : list;
-  return [...filtered, anim];
+  if (anim.type === 'combo_indicator') {
+    const filtered = list.filter(
+      (a) => a.type !== 'combo_indicator' && a.type !== 'tactical_label',
+    );
+    return [...filtered, anim];
+  }
+  if (anim.type === 'tactical_label') {
+    const filtered = list.filter((a) => a.type !== 'tactical_label');
+    return [...filtered, anim];
+  }
+  return [...list, anim];
 }
 
 function useRafCleanup(rafRef: { current: number | null }): void {

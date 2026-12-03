@@ -17,7 +17,7 @@ test.describe('Board Entrance Animations E2E', () => {
     await page.waitForSelector('canvas');
 
     const pt = await page.evaluate(() =>
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(1, 1),
+      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(2, 2),
     );
     expect(pt).not.toBeNull();
 
@@ -67,7 +67,7 @@ test.describe('Board Entrance Animations E2E', () => {
 
     // Tap immediately
     const pt = await page.evaluate(() =>
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(1, 1),
+      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(2, 2),
     );
     if (pt) await page.mouse.click(pt.x, pt.y);
 

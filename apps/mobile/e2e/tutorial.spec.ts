@@ -45,33 +45,19 @@ test.describe('Tutorial Gamifié E2E', () => {
     const canvas = page.getByTestId('board-canvas');
     await expect(canvas).toBeVisible();
 
-    // Initially: no hint ring
-    await expect(canvas).not.toHaveAttribute('data-hint-ring', 'true');
-
-    // After 1.5s idle: ring is visible
+    // Stage 1: after 1.5s idle, pulsing target cell (2,2) appears; after 3.5s, coach bubble appears
+    await expect(canvas).not.toHaveAttribute('data-pulsing-cells');
     await page.waitForTimeout(1700);
-    await expect(canvas).toHaveAttribute('data-hint-ring', 'true');
-
-    // After 3.5s total: bubble is visible in coach strip
+    await expect(canvas).toHaveAttribute('data-pulsing-cells', '2,2');
     await page.waitForTimeout(2000);
     const coachStrip = page.getByTestId('coach-strip');
-    await expect(coachStrip).toHaveAttribute('data-coach-message', 'adventure.tutorial.level1');
-    await expect(page.getByText('Relie 4 points en carré')).toBeVisible();
+    await expect(coachStrip).toHaveAttribute(
+      'data-coach-message',
+      'adventure.tutorial.level1Step1',
+    );
+    await expect(page.getByText('Ferme le carré ici')).toBeVisible();
 
-    const tourCloseBtn = page.locator('.driver-popover-close-btn');
-    if (await tourCloseBtn.isVisible()) {
-      await tourCloseBtn.click();
-    }
-
-    // Play points to complete square (Level 1 is 4x4, build intent suggests square near center)
-    const pointsToComplete = [
-      { r: 1, c: 1 },
-      { r: 1, c: 2 },
-      { r: 2, c: 2 },
-      { r: 2, c: 1 },
-    ];
-    for (let i = 0; i < pointsToComplete.length; i++) {
-      const { r, c } = pointsToComplete[i];
+    const clickPt = async (r: number, c: number) => {
       const pt = await page.evaluate(
         (target) =>
           (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(
@@ -81,12 +67,48 @@ test.describe('Tutorial Gamifié E2E', () => {
         { r, c },
       );
       if (pt) await page.mouse.click(pt.x, pt.y);
-      if (i < pointsToComplete.length - 1) {
-        await page.waitForTimeout(300);
-      }
+    };
+
+    // Complete Stage 1 -> transitions to Stage 2
+    await clickPt(2, 2);
+    await expect(page.getByTestId('guided-stage-indicator')).toHaveAttribute(
+      'data-stage-index',
+      '1',
+      {
+        timeout: 3000,
+      },
+    );
+
+    // Complete Stage 2 -> transitions to Stage 3 (free grid)
+    await clickPt(2, 1);
+    await page.waitForTimeout(150);
+    await clickPt(2, 2);
+    await expect(page.getByTestId('guided-stage-indicator')).toHaveAttribute(
+      'data-stage-index',
+      '2',
+      {
+        timeout: 3000,
+      },
+    );
+
+    // Stage 3: idle ring & "Relie 4 points en carré" appear, then 4 moves close square
+    await page.waitForTimeout(1700);
+    await expect(canvas).toHaveAttribute('data-hint-ring', 'true');
+    await page.waitForTimeout(2000);
+    await expect(page.getByText('Relie 4 points en carré')).toBeVisible();
+
+    const stage3Pts = [
+      { r: 1, c: 1 },
+      { r: 1, c: 2 },
+      { r: 2, c: 2 },
+      { r: 2, c: 1 },
+    ];
+    for (let idx = 0; idx < stage3Pts.length; idx += 1) {
+      const pt = stage3Pts[idx];
+      if (pt) await clickPt(pt.r, pt.c);
+      if (idx < stage3Pts.length - 1) await page.waitForTimeout(150);
     }
 
-    // Step completion checkmark appears and ring disappears
     await expect(page.getByTestId('coach-checkmark')).toBeVisible({ timeout: 10000 });
     await expect(canvas).not.toHaveAttribute('data-hint-ring', 'true');
   });

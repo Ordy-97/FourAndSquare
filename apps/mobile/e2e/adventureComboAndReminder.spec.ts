@@ -78,10 +78,9 @@ test.describe('Combo Indicator and Objective Reminder E2E', () => {
 
     const reminderLine = page.getByTestId('objective-reminder-line');
     await expect(reminderLine).toBeVisible();
-
-    const text = page.getByTestId('objective-reminder-text');
-    await expect(text).toBeVisible();
-    await expect(text).toContainText(/carrés/i);
+    await expect(reminderLine).toHaveAttribute('data-objective-type', 'fat');
+    await expect(reminderLine).toHaveAttribute('aria-label', /carrés/i);
+    await expect(page.getByTestId('objective-squares-visual')).toBeVisible();
 
     // Tap opens read-only dialog
     await reminderLine.click();

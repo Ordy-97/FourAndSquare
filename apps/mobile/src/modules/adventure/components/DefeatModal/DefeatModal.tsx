@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import { useTranslation } from 'react-i18next';
 import { GameModal } from '@fourandsquare/ui';
+import type { OnboardingAttemptMetrics } from '../../hooks/useOnboardingMetrics.js';
 import type { AdventureDefeatReason } from '../../services/applyLevelResultTypes.js';
 import { DefeatModalHeader } from './DefeatModalHeader.js';
 import { DefeatModalActions } from './DefeatModalActions.js';
@@ -18,6 +19,7 @@ export interface DefeatModalProps {
   readonly onContinue?: () => void;
   readonly onSkip?: () => void;
   readonly levelId?: string;
+  readonly onboardingMetrics?: OnboardingAttemptMetrics;
   readonly reason?: AdventureDefeatReason;
   readonly defeatReason?: AdventureDefeatReason;
   readonly showLifeLoss?: boolean;
@@ -67,7 +69,13 @@ function DefeatReasonContent({
   );
 }
 
-function useTrackDefeat(open: boolean, levelId?: string, reason?: string): void {
+function useTrackDefeat(params: {
+  readonly open: boolean;
+  readonly levelId?: string;
+  readonly reason?: string;
+  readonly onboardingMetrics?: OnboardingAttemptMetrics;
+}): void {
+  const { open, levelId, reason, onboardingMetrics } = params;
   const trackedRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -75,32 +83,39 @@ function useTrackDefeat(open: boolean, levelId?: string, reason?: string): void 
       trackedRef.current = levelId;
       analyticsService.track({
         eventName: 'level_failed',
-        properties: { levelId, reason },
+        properties: onboardingMetrics
+          ? { levelId, reason, ...onboardingMetrics }
+          : { levelId, reason },
       });
     } else if (!open) {
       trackedRef.current = null;
     }
-  }, [open, levelId, reason]);
+  }, [open, levelId, reason, onboardingMetrics]);
+}
+
+function buildModalCloseHandler(props: DefeatModalProps) {
+  return (_?: object, reason?: 'backdropClick' | 'escapeKeyDown') => {
+    if (reason === 'backdropClick') props.onSkip?.();
+    else props.onClose();
+  };
 }
 
 export function DefeatModal(props: DefeatModalProps): ReactNode {
   const showLife = props.showLifeLoss ?? Boolean(props.consumesLife && !props.isTutorial);
   const effectiveReason = props.defeatReason ?? props.reason;
   const handleBackToMap = props.onBackToMap ?? props.onContinue ?? props.onClose;
-  const handleModalClose = (_?: object, reason?: 'backdropClick' | 'escapeKeyDown') => {
-    if (reason === 'backdropClick') {
-      props.onSkip?.();
-      return;
-    }
-    props.onClose();
-  };
 
-  useTrackDefeat(props.open, props.levelId, effectiveReason);
+  useTrackDefeat({
+    open: props.open,
+    levelId: props.levelId,
+    reason: effectiveReason,
+    onboardingMetrics: props.onboardingMetrics,
+  });
 
   return (
     <GameModal
       open={props.open}
-      onClose={handleModalClose}
+      onClose={buildModalCloseHandler(props)}
       variant="defeat"
       paperSx={{ position: 'relative' }}
       aria-labelledby="defeat-modal-title"

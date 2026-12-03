@@ -23,4 +23,19 @@ describe('CoachStrip', () => {
     expect(screen.getByTestId('coach-checkmark')).toBeTruthy();
     expect(screen.queryByTestId('coach-icon')).toBeNull();
   });
+
+  it('renders confirmation message alongside checkmark when completedMessageKey is provided', () => {
+    render(
+      <CoachStrip
+        messageKey="adventure.tutorial.level1Step1"
+        completedRecently={true}
+        completedMessageKey="adventure.tutorial.level1Step1Done"
+      />,
+    );
+    expect(screen.getByTestId('coach-checkmark')).toBeTruthy();
+    expect(screen.getByText('Carré formé !')).toBeTruthy();
+    expect(screen.getByTestId('coach-strip').getAttribute('data-coach-completed-message')).toBe(
+      'adventure.tutorial.level1Step1Done',
+    );
+  });
 });

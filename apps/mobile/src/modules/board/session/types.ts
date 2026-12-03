@@ -10,11 +10,17 @@ import type {
   Point,
   RandomPort,
   Square,
+  TacticalMoveType,
 } from '@fourandsquare/game-core';
 import type { ClockPort, SchedulerPort } from '../../../shared/lib/ports/index.js';
 
 export type SessionStatus = 'idle' | 'playing' | 'paused' | 'game_over';
 export type PlayerController = 'human' | 'ai';
+
+export interface TacticalFeedbackOptions {
+  readonly block: boolean;
+  readonly fork: boolean;
+}
 
 export type GameSessionEvent =
   | {
@@ -34,6 +40,13 @@ export type GameSessionEvent =
       readonly type: 'bonusTurn';
       readonly player: PlayerId;
       readonly controller: PlayerController;
+    }
+  | {
+      readonly type: 'tacticalMove';
+      readonly player: PlayerId;
+      readonly controller: PlayerController;
+      readonly point: Point;
+      readonly tacticalType: TacticalMoveType;
     }
   | {
       readonly type: 'gameOver';
@@ -60,6 +73,8 @@ export interface GameSessionOptions {
   readonly ports?: Partial<GameSessionPorts>;
   readonly chronoSeconds?: number;
   readonly equippedBonuses?: readonly (BonusId | null)[];
+  readonly tacticalFeedback?: TacticalFeedbackOptions;
+  readonly stageKey?: string | number;
 }
 
 export interface GameSessionReturn {

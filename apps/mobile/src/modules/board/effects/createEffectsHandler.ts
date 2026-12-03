@@ -1,8 +1,10 @@
 import {
+  AI_POINT_APPEAR_DURATION_MS,
   COMBO_INDICATOR_DURATION_MS,
   POINT_APPEAR_DURATION_MS,
   SQUARE_FORMED_DURATION_MS,
 } from '../config/index.js';
+import { recordDebugAnimation } from '../debug/debugLogs.js';
 import type { GameSessionEvent, PlayerController } from '../session/types.js';
 import { EFFECTS_POLICY, type EffectRule } from './effectsPolicy.js';
 import type { EffectsHandlerOptions } from './types.js';
@@ -29,6 +31,67 @@ function applyHaptics(
   void options.haptics.impact(rule.haptics, { controller });
 }
 
+function applyStoneAnimation(
+  event: Extract<GameSessionEvent, { type: 'stonePlaced' }>,
+  controller: PlayerController,
+  options: EffectsHandlerOptions,
+): void {
+  const durationMs = controller === 'ai' ? AI_POINT_APPEAR_DURATION_MS : POINT_APPEAR_DURATION_MS;
+  recordDebugAnimation({ type: 'point_placed', controller, durationMs, point: event.point });
+  options.triggerAnimation?.({
+    type: 'point_placed',
+    point: event.point,
+    startMs: Date.now(),
+    durationMs,
+  });
+}
+
+function applySquareAnimation(
+  event: Extract<GameSessionEvent, { type: 'squareFormed' }>,
+  controller: PlayerController,
+  options: EffectsHandlerOptions,
+): void {
+  options.triggerAnimation?.({
+    type: 'square_formed',
+    square: event.square,
+    startMs: Date.now(),
+    durationMs: SQUARE_FORMED_DURATION_MS,
+  });
+  if (controller === 'human' && event.comboCount >= 2) {
+    options.triggerAnimation?.({
+      type: 'combo_indicator',
+      square: event.square,
+      count: event.comboCount,
+      startMs: Date.now(),
+      durationMs: COMBO_INDICATOR_DURATION_MS,
+    });
+  }
+}
+
+function applyTacticalAnimation(
+  event: Extract<GameSessionEvent, { type: 'tacticalMove' }>,
+  controller: PlayerController,
+  options: EffectsHandlerOptions,
+): void {
+  if (controller !== 'human') return;
+  recordDebugAnimation({
+    type: 'tactical_label',
+    controller,
+    durationMs: COMBO_INDICATOR_DURATION_MS,
+    point: event.point,
+    labelType: event.tacticalType,
+  });
+  options.triggerAnimation?.({
+    type: 'tactical_label',
+    point: event.point,
+    labelType: event.tacticalType,
+    player: event.player,
+    startMs: Date.now(),
+    durationMs: COMBO_INDICATOR_DURATION_MS,
+  });
+  options.onTacticalMove?.(event.tacticalType);
+}
+
 function applyAnimation(
   rule: EffectRule,
   event: GameSessionEvent,
@@ -36,30 +99,9 @@ function applyAnimation(
   options: EffectsHandlerOptions,
 ): void {
   if (!rule.animation || !options.triggerAnimation) return;
-  if (event.type === 'stonePlaced') {
-    options.triggerAnimation({
-      type: 'point_placed',
-      point: event.point,
-      startMs: Date.now(),
-      durationMs: POINT_APPEAR_DURATION_MS,
-    });
-  } else if (event.type === 'squareFormed') {
-    options.triggerAnimation({
-      type: 'square_formed',
-      square: event.square,
-      startMs: Date.now(),
-      durationMs: SQUARE_FORMED_DURATION_MS,
-    });
-    if (controller === 'human' && event.comboCount >= 2) {
-      options.triggerAnimation({
-        type: 'combo_indicator',
-        square: event.square,
-        count: event.comboCount,
-        startMs: Date.now(),
-        durationMs: COMBO_INDICATOR_DURATION_MS,
-      });
-    }
-  }
+  if (event.type === 'stonePlaced') applyStoneAnimation(event, controller, options);
+  else if (event.type === 'squareFormed') applySquareAnimation(event, controller, options);
+  else if (event.type === 'tacticalMove') applyTacticalAnimation(event, controller, options);
 }
 
 export function createEffectsHandler(

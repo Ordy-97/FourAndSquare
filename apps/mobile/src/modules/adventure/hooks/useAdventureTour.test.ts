@@ -51,16 +51,17 @@ describe('useAdventureTour', () => {
     expect(result.current.isTourActive).toBe(false);
   });
 
-  it('initializes tour state for level 1', () => {
+  it('keeps level1 tour auto-trigger disabled while preserving manual startTour', async () => {
     const gameState = createGame(mockLevel1.config);
     const { result } = renderHook(() =>
       useAdventureTour({
         level: mockLevel1,
         gameState,
         hintPoint: null,
-        isEntranceAnimating: true,
+        isEntranceAnimating: false,
       }),
     );
+    await new Promise((r) => setTimeout(r, 500));
     expect(result.current.isTourActive).toBe(false);
     expect(typeof result.current.startTour).toBe('function');
   });

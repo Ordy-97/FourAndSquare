@@ -13,6 +13,7 @@ import { applyLevelResult, type ApplyLevelResultOutput } from '../services/apply
 import { resolveNextActiveLevel } from '../services/progression.js';
 import { recordLevelResult } from '../storage/index.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
+import type { OnboardingAttemptMetrics } from './useOnboardingMetrics.js';
 
 export { usePlayLoopAbandon } from './usePlayLoopAbandon.js';
 export { usePlayLoopPity } from './usePlayLoopPity.js';
@@ -25,16 +26,14 @@ export interface PlayLoopGameOverParams {
   readonly allLevels?: readonly AdventureLevel[];
 }
 
-interface CommitParams {
-  readonly level: AdventureLevel;
-  readonly res: ApplyLevelResultOutput;
-  readonly prevXp: number;
-  readonly seen: boolean;
-  readonly state: GameState;
-}
-
-function commitResult(params: CommitParams): boolean {
-  const { level, res, prevXp, seen, state } = params;
+function commitResult(
+  level: AdventureLevel,
+  res: ApplyLevelResultOutput,
+  prev: EconomyData,
+  state: GameState,
+): boolean {
+  const prevXp = prev.xp;
+  const seen = prev.arenaUnlockSeen ?? false;
   void useEconomyStore.getState().applyEconomyData(res.nextEconomy);
   void recordLevelResult(level.id, {
     isVictory: res.isVictory,
@@ -70,9 +69,7 @@ function buildResult(
   });
   return { prev, res };
 }
-
 const MAX_ADVENTURE_LEVEL = 72;
-
 function startSeq(
   res: ApplyLevelResultOutput,
   prev: EconomyData,
@@ -111,13 +108,7 @@ function processGameOverCommit(
   const { prev, res } = buildResult(attemptId, level, gameState, processedAttempts.current);
   if (res.isDuplicate) return null;
   processedAttempts.current.add(attemptId);
-  const unlocked = commitResult({
-    level,
-    res,
-    prevXp: prev.xp,
-    seen: prev.arenaUnlockSeen ?? false,
-    state: gameState,
-  });
+  const unlocked = commitResult(level, res, prev, gameState);
   const resolved =
     level.number >= MAX_ADVENTURE_LEVEL
       ? null
@@ -127,28 +118,28 @@ function processGameOverCommit(
   startSeq(res, prev, level, resolved);
   return { res, resolved, unlocked };
 }
-
 export function usePlayLoopGameOver(params: PlayLoopGameOverParams) {
   const [playResult, setPlayResult] = useState<ApplyLevelResultOutput | null>(null);
+  const [onboardingMetrics, setOnboardingMetrics] = useState<OnboardingAttemptMetrics>();
   const [showArenaUnlock, setShowArenaUnlock] = useState(false);
   const [isResultDismissed, setIsResultDismissed] = useState(false);
   const [targetNextLevel, setTargetNextLevel] = useState<AdventureLevel | null>(
     params.nextLevel ?? null,
   );
-
   const handleGameOver = useCallback(
-    (gameState: GameState) => {
+    (gameState: GameState, metrics?: OnboardingAttemptMetrics) => {
       const outcome = processGameOverCommit(params, gameState);
       if (!outcome) return;
+      setOnboardingMetrics(metrics);
       setTargetNextLevel(outcome.resolved);
       setPlayResult(outcome.res);
       if (outcome.unlocked) setShowArenaUnlock(true);
     },
     [params],
   );
-
   return {
     playResult,
+    onboardingMetrics,
     setPlayResult,
     showArenaUnlock,
     setShowArenaUnlock,

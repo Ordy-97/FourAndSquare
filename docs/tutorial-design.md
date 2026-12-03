@@ -67,6 +67,8 @@ Chaque niveau peut définir un tableau optionnel `tutorial` contenant une liste 
 | `bubbleMs`     | `number` | `8000`   | Délai total sans interaction avant affichage de la bulle d'aide (en ms).       |
 | `bubbleKey`    | `string` | _requis_ | Clé i18n de la phrase de coaching (contrainte : ≤ 6 mots par langue).          |
 | `completeWhen` | `enum`   | _requis_ | Événement déclenchant la complétion de l'étape.                                |
+| `preList`      | `array`  | _aucun_  | Points pré-posés spécifiques à l'étape (niveaux guidés multi-étapes).          |
+| `allowedCells` | `array`  | _aucun_  | Intersections jouables pour l'étape ; tout tap ailleurs tremble sans poser.    |
 
 ### Intents supportés (`intent`)
 
@@ -88,6 +90,12 @@ Chaque niveau peut définir un tableau optionnel `tutorial` contenant une liste 
 - `showAids` (`boolean`, défaut `false`) : Active les traits visuels entre points pouvant former un carré. Actif aux niveaux 1 à 5, retiré à partir du niveau 6.
 - `consumesLife` (`boolean`, défaut `true`) : Définit si l'échec consomme une vie joueur (`false` pour les niveaux tutoriels 1 à 5).
 - `introBubbleKey` (`string`, optionnel) : Message affiché immédiatement à la première ouverture du niveau (ex. niveau 6 : _"Plus d'aide : à toi ! "_).
+- `opponentIntroKey` (`string`, optionnel) : Clé `seenIntroKeys` déclenchant la carte de présentation « Toi contre Rouge » (niveau 2, première ouverture uniquement, ≤ 1,5 s).
+
+### Détection de taps sans progrès (niveaux 1 à 5)
+
+- `isProgressMove(stateBefore, move, player)` (`game-core/tactics`) détecte si le coup ferme un carré, porte un carré potentiel du joueur à ≥ 2 coins ou bloque une menace adverse.
+- Après `aimlessMovesThreshold = 3` coups consécutifs sans progrès pendant le tour humain, l'anneau d'indice (`getHint`) et la bulle d'aide (`adventure.tutorial.aimlessHint`) s'affichent immédiatement (remis à zéro à chaque coup en progrès).
 
 ---
 

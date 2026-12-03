@@ -35,6 +35,7 @@ function renderDialog(props: Partial<Parameters<typeof ObjectiveDialog>[0]>) {
         countdown={props.countdown}
         onClose={props.onClose ?? vi.fn()}
         onStart={props.onStart ?? vi.fn()}
+        onOpenLounge={props.onOpenLounge}
       />
     </ThemeProvider>,
   );
@@ -82,16 +83,24 @@ describe('ObjectiveDialog component', () => {
     expect(onStart).toHaveBeenCalledWith(mockLevel);
   });
 
-  it('refuses start and displays cooldown + disabled lounge at 0 lives if consumesLife is true', () => {
+  it('refuses start and displays cooldown + active Lounge CTA at 0 lives if consumesLife is true', () => {
     const consumesLevel = { ...mockLevel, consumesLife: true };
-    renderDialog({ level: consumesLevel, lives: 0, countdown: '14:22' });
+    const onClose = vi.fn();
+    const onOpenLounge = vi.fn();
+    renderDialog({ level: consumesLevel, lives: 0, countdown: '14:22', onClose, onOpenLounge });
 
     expect(screen.queryByTestId('start-level-button')).toBeNull();
     expect(screen.getByTestId('no-lives-container')).toBeTruthy();
     expect(screen.getByText(/14:22/i)).toBeTruthy();
 
     const loungeBtn = screen.getByTestId('free-lounge-button');
-    expect(loungeBtn).toHaveProperty('disabled', true);
+    expect(loungeBtn).toHaveProperty('disabled', false);
+    expect(loungeBtn.textContent).toBe('Jouer en Salon libre');
+    expect(loungeBtn.textContent).not.toMatch(/Bientôt/i);
+
+    fireEvent.click(loungeBtn);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onOpenLounge).toHaveBeenCalledTimes(1);
   });
 
   it('allows start at 0 lives if consumesLife is false', () => {

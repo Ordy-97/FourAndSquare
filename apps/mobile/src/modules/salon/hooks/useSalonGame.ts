@@ -31,6 +31,7 @@ export function useSalonGame() {
     vsAi: config.matchType === 'ai',
     aiLevel: config.aiLevel,
     chronoSeconds: chrono.seconds,
+    tacticalFeedback: { block: true, fork: true },
     onEvent: effectsHandler,
   });
 

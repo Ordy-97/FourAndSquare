@@ -119,6 +119,8 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     await expect(guest.getByTestId('arena-result-payout')).toContainText('-200');
 
     // Clicking "Relance ?" renders the chat bubble directly inside the open result modal
+    await expect(guest.getByTestId('arena-chat-bubble-player1')).toBeHidden({ timeout: 5000 });
+    await host.waitForTimeout(600);
     await host.getByTestId('arena-relance-chat-btn').click();
     await expect(guest.getByTestId('arena-result-chat-bubble-player1')).toBeVisible();
     await expect(guest.getByTestId('arena-result-chat-bubble-player1')).toContainText('Relance ?');

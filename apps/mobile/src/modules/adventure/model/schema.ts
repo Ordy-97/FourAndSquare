@@ -1,5 +1,16 @@
 import { z } from 'zod';
 import { parseLevelConfig, type LevelConfig } from '@fourandsquare/game-core';
+import { validateTutorialStepsRefine } from './tutorialSchemaRefine.js';
+
+const tutorialPointSchema = z.object({
+  row: z.number().int().nonnegative(),
+  col: z.number().int().nonnegative(),
+});
+
+const tutorialPrePlacedDotSchema = z.object({
+  point: tutorialPointSchema,
+  player: z.enum(['player1', 'player2', 'neutral']),
+});
 
 export const tutorialStepSchema = z.object({
   id: z.string().min(1),
@@ -8,6 +19,8 @@ export const tutorialStepSchema = z.object({
   bubbleMs: z.number().int().nonnegative().default(8000),
   bubbleKey: z.string().min(1),
   completeWhen: z.enum(['pointPlaced', 'squareFormed', 'blocked', 'chained']),
+  preList: z.array(tutorialPrePlacedDotSchema).optional(),
+  allowedCells: z.array(tutorialPointSchema).min(1).optional(),
 });
 
 export const calibrationBandSchema = z.object({
@@ -89,8 +102,10 @@ export const adventureLevelSchema = z
     adaptiveStart: z.number().int().min(1).default(2),
     tutorial: z.array(tutorialStepSchema).default([]),
     introBubbleKey: z.string().optional(),
+    opponentIntroKey: z.string().min(1).optional(),
     config: z.unknown().transform(parseConfigWithFallback),
   })
+  .superRefine(validateTutorialStepsRefine)
   .refine(
     (lvl) => {
       if (TEMPORARY_EXCLUDED_CHAPTERS.includes(lvl.chapterId)) return true;

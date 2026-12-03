@@ -46,12 +46,13 @@ describe('Board Effects Policy and Handler', () => {
     expect(animations[0]?.type).toBe('point_placed');
   });
 
-  it('handles stonePlaced: AI triggers no audio, no animation, and no vibration', () => {
+  it('handles stonePlaced: AI triggers 150ms pop animation, with zero audio and zero vibration', () => {
     const { audio, haptics, animations, handler } = setup();
     handler({ type: 'stonePlaced', player: 'player2', controller: 'ai', point: createPoint(1, 1) });
     expect(audio.play).not.toHaveBeenCalled();
     expect(haptics.impact).not.toHaveBeenCalled();
-    expect(animations).toHaveLength(0);
+    expect(animations).toHaveLength(1);
+    expect(animations[0]).toMatchObject({ type: 'point_placed', durationMs: 150 });
   });
 
   it('handles squareFormed: human has full audio, medium vibration, and animation', () => {
@@ -143,8 +144,7 @@ describe('Board Effects Policy and Handler', () => {
   });
 
   it('respects sound and haptics disabled settings', () => {
-    const audio: AudioPort = { play: vi.fn(), stop: vi.fn() };
-    const haptics: HapticsPort = { impact: vi.fn(), vibrate: vi.fn() };
+    const { audio, haptics } = setup();
     const handler = createEffectsHandler({
       audio,
       haptics,

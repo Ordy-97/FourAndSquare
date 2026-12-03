@@ -1,16 +1,14 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import type { AdaptiveTuning } from '@fourandsquare/game-core';
-import type {
-  useGameSession,
-  BoardIllumination,
-  BoardEntranceAnimation,
-} from '../../board/index.js';
+import type { AdaptiveTuning, GameState } from '@fourandsquare/game-core';
+import type { BoardIllumination, BoardEntranceAnimation } from '../../board/index.js';
 import { BoardCanvas } from '../../board/index.js';
+import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
 import { useAdventureTour } from '../hooks/useAdventureTour.js';
 import type { AdventureLevel } from '../model/types.js';
 import { AbandonDialog } from './AbandonDialog.js';
 import { InGameBonusBar } from './InGameBonusBar.js';
+import { OpponentIntroCard } from './OpponentIntroCard.js';
 import { PlayHeaderArea } from './PlayHeaderArea.js';
 import { useActiveGameBoard } from './useActiveGameBoard.js';
 import { useBoardEntrance } from './useBoardEntrance.js';
@@ -21,9 +19,9 @@ export interface ActiveGameBoardProps {
   readonly attemptCount: number;
   readonly defenseMalus: number;
   readonly adaptiveTuning?: AdaptiveTuning;
-  readonly onGameOver: (state: ReturnType<typeof useGameSession>['state']) => void;
+  readonly onGameOver: (state: GameState, metrics?: OnboardingAttemptMetrics) => void;
   readonly onBack: (isGameOver: boolean) => void;
-  readonly onAbandonConfirm: (state: ReturnType<typeof useGameSession>['state']) => void;
+  readonly onAbandonConfirm: (state: GameState) => void;
   readonly showAbandonDialog: boolean;
   readonly onCancelAbandon: () => void;
   readonly illumination?: BoardIllumination | null;
@@ -45,8 +43,13 @@ function CanvasArea({
   entranceAnimation,
   illumination,
 }: CanvasAreaProps): ReactNode {
-  const { session, coach, animations, handlePlay } = game;
-  const disabled = session.aiThinking || session.status !== 'playing' || isEntranceAnimating;
+  const { session, coach, animations, handlePlay, opponentIntro, isGuidedTransitioning } = game;
+  const disabled =
+    session.aiThinking ||
+    session.status !== 'playing' ||
+    isEntranceAnimating ||
+    opponentIntro.isPending ||
+    isGuidedTransitioning;
 
   return (
     <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
@@ -58,9 +61,11 @@ function CanvasArea({
         isBonusTurn={session.isBonusTurn}
         lastAiMove={session.lastAiMove}
         hintPoint={coach.hintPoint}
+        pulsingCells={coach.pulsingCells}
         animations={animations}
         illumination={illumination}
         entranceAnimation={entranceAnimation}
+        stageFading={game.isGuidedStageFading}
       />
     </Box>
   );
@@ -123,7 +128,9 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         props={props}
         session={game.session}
         coach={game.coach}
+        guidedProgress={game.guidedProgress}
         isEntranceAnimating={isEntranceAnimating}
+        isOpponentIntroPending={game.opponentIntro.isPending}
         showHourglassBonus={game.bonuses.showHourglassBonus}
       />
       <CanvasArea
@@ -134,6 +141,10 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         illumination={props.illumination}
       />
       {game.areBonusesEnabled && <ActiveBonusBar game={game} />}
+      <OpponentIntroCard
+        open={game.opponentIntro.isVisible}
+        onDismiss={game.opponentIntro.dismiss}
+      />
       <ActiveAbandonDialog props={props} session={game.session} />
     </Box>
   );

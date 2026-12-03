@@ -13,28 +13,10 @@ import {
   optOut,
 } from './analyticsContext.js';
 import { supabase } from './supabaseClient.js';
+import type { EventName } from './analyticsEvents.js';
 
+export type { EventName };
 export { initSession, isOptedOut, optIn, optOut, OPT_OUT_KEY, SESSION_STORAGE_KEY };
-
-export type EventName =
-  | 'level_started'
-  | 'level_completed'
-  | 'level_failed'
-  | 'level_replayed'
-  | 'arena_unlocked'
-  | 'arena_match_started'
-  | 'friend_invite_sent'
-  | 'pwa_install_prompted'
-  | 'pwa_installed'
-  | 'screen_viewed'
-  | 'modal_opened'
-  | 'lounge_match_started'
-  | 'feedback_prompted'
-  | 'feedback_submitted'
-  | 'feedback_dismissed'
-  | 'save_transfer_created'
-  | 'save_transfer_redeemed'
-  | 'save_transfer_failed';
 
 export interface TrackOptions {
   readonly eventName: EventName;

@@ -46,7 +46,7 @@ export const EFFECTS_POLICY: Record<
     ai: {
       sound: null,
       haptics: null,
-      animation: false,
+      animation: true,
     },
   },
   squareFormed: {
@@ -77,6 +77,18 @@ export const EFFECTS_POLICY: Record<
       haptics: null,
       animation: false,
       replayIndicator: false,
+    },
+  },
+  tacticalMove: {
+    human: {
+      sound: null,
+      haptics: null,
+      animation: true,
+    },
+    ai: {
+      sound: null,
+      haptics: null,
+      animation: false,
     },
   },
   gameOver: {

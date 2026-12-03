@@ -1,11 +1,13 @@
 import type { GameState, MoveResult, PlayerId, Point } from '@fourandsquare/game-core';
-import type { GameSessionEvent, PlayerController } from './types.js';
+import { classifyTacticalMove } from '@fourandsquare/game-core';
+import type { GameSessionEvent, PlayerController, TacticalFeedbackOptions } from './types.js';
 import { computeComboChain } from './comboChain.js';
 
 export interface EmitMoveContext {
   readonly prev: GameState;
   readonly point: Point;
   readonly result: MoveResult;
+  readonly tacticalFeedback?: TacticalFeedbackOptions;
 }
 
 function emitSquareEvents(
@@ -13,10 +15,10 @@ function emitSquareEvents(
   controllers: Record<PlayerId, PlayerController>,
   onEvent: (event: GameSessionEvent) => void,
   history?: GameSessionEvent[],
-): void {
+): number {
   const squares = ctx.result.newSquares;
   const first = squares[0];
-  if (!first) return;
+  if (!first) return 0;
   const player = ctx.prev.activePlayer;
   const controller = controllers[player];
   const mockSq: GameSessionEvent = {
@@ -40,6 +42,7 @@ function emitSquareEvents(
     history?.push(sqEvent);
     onEvent(sqEvent);
   }
+  return comboCount;
 }
 
 function emitGameOverEvent(
@@ -62,6 +65,26 @@ function emitGameOverEvent(
   onEvent(goEvent);
 }
 
+function maybeEmitTacticalEvent(
+  ctx: EmitMoveContext,
+  controller: PlayerController,
+  comboCount: number,
+  onEvent: (event: GameSessionEvent) => void,
+): void {
+  const tf = ctx.tacticalFeedback;
+  if (controller !== 'human' || !tf || comboCount >= 2) return;
+  const tacticalType = classifyTacticalMove(ctx.prev, ctx.point, ctx.prev.activePlayer);
+  if (!tacticalType) return;
+  if ((tacticalType === 'block' && !tf.block) || (tacticalType === 'fork' && !tf.fork)) return;
+  onEvent({
+    type: 'tacticalMove',
+    player: ctx.prev.activePlayer,
+    controller,
+    point: ctx.point,
+    tacticalType,
+  });
+}
+
 export function emitApplyMoveEvents(
   ctx: EmitMoveContext,
   controllers: Record<PlayerId, PlayerController>,
@@ -76,7 +99,8 @@ export function emitApplyMoveEvents(
   history?.push(stoneEvent);
   onEvent(stoneEvent);
 
-  emitSquareEvents(ctx, controllers, onEvent, history);
+  const comboCount = emitSquareEvents(ctx, controllers, onEvent, history);
+  maybeEmitTacticalEvent(ctx, controller, comboCount, onEvent);
 
   if (result.extraTurn) {
     const bonusEvent: GameSessionEvent = { type: 'bonusTurn', player, controller };

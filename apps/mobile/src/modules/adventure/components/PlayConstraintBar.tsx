@@ -13,6 +13,7 @@ export interface PlayConstraintBarProps {
   readonly addedSeconds?: number;
   readonly showHourglassBonus?: boolean;
   readonly tideTurnsUntilNext?: number | null;
+  readonly hideCoupsAndTime?: boolean;
   readonly onTimeUp?: () => void;
 }
 
@@ -51,30 +52,29 @@ function ConstraintChips(props: ChipsProps): ReactNode {
   );
 }
 
+function hasAnyConstraint(
+  maxCoups: number,
+  totalTime: number,
+  tideTurnsUntilNext?: number | null,
+  hasPhase?: boolean,
+): boolean {
+  return maxCoups > 0 || totalTime > 0 || tideTurnsUntilNext != null || Boolean(hasPhase);
+}
+
 export function PlayConstraintBar(props: PlayConstraintBarProps): ReactNode {
-  const {
-    config,
-    movesCount,
-    isGameOver,
-    onTimeUp,
-    addedSeconds = 0,
-    showHourglassBonus,
-    tideTurnsUntilNext,
-  } = props;
-  const maxCoups = config.coups ?? 0;
-  const totalTime = config.totalTime ?? 0;
+  const { config, movesCount, isGameOver, onTimeUp, tideTurnsUntilNext, hideCoupsAndTime } = props;
+  const maxCoups = hideCoupsAndTime ? 0 : (config.coups ?? 0);
+  const totalTime = hideCoupsAndTime ? 0 : (config.totalTime ?? 0);
   const remainingSec = useTotalTimeCountdown({
     totalTime,
     isGameOver,
     paused: props.paused,
-    addedSeconds,
+    addedSeconds: props.addedSeconds ?? 0,
     onTimeUp,
   });
 
   const phaseInfo = computeLevelPhase(config, movesCount + 1);
-  const isVisible =
-    maxCoups > 0 || totalTime > 0 || tideTurnsUntilNext != null || Boolean(phaseInfo);
-  if (!isVisible) return null;
+  if (!hasAnyConstraint(maxCoups, totalTime, tideTurnsUntilNext, Boolean(phaseInfo))) return null;
 
   return (
     <Box data-testid="play-constraint-bar" sx={CONSTRAINT_BAR_SX}>
@@ -83,7 +83,7 @@ export function PlayConstraintBar(props: PlayConstraintBarProps): ReactNode {
         movesCount={movesCount}
         totalTime={totalTime}
         remainingSec={remainingSec}
-        showHourglassBonus={showHourglassBonus}
+        showHourglassBonus={props.showHourglassBonus}
         tideTurnsUntilNext={tideTurnsUntilNext}
         phaseNumber={phaseInfo?.phaseNumber}
       />

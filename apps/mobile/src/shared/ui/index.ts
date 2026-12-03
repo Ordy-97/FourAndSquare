@@ -3,3 +3,12 @@ export { TopStatusBar } from './TopStatusBar.js';
 export { OfflineChip } from './OfflineChip.js';
 export { PlaceholderScreen } from './PlaceholderScreen.js';
 export { Logo } from './brand/index.js';
+export { getAvatarDataUri } from './avatar/avatarService.js';
+export {
+  PlayerScorePill,
+  PlayerReplayBadge,
+  ScoreBurstEffect,
+  type PlayerScorePillProps,
+  type PlayerReplayBadgeProps,
+  type ScoreBurstEffectProps,
+} from './player-pill/index.js';

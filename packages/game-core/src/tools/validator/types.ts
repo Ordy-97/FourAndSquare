@@ -1,3 +1,6 @@
+import type { PrePlacedDot } from '../../config/index.js';
+import type { Point } from '../../grid/index.js';
+
 export type ValidationRule =
   | 'minPoints'
   | 'movesCeiling'
@@ -8,13 +11,21 @@ export type ValidationRule =
   | 'dotsOverlap'
   | 'pureForbidsGifted'
   | 'tideReachability'
-  | 'puzzleGreedy';
+  | 'puzzleGreedy'
+  | 'tutorialSteps';
+
+export interface TutorialStepMetadata {
+  readonly id: string;
+  readonly preList?: readonly PrePlacedDot[];
+  readonly allowedCells?: readonly Point[];
+}
 
 export interface LevelMetadata {
   readonly id?: string;
   readonly number?: number;
   readonly pacing?: string;
   readonly rawConfig?: Record<string, unknown>;
+  readonly tutorialSteps?: readonly TutorialStepMetadata[];
 }
 
 export interface LevelValidationIssue {

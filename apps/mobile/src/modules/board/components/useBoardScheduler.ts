@@ -18,6 +18,7 @@ export interface BoardSchedulerParams {
   readonly animations?: readonly BoardAnimation[];
   readonly lastAiMove?: Point | null;
   readonly hintPoint?: Point | null;
+  readonly pulsingCells?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
 }
 
@@ -32,36 +33,26 @@ function performRender(
   animFrameRef: React.MutableRefObject<number | null>,
   scheduleRender: () => void,
 ): void {
-  const {
-    canvasRef,
-    state,
-    layout,
-    palette,
-    cellOwnership,
-    showAids,
-    aids,
-    pressedRef,
-    animations,
-    lastAiMove,
-    hintPoint,
-  } = params;
+  const { canvasRef, layout, pressedRef, animations, hintPoint, pulsingCells } = params;
   if (!canvasRef.current || layout.width <= 0 || layout.height <= 0) return;
   renderBoard({
     canvas: canvasRef.current,
-    state,
+    state: params.state,
     layout,
-    palette,
-    cellOwnership,
-    showAids,
-    aids,
+    palette: params.palette,
+    cellOwnership: params.cellOwnership,
+    showAids: params.showAids,
+    aids: params.aids,
     pressedPoint: pressedRef.current,
     animations,
-    lastAiMove,
+    lastAiMove: params.lastAiMove,
     hintPoint,
+    pulsingCells,
     illumination: params.illumination,
   });
+  const hasPulsing = Boolean(hintPoint) || Boolean(pulsingCells && pulsingCells.length > 0);
   const shouldLoop =
-    (Boolean(hintPoint) || hasPendingAnimations(animations)) && !isReducedMotionPreferred();
+    (hasPulsing || hasPendingAnimations(animations)) && !isReducedMotionPreferred();
   if (shouldLoop) {
     animFrameRef.current = requestAnimationFrame(scheduleRender);
   }
@@ -91,6 +82,7 @@ export function useBoardScheduler(params: BoardSchedulerParams): () => void {
     params.palette,
     params.cellOwnership,
     params.hintPoint,
+    params.pulsingCells,
     params.animations,
     params.illumination,
   ]);

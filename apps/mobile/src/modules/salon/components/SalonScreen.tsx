@@ -72,6 +72,7 @@ function SalonPlayView({ game }: { readonly game: ReturnType<typeof useSalonGame
         isBonusTurn={session.isBonusTurn}
         isChrono={game.isChrono}
         turnDurationMs={turnMs}
+        aiThinking={session.aiThinking}
       />
       <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
         <BoardCanvas

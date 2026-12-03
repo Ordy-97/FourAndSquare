@@ -52,7 +52,11 @@ export {
   pickEntrance,
   defaultRandomPort,
 } from './animations/index.js';
-export { ENTRANCE_MAX_DURATION_MS } from './config/index.js';
+export {
+  AI_POINT_APPEAR_DURATION_MS,
+  ENTRANCE_MAX_DURATION_MS,
+  GUIDED_REFUSED_SHAKE_MS,
+} from './config/index.js';
 export type {
   BoardAnimation,
   BoardEntranceAnimation,
@@ -60,6 +64,7 @@ export type {
   PointAnimation,
   PointShakeAnimation,
   SquareAnimation,
+  TacticalLabelAnimation,
 } from './animations/index.js';
 
 export { AUDIO_MANIFEST, getBoardAudio } from './audio/index.js';
