@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/push-notifications-retention`
-- Dernier commit : `8187157` (`ONB-1` code & tests) + doc ADR 0011
-- Dernier `pnpm check` : vert — 853 tests (267 game-core + 10 ui + 576 mobile), lint, stylelint, typecheck et build PWA (3 décembre 2026)
-- Dernier `pnpm e2e` : vert — 3× consécutifs 98/98 (`10.3m`, `10.3m`, `10.3m`) (3 décembre 2026)
+- Dernier commit : `edb27bf` (`ONB-1` polish transitions niveau 1 + migration `20261202020000` appliquée)
+- Dernier `pnpm check` : vert — 856 tests (267 game-core + 10 ui + 579 mobile), lint, stylelint, typecheck et build PWA (3 décembre 2026)
+- Dernier `pnpm e2e` : vert — 98/98 × 3 (`ONB-1`) + 21/21 ciblés niveau 1/plateau (`3.4m`) après polish transitions (3 décembre 2026)
 - Mis à jour le : 3 décembre 2026
 
 ## Reprise rapide
@@ -130,7 +130,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 - Feedback joueur `TODO_SPEC_P10_STORE_REVIEW` (`feedback/services/storeReviewPort.ts`, ADR 0009) : choix et branchement du plugin natif In-App Review lors de P10 Capacitor (migration `20261201000000_feedback_entries.sql` appliquée sur Supabase).
 - Transfert PWA (ADR 0010) : migration `20261202000000_save_transfers.sql` appliquée sur Supabase ; Edge Function `save-transfer` à déployer et validation terrain iPhone / Android à effectuer.
 - Analytics rétention (`docs/analytics.md`) : migration `20261202010000_analytics_device_id.sql` appliquée sur Supabase (prête pour déploiement frontend).
-- Onboarding (`ONB-1`, ADR 0011) : migration `20261202020000_onboarding_funnel_view.sql` (vue `onboarding_funnel`, `service_role`) créée localement, à appliquer sur Supabase (`supabase db push`).
+- Onboarding (`ONB-1`, ADR 0011) : migration `20261202020000_onboarding_funnel_view.sql` (vue `onboarding_funnel`, `service_role`) appliquée sur Supabase.
 
 ## Incidents
 
