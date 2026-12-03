@@ -26,10 +26,16 @@ export { CoachStrip } from './CoachStrip.js';
 export { PlayConstraintBar } from './PlayConstraintBar.js';
 export { MapAnchorFab } from './MapAnchorFab.js';
 export { ObjectiveReminderLine } from './ObjectiveReminderLine.js';
+export { ObjectiveProgress, OBJECTIVE_PROGRESS_REGISTRY } from './objective-progress/index.js';
+export { TurnPillsBar } from './TurnPillsBar.js';
+export { OpponentIntroCard } from './OpponentIntroCard.js';
 export { DevStatsScreen } from './DevStatsScreen.js';
 export { FirstLaunchSplashScreen } from './FirstLaunchSplashScreen.js';
 
 export type { ObjectiveReminderLineProps } from './ObjectiveReminderLine.js';
+export type { ObjectiveProgressProps, VisualObjectiveType } from './objective-progress/index.js';
+export type { TurnPillsBarProps } from './TurnPillsBar.js';
+export type { OpponentIntroCardProps } from './OpponentIntroCard.js';
 export type { LevelNodeProps } from './LevelNode.js';
 export type { ChapterPortalProps } from './ChapterPortal.js';
 export type { ChapterSectionProps } from './ChapterSection.js';

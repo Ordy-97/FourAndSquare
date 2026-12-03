@@ -128,6 +128,10 @@ export {
   InGameBonusBar,
   MapSidebar,
   ObjectiveReminderLine,
+  ObjectiveProgress,
+  OBJECTIVE_PROGRESS_REGISTRY,
+  TurnPillsBar,
+  OpponentIntroCard,
   DevStatsScreen,
   FirstLaunchSplashScreen,
 } from './components/index.js';
@@ -136,4 +140,8 @@ export type {
   VictoryModalProps,
   DefeatModalProps,
   ComingSoonBannerProps,
+  ObjectiveProgressProps,
+  VisualObjectiveType,
+  TurnPillsBarProps,
+  OpponentIntroCardProps,
 } from './components/index.js';

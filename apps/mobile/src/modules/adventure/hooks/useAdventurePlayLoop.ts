@@ -37,6 +37,7 @@ export function useAdventurePlayLoop(level: AdventureLevel) {
     defenseMalus,
     adaptiveTuning,
     playResult: game.playResult,
+    onboardingMetrics: game.onboardingMetrics,
     showArenaUnlock: game.showArenaUnlock,
     isResultDismissed: game.isResultDismissed,
     dismissResultDialog: game.dismissResultDialog,

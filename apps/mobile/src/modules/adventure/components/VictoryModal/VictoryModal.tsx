@@ -8,6 +8,7 @@ import { VictoryRewards } from './VictoryRewards.js';
 import { useVictoryConfetti } from './useVictoryConfetti.js';
 import { useVictoryModalHandlers } from './useVictoryModalHandlers.js';
 import { useScrollToLevel } from '../../hooks/useScrollToLevel.js';
+import type { OnboardingAttemptMetrics } from '../../hooks/useOnboardingMetrics.js';
 import { analyticsService } from '../../../../services/analyticsService.js';
 
 export interface VictoryModalProps {
@@ -19,6 +20,7 @@ export interface VictoryModalProps {
   readonly onSkip?: () => void;
   readonly levelId?: string;
   readonly turnCount?: number;
+  readonly onboardingMetrics?: OnboardingAttemptMetrics;
   readonly stars?: number;
   readonly starsEarned?: number;
   readonly streak?: number;
@@ -76,12 +78,14 @@ function VictoryBodyContent({
   );
 }
 
-function useTrackVictory(
-  open: boolean,
-  levelId?: string,
-  stars?: number,
-  turnCount?: number,
-): void {
+function useTrackVictory(params: {
+  readonly open: boolean;
+  readonly levelId?: string;
+  readonly stars?: number;
+  readonly turnCount?: number;
+  readonly onboardingMetrics?: OnboardingAttemptMetrics;
+}): void {
+  const { open, levelId, stars, turnCount, onboardingMetrics } = params;
   const trackedRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -89,24 +93,33 @@ function useTrackVictory(
       trackedRef.current = levelId;
       analyticsService.track({
         eventName: 'level_completed',
-        properties: { levelId, stars, turnCount },
+        properties: onboardingMetrics
+          ? { levelId, stars, turnCount, ...onboardingMetrics }
+          : { levelId, stars, turnCount },
       });
     } else if (!open) {
       trackedRef.current = null;
     }
-  }, [open, levelId, stars, turnCount]);
+  }, [open, levelId, stars, turnCount, onboardingMetrics]);
+}
+
+function VictoryTracking(props: VictoryModalProps): null {
+  useVictoryConfetti(props.open);
+  useTrackVictory({
+    open: props.open,
+    levelId: props.levelId,
+    stars: props.starsEarned ?? props.stars ?? 0,
+    turnCount: props.turnCount,
+    onboardingMetrics: props.onboardingMetrics,
+  });
+  return null;
 }
 
 export function VictoryModal(props: VictoryModalProps): ReactNode {
-  useVictoryConfetti(props.open);
   const { scrollToLevel } = useScrollToLevel(null);
   const earnedStars = resolveEarned(props.stars, props.starsEarned);
-  const finalStars = props.starsEarned ?? props.stars ?? 0;
-  const effectiveStreak = props.streak ?? props.winStreak ?? 0;
   const { handleNext, handleReplay, handleViewProgress, handleModalClose } =
     useVictoryModalHandlers(props, scrollToLevel);
-
-  useTrackVictory(props.open, props.levelId, finalStars, props.turnCount);
 
   return (
     <GameModal
@@ -118,13 +131,14 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
       data-testid={props['data-testid'] ?? 'result-dialog'}
       onClick={props.onSkip}
     >
+      <VictoryTracking {...props} />
       <VictoryHeader onClose={props.onClose} closeTestId={props.closeTestId} />
       <VictoryBodyContent
         earnedStars={earnedStars}
         xp={props.xpGained}
         coins={props.coinsGained}
         bonusesOffered={props.bonusesOffered}
-        streak={effectiveStreak}
+        streak={props.streak ?? props.winStreak ?? 0}
       />
       {props.feedbackSlot ?? null}
       <VictoryActions

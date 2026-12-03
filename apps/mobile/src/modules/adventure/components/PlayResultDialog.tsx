@@ -96,6 +96,7 @@ function buildResultDialogProps(
   const { loop, level, sequence } = props;
   return {
     levelId: level.id,
+    onboardingMetrics: loop.onboardingMetrics,
     ...extractResultStats(loop.playResult),
     bonusesOffered: resolveBonusesOffered(level),
     animatedStars: sequence.displayedStars,

@@ -29,15 +29,27 @@ export function useDebugGameOver(
 export function useGameOverEffect(
   state: GameSessionState,
   onGameOver: (state: GameSessionState) => void,
+  canTrigger = true,
+  stageKey?: string,
 ): void {
   const gameOverTriggeredRef = useRef(false);
+  const syncedStageRef = useRef(stageKey);
+  const awaitingResetRef = useRef(false);
+
   useEffect(() => {
-    if (!state.endResult.isGameOver) {
+    if (syncedStageRef.current !== stageKey) {
+      syncedStageRef.current = stageKey;
+      awaitingResetRef.current = state.endResult.isGameOver;
       gameOverTriggeredRef.current = false;
       return;
     }
-    if (gameOverTriggeredRef.current) return;
+    if (!state.endResult.isGameOver) {
+      awaitingResetRef.current = false;
+      gameOverTriggeredRef.current = false;
+      return;
+    }
+    if (awaitingResetRef.current || !canTrigger || gameOverTriggeredRef.current) return;
     gameOverTriggeredRef.current = true;
     onGameOver(state);
-  }, [state.endResult.isGameOver, state, onGameOver]);
+  }, [state.endResult.isGameOver, canTrigger, stageKey, state, onGameOver]);
 }
