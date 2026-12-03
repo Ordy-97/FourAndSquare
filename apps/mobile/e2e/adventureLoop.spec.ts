@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { completeGuidedLevel1 } from './onboardingHelpers.js';
 import { setupLocalStorage } from './testStorage.js';
 
 interface FasDebugWindow {
-  pointToClient(col: number, row: number): { x: number; y: number } | null;
   triggerGameOver(isVictory: boolean, reason?: string): void;
 }
 
@@ -13,24 +13,7 @@ test.describe('Adventure Loop E2E', () => {
     await page.waitForSelector('canvas');
     await page.waitForTimeout(500);
 
-    const points = [
-      { r: 1, c: 1 },
-      { r: 1, c: 2 },
-      { r: 2, c: 2 },
-      { r: 2, c: 1 },
-    ];
-    for (const { r, c } of points) {
-      const pt = await page.evaluate(
-        (target) =>
-          (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(
-            target.c,
-            target.r,
-          ),
-        { r, c },
-      );
-      if (pt) await page.mouse.click(pt.x, pt.y);
-      await page.waitForTimeout(300);
-    }
+    await completeGuidedLevel1(page);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Victoire !')).toBeVisible();

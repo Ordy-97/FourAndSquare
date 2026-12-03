@@ -30,13 +30,7 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
     await page.waitForSelector('canvas');
     await page.clock.runFor(500);
 
-    const points = [
-      { r: 1, c: 1 },
-      { r: 1, c: 2 },
-      { r: 2, c: 2 },
-      { r: 2, c: 1 },
-    ];
-    for (const { r, c } of points) {
+    const clickAt = async (r: number, c: number) => {
       const pt = await page.evaluate(
         (t) =>
           (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(
@@ -46,6 +40,23 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
         { r, c },
       );
       if (pt) await page.mouse.click(pt.x, pt.y);
+    };
+
+    await clickAt(2, 2);
+    await page.clock.runFor(450);
+
+    await clickAt(2, 1);
+    await page.clock.runFor(150);
+    await clickAt(2, 2);
+    await page.clock.runFor(450);
+
+    for (const { r, c } of [
+      { r: 1, c: 1 },
+      { r: 1, c: 2 },
+      { r: 2, c: 2 },
+      { r: 2, c: 1 },
+    ]) {
+      await clickAt(r, c);
       await page.clock.runFor(150);
     }
 
