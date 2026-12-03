@@ -556,7 +556,8 @@
   - Lvl 22 (`boss`) : `iaLevel: 6` (`moyen`), style `racer`, 9x9 maxSquares, avance IA 1 point périphérique à (0,1). 2★ = +50 éct, 3★ = +62 éct.
   - Puzzles solo (15, 17, 21) : inchangés, sans bandes de calibration d'IA.
   - Résultat calibration : 100% OK sur Chapitre 3, 0 anomalie détectée, courbe de difficulté continue.
-- **IA et effets :** l'IA joue sans son, sans vibration, sans animation ni bandeau.
+- **IA et effets (amendé par ADR 0011) :** l'IA joue sans son, sans vibration, sans bandeau, sans indicateur de combo, sans libellé tactique et sans confettis ; seule une brève apparition du point IA (mise à l'échelle `0 → 1`, `150 ms`, Canvas) complète `drawLastAiMove` pour rendre le coup lisible.
+- **Onboarding par l'action (`ONB-1`, ADR 0011) :** niveau 1 en 3 étapes guidées (`preList`, `allowedCells`) sans auto-déclenchement Driver.js, carte d'intro adversaire DiceBear au niveau 2 + pastilles de tour (`PlayerScorePill`), composant `ObjectiveProgress` piloté par registre, détecteurs purs `isProgressMove` (niveaux 1..5, seuil 3) et `classifyTacticalMove` (`block` dès niv. 4, `fork` dès niv. 14, priorité `combo > fork > block`), 5 événements onboarding + vue SQL `onboarding_funnel` (`service_role`).
 - **Stack :** monorepo pnpm : `packages/game-core` (TypeScript pur), `apps/mobile` (React, Vite, Capacitor, MUI), Supabase à partir de la Release 2. Pas d'Ionic, pas de serveur Node.
 - **Règles de code :** fichiers de 150 lignes maximum, fonctions de 40 lignes maximum, aucune couleur en dur hors `app/theme`, composants et icônes MUI uniquement.
 - **Couleurs :** primaire `#2E3192` (logo), fond `#FDFDF8`, adversaire corail `#F2594B`. Polices Outfit (titres) et Inter (texte).

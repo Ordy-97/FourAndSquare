@@ -5,10 +5,10 @@
 ## État actuel
 
 - Branche en cours : `feat/push-notifications-retention`
-- Dernier commit : `79262d7` (`docs(session): mark supabase migrations applied`) + correctif modale 0 vie (`FIX-LIVES`)
-- Dernier `pnpm check` : vert — 832 tests (255 game-core + 10 ui + 567 mobile), lint, stylelint, typecheck et build PWA (2 décembre 2026)
-- Dernier `pnpm e2e` : vert — 90/90 (`13.0m`) + 8/8 ciblés (`adventureLoop.spec.ts`, `adventure.spec.ts`) (2 décembre 2026)
-- Mis à jour le : 2 décembre 2026
+- Dernier commit : `8187157` (`ONB-1` code & tests) + doc ADR 0011
+- Dernier `pnpm check` : vert — 853 tests (267 game-core + 10 ui + 576 mobile), lint, stylelint, typecheck et build PWA (3 décembre 2026)
+- Dernier `pnpm e2e` : vert — 3× consécutifs 98/98 (`10.3m`, `10.3m`, `10.3m`) (3 décembre 2026)
+- Mis à jour le : 3 décembre 2026
 
 ## Reprise rapide
 
@@ -118,6 +118,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | PWA-SAVE-1                                                       | Transfert de progression PWA (ADR 0010)               | Validé      | [r2-plus.md](history/r2-plus.md) |
 | AN-RET-1                                                         | Analytics rétention/acquisition, Invite & UI compacte | Validé      | [r2-plus.md](history/r2-plus.md) |
 | FIX-LIVES                                                        | CTA actif Salon libre quand vies = 0                  | Validé      | [r2-plus.md](history/r2-plus.md) |
+| ONB-1                                                            | Onboarding par l'action, IA visible & stratégie       | Validé      | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
@@ -129,6 +130,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 - Feedback joueur `TODO_SPEC_P10_STORE_REVIEW` (`feedback/services/storeReviewPort.ts`, ADR 0009) : choix et branchement du plugin natif In-App Review lors de P10 Capacitor (migration `20261201000000_feedback_entries.sql` appliquée sur Supabase).
 - Transfert PWA (ADR 0010) : migration `20261202000000_save_transfers.sql` appliquée sur Supabase ; Edge Function `save-transfer` à déployer et validation terrain iPhone / Android à effectuer.
 - Analytics rétention (`docs/analytics.md`) : migration `20261202010000_analytics_device_id.sql` appliquée sur Supabase (prête pour déploiement frontend).
+- Onboarding (`ONB-1`, ADR 0011) : migration `20261202020000_onboarding_funnel_view.sql` (vue `onboarding_funnel`, `service_role`) créée localement, à appliquer sur Supabase (`supabase db push`).
 
 ## Incidents
 

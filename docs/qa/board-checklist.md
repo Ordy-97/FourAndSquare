@@ -15,7 +15,7 @@ Cette checklist regroupe les vérifications manuelles à réaliser sur télépho
 - [ ] **Déblocage audio** : Au premier tap sur la grille, le son `place.mp3` retentit sans latence ni avertissement bloquant.
 - [ ] **Distinction Humain vs IA** :
   - Le coup humain joue `place.mp3` à volume 100 %, avec vibration légère et animation.
-  - Le coup de l'IA ne joue **aucun son**, **aucune vibration** et **aucune animation** (pose immédiate en silence).
+  - Le coup de l'IA ne joue **aucun son**, **aucune vibration**, et affiche uniquement une apparition courte du point (`150 ms`, mise à l'échelle 0 → 1 sur Canvas, respectant `prefers-reduced-motion`) plus l'anneau du dernier coup IA — sans bandeau, combo, libellé tactique ni confettis.
 - [ ] **Carré et combos** :
   - Former un premier carré : son `square.mp3` net et court.
   - Former plusieurs carrés (combo) : son `combo.mp3` avec hauteur de note (pitch) progressive.
@@ -56,5 +56,5 @@ Cette checklist regroupe les vérifications manuelles à réaliser sur télépho
 - [ ] **Indicateur discret** : Pendant le délai de réflexion (600–1200 ms), le statut affiche « L'IA réfléchit… ».
 - [ ] **Absence de halo agressif** : Aucun halo flou ni pulsation agressive autour de la carte IA.
 - [ ] **Délai respecté** : L'IA joue son coup en moins de 1,6 seconde.
-- [ ] **Coup de l'IA silencieux et sans animation** : Dès que l'IA joue, son coup apparaît directement sans son ni animation ni vibration.
+- [ ] **Coup de l'IA visible et silencieux** : Dès que l'IA joue, son point apparaît en 150 ms (sans son ni vibration ni bandeau ni combo ni libellé tactique).
 - [ ] **Repère du dernier coup de l'IA** : Un fin anneau statique couleur corail entoure le dernier disque posé par l'IA jusqu'au prochain coup du joueur humain (actif sur les grilles 4x4 et plus ; omis sur les grilles 2x2 et 3x3 car la taille réduite rend le coup immédiatement évident).

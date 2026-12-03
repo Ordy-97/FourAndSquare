@@ -6,7 +6,8 @@
    - Ajoute `device_id text` (nullable) sur `analytics_events`.
    - Ajoute l'index `idx_analytics_events_device_time (device_id, created_at)`.
    - Vérifié : la policy RLS `"insert_only"` (`FOR INSERT WITH CHECK (true)`) accepte la nouvelle colonne sans modification.
-2. Déployer ensuite le build frontend. Les événements antérieurs à la migration restent avec `device_id = null`.
+2. Appliquer [`20261202020000_onboarding_funnel_view.sql`](../supabase/migrations/20261202020000_onboarding_funnel_view.sql) créant la vue `public.onboarding_funnel` (lecture restreinte à `service_role` uniquement).
+3. Déployer ensuite le build frontend. Les événements antérieurs à la migration restent avec `device_id = null`.
 
 ## Identifiants, contexte et vie privée
 
@@ -201,3 +202,18 @@ from first_invite_seen
 group by first_day
 order by first_day desc;
 ```
+
+### 6. Entonnoir Onboarding ONB-1 (`public.onboarding_funnel`)
+
+```sql
+select * from public.onboarding_funnel;
+```
+
+Événements associés (propriétés minimales, sans donnée personnelle) :
+
+- `tutorial_step_completed` (`levelId`, `step`, `durationMs`, `refusedTaps`)
+- `first_square` (`levelId`, `timeToFirstSquareMs`, `movesBefore`)
+- `aimless_detected` (`levelId`, `count`)
+- `opponent_intro_seen` (`levelId`)
+- `tactical_feedback_shown` (`type`)
+- `level_completed` / `level_failed` enrichis de `aimlessMoves` et `refusedTaps` sur les niveaux 1 à 6.
