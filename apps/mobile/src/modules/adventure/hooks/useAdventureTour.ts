@@ -6,6 +6,7 @@ import {
   LEVEL1_STEP3_TOUR_ID,
   useProductTour,
 } from '../../../shared/tour/index.js';
+import { LEVEL1_AUTO_TOUR_ENABLED } from '../config/index.js';
 import type { AdventureLevel } from '../model/types.js';
 
 export interface UseAdventureTourParams {
@@ -66,26 +67,23 @@ export function useAdventureTour(params: UseAdventureTourParams) {
   const hasAids = checkAids(level, gameState, isL1);
 
   useStepTrigger({
-    condition: isL1 && !isEntranceAnimating && !isAnyActive,
+    condition: LEVEL1_AUTO_TOUR_ENABLED && isL1 && !isEntranceAnimating && !isAnyActive,
     isDone: reminderTour.isCompleted,
     startTour: reminderTour.startTour,
     delayMs: 450,
   });
 
   useStepTrigger({
-    condition: isL1 && !isAnyActive && hasAids,
+    condition: LEVEL1_AUTO_TOUR_ENABLED && isL1 && !isAnyActive && hasAids,
     isDone: aidsTour.isCompleted,
     startTour: aidsTour.startTour,
     delayMs: 150,
   });
 
   useStepTrigger({
-    condition: shouldTriggerHint(
-      isL1,
-      isAnyActive,
-      Boolean(hintPoint),
-      gameState.endResult.isGameOver,
-    ),
+    condition:
+      LEVEL1_AUTO_TOUR_ENABLED &&
+      shouldTriggerHint(isL1, isAnyActive, Boolean(hintPoint), gameState.endResult.isGameOver),
     isDone: hintTour.isCompleted,
     startTour: hintTour.startTour,
     delayMs: 150,

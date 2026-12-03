@@ -15,6 +15,36 @@
       "consumesLife": false,
       "tutorial": [
         {
+          "id": "lvl1-step1",
+          "intent": "complete",
+          "idleMs": 1500,
+          "bubbleMs": 3500,
+          "bubbleKey": "adventure.tutorial.level1Step1",
+          "completeWhen": "squareFormed",
+          "preList": [
+            { "point": { "row": 1, "col": 1 }, "player": "player1" },
+            { "point": { "row": 1, "col": 2 }, "player": "player1" },
+            { "point": { "row": 2, "col": 1 }, "player": "player1" }
+          ],
+          "allowedCells": [{ "row": 2, "col": 2 }]
+        },
+        {
+          "id": "lvl1-step2",
+          "intent": "build",
+          "idleMs": 1500,
+          "bubbleMs": 3500,
+          "bubbleKey": "adventure.tutorial.level1Step2",
+          "completeWhen": "squareFormed",
+          "preList": [
+            { "point": { "row": 1, "col": 1 }, "player": "player1" },
+            { "point": { "row": 1, "col": 2 }, "player": "player1" }
+          ],
+          "allowedCells": [
+            { "row": 2, "col": 1 },
+            { "row": 2, "col": 2 }
+          ]
+        },
+        {
           "id": "lvl1-build",
           "intent": "build",
           "idleMs": 1500,
@@ -45,6 +75,7 @@
       "pacing": "rise",
       "showAids": true,
       "consumesLife": false,
+      "opponentIntroKey": "opponent-intro-level-2",
       "tutorial": [
         {
           "id": "lvl2-build",

@@ -3,6 +3,7 @@ import { frAdventureObjectives, frAdventureObjectivesShort } from './adventureOb
 import { adventureBonusesFr } from './adventureBonuses.js';
 import { frAdventureTutorial } from './adventureTutorial.js';
 import { frAdventureChapters } from './adventureChapters.js';
+import { frAdventurePlay } from './adventurePlay.js';
 
 export const frAdventure = {
   chapterBadge: 'Chapitre {{number}}',
@@ -65,12 +66,7 @@ export const frAdventure = {
     confirm: 'Abandonner',
     cancel: 'Continuer la partie',
   },
-  play: {
-    movesCount: 'Coups : {{count}} / {{max}}',
-    totalTime: 'Temps restant : {{time}}',
-    tideTurns: 'Marée dans {{count}}',
-    phase: 'Phase {{number}}',
-  },
+  play: frAdventurePlay,
   reminder: {
     viewObjectiveAria: "Voir l'objectif du niveau",
     timedSquares: '{{p1}}/{{total}} carrés · ',

@@ -1,6 +1,13 @@
 export const frAdventureTutorial = {
   level1: 'Relie 4 points en carré',
+  level1Step1: 'Ferme le carré ici',
+  level1Step2: 'Complète un côté du carré',
   level2: 'Fais plus de carrés que lui',
+  aiTurn: 'À lui de jouer',
+  yourTurn: 'À toi !',
+  aimlessHint: 'Relie tes points pour avancer',
+  firstBlock: 'Bloqué ! Carré adverse coupé',
+  firstFork: 'Double menace : deux carrés',
   level3: 'Forme deux carrés',
   level4: 'Bloque son carré !',
   level5: 'Carré fermé : tu rejoues',
