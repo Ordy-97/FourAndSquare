@@ -39,3 +39,31 @@ export function drawHintRing(
   ctx.stroke();
   ctx.restore();
 }
+
+export function drawPulsingRings(
+  ctx: CanvasRenderingContext2D,
+  layout: BoardLayout,
+  options: {
+    readonly hintPoint?: Point | null;
+    readonly pulsingCells?: readonly Point[];
+    readonly palette: BoardPalette;
+    readonly now?: number;
+  },
+): void {
+  const seen = new Set<string>();
+  const points: Point[] = [];
+  if (options.hintPoint) {
+    seen.add(`${options.hintPoint.row},${options.hintPoint.col}`);
+    points.push(options.hintPoint);
+  }
+  for (const pt of options.pulsingCells ?? []) {
+    const key = `${pt.row},${pt.col}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      points.push(pt);
+    }
+  }
+  for (const pt of points) {
+    drawHintRing(ctx, layout, { hintPoint: pt, palette: options.palette, now: options.now });
+  }
+}

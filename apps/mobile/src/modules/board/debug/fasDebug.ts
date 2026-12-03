@@ -4,6 +4,7 @@ import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
 import { getBoardAudio } from '../audio/index.js';
 import { AUDIO_MANIFEST } from '../audio/manifest.js';
 import type { BoardLayout } from '../geometry/index.js';
+import { clearTriggeredAnimations, findAimlessMove, getTriggeredAnimations } from './debugLogs.js';
 
 export interface DebugStateSource {
   readonly getBoardState: () => GameState | null;
@@ -70,6 +71,9 @@ if (typeof window !== 'undefined' && import.meta.env.DEV) {
     get vibrations(): readonly unknown[] {
       return capacitorHapticsPort.getVibrations?.() ?? [];
     },
+    get triggeredAnimations(): readonly unknown[] {
+      return getTriggeredAnimations();
+    },
     get boardState(): GameState | null {
       return activeSource.getBoardState();
     },
@@ -88,6 +92,10 @@ if (typeof window !== 'undefined' && import.meta.env.DEV) {
     clearLogs(): void {
       getBoardAudio().clearPlayedSounds?.();
       capacitorHapticsPort.clearVibrations?.();
+      clearTriggeredAnimations();
+    },
+    findAimlessMove(): Point | null {
+      return findAimlessMove(activeSource.getBoardState(), 'player1');
     },
     pointToClient(col: number, row: number): { x: number; y: number } | null {
       return resolvePointToClient(col, row);

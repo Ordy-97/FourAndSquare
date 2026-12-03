@@ -29,17 +29,9 @@ function useSessionContext(config: LevelConfig | LevelConfigInput, options: Game
   const vsAi = options.vsAi ?? (config.only === false ? true : false);
   const aiLevel = options.aiLevel ?? config.iaLevel ?? 'beginner';
   const aiStyle = options.aiStyle ?? config.aiStyle ?? 'balanced';
-  const {
-    defenseMalus,
-    attackDelta,
-    defenseDelta,
-    onEvent,
-    chronoSeconds = CHRONO_DEFAULT_SECONDS,
-    equippedBonuses,
-  } = options;
   const ports = useResolvedPorts(options.ports);
-  const turnDurationMs = chronoSeconds * 1000;
-  const s = useSessionState(config, turnDurationMs, equippedBonuses);
+  const turnDurationMs = (options.chronoSeconds ?? CHRONO_DEFAULT_SECONDS) * 1000;
+  const s = useSessionState(config, turnDurationMs, options.equippedBonuses, options.stageKey);
   const refs = useSessionRefs(s.state, s.status, s.bonusState, ports.clock.now());
   const controllers = useMemo(
     () => ({
@@ -52,14 +44,15 @@ function useSessionContext(config: LevelConfig | LevelConfigInput, options: Game
     vsAi,
     aiLevel,
     aiStyle,
-    defenseMalus,
-    attackDelta,
-    defenseDelta,
+    defenseMalus: options.defenseMalus,
+    attackDelta: options.attackDelta,
+    defenseDelta: options.defenseDelta,
     controllers,
-    onEvent,
+    tacticalFeedback: options.tacticalFeedback,
+    onEvent: options.onEvent,
     ports,
     turnDurationMs,
-    equippedBonuses,
+    equippedBonuses: options.equippedBonuses,
     s,
     refs,
   };
@@ -69,15 +62,10 @@ function useSessionHandlers(
   ctx: ReturnType<typeof useSessionContext>,
   config: LevelConfig | LevelConfigInput,
 ) {
-  const { s, refs, ports, turnDurationMs, vsAi, controllers, onEvent, equippedBonuses } = ctx;
-  const moveCtx = { ...refs, ...s, turnDurationMs, ports, controllers, onEvent };
+  const { s, refs, ports, turnDurationMs, vsAi, controllers, tacticalFeedback, onEvent } = ctx;
+  const moveCtx = { ...refs, ...s, turnDurationMs, ports, controllers, tacticalFeedback, onEvent };
   const { handleMove, handleSkip } = useSessionMoveHandler(moveCtx);
-  const scheduleAi = useSessionAi({
-    ...ctx,
-    ...refs,
-    handleMove,
-    setAiThinking: s.setAiThinking,
-  });
+  const scheduleAi = useSessionAi({ ...ctx, ...refs, handleMove, setAiThinking: s.setAiThinking });
   useSessionLifecycle({
     ...s,
     vsAi,
@@ -96,7 +84,7 @@ function useSessionHandlers(
     ...refs,
     ports,
     handleMove,
-    equippedBonuses,
+    equippedBonuses: ctx.equippedBonuses,
   });
   return { ...actions, useBonus };
 }

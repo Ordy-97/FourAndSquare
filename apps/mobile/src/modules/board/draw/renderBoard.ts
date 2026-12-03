@@ -6,6 +6,7 @@ import type {
   PointAnimation,
   PointShakeAnimation,
   SquareAnimation,
+  TacticalLabelAnimation,
 } from '../animations/index.js';
 import type { BoardLayout } from '../geometry/index.js';
 import { drawAids } from './drawAids.js';
@@ -13,9 +14,10 @@ import { drawCellFills } from './drawCellFills.js';
 import { drawComboIndicator } from './drawComboIndicator.js';
 import { drawDots } from './drawDots.js';
 import { drawGrid } from './drawGrid.js';
-import { drawHintRing } from './drawHintRing.js';
+import { drawPulsingRings } from './drawHintRing.js';
 import { drawLastAiMove } from './drawLastAiMove.js';
 import { drawSquares } from './drawSquares.js';
+import { drawTacticalIndicator } from './drawTacticalIndicator.js';
 import { drawWinnerIllumination } from './drawWinnerIllumination.js';
 import type { BoardPalette } from './types.js';
 
@@ -37,6 +39,7 @@ export interface RenderBoardParams {
   readonly animations?: readonly BoardAnimation[];
   readonly lastAiMove?: Point | null;
   readonly hintPoint?: Point | null;
+  readonly pulsingCells?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
 }
 
@@ -60,6 +63,29 @@ function setupCanvasContext(
   return ctx;
 }
 
+function drawFloatingOverlay(
+  ctx: CanvasRenderingContext2D,
+  layout: BoardLayout,
+  palette: BoardPalette,
+  animations: readonly BoardAnimation[],
+): void {
+  const now = Date.now();
+  const comboAnim = animations.find(
+    (a): a is ComboAnimation => a.type === 'combo_indicator' && now < a.startMs + a.durationMs,
+  );
+  if (comboAnim) {
+    drawComboIndicator(ctx, layout, { animation: comboAnim, palette });
+    return;
+  }
+  const tacticalAnim = animations.find(
+    (a): a is TacticalLabelAnimation =>
+      a.type === 'tactical_label' && now < a.startMs + a.durationMs,
+  );
+  if (tacticalAnim) {
+    drawTacticalIndicator(ctx, layout, { animation: tacticalAnim, palette });
+  }
+}
+
 function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParams): void {
   const { state, layout, palette, showAids, aids = [], pressedPoint, animations = [] } = params;
   const squareAnims = animations.filter((a): a is SquareAnimation => a.type === 'square_formed');
@@ -67,16 +93,10 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
     (a): a is PointAnimation | PointShakeAnimation =>
       a.type === 'point_placed' || a.type === 'point_shake',
   );
-
   const ownership = params.cellOwnership ?? computeCellOwnership(state);
 
-  // 1. Quadrillage
   drawGrid(ctx, layout, palette);
-
-  // 2. Remplissage des cases (propriété unitaire non-cumulée)
   drawCellFills(ctx, ownership, layout, palette);
-
-  // 3. Contours des carrés
   drawSquares(ctx, state.completedSquares, layout, { palette, animations: squareAnims });
 
   if (params.illumination) {
@@ -91,7 +111,6 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
   }
   if (showAids) drawAids(ctx, { aids, activePlayer: state.activePlayer, layout, palette });
 
-  // 4 & 5. Points libres puis points des joueurs (au-dessus de tout remplissage)
   drawDots(ctx, state.grid, layout, {
     palette,
     pressedPoint,
@@ -100,14 +119,13 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
     animations: pointAnims,
   });
 
-  // 6. Indicateur du dernier coup, hint ring, combo
   drawLastAiMove(ctx, layout, { lastAiMove: params.lastAiMove, palette });
-  drawHintRing(ctx, layout, { hintPoint: params.hintPoint, palette });
-
-  const comboAnim = animations.find((a): a is ComboAnimation => a.type === 'combo_indicator');
-  if (comboAnim) {
-    drawComboIndicator(ctx, layout, { animation: comboAnim, palette });
-  }
+  drawPulsingRings(ctx, layout, {
+    hintPoint: params.hintPoint,
+    pulsingCells: params.pulsingCells,
+    palette,
+  });
+  drawFloatingOverlay(ctx, layout, palette, animations);
 }
 
 export function renderBoard(params: RenderBoardParams): void {

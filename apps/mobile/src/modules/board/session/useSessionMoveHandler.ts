@@ -18,6 +18,7 @@ import type {
   GameSessionPorts,
   PlayerController,
   SessionStatus,
+  TacticalFeedbackOptions,
 } from './types.js';
 import { clearSessionTimers, type TimerRefs } from './sessionTimers.js';
 import { emitApplyMoveEvents, emitSkipTurnEvents } from './sessionEvents.js';
@@ -30,6 +31,7 @@ interface MoveHandlerParams {
   readonly turnDurationMs: number;
   readonly ports: GameSessionPorts;
   readonly controllers: Record<PlayerId, PlayerController>;
+  readonly tacticalFeedback?: TacticalFeedbackOptions;
   readonly onEvent?: (event: GameSessionEvent) => void;
   readonly setState: (state: GameState) => void;
   readonly setStatus: (status: SessionStatus) => void;
@@ -78,7 +80,12 @@ function applyMoveAndAdvance(
     replayActive: res.replayConsumed ? false : prev.replayActive,
   }));
 
-  emitApplyMoveEvents({ prev: cur, point, result: res }, controllers, onEvent, history);
+  emitApplyMoveEvents(
+    { prev: cur, point, result: res, tacticalFeedback: params.tacticalFeedback },
+    controllers,
+    onEvent,
+    history,
+  );
   finalizeMoveOutcome(params, res);
 }
 

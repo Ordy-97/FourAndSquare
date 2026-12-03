@@ -87,13 +87,14 @@ export function useSessionState(
   config: LevelConfig | LevelConfigInput,
   turnDurationMs: number,
   equippedBonuses?: readonly (BonusId | null)[],
+  stageKey?: string | number,
 ) {
   const init = useMemo(
     () => createInitialSession(config, turnDurationMs, equippedBonuses),
     [config, turnDurationMs, equippedBonuses],
   );
   const core = useSessionCoreState(init);
-  const configKey = `${config.nbRow}x${config.nbCol}:${config.mode}`;
+  const configKey = `${config.nbRow}x${config.nbCol}:${config.mode}:${stageKey ?? ''}`;
   const setters = useMemo(
     () => ({
       setState: core.setState,

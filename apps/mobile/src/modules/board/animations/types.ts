@@ -1,4 +1,4 @@
-import type { Point, Square } from '@fourandsquare/game-core';
+import type { PlayerId, Point, Square, TacticalMoveType } from '@fourandsquare/game-core';
 
 export interface PointAnimation {
   readonly type: 'point_placed';
@@ -29,5 +29,14 @@ export interface ComboAnimation {
   readonly durationMs: number;
 }
 
+export interface TacticalLabelAnimation {
+  readonly type: 'tactical_label';
+  readonly point: Point;
+  readonly labelType: TacticalMoveType;
+  readonly player: PlayerId;
+  readonly startMs: number;
+  readonly durationMs: number;
+}
+
 export type BoardAnimation =
-  PointAnimation | SquareAnimation | PointShakeAnimation | ComboAnimation;
+  PointAnimation | SquareAnimation | PointShakeAnimation | ComboAnimation | TacticalLabelAnimation;

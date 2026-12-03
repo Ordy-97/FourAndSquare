@@ -28,5 +28,9 @@ export const enBoard = {
   vibration: 'Haptics',
   aiThinking: 'AI is thinking…',
   combo: 'Combo x{{count}}',
+  tactical: {
+    block: 'Blocked!',
+    fork: 'Double threat!',
+  },
   devStepInfo: 'Width: {{innerWidth}} px — dpr: {{dpr}} — Step: {{step}} px',
 } as const;
