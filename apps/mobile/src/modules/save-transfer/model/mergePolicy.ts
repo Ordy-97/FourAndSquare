@@ -1,6 +1,6 @@
 import { calculateTotalStars, type EconomyData } from '../../economy/index.js';
 import { SAVE_TRANSFER_CONFIG } from '../config/saveTransferConfig.js';
-import type { SaveSummary } from './types.js';
+import type { SaveSummary, SaveTransferFailureReason } from './types.js';
 
 export function normalizeTransferCode(raw: string): string {
   return raw.replace(/[\s-]+/g, '').toUpperCase();
@@ -45,4 +45,15 @@ export function extractSaveSummary(economy: EconomyData): SaveSummary {
     totalStars: calculateTotalStars(economy.completedLevels),
     coins: economy.coins,
   };
+}
+
+export function resolveGenerateErrorKey(
+  reason: SaveTransferFailureReason,
+  isOnline: boolean,
+): string {
+  if (reason === 'rate_limited') return 'saveTransfer.settings.generateRateLimited';
+  if (reason === 'payload_too_large') return 'saveTransfer.settings.generateTooLarge';
+  return isOnline
+    ? 'saveTransfer.settings.generateUnavailable'
+    : 'saveTransfer.settings.generateError';
 }

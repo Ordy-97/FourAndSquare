@@ -126,6 +126,16 @@ export function NotificationAlerts({ push }: { readonly push: UsePushNotificatio
       {push.errorReason && (
         <Alert severity="warning" sx={{ py: 0.5 }}>
           {t(`settings.notifications.errors.${push.errorReason}`)}
+          {push.errorReason === 'subscribe_failed' && push.errorDetail ? (
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: 'block', mt: 0.25, opacity: 0.85, wordBreak: 'break-word' }}
+              data-testid="push-error-detail"
+            >
+              {push.errorDetail}
+            </Typography>
+          ) : null}
         </Alert>
       )}
     </>

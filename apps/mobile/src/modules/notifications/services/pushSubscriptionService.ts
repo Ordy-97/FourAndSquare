@@ -7,16 +7,18 @@ import {
   type PushScenario,
 } from '../model/index.js';
 import { buildPushMetadataRow, getOrCreatePushDeviceId } from './pushStorage.js';
+import { classifySubscribeError, subscribeWithKeyRecovery } from './pushSubscribeRecovery.js';
 import {
   arrayBufferToBase64,
   detectPushCapabilities,
   ensurePushServiceWorker,
-  urlBase64ToUint8Array,
+  sanitizeVapidKey,
 } from './pushSwClient.js';
 
 export interface SubscribePushResult {
   readonly ok: boolean;
   readonly errorReason?: PushErrorReason;
+  readonly errorDetail?: string;
 }
 
 const DEFAULT_SNAPSHOT: PushGameSnapshot = {
@@ -28,7 +30,10 @@ const DEFAULT_SNAPSHOT: PushGameSnapshot = {
 };
 
 function getVapidPublicKey(): string | null {
-  return import.meta.env.VITE_VAPID_PUBLIC_KEY || null;
+  const raw = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+  if (!raw) return null;
+  const cleaned = sanitizeVapidKey(raw);
+  return cleaned || null;
 }
 
 function getLocale(): PushLocale {
@@ -56,15 +61,12 @@ export async function saveSubscription(
 
 export async function obtainPushSubscription(): Promise<PushSubscription | null> {
   const reg = await ensurePushServiceWorker();
-  if (!reg) return null;
-  const existing = await reg.pushManager.getSubscription();
-  if (existing) return existing;
+  if (!reg?.pushManager) return null;
   const vapidKey = getVapidPublicKey();
-  if (!vapidKey) return null;
-  return reg.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: urlBase64ToUint8Array(vapidKey) as unknown as BufferSource,
-  });
+  if (!vapidKey) {
+    return await reg.pushManager.getSubscription();
+  }
+  return await subscribeWithKeyRecovery(reg, vapidKey);
 }
 
 export async function subscribeAndSyncPush(
@@ -75,20 +77,25 @@ export async function subscribeAndSyncPush(
   if (caps.needsIosInstall) return { ok: false, errorReason: 'ios_install_required' };
   if (!caps.isSupported) return { ok: false, errorReason: 'sw_unavailable' };
   if (!getVapidPublicKey()) return { ok: false, errorReason: 'missing_vapid' };
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { ok: false, errorReason: 'offline' };
+  }
   if ((await Notification.requestPermission()) !== 'granted') {
     return { ok: false, errorReason: 'permission_denied' };
   }
   let sub: PushSubscription | null = null;
   try {
     sub = await obtainPushSubscription();
-  } catch {
-    return { ok: false, errorReason: 'subscribe_failed' };
+  } catch (err: unknown) {
+    console.warn('[push] subscribe failed:', err);
+    return { ok: false, ...classifySubscribeError(err) };
   }
   if (!sub) return { ok: false, errorReason: 'sw_unavailable' };
   try {
     await saveSubscription(sub, snapshot, preferredHour);
     return { ok: true };
-  } catch {
+  } catch (err: unknown) {
+    console.warn('[push] saveSubscription failed:', err);
     return { ok: false, errorReason: 'save_failed' };
   }
 }

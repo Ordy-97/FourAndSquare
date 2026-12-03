@@ -49,6 +49,7 @@ export const enSettings = {
       permission_denied: 'Notification permission was denied in browser settings.',
       sw_unavailable: 'Service Worker is unavailable in this browser.',
       ios_install_required: 'Install the app to your Home Screen first (iOS).',
+      offline: 'Internet connection required to enable reminders.',
       subscribe_failed: 'Could not create a Push subscription on this device.',
       save_failed: 'Subscribed locally, but saving to server failed.',
     },

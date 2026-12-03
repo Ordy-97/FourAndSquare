@@ -15,6 +15,7 @@ export type PushErrorReason =
   | 'permission_denied'
   | 'sw_unavailable'
   | 'ios_install_required'
+  | 'offline'
   | 'subscribe_failed'
   | 'save_failed';
 
