@@ -21,6 +21,7 @@ export {
   arrayBufferToBase64,
   detectPushCapabilities,
   ensurePushServiceWorker,
+  sanitizeVapidKey,
   urlBase64ToUint8Array,
   type PushCapabilities,
 } from './pushSwClient.js';

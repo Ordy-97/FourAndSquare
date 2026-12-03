@@ -50,6 +50,7 @@ export const frSettings = {
       permission_denied: 'Permission refusée dans les réglages du navigateur.',
       sw_unavailable: 'Service Worker indisponible dans ce navigateur.',
       ios_install_required: 'Installez d’abord l’app sur l’écran d’accueil (iOS).',
+      offline: 'Connexion Internet requise pour activer les rappels.',
       subscribe_failed: 'Impossible de créer l’abonnement Push sur cet appareil.',
       save_failed: 'Abonnement créé localement mais non enregistré sur le serveur.',
     },

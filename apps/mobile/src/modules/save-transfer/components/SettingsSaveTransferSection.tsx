@@ -11,6 +11,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
 import { useTranslation } from 'react-i18next';
 import { generateSaveTransferCode } from '../hooks/useSaveTransferActions.js';
+import { resolveGenerateErrorKey } from '../model/index.js';
 import { useSaveTransferStore } from '../store/saveTransferStore.js';
 
 function CodeResultBanner({ code }: { readonly code: string }): ReactNode {
@@ -134,7 +135,12 @@ export function SettingsSaveTransferSection(): ReactNode {
         {generatedCode ? <CodeResultBanner code={generatedCode} /> : null}
         {generateError ? (
           <Alert severity="warning" sx={{ py: 0.5 }} data-testid="settings-transfer-error">
-            {t('saveTransfer.settings.generateError')}
+            {t(
+              resolveGenerateErrorKey(
+                generateError,
+                typeof navigator === 'undefined' || navigator.onLine !== false,
+              ),
+            )}
           </Alert>
         ) : null}
       </CardContent>

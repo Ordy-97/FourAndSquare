@@ -25,7 +25,7 @@ if (typeof window !== 'undefined') {
   getBoardAudio();
   void useSettingsStore.getState().load();
   if ('serviceWorker' in navigator) {
-    void navigator.serviceWorker.register('./sw.js').catch(() => {});
+    void navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   }
 }
 

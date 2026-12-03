@@ -48,6 +48,10 @@ export const frSaveTransfer = {
     copyCode: 'Copier le code',
     copied: 'Copié !',
     generateError: 'Impossible de générer le code hors-ligne.',
+    generateUnavailable:
+      'Service de transfert momentanément indisponible. Réessaie dans un instant.',
+    generateRateLimited: 'Trop de codes générés récemment. Réessaie dans une heure.',
+    generateTooLarge: 'Sauvegarde trop volumineuse pour le transfert.',
   },
   toast: {
     restored: 'Progression récupérée avec succès !',

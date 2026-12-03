@@ -47,6 +47,9 @@ export const enSaveTransfer = {
     copyCode: 'Copy code',
     copied: 'Copied!',
     generateError: 'Unable to generate code while offline.',
+    generateUnavailable: 'Transfer service temporarily unavailable. Please try again shortly.',
+    generateRateLimited: 'Too many codes generated recently. Try again in an hour.',
+    generateTooLarge: 'Save data is too large to transfer.',
   },
   toast: {
     restored: 'Progress restored successfully!',
