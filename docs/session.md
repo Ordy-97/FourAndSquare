@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/push-notifications-retention`
-- Dernier commit : `49da87b` (`FIX-TRANSFER-PUSH` : correctifs Push SW/VAPID & erreurs `save-transfer` + Edge Function déployée)
+- Dernier commit : `c977835` (retrait icône hors-ligne entête + `v1.0.0` dans Paramètres) ; précédent : `49da87b`, `88eee9c`
 - Dernier `pnpm check` : rouge sur `eslint .` uniquement (6 erreurs préexistantes `max-lines`/`max-lines-per-function` dans `modules/adventure/` issues de `edb27bf`) ; lint ciblé des modules modifiés (`notifications`, `save-transfer`, `settings`, `main.tsx`, `i18n`), `stylelint`, `typecheck`, `pnpm test` (864 tests : 267 game-core + 10 ui + 587 mobile) et `pnpm build` verts (3 décembre 2026)
-- Dernier `pnpm e2e` : vert ciblé 5/5 (`saveTransfer.spec.ts` + `pushNotifications.spec.ts`, 3 décembre 2026) ; dernier complet 98/98 × 3 (`ONB-1`)
+- Dernier `pnpm e2e` : vert ciblé 2/2 (`settings.spec.ts`, 3 décembre 2026) et 5/5 (`saveTransfer.spec.ts` + `pushNotifications.spec.ts`) ; dernier complet 98/98 × 3 (`ONB-1`)
 - Mis à jour le : 3 décembre 2026
 
 ## Reprise rapide
