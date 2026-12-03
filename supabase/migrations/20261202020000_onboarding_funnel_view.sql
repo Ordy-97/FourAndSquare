@@ -39,8 +39,8 @@ select
   starts_count,
   wins_count,
   failures_count,
-  round(median_time_to_first_square_ms, 1) as median_time_to_first_square_ms,
-  round(median_aimless_moves, 1) as median_aimless_moves
+  round(median_time_to_first_square_ms::numeric, 1) as median_time_to_first_square_ms,
+  round(median_aimless_moves::numeric, 1) as median_aimless_moves
 from level_events
 order by level_number;
 
