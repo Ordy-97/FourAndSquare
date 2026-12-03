@@ -52,8 +52,7 @@ describe('Board Effects Policy and Handler', () => {
     expect(audio.play).not.toHaveBeenCalled();
     expect(haptics.impact).not.toHaveBeenCalled();
     expect(animations).toHaveLength(1);
-    expect(animations[0]?.type).toBe('point_placed');
-    expect(animations[0]?.durationMs).toBe(150);
+    expect(animations[0]).toMatchObject({ type: 'point_placed', durationMs: 150 });
   });
 
   it('handles squareFormed: human has full audio, medium vibration, and animation', () => {
@@ -145,8 +144,7 @@ describe('Board Effects Policy and Handler', () => {
   });
 
   it('respects sound and haptics disabled settings', () => {
-    const audio: AudioPort = { play: vi.fn(), stop: vi.fn() };
-    const haptics: HapticsPort = { impact: vi.fn(), vibrate: vi.fn() };
+    const { audio, haptics } = setup();
     const handler = createEffectsHandler({
       audio,
       haptics,

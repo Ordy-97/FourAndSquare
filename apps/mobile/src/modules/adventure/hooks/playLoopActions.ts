@@ -26,16 +26,14 @@ export interface PlayLoopGameOverParams {
   readonly allLevels?: readonly AdventureLevel[];
 }
 
-interface CommitParams {
-  readonly level: AdventureLevel;
-  readonly res: ApplyLevelResultOutput;
-  readonly prevXp: number;
-  readonly seen: boolean;
-  readonly state: GameState;
-}
-
-function commitResult(params: CommitParams): boolean {
-  const { level, res, prevXp, seen, state } = params;
+function commitResult(
+  level: AdventureLevel,
+  res: ApplyLevelResultOutput,
+  prev: EconomyData,
+  state: GameState,
+): boolean {
+  const prevXp = prev.xp;
+  const seen = prev.arenaUnlockSeen ?? false;
   void useEconomyStore.getState().applyEconomyData(res.nextEconomy);
   void recordLevelResult(level.id, {
     isVictory: res.isVictory,
@@ -110,13 +108,7 @@ function processGameOverCommit(
   const { prev, res } = buildResult(attemptId, level, gameState, processedAttempts.current);
   if (res.isDuplicate) return null;
   processedAttempts.current.add(attemptId);
-  const unlocked = commitResult({
-    level,
-    res,
-    prevXp: prev.xp,
-    seen: prev.arenaUnlockSeen ?? false,
-    state: gameState,
-  });
+  const unlocked = commitResult(level, res, prev, gameState);
   const resolved =
     level.number >= MAX_ADVENTURE_LEVEL
       ? null
