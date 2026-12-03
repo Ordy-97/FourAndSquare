@@ -82,7 +82,7 @@ export const enSettings = {
   about: {
     title: 'About',
     version: 'Version',
-    versionValue: 'Release 1 (v1.0.0)',
+    versionValue: 'v1.0.0',
     offlineMode: '100% Offline',
     license: 'FourAndSquare · All rights reserved',
   },

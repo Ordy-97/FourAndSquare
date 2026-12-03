@@ -28,7 +28,7 @@ test.describe('Settings Screen E2E', () => {
 
     await expect(title).toHaveText('Settings');
     await expect(page.getByText('Audio & Haptics')).toBeVisible();
-    await expect(page.getByText('Release 1 (v1.0.0)')).toBeVisible();
+    await expect(page.getByText('v1.0.0')).toBeVisible();
 
     const frBtn = page.getByTestId('settings-lang-fr');
     await frBtn.click();
