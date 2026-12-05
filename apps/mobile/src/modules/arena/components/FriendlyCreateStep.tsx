@@ -2,12 +2,13 @@ import type { ReactNode } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import StarsOutlinedIcon from '@mui/icons-material/StarsOutlined';
 import { useTranslation } from 'react-i18next';
 import { tactileCtaSx } from './arenaButtonSx.js';
 import { StepHeading } from './ArenaCreateStepHeader.js';
 import { RoomOptionsToggles } from './RoomOptionsToggles.js';
+import styles from './ArenaStyles.module.scss';
 
 export interface FriendlyCreateFormProps {
   readonly gridSize: 5 | 6 | 8;
@@ -30,14 +31,10 @@ function FriendlyCreateFooter(p: {
   const { t } = useTranslation();
   return (
     <>
-      <Chip
-        size="small"
-        color="success"
-        variant="outlined"
-        label={t('arena.friendlyDailyXpCapHint')}
-        data-testid="friendly-xp-cap-hint"
-        sx={{ alignSelf: 'flex-start', fontWeight: 700 }}
-      />
+      <Box className={styles.friendlyPerkStrip} data-testid="friendly-xp-cap-hint">
+        <StarsOutlinedIcon fontSize="small" />
+        <span>{t('arena.friendlyDailyXpCapHint')}</span>
+      </Box>
       {p.errorCode && (
         <Alert severity="error">
           {t(`arena.errors.${p.errorCode}`, { defaultValue: t('arena.errors.GENERIC') })}
@@ -52,7 +49,7 @@ function FriendlyCreateFooter(p: {
         data-testid="arena-create-room-btn"
         data-tier="friendly"
         onClick={p.onCreate}
-        sx={tactileCtaSx('primary')}
+        sx={tactileCtaSx('emerald', 52)}
       >
         {t('arena.createFriendlyButton')}
       </Button>

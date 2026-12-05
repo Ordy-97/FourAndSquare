@@ -83,6 +83,31 @@
   --fas-arena-bubble-shadow: 0 6px 16px rgb(15 23 42 / 24%);
   --fas-arena-pulse-ring: 0 0 0 8px rgb(46 49 146 / 0%);
   --fas-arena-pulse-ring-start: 0 0 0 0 rgb(46 49 146 / 32%);
+  --fas-arena-tray-bg: rgb(17 24 39 / 3.5%);
+  --fas-arena-tray-border: rgb(17 24 39 / 8%);
+  --fas-arena-tray-shadow: inset 0 2px 4px rgb(17 24 39 / 5%);
+  --fas-arena-dot-inactive: rgb(17 24 39 / 22%);
+  --fas-arena-dot-active: #2e3192;
+  --fas-arena-dot-active-glow: 0 0 6px rgb(46 49 146 / 35%);
+  --fas-arena-friendly-ribbon-bg: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  --fas-arena-friendly-ribbon-border: #6ee7b7;
+  --fas-arena-friendly-ribbon-text: #065f46;
+  --fas-arena-icon-badge-bg: linear-gradient(180deg, #fff 0%, #f1f5f9 100%);
+  --fas-arena-icon-badge-border: rgb(17 24 39 / 10%);
+  --fas-arena-icon-badge-shadow: 0 2px 0 rgb(17 24 39 / 10%);
+  --fas-arena-crest-header-bg: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 65%) 0%,
+    rgb(255 255 255 / 10%) 100%
+  );
+  --fas-arena-stake-pill-bg: rgb(17 24 39 / 7%);
+  --fas-arena-vault-bg: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  --fas-arena-vault-border: rgb(46 49 146 / 20%);
+  --fas-arena-coming-soon-bg: linear-gradient(
+    135deg,
+    rgb(248 250 252 / 90%) 0%,
+    rgb(241 245 249 / 90%) 100%
+  );
 }
 
 [data-theme='dark'] {
@@ -157,4 +182,33 @@
   --fas-arena-bubble-shadow: 0 6px 16px rgb(0 0 0 / 48%);
   --fas-arena-pulse-ring: 0 0 0 8px rgb(110 120 255 / 0%);
   --fas-arena-pulse-ring-start: 0 0 0 0 rgb(110 120 255 / 40%);
+  --fas-arena-tray-bg: rgb(255 255 255 / 4%);
+  --fas-arena-tray-border: rgb(255 255 255 / 9%);
+  --fas-arena-tray-shadow: inset 0 2px 6px rgb(0 0 0 / 35%);
+  --fas-arena-dot-inactive: rgb(255 255 255 / 26%);
+  --fas-arena-dot-active: #818cf8;
+  --fas-arena-dot-active-glow: 0 0 8px rgb(129 140 248 / 50%);
+  --fas-arena-friendly-ribbon-bg: linear-gradient(
+    135deg,
+    rgb(6 78 59 / 55%) 0%,
+    rgb(4 120 87 / 35%) 100%
+  );
+  --fas-arena-friendly-ribbon-border: rgb(52 211 153 / 45%);
+  --fas-arena-friendly-ribbon-text: #a7f3d0;
+  --fas-arena-icon-badge-bg: linear-gradient(180deg, #273248 0%, #1c2434 100%);
+  --fas-arena-icon-badge-border: rgb(255 255 255 / 12%);
+  --fas-arena-icon-badge-shadow: 0 2px 0 rgb(0 0 0 / 45%);
+  --fas-arena-crest-header-bg: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 8%) 0%,
+    rgb(255 255 255 / 1%) 100%
+  );
+  --fas-arena-stake-pill-bg: rgb(255 255 255 / 9%);
+  --fas-arena-vault-bg: linear-gradient(180deg, #171f30 0%, #111827 100%);
+  --fas-arena-vault-border: rgb(129 140 248 / 26%);
+  --fas-arena-coming-soon-bg: linear-gradient(
+    135deg,
+    rgb(30 41 59 / 65%) 0%,
+    rgb(15 23 42 / 75%) 100%
+  );
 }

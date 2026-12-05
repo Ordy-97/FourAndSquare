@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
 import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
@@ -10,9 +11,10 @@ import MonetizationOnOutlinedIcon from '@mui/icons-material/MonetizationOnOutlin
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
 import type { ArenaStakeTierId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
+import styles from './ArenaStyles.module.scss';
 
 function TierIcon({ tierId }: { readonly tierId: ArenaStakeTierId }): ReactNode {
-  const sx = { fontSize: 22, color: 'var(--tier-accent)' };
+  const sx = { fontSize: 20, color: 'var(--tier-accent)' };
   if (tierId === 'friendly') return <HandshakeOutlinedIcon sx={sx} />;
   if (tierId === 'discovery') return <ExploreOutlinedIcon sx={sx} />;
   return tierId === 'classic' ? (
@@ -33,12 +35,12 @@ export function TierCardHeader({
 }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box
-      sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-        <TierIcon tierId={tierId} />
-        <Typography variant="subtitle1" sx={{ fontWeight: 900 }}>
+    <Box className={styles.tierCrestBanner}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
+        <span className={styles.trayIconBadge}>
+          <TierIcon tierId={tierId} />
+        </span>
+        <Typography variant="subtitle2" noWrap sx={{ fontWeight: 900, letterSpacing: '0.02em' }}>
           {t(titleKey)}
         </Typography>
       </Box>
@@ -47,43 +49,6 @@ export function TierCardHeader({
       ) : (
         <CheckCircleOutlineIcon fontSize="small" sx={{ color: 'var(--tier-accent)' }} />
       )}
-    </Box>
-  );
-}
-
-function AmountColumn({
-  label,
-  value,
-  icon,
-  align = 'left',
-}: {
-  readonly label: string;
-  readonly value: number;
-  readonly icon?: ReactNode;
-  readonly align?: 'left' | 'right';
-}): ReactNode {
-  return (
-    <Box sx={{ textAlign: align }}>
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        sx={{ fontWeight: 700, display: 'block' }}
-      >
-        {label}
-      </Typography>
-      <Typography
-        variant="h5"
-        sx={{
-          fontWeight: 900,
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 0.4,
-          color: align === 'right' ? 'var(--tier-accent)' : 'text.primary',
-        }}
-      >
-        {icon}
-        {value}
-      </Typography>
     </Box>
   );
 }
@@ -97,13 +62,32 @@ export function TierAmountsRow({
 }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1 }}>
-      <AmountColumn
-        label={t('arena.stakeLabel')}
-        value={stake}
-        icon={<MonetizationOnOutlinedIcon sx={{ fontSize: 18, color: 'var(--tier-accent)' }} />}
-      />
-      <AmountColumn label={t('arena.potWinLabel')} value={pot} align="right" />
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, width: '100%' }}>
+      <Box className={styles.tierPotHero}>
+        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>
+          {t('arena.potWinLabel')}
+        </Typography>
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: 900,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.5,
+            color: 'var(--tier-accent)',
+          }}
+        >
+          <EmojiEventsOutlinedIcon sx={{ fontSize: 20 }} />
+          {pot}
+        </Typography>
+      </Box>
+      <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+        <span className={styles.tierStakePill}>
+          <span>{t('arena.stakeLabel')} :</span>
+          <MonetizationOnOutlinedIcon sx={{ fontSize: 15, color: 'var(--tier-accent)' }} />
+          <span>{stake}</span>
+        </span>
+      </Box>
     </Box>
   );
 }

@@ -10,6 +10,7 @@ import {
   TargetRow,
   TimerRow,
 } from './RoomOptionsExtraRows.js';
+import styles from './ArenaStyles.module.scss';
 
 export interface RoomOptionsTogglesProps {
   readonly gridSize: 5 | 6 | 8;
@@ -25,6 +26,29 @@ const GRID_HINTS: Readonly<Record<5 | 6 | 8, string>> = {
   6: 'arena.gridStandardHint',
   8: 'arena.gridTacticalHint',
 };
+const PREVIEW_DOTS: Readonly<Record<5 | 6 | 8, number>> = { 5: 3, 6: 4, 8: 5 };
+
+function MiniDotGridPreview({
+  sz,
+  active,
+}: {
+  readonly sz: 5 | 6 | 8;
+  readonly active: boolean;
+}): ReactNode {
+  const count = PREVIEW_DOTS[sz];
+  const dotCls = active ? `${styles.miniGridDot} ${styles.miniGridDotActive}` : styles.miniGridDot;
+  return (
+    <Box
+      aria-hidden
+      className={styles.miniGridPreview}
+      sx={{ gridTemplateColumns: `repeat(${count}, 4px)` }}
+    >
+      {Array.from({ length: count * count }, (_, idx) => (
+        <span key={idx} className={dotCls} />
+      ))}
+    </Box>
+  );
+}
 
 function GridOptionButton({
   sz,
@@ -45,6 +69,7 @@ function GridOptionButton({
       onClick={onClick}
       className={optionTileClass(active)}
     >
+      <MiniDotGridPreview sz={sz} active={active} />
       <Typography variant="subtitle2" sx={{ fontWeight: 900, lineHeight: 1.1 }}>
         {sz}×{sz}
       </Typography>
@@ -62,8 +87,8 @@ function GridOptionButton({
 export function RoomOptionsToggles(props: RoomOptionsTogglesProps): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
-      <Box>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+      <Box className={styles.optionTray}>
         <OptionSectionLabel
           icon={<GridOnOutlinedIcon fontSize="small" color="primary" />}
           text={t('arena.gridSizeLabel')}

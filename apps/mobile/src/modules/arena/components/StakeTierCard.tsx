@@ -42,7 +42,7 @@ export function StakeTierCard(p: {
       data-testid={`arena-tier-${p.tierId}`}
       aria-pressed={p.selected}
       className={cls}
-      sx={{ opacity: afford.allowed ? 1 : 0.76 }}
+      sx={{ opacity: afford.allowed ? 1 : 0.76, overflow: 'hidden', gap: 1 }}
     >
       <TierCardHeader
         tierId={p.tierId}

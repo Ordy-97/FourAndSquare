@@ -52,6 +52,9 @@ function ProfileAlerts({
   );
 }
 
+const GATE_WRAPPER_SX = { display: 'flex', flexDirection: 'column', gap: 1.75 } as const;
+const GATE_CARD_SX = { p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 } as const;
+
 export function ArenaProfileGate({
   busy,
   isOnline,
@@ -73,13 +76,10 @@ export function ArenaProfileGate({
     <Box
       data-testid="arena-profile-gate"
       data-minimal={minimal ? 'true' : undefined}
-      sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}
+      sx={GATE_WRAPPER_SX}
     >
       {minimal ? <MinimalProfileGateHero /> : <ProfileGateHero />}
-      <Box
-        className={styles.gameCard}
-        sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}
-      >
+      <Box className={styles.gameCard} sx={GATE_CARD_SX}>
         <ProfileAlerts isOnline={isOnline} errorCode={localError ?? errorCode} />
         <ProfileForm
           pseudo={pseudo}

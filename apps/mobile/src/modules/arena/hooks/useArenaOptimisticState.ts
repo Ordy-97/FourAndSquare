@@ -89,18 +89,22 @@ function projectDisplayRoom(confirmedRoom: ArenaRoom | null, pendingMove: ArenaP
   );
 }
 
-export function useArenaOptimisticState(code: string, onNavigateRoom: (nextCode: string) => void) {
-  const [confirmedRoom, setConfirmedRoom] = useState<ArenaRoom | null>(null);
-  const [pendingMove, setPendingMove] = useState<ArenaPendingMove | null>(null);
-  const [serverOffsetMs, setServerOffsetMs] = useState(0);
+function useOptimisticRefs(): OptimisticRefs {
   const confirmedRef = useRef<ArenaRoom | null>(null);
   const pendingRef = useRef<ArenaPendingMove | null>(null);
   const lastEffectRoomRef = useRef<ArenaRoom | null>(null);
   const seenMoveIdsRef = useRef<Set<string>>(new Set());
-  const refs = useMemo<OptimisticRefs>(
+  return useMemo<OptimisticRefs>(
     () => ({ confirmedRef, pendingRef, lastEffectRoomRef, seenMoveIdsRef }),
     [],
   );
+}
+
+export function useArenaOptimisticState(code: string, onNavigateRoom: (nextCode: string) => void) {
+  const [confirmedRoom, setConfirmedRoom] = useState<ArenaRoom | null>(null);
+  const [pendingMove, setPendingMove] = useState<ArenaPendingMove | null>(null);
+  const [serverOffsetMs, setServerOffsetMs] = useState(0);
+  const refs = useOptimisticRefs();
   const { animations, effectsHandler, addAnimation } = useArenaBoardEffects();
   const room = useMemo(
     () => projectDisplayRoom(confirmedRoom, pendingMove),

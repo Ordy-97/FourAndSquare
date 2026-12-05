@@ -28,7 +28,13 @@ function PotBanner({ stakeTier }: { readonly stakeTier: ArenaStakeTierId }): Rea
   return (
     <Box data-testid="arena-create-pot-chip" data-tier={stakeTier} className={cls}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-        {isFree ? <HandshakeOutlinedIcon fontSize="small" /> : <EmojiEventsIcon fontSize="small" />}
+        <span className={styles.trayIconBadge}>
+          {isFree ? (
+            <HandshakeOutlinedIcon fontSize="small" color="primary" />
+          ) : (
+            <EmojiEventsIcon fontSize="small" color="warning" />
+          )}
+        </span>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', lineHeight: 1.1 }}>
             {isFree ? t('arena.tierFriendly') : t('arena.potWinLabel')}

@@ -15,23 +15,28 @@ import styles from './ArenaStyles.module.scss';
 export { ComingSoonSection } from './ArenaComingSoonSection.js';
 
 const HERO_ROW_SX = {
-  p: 2,
+  px: 1.75,
+  py: 1.25,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: 1.5,
+  gap: 1.25,
 } as const;
 const AVATAR_SX = {
-  width: 46,
-  height: 46,
-  border: '2px solid',
+  width: 44,
+  height: 44,
+  border: '2.5px solid',
   borderColor: 'warning.light',
   bgcolor: 'common.white',
+  boxShadow: '0 3px 0 var(--fas-arena-btn-gold-shadow)',
 } as const;
 const GOLD_CHIP_SX = {
+  height: 32,
   fontWeight: 900,
   bgcolor: 'warning.light',
   color: 'var(--fas-arena-btn-gold-text)',
+  border: '1.5px solid var(--fas-arena-btn-gold-shadow)',
+  boxShadow: '0 2px 0 var(--fas-arena-btn-gold-shadow)',
   '& .MuiChip-icon': { color: 'var(--fas-arena-btn-gold-text)' },
 } as const;
 const XP_CHIP_SX = {
