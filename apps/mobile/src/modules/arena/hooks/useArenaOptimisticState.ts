@@ -15,43 +15,15 @@ import {
 import { useArenaBoardEffects } from './useArenaMatchEffects.js';
 
 const ROLLBACK_SHAKE_MS = 320;
+type EffectsHandler = ReturnType<typeof useArenaBoardEffects>['effectsHandler'];
+type AddAnimation = ReturnType<typeof useArenaBoardEffects>['addAnimation'];
 
-function usePendingActions(
+function useRollbackPendingMove(
   refs: OptimisticRefs,
-  effectsHandler: ReturnType<typeof useArenaBoardEffects>['effectsHandler'],
-  addAnimation: ReturnType<typeof useArenaBoardEffects>['addAnimation'],
+  addAnimation: AddAnimation,
   setPendingMove: (m: ArenaPendingMove | null) => void,
 ) {
-  const applyLocalOptimisticMove = useCallback(
-    (move: Point, myRole: PlayerId, clientMoveId: string): ArenaBroadcastMove | null => {
-      const confirmed = refs.confirmedRef.current;
-      if (!confirmed) return null;
-      const payload: ArenaBroadcastMove = {
-        roomId: confirmed.id,
-        clientMoveId,
-        playerRole: myRole,
-        move,
-        baseStateVersion: confirmed.stateVersion,
-      };
-      return tryApplyPendingMove({
-        move: payload,
-        origin: 'local',
-        refs,
-        effectsHandler,
-        setPendingMove,
-      })
-        ? payload
-        : null;
-    },
-    [effectsHandler, refs, setPendingMove],
-  );
-  const handleBroadcastMove = useCallback(
-    (move: ArenaBroadcastMove) => {
-      tryApplyPendingMove({ move, origin: 'broadcast', refs, effectsHandler, setPendingMove });
-    },
-    [effectsHandler, refs, setPendingMove],
-  );
-  const rollbackLocalPendingMove = useCallback(
+  return useCallback(
     (clientMoveId: string) => {
       const pending = refs.pendingRef.current;
       if (!pending || pending.clientMoveId !== clientMoveId) return;
@@ -68,7 +40,53 @@ function usePendingActions(
     },
     [addAnimation, refs, setPendingMove],
   );
+}
+
+function usePendingActions(
+  refs: OptimisticRefs,
+  effectsHandler: EffectsHandler,
+  addAnimation: AddAnimation,
+  setPendingMove: (m: ArenaPendingMove | null) => void,
+) {
+  const applyLocalOptimisticMove = useCallback(
+    (move: Point, myRole: PlayerId, clientMoveId: string): ArenaBroadcastMove | null => {
+      const confirmed = refs.confirmedRef.current;
+      if (!confirmed) return null;
+      const payload: ArenaBroadcastMove = {
+        roomId: confirmed.id,
+        clientMoveId,
+        playerRole: myRole,
+        move,
+        baseStateVersion: confirmed.stateVersion,
+      };
+      const applied = tryApplyPendingMove({
+        move: payload,
+        origin: 'local',
+        refs,
+        effectsHandler,
+        setPendingMove,
+      });
+      return applied ? payload : null;
+    },
+    [effectsHandler, refs, setPendingMove],
+  );
+  const handleBroadcastMove = useCallback(
+    (move: ArenaBroadcastMove) => {
+      tryApplyPendingMove({ move, origin: 'broadcast', refs, effectsHandler, setPendingMove });
+    },
+    [effectsHandler, refs, setPendingMove],
+  );
+  const rollbackLocalPendingMove = useRollbackPendingMove(refs, addAnimation, setPendingMove);
   return { applyLocalOptimisticMove, handleBroadcastMove, rollbackLocalPendingMove };
+}
+
+function projectDisplayRoom(confirmedRoom: ArenaRoom | null, pendingMove: ArenaPendingMove | null) {
+  if (!confirmedRoom || !pendingMove || pendingMove.roomId !== confirmedRoom.id)
+    return confirmedRoom;
+  return (
+    validateAndProjectOptimisticMove(confirmedRoom, pendingMove.playerRole, pendingMove.move)
+      ?.nextRoom ?? confirmedRoom
+  );
 }
 
 export function useArenaOptimisticState(code: string, onNavigateRoom: (nextCode: string) => void) {
@@ -84,17 +102,11 @@ export function useArenaOptimisticState(code: string, onNavigateRoom: (nextCode:
     [],
   );
   const { animations, effectsHandler, addAnimation } = useArenaBoardEffects();
-
-  const room = useMemo(() => {
-    if (!confirmedRoom || !pendingMove || pendingMove.roomId !== confirmedRoom.id)
-      return confirmedRoom;
-    return (
-      validateAndProjectOptimisticMove(confirmedRoom, pendingMove.playerRole, pendingMove.move)
-        ?.nextRoom ?? confirmedRoom
-    );
-  }, [confirmedRoom, pendingMove]);
+  const room = useMemo(
+    () => projectDisplayRoom(confirmedRoom, pendingMove),
+    [confirmedRoom, pendingMove],
+  );
   const pendingPoints = useMemo(() => (pendingMove ? [pendingMove.move] : []), [pendingMove]);
-
   const applyRoomUpdate = useCallback(
     (next: ArenaRoom, serverNowMs?: number, updatedPlayer?: ArenaPlayerProfile | null) => {
       if (serverNowMs !== undefined) setServerOffsetMs(serverNowMs - Date.now());

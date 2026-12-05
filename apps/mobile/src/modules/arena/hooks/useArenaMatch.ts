@@ -100,24 +100,16 @@ export function useArenaMatch(code: string, onNavigateRoom: (nextCode: string) =
     syncNow: loader.syncNow,
   });
   const { timers, actions } = useMatchGameplay({
-    room: s.room,
-    confirmedRoom: s.confirmedRoom,
+    ...s,
     isMovePending: Boolean(s.pendingMove),
     myRole: loader.myRole,
     sessionToken: loader.sessionToken,
-    serverOffsetMs: s.serverOffsetMs,
-    applyRoomUpdate: s.applyRoomUpdate,
-    applyLocalOptimisticMove: s.applyLocalOptimisticMove,
-    rollbackLocalPendingMove: s.rollbackLocalPendingMove,
     onError: loader.setErrorCode,
     syncNow: loader.syncNow,
   });
   return {
-    room: s.room,
+    ...s,
     myRole: loader.myRole,
-    pendingMove: s.pendingMove,
-    pendingPoints: s.pendingPoints,
-    animations: s.animations,
     connectionStatus,
     errorCode: loader.errorCode,
     timers,
