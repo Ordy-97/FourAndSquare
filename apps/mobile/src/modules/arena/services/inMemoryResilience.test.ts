@@ -31,12 +31,14 @@ describe('inMemoryArenaAdapter resilience (timeouts, disconnect grace, chat cool
       avatarSeed: 'astra',
       localCoins: 0,
       localXp: 800,
+      arenaUnlocked: true,
     });
     const p2 = await api.registerProfile({
       pseudo: 'P2',
       avatarSeed: 'cobalt',
       localCoins: 0,
       localXp: 800,
+      arenaUnlocked: true,
     });
     const { room } = await api.createRoom(
       { stakeTier: 'discovery', gridSize: 5, turnSeconds: 10, targetScore: 0 },

@@ -1,7 +1,10 @@
 export {
   ARENA_STAKE_TIER_IDS,
+  ARENA_STAKED_TIER_IDS,
   ARENA_STAKE_TIERS,
   ARENA_WELCOME_CHEST_COINS,
+  ARENA_ONLINE_UNLOCK_XP,
+  ARENA_FRIENDLY_DAILY_XP_CAP_MATCHES,
   ARENA_CODE_LENGTH,
   ARENA_CODE_ALPHABET,
   ARENA_TURN_TIMER_OPTIONS,
@@ -23,13 +26,18 @@ export {
 } from './config.js';
 export type {
   ArenaStakeTierId,
+  ArenaStakedTierId,
   ArenaStakeTier,
   ArenaQuickChatId,
   ArenaEndReason,
   ArenaRoomConfig,
 } from './config.js';
 export { generateRoomCode, normalizeRoomCode, isValidRoomCode } from './roomCode.js';
-export { canAffordArenaTier, computeArenaSettlement } from './settlement.js';
+export {
+  canAffordArenaTier,
+  computeArenaSettlement,
+  computeFriendlyDailyXpGain,
+} from './settlement.js';
 export type {
   ArenaAffordabilityResult,
   PlayerSettlement,

@@ -33,6 +33,7 @@ describe('inMemoryArenaAdapter end-to-end rules, stakes, and resilience', () => 
       avatarSeed: 'astra',
       localCoins: 100,
       localXp: 800,
+      arenaUnlocked: true,
     });
     expect(alice.player.coins).toBe(100 + ARENA_WELCOME_CHEST_COINS);
 
@@ -41,6 +42,7 @@ describe('inMemoryArenaAdapter end-to-end rules, stakes, and resilience', () => 
       avatarSeed: 'cobalt',
       localCoins: 0,
       localXp: 800,
+      arenaUnlocked: true,
     });
     expect(bob.player.coins).toBe(400);
 
@@ -98,12 +100,14 @@ describe('inMemoryArenaAdapter end-to-end rules, stakes, and resilience', () => 
       avatarSeed: 'astra',
       localCoins: 1000,
       localXp: 900,
+      arenaUnlocked: true,
     });
     const bob = await api.registerProfile({
       pseudo: 'Bob',
       avatarSeed: 'cobalt',
       localCoins: 1000,
       localXp: 1200,
+      arenaUnlocked: true,
     });
 
     // Elite requires >= 1000 XP

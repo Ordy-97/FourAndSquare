@@ -73,6 +73,7 @@ export function executeInMemoryMove(params: {
       reason: nextSerialized.endReason,
       nextState: nextSerialized,
       timeouts: { ...room.consecutiveTimeouts, [role]: 0 },
+      nowMs,
     });
   }
   return saveRoom(
@@ -116,6 +117,7 @@ function settleIfDisconnected(
     reason: 'forfeitDisconnect',
     nextState: room.gameState,
     timeouts: room.consecutiveTimeouts,
+    nowMs,
   });
 }
 
@@ -139,6 +141,7 @@ export function executeInMemoryTimeout(
       reason: 'forfeitTimeout',
       nextState: room.gameState,
       timeouts: nextTimeouts,
+      nowMs,
     });
   }
   return advanceTimedOutTurn({ world, room, nextTimeouts, nowMs });

@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
 export const ARENA_STAKE_TIER_IDS = ['friendly', 'discovery', 'classic', 'elite'] as const;
+export const ARENA_STAKED_TIER_IDS = ['discovery', 'classic', 'elite'] as const;
 export type ArenaStakeTierId = (typeof ARENA_STAKE_TIER_IDS)[number];
+export type ArenaStakedTierId = (typeof ARENA_STAKED_TIER_IDS)[number];
 
 export interface ArenaStakeTier {
   readonly id: ArenaStakeTierId;
@@ -54,6 +56,8 @@ export const ARENA_STAKE_TIERS: Readonly<Record<ArenaStakeTierId, ArenaStakeTier
 });
 
 export const ARENA_WELCOME_CHEST_COINS = 400;
+export const ARENA_ONLINE_UNLOCK_XP = 2530;
+export const ARENA_FRIENDLY_DAILY_XP_CAP_MATCHES = 5;
 export const ARENA_CODE_LENGTH = 4;
 export const ARENA_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 

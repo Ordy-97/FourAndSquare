@@ -18,6 +18,7 @@ export interface ArenaPlayerProfile {
   readonly xp: number;
   readonly rankPoints: number;
   readonly welcomeChestClaimed: boolean;
+  readonly isArenaUnlocked?: boolean;
 }
 
 export type ArenaRoomStatus = 'waiting' | 'ready' | 'playing' | 'finished' | 'cancelled';

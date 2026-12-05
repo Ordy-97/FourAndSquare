@@ -97,6 +97,7 @@ function abandonOp(d: InMemoryMatchDeps, roomId: string, token?: string | null) 
           reason: 'abandon',
           nextState: room.gameState,
           timeouts: room.consecutiveTimeouts,
+          nowMs: d.clock.now(),
         });
   return finishSyncAction(d, player.id, settled);
 }

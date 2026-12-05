@@ -6,6 +6,7 @@ interface WorldSnapshot {
   readonly tokenToPlayerId: [string, string][];
   readonly rooms: InternalRoom[];
   readonly chatByRoomId: [string, ArenaChatMessage[]][];
+  readonly friendlyMatchesByPlayerDay?: [string, number][];
   readonly idSeq: number;
 }
 
@@ -26,6 +27,10 @@ function applySnapshotToWorld(world: InMemoryArenaWorld, snap: WorldSnapshot): v
     world.roomsByCode.set(r.code, r);
   });
   snap.chatByRoomId.forEach(([k, v]) => world.chatByRoomId.set(k, v));
+  snap.friendlyMatchesByPlayerDay?.forEach(([k, v]) => {
+    const prev = world.friendlyMatchesByPlayerDay.get(k) ?? 0;
+    if (v > prev) world.friendlyMatchesByPlayerDay.set(k, v);
+  });
   if (snap.idSeq > world.idSeq) world.idSeq = snap.idSeq;
 }
 
@@ -35,6 +40,7 @@ function buildSnapshot(world: InMemoryArenaWorld): WorldSnapshot {
     tokenToPlayerId: Array.from(world.tokenToPlayerId.entries()),
     rooms: Array.from(world.roomsById.values()),
     chatByRoomId: Array.from(world.chatByRoomId.entries()),
+    friendlyMatchesByPlayerDay: Array.from(world.friendlyMatchesByPlayerDay.entries()),
     idSeq: world.idSeq,
   };
 }

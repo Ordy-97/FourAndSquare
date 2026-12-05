@@ -36,11 +36,13 @@ export interface ArenaTransportPort {
     readonly avatarSeed: string;
     readonly localCoins: number;
     readonly localXp: number;
+    readonly arenaUnlocked?: boolean;
   }): Promise<ArenaProfileResponse>;
   getProfile(sessionToken?: string | null): Promise<ArenaProfileResponse>;
   syncWallet(input: {
     readonly sessionToken?: string | null;
     readonly localXp: number;
+    readonly arenaUnlocked?: boolean;
     readonly pseudo?: string;
     readonly avatarSeed?: string;
   }): Promise<ArenaProfileResponse>;

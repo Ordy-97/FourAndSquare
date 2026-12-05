@@ -73,6 +73,23 @@ function assembleRematchRoom(
   };
 }
 
+function assertRematchEligible(
+  oldRoom: InternalRoom,
+  newHost: ArenaPlayerProfile,
+  newGuest: ArenaPlayerProfile,
+  tier: (typeof ARENA_STAKE_TIERS)[keyof typeof ARENA_STAKE_TIERS],
+) {
+  if (oldRoom.stakeTier !== 'friendly' && (!newHost.isArenaUnlocked || !newGuest.isArenaUnlocked)) {
+    throw new ArenaTransportError('ARENA_LOCKED');
+  }
+  if (newHost.xp < tier.minXp || newGuest.xp < tier.minXp) {
+    throw new ArenaTransportError('INSUFFICIENT_XP');
+  }
+  if (newHost.coins < tier.stake || newGuest.coins < tier.stake) {
+    throw new ArenaTransportError('INSUFFICIENT_COINS');
+  }
+}
+
 function buildNextRematchRoom(
   world: InMemoryArenaWorld,
   oldRoom: InternalRoom,
@@ -84,10 +101,7 @@ function buildNextRematchRoom(
   const newHost = world.players.get(oldRoom.guestId);
   const newGuest = world.players.get(oldRoom.hostId);
   if (!newHost || !newGuest) throw new ArenaTransportError('PLAYER_NOT_FOUND');
-  if (newHost.xp < tier.minXp || newGuest.xp < tier.minXp)
-    throw new ArenaTransportError('INSUFFICIENT_XP');
-  if (newHost.coins < tier.stake || newGuest.coins < tier.stake)
-    throw new ArenaTransportError('INSUFFICIENT_COINS');
+  assertRematchEligible(oldRoom, newHost, newGuest, tier);
   world.players.set(newHost.id, { ...newHost, coins: newHost.coins - tier.stake });
   world.players.set(newGuest.id, { ...newGuest, coins: newGuest.coins - tier.stake });
   return assembleRematchRoom(

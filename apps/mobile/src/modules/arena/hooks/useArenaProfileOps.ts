@@ -14,6 +14,7 @@ export async function performRegister(pseudo: string, avatarSeed: string) {
     avatarSeed,
     localCoins: eco.coins,
     localXp: eco.xp,
+    arenaUnlocked: eco.isArenaUnlocked,
   });
   const token = res.sessionToken ?? null;
   await updateArenaSession({
@@ -30,9 +31,21 @@ export async function loadProfileSession(isOnline: boolean) {
   const local = await loadArenaSession();
   if (!local.sessionToken || !isOnline)
     return { token: local.sessionToken, player: null, activeRoom: null };
-  const res = await resolveArenaTransport().getProfile(local.sessionToken);
-  await syncWalletStore(res.player);
-  return { token: local.sessionToken, player: res.player, activeRoom: res.activeRoom };
+  const transport = resolveArenaTransport();
+  const res = await transport.getProfile(local.sessionToken);
+  const eco = useEconomyStore.getState();
+  const needsSync = (eco.isArenaUnlocked && !res.player.isArenaUnlocked) || eco.xp > res.player.xp;
+  const latestPlayer = needsSync
+    ? (
+        await transport.syncWallet({
+          sessionToken: local.sessionToken,
+          localXp: eco.xp,
+          arenaUnlocked: eco.isArenaUnlocked,
+        })
+      ).player
+    : res.player;
+  await syncWalletStore(latestPlayer);
+  return { token: local.sessionToken, player: latestPlayer, activeRoom: res.activeRoom };
 }
 
 export async function handleProfileLoadError(

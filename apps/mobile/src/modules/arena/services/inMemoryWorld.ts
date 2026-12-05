@@ -15,6 +15,7 @@ import type {
   ArenaSerializedState,
 } from '../model/index.js';
 import { ArenaTransportError, type ArenaRoomSubscriptionCallbacks } from './arenaTransportPort.js';
+import { getFriendlyMatchesToday, recordFriendlyMatchToday } from './inMemoryFriendlyQuota.js';
 
 export interface InternalRoom extends ArenaRoom {
   readonly processedMoveIds: readonly string[];
@@ -29,6 +30,7 @@ export interface InMemoryArenaWorld {
   readonly roomsById: Map<string, InternalRoom>;
   readonly chatByRoomId: Map<string, ArenaChatMessage[]>;
   readonly listeners: Map<string, Set<ArenaRoomSubscriptionCallbacks>>;
+  readonly friendlyMatchesByPlayerDay: Map<string, number>;
   idSeq: number;
 }
 
@@ -40,6 +42,7 @@ export function createInMemoryWorld(): InMemoryArenaWorld {
     roomsById: new Map(),
     chatByRoomId: new Map(),
     listeners: new Map(),
+    friendlyMatchesByPlayerDay: new Map(),
     idSeq: 1,
   };
 }
@@ -90,6 +93,7 @@ export interface SettleInMemoryParams {
   readonly reason: ArenaEndReason;
   readonly nextState: ArenaSerializedState;
   readonly timeouts: Readonly<Record<PlayerId, number>>;
+  readonly nowMs?: number;
 }
 
 function applyPayouts(
@@ -111,12 +115,15 @@ function applyPayouts(
 export function settleInMemoryRoom(params: SettleInMemoryParams): InternalRoom {
   const { world, room, winner, reason, nextState, timeouts } = params;
   if (room.status === 'finished') return room;
+  const nowMs = params.nowMs ?? Date.now();
   const s = computeArenaSettlement({
     tierId: room.stakeTier,
     winner,
     scores: nextState.scores,
     reason,
+    friendlyMatchesToday: getFriendlyMatchesToday(world, room, nowMs),
   });
+  recordFriendlyMatchToday(world, room, nowMs);
   applyPayouts(
     world,
     room,
