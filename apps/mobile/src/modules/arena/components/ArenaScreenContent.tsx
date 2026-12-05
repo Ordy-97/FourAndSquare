@@ -50,9 +50,16 @@ function HubBody(p: ArenaScreenContentProps & { readonly profile: ArenaPlayerPro
   );
 }
 
+function isInviteTransitioning(p: ArenaScreenContentProps): boolean {
+  if (p.profileState.isLoading || p.invitePending) return true;
+  return Boolean(
+    p.isInviteFlow && p.profileState.activeRoom && p.profileState.activeRoom.status !== 'waiting',
+  );
+}
+
 export function ArenaScreenContent(p: ArenaScreenContentProps): ReactNode {
   const { profileState, lobby, isOnline } = p;
-  if (profileState.isLoading || p.invitePending) {
+  if (isInviteTransitioning(p)) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
         <CircularProgress />
@@ -65,16 +72,15 @@ export function ArenaScreenContent(p: ArenaScreenContentProps): ReactNode {
     );
   }
   if (!profileState.profile) {
-    const submit = async (pseudo: string, avatarSeed: string) => {
-      await profileState.registerProfile(pseudo, avatarSeed);
-    };
     return (
       <ArenaProfileGate
-        busy={profileState.isLoading}
+        busy={profileState.isRegistering}
         isOnline={isOnline}
         errorCode={profileState.errorCode}
         minimal={p.isInviteFlow}
-        onSubmit={submit}
+        onSubmit={async (pseudo, avatarSeed) => {
+          await profileState.registerProfile(pseudo, avatarSeed);
+        }}
       />
     );
   }

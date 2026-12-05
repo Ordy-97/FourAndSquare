@@ -68,12 +68,16 @@ test.describe('Friendly Online Mode & Invite Link Flow (E2E)', () => {
     await expect(guest).toHaveURL(new RegExp(`#/online\\?join=${code}`), { timeout: 10000 });
     await expect(guest.getByTestId('first-launch-splash')).not.toBeVisible();
     await expect(guest.getByTestId('pwa-install-modal')).not.toBeVisible();
+    await expect(guest.getByTestId('online-mode-tabs')).not.toBeVisible();
     await expect(guest.getByTestId('arena-profile-gate')).toHaveAttribute('data-minimal', 'true');
+    await expect(guest.getByTestId('arena-avatar-nova')).toBeVisible();
 
     await guest.getByTestId('arena-pseudo-input').fill('InviteAmis');
+    await guest.getByTestId('arena-avatar-nova').click();
     await guest.getByTestId('arena-register-btn').click();
 
     await expect(guest).toHaveURL(new RegExp(`#/arena/play/${code}`), { timeout: 10000 });
+    await expect(guest.getByTestId('arena-ready-btn')).toBeVisible({ timeout: 5000 });
     await expect(host).toHaveURL(new RegExp(`#/arena/play/${code}`), { timeout: 10000 });
 
     await host.getByTestId('arena-ready-btn').click();

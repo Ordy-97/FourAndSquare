@@ -4,6 +4,7 @@ import type { ArenaBroadcastMove, ArenaPlayerProfile, ArenaRoom } from '../model
 import { resolveArenaTransport } from '../services/resolveTransport.js';
 import { loadArenaSession } from '../storage/arenaStorage.js';
 import { useArenaChat } from './useArenaChat.js';
+import type { MatchReadyHandoff } from './useArenaLobby.js';
 import { useArenaMatchActions } from './useArenaMatchActions.js';
 import { useTrackArenaMatchStarted } from './useArenaMatchAnalytics.js';
 import { useApplyRoomUpdate, useRoomRealtimeSync } from './useArenaMatchSync.js';
@@ -14,13 +15,18 @@ function resolveMyRole(room: ArenaRoom | null, playerId: string | null): PlayerI
   return room.hostId === playerId ? 'player1' : room.guestId === playerId ? 'player2' : null;
 }
 
-function useRoomLoader(
-  code: string,
-  room: ArenaRoom | null,
-  applyRoomUpdate: (r: ArenaRoom, now?: number, p?: ArenaPlayerProfile | null) => void,
-) {
-  const [playerId, setPlayerId] = useState<string | null>(null);
-  const [sessionToken, setSessionToken] = useState<string | null>(null);
+interface RoomLoaderParams {
+  readonly code: string;
+  readonly room: ArenaRoom | null;
+  readonly handoff?: MatchReadyHandoff;
+  readonly applyRoomUpdate: (r: ArenaRoom, now?: number, p?: ArenaPlayerProfile | null) => void;
+}
+
+function useRoomLoader({ code, room, handoff, applyRoomUpdate }: RoomLoaderParams) {
+  const [playerId, setPlayerId] = useState<string | null>(() => handoff?.initialPlayerId ?? null);
+  const [sessionToken, setSessionToken] = useState<string | null>(
+    () => handoff?.initialSessionToken ?? null,
+  );
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const syncNow = useCallback(async () => {
     const local = await loadArenaSession();
@@ -84,10 +90,24 @@ function useMatchGameplay(p: MatchGameplayParams) {
   return { timers, actions };
 }
 
-export function useArenaMatch(code: string, onNavigateRoom: (nextCode: string) => void) {
+function resolveMatchedHandoff(handoff: MatchReadyHandoff | undefined, code: string) {
+  return handoff?.initialRoom.code === code ? handoff : undefined;
+}
+
+export function useArenaMatch(
+  code: string,
+  onNavigateRoom: (nextCode: string) => void,
+  handoff?: MatchReadyHandoff,
+) {
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connected');
-  const s = useApplyRoomUpdate(code, onNavigateRoom);
-  const loader = useRoomLoader(code, s.room, s.applyRoomUpdate);
+  const matched = resolveMatchedHandoff(handoff, code);
+  const s = useApplyRoomUpdate(code, onNavigateRoom, matched?.initialRoom ?? null);
+  const loader = useRoomLoader({
+    code,
+    room: s.room,
+    handoff: matched,
+    applyRoomUpdate: s.applyRoomUpdate,
+  });
   useTrackArenaMatchStarted(s.room);
   const chat = useArenaChat(s.room?.id ?? null, loader.myRole, loader.sessionToken);
   useRoomRealtimeSync({
@@ -109,12 +129,12 @@ export function useArenaMatch(code: string, onNavigateRoom: (nextCode: string) =
   });
   return {
     ...s,
+    ...actions,
     myRole: loader.myRole,
     connectionStatus,
     errorCode: loader.errorCode,
     timers,
     chat,
-    ...actions,
     syncNow: loader.syncNow,
   };
 }

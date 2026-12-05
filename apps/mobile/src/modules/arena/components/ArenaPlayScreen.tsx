@@ -1,8 +1,9 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import Container from '@mui/material/Container';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { clearPendingInviteRoom } from '../../../shared/invite/index.js';
 import { useEconomy } from '../../economy/index.js';
+import type { MatchReadyHandoff } from '../hooks/useArenaLobby.js';
 import { useArenaMatch } from '../hooks/useArenaMatch.js';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
 import { updateArenaSession } from '../storage/arenaStorage.js';
@@ -28,8 +29,15 @@ function usePlayBackActions(match: ReturnType<typeof useArenaMatch>, isNewPlayer
   return { onBack, onDiscoverAdventure };
 }
 
+function extractHandoff(state: unknown, code: string): MatchReadyHandoff | undefined {
+  if (!state || typeof state !== 'object' || !('initialRoom' in state)) return undefined;
+  const candidate = state as Partial<MatchReadyHandoff>;
+  return candidate.initialRoom?.code === code ? (candidate as MatchReadyHandoff) : undefined;
+}
+
 export function ArenaPlayScreen(): ReactNode {
   const { code = '' } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const isOnline = useOnlineStatus();
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -39,7 +47,7 @@ export function ArenaPlayScreen(): ReactNode {
     [navigate],
   );
   const { completedLevels } = useEconomy();
-  const match = useArenaMatch(code, handleNav);
+  const match = useArenaMatch(code, handleNav, extractHandoff(location.state, code));
   const { onBack, onDiscoverAdventure } = usePlayBackActions(
     match,
     Object.keys(completedLevels).length === 0,

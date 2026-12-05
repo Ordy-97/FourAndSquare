@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { PlayerId, Point } from '@fourandsquare/game-core';
 import {
-  validateAndProjectOptimisticMove,
   type ArenaBroadcastMove,
   type ArenaPendingMove,
   type ArenaPlayerProfile,
   type ArenaRoom,
 } from '../model/index.js';
 import {
+  projectDisplayRoom,
   reconcileConfirmedRoom,
   tryApplyPendingMove,
   type OptimisticRefs,
@@ -80,31 +80,31 @@ function usePendingActions(
   return { applyLocalOptimisticMove, handleBroadcastMove, rollbackLocalPendingMove };
 }
 
-function projectDisplayRoom(confirmedRoom: ArenaRoom | null, pendingMove: ArenaPendingMove | null) {
-  if (!confirmedRoom || !pendingMove || pendingMove.roomId !== confirmedRoom.id)
-    return confirmedRoom;
-  return (
-    validateAndProjectOptimisticMove(confirmedRoom, pendingMove.playerRole, pendingMove.move)
-      ?.nextRoom ?? confirmedRoom
-  );
-}
-
-function useOptimisticRefs(): OptimisticRefs {
-  const confirmedRef = useRef<ArenaRoom | null>(null);
+function useOptimisticStateBag(initialRoom: ArenaRoom | null) {
+  const [confirmedRoom, setConfirmedRoom] = useState<ArenaRoom | null>(initialRoom);
+  const [pendingMove, setPendingMove] = useState<ArenaPendingMove | null>(null);
+  const [serverOffsetMs, setServerOffsetMs] = useState(0);
+  const confirmedRef = useRef<ArenaRoom | null>(initialRoom);
   const pendingRef = useRef<ArenaPendingMove | null>(null);
-  const lastEffectRoomRef = useRef<ArenaRoom | null>(null);
+  const lastEffectRoomRef = useRef<ArenaRoom | null>(initialRoom);
   const seenMoveIdsRef = useRef<Set<string>>(new Set());
-  return useMemo<OptimisticRefs>(
+  const refs = useMemo<OptimisticRefs>(
     () => ({ confirmedRef, pendingRef, lastEffectRoomRef, seenMoveIdsRef }),
     [],
   );
+  const stable = useMemo(
+    () => ({ setConfirmedRoom, setPendingMove, setServerOffsetMs, refs }),
+    [refs],
+  );
+  return { confirmedRoom, pendingMove, serverOffsetMs, stable };
 }
 
-export function useArenaOptimisticState(code: string, onNavigateRoom: (nextCode: string) => void) {
-  const [confirmedRoom, setConfirmedRoom] = useState<ArenaRoom | null>(null);
-  const [pendingMove, setPendingMove] = useState<ArenaPendingMove | null>(null);
-  const [serverOffsetMs, setServerOffsetMs] = useState(0);
-  const refs = useOptimisticRefs();
+export function useArenaOptimisticState(
+  code: string,
+  onNavigateRoom: (nextCode: string) => void,
+  initialRoom: ArenaRoom | null = null,
+) {
+  const { confirmedRoom, pendingMove, serverOffsetMs, stable } = useOptimisticStateBag(initialRoom);
   const { animations, effectsHandler, addAnimation } = useArenaBoardEffects();
   const room = useMemo(
     () => projectDisplayRoom(confirmedRoom, pendingMove),
@@ -113,21 +113,26 @@ export function useArenaOptimisticState(code: string, onNavigateRoom: (nextCode:
   const pendingPoints = useMemo(() => (pendingMove ? [pendingMove.move] : []), [pendingMove]);
   const applyRoomUpdate = useCallback(
     (next: ArenaRoom, serverNowMs?: number, updatedPlayer?: ArenaPlayerProfile | null) => {
-      if (serverNowMs !== undefined) setServerOffsetMs(serverNowMs - Date.now());
+      if (serverNowMs !== undefined) stable.setServerOffsetMs(serverNowMs - Date.now());
       reconcileConfirmedRoom({
         next,
         code,
-        refs,
+        refs: stable.refs,
         effectsHandler,
-        setConfirmedRoom,
-        setPendingMove,
+        setConfirmedRoom: stable.setConfirmedRoom,
+        setPendingMove: stable.setPendingMove,
         onNavigateRoom,
         updatedPlayer,
       });
     },
-    [code, effectsHandler, onNavigateRoom, refs],
+    [code, effectsHandler, onNavigateRoom, stable],
   );
-  const pendingActions = usePendingActions(refs, effectsHandler, addAnimation, setPendingMove);
+  const actions = usePendingActions(
+    stable.refs,
+    effectsHandler,
+    addAnimation,
+    stable.setPendingMove,
+  );
   return {
     room,
     confirmedRoom,
@@ -136,6 +141,6 @@ export function useArenaOptimisticState(code: string, onNavigateRoom: (nextCode:
     serverOffsetMs,
     animations,
     applyRoomUpdate,
-    ...pendingActions,
+    ...actions,
   };
 }

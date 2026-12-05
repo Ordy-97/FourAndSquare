@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { getPendingInviteRoom } from '../../../shared/invite/index.js';
 import { useEconomy } from '../../economy/index.js';
-import { useArenaLobby } from '../hooks/useArenaLobby.js';
+import { useArenaLobby, type MatchReadyHandoff } from '../hooks/useArenaLobby.js';
 import { useArenaProfile } from '../hooks/useArenaProfile.js';
 import { useInviteAutoJoin } from '../hooks/useInviteAutoJoin.js';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
@@ -23,15 +23,37 @@ function useOnlineRouteParams() {
   return { onlineMode, setOnlineMode, initialJoinCode, isInviteFlow };
 }
 
+function useMatchNavigation(
+  profileId: string | null | undefined,
+  sessionToken: string | null,
+  replace: boolean,
+) {
+  const navigate = useNavigate();
+  return useCallback(
+    (c: string, handoff?: MatchReadyHandoff) => {
+      const state: MatchReadyHandoff | undefined = handoff
+        ? {
+            initialRoom: handoff.initialRoom,
+            initialPlayerId: handoff.initialPlayerId ?? profileId ?? null,
+            initialSessionToken: handoff.initialSessionToken ?? sessionToken,
+          }
+        : undefined;
+      void navigate(`/arena/play/${c}`, { replace, state });
+    },
+    [navigate, profileId, replace, sessionToken],
+  );
+}
+
 export function useArenaScreenController() {
   const navigate = useNavigate();
   const route = useOnlineRouteParams();
   const economy = useEconomy();
   const isOnline = useOnlineStatus();
   const profileState = useArenaProfile(isOnline);
-  const handleMatchReady = useCallback(
-    (c: string) => void navigate(`/arena/play/${c}`),
-    [navigate],
+  const handleMatchReady = useMatchNavigation(
+    profileState.profile?.id,
+    profileState.sessionToken,
+    route.isInviteFlow,
   );
   const lobby = useArenaLobby({
     sessionToken: profileState.sessionToken,

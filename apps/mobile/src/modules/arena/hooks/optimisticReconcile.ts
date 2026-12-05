@@ -113,3 +113,16 @@ export function tryApplyPendingMove(p: {
   p.refs.lastEffectRoomRef.current = projected.nextRoom;
   return true;
 }
+
+export function projectDisplayRoom(
+  confirmedRoom: ArenaRoom | null,
+  pendingMove: ArenaPendingMove | null,
+): ArenaRoom | null {
+  if (!confirmedRoom || !pendingMove || pendingMove.roomId !== confirmedRoom.id) {
+    return confirmedRoom;
+  }
+  return (
+    validateAndProjectOptimisticMove(confirmedRoom, pendingMove.playerRole, pendingMove.move)
+      ?.nextRoom ?? confirmedRoom
+  );
+}

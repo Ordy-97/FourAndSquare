@@ -68,7 +68,7 @@ export function ArenaScreen(): ReactNode {
         className={styles.arenaRoot}
         sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, pb: 2 }}
       >
-        {!isWaiting && !c.inviteState.inviteError && (
+        {!isWaiting && !c.inviteState.inviteError && !c.isInviteFlow && (
           <OnlineModeTabs
             mode={c.onlineMode}
             isArenaUnlocked={c.economy.isArenaUnlocked}
@@ -79,7 +79,7 @@ export function ArenaScreen(): ReactNode {
           />
         )}
         <ArenaScreenMainBody c={c} />
-        <DevXpToggleButton onToggle={c.economy.toggleDevXp} />
+        {!c.isInviteFlow && <DevXpToggleButton onToggle={c.economy.toggleDevXp} />}
       </Box>
     </AppScreen>
   );
