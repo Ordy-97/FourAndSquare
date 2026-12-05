@@ -4,11 +4,11 @@
 
 ## État actuel
 
-- Branche en cours : `feat/push-notifications-retention`
-- Dernier commit : `c977835` (retrait icône hors-ligne entête + `v1.0.0` dans Paramètres) ; précédent : `49da87b`, `88eee9c`
-- Dernier `pnpm check` : rouge sur `eslint .` uniquement (6 erreurs préexistantes `max-lines`/`max-lines-per-function` dans `modules/adventure/` issues de `edb27bf`) ; lint ciblé des modules modifiés (`notifications`, `save-transfer`, `settings`, `main.tsx`, `i18n`), `stylelint`, `typecheck`, `pnpm test` (864 tests : 267 game-core + 10 ui + 587 mobile) et `pnpm build` verts (3 décembre 2026)
-- Dernier `pnpm e2e` : vert ciblé 2/2 (`settings.spec.ts`, 3 décembre 2026) et 5/5 (`saveTransfer.spec.ts` + `pushNotifications.spec.ts`) ; dernier complet 98/98 × 3 (`ONB-1`)
-- Mis à jour le : 3 décembre 2026
+- Branche en cours : `feat/tester-feedback-v1`
+- Dernier commit : `cfbc3cc` (`RET1-P1` : coups optimistes Arène, broadcast temps réel & pinning `eu-west-1`) ; précédents : `21ed30e`, `60aa773`, `d6a8176`
+- Dernier `pnpm check` : vert — `eslint .`, `stylelint`, `typecheck`, 868 tests (267 game-core + 10 ui + 591 mobile) et build PWA (5 décembre 2026)
+- Dernier `pnpm e2e` : vert — 98/99 sur run global + 5/5 ciblé post-edit (`adventure.spec.ts` 2/2 + `arenaFriendDuel.spec.ts` 2/2 + `arenaOptimisticLatency.spec.ts` 1/1 = 99/99, 5 décembre 2026)
+- Mis à jour le : 5 décembre 2026
 
 ## Reprise rapide
 
@@ -120,6 +120,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | FIX-LIVES                                                        | CTA actif Salon libre quand vies = 0                  | Validé      | [r2-plus.md](history/r2-plus.md) |
 | ONB-1                                                            | Onboarding par l'action, IA visible & stratégie       | Validé      | [r2-plus.md](history/r2-plus.md) |
 | FIX-TRANSFER-PUSH                                                | Déploiement save-transfer & fiabilisation Push        | Validé      | [r2-plus.md](history/r2-plus.md) |
+| RET1-P1                                                          | Latence mode en ligne (optimiste + broadcast)         | En revue    | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
