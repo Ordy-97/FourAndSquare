@@ -18,6 +18,10 @@ describe('pendingInviteRoom parsing and storage', () => {
     const url = buildFriendlyInviteUrl('ab2c');
     expect(url).toBe('https://four-and-square.vercel.app/?src=invite_friendly&room=AB2C');
     expect(url).not.toContain('#');
+
+    expect(buildFriendlyInviteUrl('ab2c', 'http://localhost:5173')).toBe(
+      'http://localhost:5173/?src=invite_friendly&room=AB2C',
+    );
   });
 
   it('parses valid room and src while rejecting malformed room codes', () => {
@@ -49,6 +53,20 @@ describe('pendingInviteRoom parsing and storage', () => {
 
     clearPendingInviteRoom();
     expect(hasValidPendingInviteRoom()).toBe(false);
+    expect(getPendingInviteRoom()).toBeNull();
+  });
+
+  it('falls back to in-memory store when sessionStorage throws', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+
+    expect(capturePendingInviteRoom('?src=invite_friendly&room=wxyz')).toBe('WXYZ');
+    expect(getPendingInviteRoom()).toBe('WXYZ');
+    clearPendingInviteRoom();
     expect(getPendingInviteRoom()).toBeNull();
   });
 });

@@ -3,14 +3,20 @@ import { isValidRoomCode, normalizeRoomCode } from '@fourandsquare/game-core';
 export const FRIENDLY_INVITE_BASE_URL = 'https://four-and-square.vercel.app/';
 export const PENDING_INVITE_STORAGE_KEY = 'fas_pending_invite_room';
 
+let memoryPendingRoom: string | null = null;
+
 export interface ParsedInviteQuery {
   readonly roomCode: string | null;
   readonly src: string | null;
 }
 
-export function buildFriendlyInviteUrl(roomCode: string): string {
+export function buildFriendlyInviteUrl(
+  roomCode: string,
+  baseUrl = FRIENDLY_INVITE_BASE_URL,
+): string {
+  const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   const code = normalizeRoomCode(roomCode);
-  return `${FRIENDLY_INVITE_BASE_URL}?src=invite_friendly&room=${encodeURIComponent(code)}`;
+  return `${base}?src=invite_friendly&room=${encodeURIComponent(code)}`;
 }
 
 export function parseInviteQueryParams(search: string): ParsedInviteQuery {
@@ -31,6 +37,7 @@ export function capturePendingInviteRoom(searchOverride?: string): string | null
   const { roomCode } = parseInviteQueryParams(search);
   if (!roomCode) return null;
 
+  memoryPendingRoom = roomCode;
   try {
     sessionStorage.setItem(PENDING_INVITE_STORAGE_KEY, roomCode);
   } catch {
@@ -52,13 +59,15 @@ export function capturePendingInviteRoom(searchOverride?: string): string | null
 }
 
 export function getPendingInviteRoom(): string | null {
-  if (typeof sessionStorage === 'undefined') return null;
-  try {
-    const stored = normalizeRoomCode(sessionStorage.getItem(PENDING_INVITE_STORAGE_KEY) ?? '');
-    return isValidRoomCode(stored) ? stored : null;
-  } catch {
-    return null;
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      const stored = normalizeRoomCode(sessionStorage.getItem(PENDING_INVITE_STORAGE_KEY) ?? '');
+      if (isValidRoomCode(stored)) return stored;
+    } catch {
+      // Fallback to in-memory store
+    }
   }
+  return memoryPendingRoom && isValidRoomCode(memoryPendingRoom) ? memoryPendingRoom : null;
 }
 
 export function hasValidPendingInviteRoom(): boolean {
@@ -66,6 +75,7 @@ export function hasValidPendingInviteRoom(): boolean {
 }
 
 export function clearPendingInviteRoom(): void {
+  memoryPendingRoom = null;
   if (typeof sessionStorage === 'undefined') return;
   try {
     sessionStorage.removeItem(PENDING_INVITE_STORAGE_KEY);

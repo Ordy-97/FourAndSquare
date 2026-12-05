@@ -21,9 +21,13 @@ export type InviteShareResult =
   | { readonly shared: true; readonly channel: InviteChannel }
   | { readonly shared: false; readonly channel: null };
 
-export function buildInviteUrl(roomCode?: string, context?: InviteContext): string {
+export function buildInviteUrl(
+  roomCode?: string,
+  context?: InviteContext,
+  baseUrl?: string,
+): string {
   if (roomCode && context === 'friendly_lobby') {
-    return buildFriendlyInviteUrl(roomCode);
+    return buildFriendlyInviteUrl(roomCode, baseUrl);
   }
   return roomCode ? `${INVITE_BASE_URL}#/arena?join=${roomCode}` : INVITE_BASE_URL;
 }
