@@ -5,16 +5,14 @@
 ## État actuel
 
 - Branche en cours : `feat/tester-feedback-v1`
-- Dernier commit : `cfbc3cc` (`RET1-P1` : coups optimistes Arène, broadcast temps réel & pinning `eu-west-1`) ; précédents : `21ed30e`, `60aa773`, `d6a8176`
-- Dernier `pnpm check` : vert — `eslint .`, `stylelint`, `typecheck`, 868 tests (267 game-core + 10 ui + 591 mobile) et build PWA (5 décembre 2026)
-- Dernier `pnpm e2e` : vert — 98/99 sur run global + 5/5 ciblé post-edit (`adventure.spec.ts` 2/2 + `arenaFriendDuel.spec.ts` 2/2 + `arenaOptimisticLatency.spec.ts` 1/1 = 99/99, 5 décembre 2026)
+- Dernier commit : `ab78fbf` (`RET1-P2` : Amical ouvert, navigation 4 onglets, carrousel paliers, invitation) ; précédents : `5e2bdf9`, `9cf6567`, `7d47e95`, `cfbc3cc`
+- Dernier `pnpm check` : vert — `eslint .`, `stylelint`, `typecheck`, 878 tests (268 game-core + 10 ui + 600 mobile) et build PWA (5 décembre 2026)
+- Dernier `pnpm e2e` : vert — 102/102 tests Playwright verts (`11.5m`, 5 décembre 2026)
 - Mis à jour le : 5 décembre 2026
 
 ## Reprise rapide
 
-1. `git status` et `git log --oneline -5`
-2. `pnpm check` puis `pnpm e2e`
-3. Lire « Prochaines étapes » et « Questions ouvertes » ci-dessous
+`git status` & `git log --oneline -5`, puis `pnpm check` et `pnpm e2e` ; voir « Prochaines étapes » ci-dessous.
 
 ## Prochaines étapes
 
@@ -120,7 +118,8 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | FIX-LIVES                                                        | CTA actif Salon libre quand vies = 0                  | Validé      | [r2-plus.md](history/r2-plus.md) |
 | ONB-1                                                            | Onboarding par l'action, IA visible & stratégie       | Validé      | [r2-plus.md](history/r2-plus.md) |
 | FIX-TRANSFER-PUSH                                                | Déploiement save-transfer & fiabilisation Push        | Validé      | [r2-plus.md](history/r2-plus.md) |
-| RET1-P1                                                          | Latence mode en ligne (optimiste + broadcast)         | En revue    | [r2-plus.md](history/r2-plus.md) |
+| RET1-P1                                                          | Latence mode en ligne (optimiste + broadcast)         | Validé      | [r2-plus.md](history/r2-plus.md) |
+| RET1-P2                                                          | En ligne : Amical ouvert, nav, paliers, invitation    | En revue    | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
@@ -141,9 +140,5 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 ## Commandes utiles
 
 ```
-pnpm --filter mobile dev          # lancer l'app
-pnpm check                        # lint, stylelint, typecheck, tests, build
-pnpm e2e                          # tests Playwright (Chromium, 360x800)
-pnpm --filter game-core sim       # simulation de tournoi des paliers d'IA
-pnpm --filter game-core levels:report # simulation de calibration des niveaux contre l'IA
+pnpm --filter mobile dev | pnpm check | pnpm e2e | pnpm --filter game-core sim | pnpm --filter game-core levels:report
 ```
