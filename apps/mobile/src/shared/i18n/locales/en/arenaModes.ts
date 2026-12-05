@@ -11,7 +11,7 @@ export const enArenaModes = {
   tierUnlocked: 'Tier unlocked',
   stakeCarouselHint: 'Swipe to compare tiers',
   minimalGateTitle: 'Join Friendly Match',
-  minimalGateSubtitle: 'Pick a nickname to jump straight into the match.',
+  minimalGateSubtitle: 'Pick a nickname and an avatar to jump straight into the match.',
   minimalGateSubmit: 'Play now',
   inviteUnavailableTitle: 'Room unavailable or expired',
   inviteUnavailableSubtitle: 'This invite is no longer active or the match has already started.',

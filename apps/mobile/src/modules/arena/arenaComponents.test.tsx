@@ -113,10 +113,15 @@ describe('Arena pre-match UI components & i18n parity', () => {
       />,
     );
     expect(screen.queryByTestId('arena-welcome-chest-badge')).toBeNull();
+    expect(screen.getByTestId('arena-avatar-nova')).toBeTruthy();
     fireEvent.change(screen.getAllByTestId('arena-pseudo-input')[0] as HTMLInputElement, {
       target: { value: 'InviteUser' },
     });
     fireEvent.click(screen.getAllByTestId('arena-register-btn')[0] as HTMLButtonElement);
     expect(onSubmit).toHaveBeenCalledWith('InviteUser', 'astra');
+
+    fireEvent.click(screen.getByTestId('arena-avatar-nova'));
+    fireEvent.click(screen.getAllByTestId('arena-register-btn')[0] as HTMLButtonElement);
+    expect(onSubmit).toHaveBeenLastCalledWith('InviteUser', 'nova');
   });
 });

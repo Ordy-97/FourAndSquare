@@ -2,23 +2,14 @@ import type { ReactNode } from 'react';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import CardGiftcardOutlinedIcon from '@mui/icons-material/CardGiftcardOutlined';
-import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import { ARENA_WELCOME_CHEST_COINS } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
 import { ARENA_AVATAR_SEEDS, getArenaAvatarDataUri } from '../services/avatarService.js';
 import { tactileCtaSx } from './arenaButtonSx.js';
 import styles from './ArenaStyles.module.scss';
 
-const CHEST_CHIP_SX = {
-  fontWeight: 900,
-  bgcolor: 'warning.light',
-  color: 'var(--fas-arena-btn-gold-text)',
-  '& .MuiChip-icon': { color: 'var(--fas-arena-btn-gold-text)' },
-} as const;
 const PSEUDO_INPUT_PROPS = { maxLength: 20, 'data-testid': 'arena-pseudo-input' } as const;
 const REGISTER_BTN_SX = tactileCtaSx('gold');
 
@@ -60,37 +51,6 @@ function AvatarOption({
   );
 }
 
-export function ProfileGateHero(): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Box
-      className={styles.bannerHero}
-      sx={{
-        p: 2.25,
-        textAlign: 'center',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 1,
-      }}
-    >
-      <ShieldOutlinedIcon sx={{ fontSize: 34, color: 'warning.light' }} />
-      <Typography variant="h6" component="h1" sx={{ fontWeight: 900 }}>
-        {t('arena.profileGateTitle')}
-      </Typography>
-      <Typography variant="body2" sx={{ color: 'var(--fas-arena-banner-subtext)' }}>
-        {t('arena.profileGateSubtitle')}
-      </Typography>
-      <Chip
-        icon={<CardGiftcardOutlinedIcon />}
-        label={t('arena.welcomeChestBadge', { coins: ARENA_WELCOME_CHEST_COINS })}
-        data-testid="arena-welcome-chest-badge"
-        sx={CHEST_CHIP_SX}
-      />
-    </Box>
-  );
-}
-
 export interface ProfileFormProps {
   readonly pseudo: string;
   readonly avatarSeed: string;
@@ -100,6 +60,34 @@ export interface ProfileFormProps {
   readonly onAvatar: (v: string) => void;
   readonly onSubmit: (e: React.FormEvent) => void;
 }
+
+function AvatarPickerRow({
+  avatarSeed,
+  onAvatar,
+}: {
+  readonly avatarSeed: string;
+  readonly onAvatar: (v: string) => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box className={styles.optionTray}>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ fontWeight: 900, textTransform: 'uppercase', display: 'block', mb: 1 }}
+      >
+        {t('arena.avatarLabel')}
+      </Typography>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
+        {ARENA_AVATAR_SEEDS.map((s) => (
+          <AvatarOption key={s} seed={s} active={s === avatarSeed} onSelect={onAvatar} />
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+const MINIMAL_CTA_SX = tactileCtaSx('emerald', 52);
 
 export function ProfileForm(p: ProfileFormProps): ReactNode {
   const { t } = useTranslation();
@@ -118,20 +106,14 @@ export function ProfileForm(p: ProfileFormProps): ReactNode {
         size="small"
         fullWidth
       />
-      {!p.minimal && (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
-          {ARENA_AVATAR_SEEDS.map((s) => (
-            <AvatarOption key={s} seed={s} active={s === p.avatarSeed} onSelect={p.onAvatar} />
-          ))}
-        </Box>
-      )}
+      <AvatarPickerRow avatarSeed={p.avatarSeed} onAvatar={p.onAvatar} />
       <Button
         type="submit"
         variant="contained"
         size="large"
         disabled={p.disabled}
         data-testid="arena-register-btn"
-        sx={p.minimal ? tactileCtaSx('primary') : REGISTER_BTN_SX}
+        sx={p.minimal ? MINIMAL_CTA_SX : REGISTER_BTN_SX}
       >
         {p.minimal
           ? t('arena.minimalGateSubmit')

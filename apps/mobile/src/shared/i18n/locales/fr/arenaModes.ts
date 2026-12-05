@@ -11,7 +11,7 @@ export const frArenaModes = {
   tierUnlocked: 'Palier débloqué',
   stakeCarouselHint: 'Glissez pour comparer les paliers',
   minimalGateTitle: 'Rejoindre la partie amicale',
-  minimalGateSubtitle: 'Choisissez un pseudo pour entrer directement dans le duel.',
+  minimalGateSubtitle: 'Choisissez un pseudo et un avatar pour entrer directement dans le duel.',
   minimalGateSubmit: 'Jouer maintenant',
   inviteUnavailableTitle: 'Salle introuvable ou expirée',
   inviteUnavailableSubtitle: 'Cette invitation n’est plus active ou la partie a déjà commencé.',
