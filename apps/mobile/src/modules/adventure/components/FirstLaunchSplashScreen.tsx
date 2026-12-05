@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useNavigate } from 'react-router';
+import { getPendingInviteRoom } from '../../../shared/invite/index.js';
 import { Logo } from '../../../shared/ui/index.js';
 import { usePwaInstall } from '../../../hooks/usePwaInstall.js';
 import { PwaInstallModal } from '../../../features/onboarding/components/PwaInstallModal/index.js';
@@ -20,6 +21,11 @@ export interface FirstLaunchSplashScreenProps {
 function useInitialCheck(): void {
   const navigate = useNavigate();
   useEffect(() => {
+    const inviteCode = getPendingInviteRoom();
+    if (inviteCode) {
+      void navigate(`/online?join=${inviteCode}&invite=1`, { replace: true });
+      return;
+    }
     let mounted = true;
     void loadTutorialData().then((data) => {
       if (!mounted) return;

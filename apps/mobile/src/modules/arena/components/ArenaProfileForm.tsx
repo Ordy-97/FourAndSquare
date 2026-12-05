@@ -95,6 +95,7 @@ export interface ProfileFormProps {
   readonly pseudo: string;
   readonly avatarSeed: string;
   readonly disabled: boolean;
+  readonly minimal?: boolean;
   readonly onPseudo: (v: string) => void;
   readonly onAvatar: (v: string) => void;
   readonly onSubmit: (e: React.FormEvent) => void;
@@ -117,20 +118,24 @@ export function ProfileForm(p: ProfileFormProps): ReactNode {
         size="small"
         fullWidth
       />
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
-        {ARENA_AVATAR_SEEDS.map((s) => (
-          <AvatarOption key={s} seed={s} active={s === p.avatarSeed} onSelect={p.onAvatar} />
-        ))}
-      </Box>
+      {!p.minimal && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
+          {ARENA_AVATAR_SEEDS.map((s) => (
+            <AvatarOption key={s} seed={s} active={s === p.avatarSeed} onSelect={p.onAvatar} />
+          ))}
+        </Box>
+      )}
       <Button
         type="submit"
         variant="contained"
         size="large"
         disabled={p.disabled}
         data-testid="arena-register-btn"
-        sx={REGISTER_BTN_SX}
+        sx={p.minimal ? tactileCtaSx('primary') : REGISTER_BTN_SX}
       >
-        {t('arena.createProfileButton', { coins: ARENA_WELCOME_CHEST_COINS })}
+        {p.minimal
+          ? t('arena.minimalGateSubmit')
+          : t('arena.createProfileButton', { coins: ARENA_WELCOME_CHEST_COINS })}
       </Button>
     </Box>
   );

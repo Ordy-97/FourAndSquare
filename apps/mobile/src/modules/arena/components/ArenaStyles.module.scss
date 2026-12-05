@@ -1,4 +1,5 @@
 .arenaRoot {
+  flex: 1 0 auto;
   min-height: 100%;
   background-image: radial-gradient(var(--fas-arena-dot-grid) 1.6px, transparent 1.6px);
   background-size: 20px 20px;
@@ -144,11 +145,11 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
-  min-height: 92px;
-  padding: 10px 12px;
+  gap: 8px;
+  min-height: 142px;
+  padding: 14px 16px;
   text-align: left;
-  border-radius: 16px;
+  border-radius: 18px;
   border: 2px solid var(--mui-palette-divider);
   background-color: var(--mui-palette-background-paper);
   box-shadow: var(--fas-arena-tile-shadow);
@@ -162,6 +163,25 @@
   &:active {
     transform: translateY(2px);
   }
+}
+
+.tierCarousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 10% 10px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tierCarouselCard {
+  flex: 0 0 82%;
+  max-width: 268px;
+  scroll-snap-align: center;
 }
 
 .tierFriendly {

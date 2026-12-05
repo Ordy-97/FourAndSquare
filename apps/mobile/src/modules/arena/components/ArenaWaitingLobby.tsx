@@ -46,16 +46,6 @@ const LOBBY_CARD_SX = {
 export function ArenaWaitingLobby({ room, busy, onCancel }: ArenaWaitingLobbyProps): ReactNode {
   const { t } = useTranslation();
   const { copied, onCopy } = useLobbyCodeCopy(room.code);
-  const cancelProps = {
-    variant: 'text' as const,
-    color: 'error' as const,
-    fullWidth: true,
-    disabled: busy,
-    startIcon: <CloseIcon />,
-    'data-testid': 'arena-cancel-room-btn',
-    onClick: () => void onCancel(),
-    sx: { minHeight: 44, fontWeight: 800 },
-  };
   return (
     <Box data-testid="arena-waiting-lobby" className={styles.gameCard} sx={LOBBY_CARD_SX}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -75,9 +65,23 @@ export function ArenaWaitingLobby({ room, busy, onCancel }: ArenaWaitingLobbyPro
           </Box>
         ))}
       </Box>
-      <WaitingActions roomCode={room.code} copied={copied} onCopy={onCopy} />
+      <WaitingActions
+        roomCode={room.code}
+        stakeTier={room.stakeTier}
+        copied={copied}
+        onCopy={onCopy}
+      />
       <WaitingBadges room={room} />
-      <Button {...cancelProps}>
+      <Button
+        variant="text"
+        color="error"
+        fullWidth
+        disabled={busy}
+        startIcon={<CloseIcon />}
+        data-testid="arena-cancel-room-btn"
+        onClick={() => void onCancel()}
+        sx={{ minHeight: 44, fontWeight: 800 }}
+      >
         {room.stakeAmount > 0 ? t('arena.cancelRoom') : t('arena.cancelRoomFree')}
       </Button>
     </Box>

@@ -42,14 +42,16 @@ describe('FourAndSquare Mobile Theme and Configuration', () => {
 
   it('contains modular translations for all 5 tabs in fr and en', () => {
     expect(resources.fr.translation.nav.map).toBe('Carte');
+    expect(resources.fr.translation.nav.online).toBe('En ligne');
     expect(resources.fr.translation.nav.arena).toBe('Arène');
-    expect(resources.fr.translation.nav.lounge).toBe('Salon');
+    expect(resources.fr.translation.nav.lounge).toBe('Partie libre');
     expect(resources.fr.translation.nav.season).toBe('Saison');
     expect(resources.fr.translation.nav.shop).toBe('Boutique');
 
     expect(resources.en.translation.nav.map).toBe('Map');
+    expect(resources.en.translation.nav.online).toBe('Online');
     expect(resources.en.translation.nav.arena).toBe('Arena');
-    expect(resources.en.translation.nav.lounge).toBe('Lounge');
+    expect(resources.en.translation.nav.lounge).toBe('Free Play');
     expect(resources.en.translation.nav.season).toBe('Season');
     expect(resources.en.translation.nav.shop).toBe('Shop');
   });

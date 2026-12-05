@@ -4,9 +4,9 @@ import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import Badge from '@mui/material/Badge';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
-import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
+import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -21,10 +21,10 @@ interface TabConfig {
   readonly dataTour?: string;
 }
 
-function getActiveTab(pathname: string): string {
+export function getActiveTab(pathname: string): string {
   if (pathname.startsWith('/shop')) return '/shop';
-  if (pathname.startsWith('/arena')) return '/arena';
-  if (pathname.startsWith('/lounge')) return '/lounge';
+  if (pathname.startsWith('/online') || pathname.startsWith('/arena')) return '/online';
+  if (pathname.startsWith('/lounge') || pathname.startsWith('/salon')) return '/lounge';
   return '/';
 }
 
@@ -37,28 +37,19 @@ function buildShopIcon(isUnlocked: boolean): ReactNode {
   );
 }
 
-function buildArenaIcon(isUnlocked: boolean): ReactNode {
-  if (isUnlocked) return <ShieldOutlinedIcon />;
-  return (
-    <Badge badgeContent={<LockOutlinedIcon sx={{ fontSize: 12 }} />} color="warning">
-      <ShieldOutlinedIcon />
-    </Badge>
-  );
-}
-
-function buildTabs(isArenaUnlocked: boolean, isShopUnlocked: boolean): readonly TabConfig[] {
+function buildTabs(isShopUnlocked: boolean): readonly TabConfig[] {
   return [
     { value: '/', labelKey: 'nav.map', icon: <MapOutlinedIcon />, testId: 'bottom-nav-map' },
     {
-      value: '/arena',
-      labelKey: 'nav.arena',
-      icon: buildArenaIcon(isArenaUnlocked),
+      value: '/online',
+      labelKey: 'nav.online',
+      icon: <GroupsOutlinedIcon />,
       testId: 'bottom-nav-arena',
     },
     {
       value: '/lounge',
       labelKey: 'nav.lounge',
-      icon: <GroupsOutlinedIcon />,
+      icon: <SportsEsportsOutlinedIcon />,
       testId: 'bottom-nav-lounge',
     },
     {
@@ -94,12 +85,12 @@ export function BottomNavBar(): ReactNode {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isArenaUnlocked, isShopUnlocked } = useEconomy();
+  const { isShopUnlocked } = useEconomy();
   const navRef = useBottomNavHeight();
 
   if (shouldHideNav(location.pathname)) return null;
   const activeTab = getActiveTab(location.pathname);
-  const tabs = buildTabs(isArenaUnlocked, isShopUnlocked);
+  const tabs = buildTabs(isShopUnlocked);
 
   return (
     <Paper

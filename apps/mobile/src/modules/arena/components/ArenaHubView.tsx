@@ -14,9 +14,12 @@ import { tactileCtaSx } from './arenaButtonSx.js';
 import { ArenaCreateRoomForm } from './ArenaCreateRoomForm.js';
 import { ComingSoonSection, HubHeroPassport, ModeSegmentedSwitch } from './ArenaHubHeader.js';
 import { ArenaJoinRoomForm } from './ArenaJoinRoomForm.js';
+import type { OnlineMode } from './OnlineModeTabs.js';
 import styles from './ArenaStyles.module.scss';
 
 export interface ArenaHubViewProps {
+  readonly mode?: OnlineMode;
+  readonly isArenaUnlocked?: boolean;
   readonly profile: ArenaPlayerProfile;
   readonly activeRoom: ArenaRoom | null;
   readonly initialJoinCode?: string;
@@ -63,42 +66,59 @@ function ResumeBanner({
   );
 }
 
+function HubTabCard({
+  props,
+  mode,
+  tab,
+}: {
+  readonly props: ArenaHubViewProps;
+  readonly mode: OnlineMode;
+  readonly tab: 'create' | 'join';
+}): ReactNode {
+  return (
+    <Box className={styles.gameCard} sx={{ p: 2 }}>
+      {tab === 'create' ? (
+        <ArenaCreateRoomForm
+          mode={mode}
+          coins={props.profile.coins}
+          xp={props.profile.xp}
+          busy={props.busy}
+          isOnline={props.isOnline}
+          errorCode={props.errorCode}
+          onCreate={props.onCreateRoom}
+        />
+      ) : (
+        <ArenaJoinRoomForm
+          initialCode={props.initialJoinCode}
+          coins={props.profile.coins}
+          xp={props.profile.xp}
+          isArenaUnlocked={props.isArenaUnlocked}
+          busy={props.busy}
+          isOnline={props.isOnline}
+          preview={props.preview}
+          errorCode={props.errorCode}
+          onLookup={props.onLookupRoom}
+          onJoin={props.onJoinRoom}
+          onClearPreview={props.onClearPreview}
+        />
+      )}
+    </Box>
+  );
+}
+
 export function ArenaHubView(props: ArenaHubViewProps): ReactNode {
   const { t } = useTranslation();
+  const mode = props.mode ?? 'arena';
   const [tab, setTab] = useState<'create' | 'join'>(props.initialJoinCode ? 'join' : 'create');
 
   return (
     <Box data-testid="arena-hub" sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
-      <HubHeroPassport profile={props.profile} />
+      <HubHeroPassport profile={props.profile} mode={mode} />
       {!props.isOnline && <Alert severity="warning">{t('arena.offlineBanner')}</Alert>}
       <ResumeBanner activeRoom={props.activeRoom} onResume={props.onResumeMatch} />
       <ModeSegmentedSwitch tab={tab} onChange={setTab} />
-      <Box className={styles.gameCard} sx={{ p: 2 }}>
-        {tab === 'create' ? (
-          <ArenaCreateRoomForm
-            coins={props.profile.coins}
-            xp={props.profile.xp}
-            busy={props.busy}
-            isOnline={props.isOnline}
-            errorCode={props.errorCode}
-            onCreate={props.onCreateRoom}
-          />
-        ) : (
-          <ArenaJoinRoomForm
-            initialCode={props.initialJoinCode}
-            coins={props.profile.coins}
-            xp={props.profile.xp}
-            busy={props.busy}
-            isOnline={props.isOnline}
-            preview={props.preview}
-            errorCode={props.errorCode}
-            onLookup={props.onLookupRoom}
-            onJoin={props.onJoinRoom}
-            onClearPreview={props.onClearPreview}
-          />
-        )}
-      </Box>
-      <ComingSoonSection />
+      <HubTabCard props={props} mode={mode} tab={tab} />
+      {mode === 'arena' && <ComingSoonSection />}
     </Box>
   );
 }

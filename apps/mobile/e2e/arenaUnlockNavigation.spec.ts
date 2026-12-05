@@ -23,7 +23,7 @@ test.describe('Arena Unlock Modal Navigation E2E', () => {
 
     await page.getByTestId('arena-unlock-confirm-button').click();
     await expect(page.getByTestId('arena-unlock-dialog')).not.toBeVisible();
-    await expect(page).toHaveURL(/.*#\/arena/);
+    await expect(page).toHaveURL(/.*#\/online/);
     await expect(page.getByTestId('bottom-nav-arena')).toBeVisible();
   });
 

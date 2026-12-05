@@ -7,6 +7,10 @@
   --app-max-width: 440px;
 }
 
+html {
+  scroll-padding-top: 72px;
+}
+
 html,
 body,
 #root {

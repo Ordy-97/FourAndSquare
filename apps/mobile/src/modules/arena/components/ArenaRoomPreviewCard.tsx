@@ -18,6 +18,7 @@ export interface ArenaRoomPreviewCardProps {
   readonly preview: ArenaRoomPreview;
   readonly coins: number;
   readonly xp: number;
+  readonly isArenaUnlocked?: boolean;
   readonly busy: boolean;
   readonly isOnline: boolean;
   readonly onJoin: (code: string) => Promise<void>;
@@ -31,14 +32,15 @@ function PreviewWarning(p: {
 }): ReactNode {
   const { t } = useTranslation();
   if (!p.isWaiting) return <Alert severity="warning">{t('arena.errors.ROOM_NOT_AVAILABLE')}</Alert>;
-  if (!p.allowed)
-    return (
-      <Alert severity="warning">
-        {p.reason === 'insufficient_xp'
+  if (!p.allowed) {
+    const key =
+      p.reason === 'arena_locked'
+        ? t('arena.errors.ARENA_LOCKED')
+        : p.reason === 'insufficient_xp'
           ? t('arena.errors.INSUFFICIENT_XP')
-          : t('arena.insufficientCoins', { stake: p.stakeAmount })}
-      </Alert>
-    );
+          : t('arena.insufficientCoins', { stake: p.stakeAmount });
+    return <Alert severity="warning">{key}</Alert>;
+  }
   return null;
 }
 
@@ -85,9 +87,9 @@ function PreviewPotBar({ stakeAmount }: { readonly stakeAmount: number }): React
 }
 
 export function ArenaRoomPreviewCard(props: ArenaRoomPreviewCardProps): ReactNode {
-  const { preview, coins, xp, busy, isOnline, onJoin } = props;
+  const { preview, coins, xp, isArenaUnlocked = true, busy, isOnline, onJoin } = props;
   const { t } = useTranslation();
-  const afford = canAffordArenaTier(preview.stakeTier, coins, xp);
+  const afford = canAffordArenaTier(preview.stakeTier, coins, xp, isArenaUnlocked);
   const isWaiting = preview.status === 'waiting';
   const label =
     preview.stakeAmount > 0

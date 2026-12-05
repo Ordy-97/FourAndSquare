@@ -20,10 +20,13 @@ describe('InviteFriendButton & inviteShare', () => {
     void i18n.changeLanguage('fr');
   });
 
-  it('builds invite URLs with ?src=invite and optional arena join code', () => {
+  it('builds invite URLs with ?src=invite and friendly params before #', () => {
     expect(buildInviteUrl()).toBe('https://four-and-square.vercel.app/?src=invite');
     expect(buildInviteUrl('ABCD')).toBe(
       'https://four-and-square.vercel.app/?src=invite#/arena?join=ABCD',
+    );
+    expect(buildInviteUrl('abcd', 'friendly_lobby')).toBe(
+      'https://four-and-square.vercel.app/?src=invite_friendly&room=ABCD',
     );
   });
 
@@ -123,6 +126,32 @@ describe('InviteFriendButton & inviteShare', () => {
     expect(trackSpy).toHaveBeenCalledWith({
       eventName: 'friend_invite_sent',
       properties: { channel: 'copy', context: 'arena_lobby' },
+    });
+  });
+
+  it('shares friendly invite URL before # and emits friend_invite_sent with friendly_lobby context', async () => {
+    const trackSpy = vi.spyOn(analyticsService, 'track').mockImplementation(() => {});
+    const share = vi.fn().mockResolvedValue(undefined);
+
+    renderInviteButton({
+      context: 'friendly_lobby',
+      roomCode: 'M4K9',
+      testId: 'friendly-invite-btn',
+      shareEnv: { share },
+    });
+
+    fireEvent.click(screen.getByTestId('friendly-invite-btn'));
+
+    await waitFor(() => {
+      expect(share).toHaveBeenCalledWith({
+        title: 'FourAndSquare',
+        text: 'Viens faire une partie amicale sur FourAndSquare ! Rejoins ma salle (M4K9) :',
+        url: 'https://four-and-square.vercel.app/?src=invite_friendly&room=M4K9',
+      });
+    });
+    expect(trackSpy).toHaveBeenCalledWith({
+      eventName: 'friend_invite_sent',
+      properties: { channel: 'native_share', context: 'friendly_lobby' },
     });
   });
 });

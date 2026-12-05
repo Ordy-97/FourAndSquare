@@ -18,6 +18,7 @@ test.describe('Arena Optimistic Move & Broadcast Latency (E2E)', () => {
     await registerPlayer(host, 'Alice', 'astra');
     await registerPlayer(guest, 'Bob', 'cobalt');
 
+    await host.getByTestId('online-tab-arena').click();
     await host.getByTestId('arena-grid-5').click();
     await host.getByTestId('arena-step-next-btn').click();
     await host.getByTestId('arena-tier-classic').click();

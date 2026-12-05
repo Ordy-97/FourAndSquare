@@ -1,7 +1,8 @@
 export const frNav = {
   map: 'Carte',
+  online: 'En ligne',
   arena: 'Arène',
-  lounge: 'Salon',
+  lounge: 'Partie libre',
   season: 'Saison',
   shop: 'Boutique',
   ariaNavLabel: 'Navigation principale de FourAndSquare',

@@ -9,6 +9,7 @@ import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined
 import { useTranslation } from 'react-i18next';
 import type { ArenaPlayerProfile } from '../model/index.js';
 import { getArenaAvatarDataUri } from '../services/avatarService.js';
+import type { OnlineMode } from './OnlineModeTabs.js';
 import styles from './ArenaStyles.module.scss';
 
 export { ComingSoonSection } from './ArenaComingSoonSection.js';
@@ -42,33 +43,47 @@ const XP_CHIP_SX = {
   border: '1px solid var(--fas-arena-banner-badge-border)',
 } as const;
 
-export function HubHeroPassport({ profile }: { readonly profile: ArenaPlayerProfile }): ReactNode {
+function HeroIdentity({
+  profile,
+  mode,
+}: {
+  readonly profile: ArenaPlayerProfile;
+  readonly mode: OnlineMode;
+}): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box className={styles.bannerHero} sx={HERO_ROW_SX}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
-        <Avatar
-          src={getArenaAvatarDataUri(profile.avatarSeed)}
-          alt={profile.pseudo}
-          sx={AVATAR_SX}
-        />
-        <Box sx={{ minWidth: 0 }}>
-          <Typography
-            variant="subtitle1"
-            component="h1"
-            sx={{ fontWeight: 900, lineHeight: 1.15 }}
-            noWrap
-          >
-            {t('arena.title')}
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
+      <Avatar src={getArenaAvatarDataUri(profile.avatarSeed)} alt={profile.pseudo} sx={AVATAR_SX} />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography
+          variant="subtitle1"
+          component="h1"
+          sx={{ fontWeight: 900, lineHeight: 1.15 }}
+          noWrap
+        >
+          {mode === 'friendly' ? t('arena.friendlyTitle') : t('arena.title')}
+        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.25 }}>
+          <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.92 }} noWrap>
+            {profile.pseudo}
           </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.25 }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.92 }} noWrap>
-              {profile.pseudo}
-            </Typography>
-            <Chip size="small" label={t('arena.xpBadge', { xp: profile.xp })} sx={XP_CHIP_SX} />
-          </Box>
+          <Chip size="small" label={t('arena.xpBadge', { xp: profile.xp })} sx={XP_CHIP_SX} />
         </Box>
       </Box>
+    </Box>
+  );
+}
+
+export function HubHeroPassport({
+  profile,
+  mode = 'arena',
+}: {
+  readonly profile: ArenaPlayerProfile;
+  readonly mode?: OnlineMode;
+}): ReactNode {
+  return (
+    <Box className={styles.bannerHero} sx={HERO_ROW_SX}>
+      <HeroIdentity profile={profile} mode={mode} />
       <Chip
         icon={<MonetizationOnOutlinedIcon />}
         label={profile.coins}

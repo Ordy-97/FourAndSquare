@@ -55,11 +55,12 @@ describe('Arena pre-match UI components & i18n parity', () => {
     expect(screen.getByTestId('arena-rules-summary').textContent).toContain(
       '5×5 · 15 s · 3 carrés',
     );
-    for (const tier of ['friendly', 'discovery', 'classic', 'elite'] as const) {
+    for (const tier of ['discovery', 'classic', 'elite'] as const) {
       fireEvent.click(screen.getByTestId(`arena-tier-${tier}`));
       expect(screen.getByTestId('arena-create-pot-chip').getAttribute('data-tier')).toBe(tier);
       expect(screen.getByTestId('arena-create-room-btn').getAttribute('data-tier')).toBe(tier);
     }
+    expect(screen.queryByTestId('arena-tier-friendly')).toBeNull();
 
     fireEvent.click(screen.getByTestId('arena-tier-elite'));
     expect(screen.getByTestId('arena-afford-warning')).toBeTruthy();
@@ -76,5 +77,46 @@ describe('Arena pre-match UI components & i18n parity', () => {
       turnSeconds: 15,
       targetScore: 3,
     });
+  });
+
+  it('creates friendly room in 1 step and supports minimal invite profile gate', () => {
+    const onCreate = vi.fn().mockResolvedValue(undefined);
+    render(
+      <ArenaCreateRoomForm
+        mode="friendly"
+        coins={0}
+        xp={0}
+        busy={false}
+        isOnline={true}
+        errorCode={null}
+        onCreate={onCreate}
+      />,
+    );
+    expect(screen.queryByTestId('arena-step-indicator')).toBeNull();
+    expect(screen.getByTestId('friendly-xp-cap-hint')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('arena-create-room-btn'));
+    expect(onCreate).toHaveBeenCalledWith({
+      stakeTier: 'friendly',
+      gridSize: 6,
+      turnSeconds: 15,
+      targetScore: 0,
+    });
+
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <ArenaProfileGate
+        busy={false}
+        isOnline={true}
+        errorCode={null}
+        minimal={true}
+        onSubmit={onSubmit}
+      />,
+    );
+    expect(screen.queryByTestId('arena-welcome-chest-badge')).toBeNull();
+    fireEvent.change(screen.getAllByTestId('arena-pseudo-input')[0] as HTMLInputElement, {
+      target: { value: 'InviteUser' },
+    });
+    fireEvent.click(screen.getAllByTestId('arena-register-btn')[0] as HTMLButtonElement);
+    expect(onSubmit).toHaveBeenCalledWith('InviteUser', 'astra');
   });
 });

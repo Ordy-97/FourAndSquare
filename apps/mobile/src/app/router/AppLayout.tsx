@@ -4,6 +4,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { hasValidPendingInviteRoom } from '../../shared/invite/index.js';
 import { PwaInstallDialog, usePwaInstall } from '../../shared/pwa/index.js';
 import { PushNotificationPromptOverlay } from '../../modules/notifications/index.js';
 import { useFeedbackQueueBootstrap } from '../../modules/feedback/index.js';
@@ -16,6 +17,7 @@ import {
 import { TopStatusBar } from '../../shared/ui/TopStatusBar.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { TopBarActions, TopBarBrand } from './TopBarContent.js';
+import { usePendingInviteRedirect } from './usePendingInviteRedirect.js';
 
 function ScreenFallback(): ReactNode {
   return (
@@ -84,17 +86,24 @@ const getOutletSx = (isPlayScreen: boolean) => ({
   },
 });
 
-function AppOverlays({ pwa }: { readonly pwa: ReturnType<typeof usePwaInstall> }): ReactNode {
+function AppOverlays({
+  pwa,
+  suppressPwa,
+}: {
+  readonly pwa: ReturnType<typeof usePwaInstall>;
+  readonly suppressPwa: boolean;
+}): ReactNode {
+  const openGuide = pwa.isGuideOpen && !suppressPwa;
   return (
     <>
       <BottomNavBar />
       <PwaInstallDialog
-        open={pwa.isGuideOpen}
+        open={openGuide}
         onClose={pwa.closeGuide}
         platform={pwa.platform}
         canPromptNative={pwa.canPromptNative}
         onPromptNative={() => void pwa.promptInstall()}
-        transferCodeSlot={<InstallTransferCodeBox open={pwa.isGuideOpen} />}
+        transferCodeSlot={<InstallTransferCodeBox open={openGuide} />}
       />
       <SaveTransferOverlays />
       <PushNotificationPromptOverlay />
@@ -105,7 +114,12 @@ function AppOverlays({ pwa }: { readonly pwa: ReturnType<typeof usePwaInstall> }
 export function AppLayout(): ReactNode {
   useFeedbackQueueBootstrap();
   useSaveTransferBootstrap();
+  usePendingInviteRedirect();
   const location = useLocation();
+  const suppressPwa =
+    hasValidPendingInviteRoom() ||
+    location.pathname.startsWith('/online') ||
+    location.pathname.startsWith('/arena');
   const isPlayScreen =
     location.pathname.startsWith('/adventure/play') || location.pathname.startsWith('/arena/play');
   const pwa = usePwaInstall({
@@ -132,7 +146,7 @@ export function AppLayout(): ReactNode {
           <Outlet />
         </Suspense>
       </Box>
-      <AppOverlays pwa={pwa} />
+      <AppOverlays pwa={pwa} suppressPwa={suppressPwa} />
     </Box>
   );
 }

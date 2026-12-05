@@ -4,6 +4,7 @@ import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined';
 import MonetizationOnOutlinedIcon from '@mui/icons-material/MonetizationOnOutlined';
 import ReplayIcon from '@mui/icons-material/Replay';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +20,7 @@ export interface ResultActionsProps {
   readonly onRematch: () => void;
   readonly onRelance: () => void;
   readonly onBack: () => void;
+  readonly onDiscoverAdventure?: () => void;
 }
 
 export function ResultPayoutCard({
@@ -55,9 +57,26 @@ export function ResultPayoutCard({
   );
 }
 
+function DiscoverAdventureButton({ onDiscover }: { readonly onDiscover?: () => void }): ReactNode {
+  const { t } = useTranslation();
+  if (!onDiscover) return null;
+  return (
+    <Button
+      variant="outlined"
+      color="secondary"
+      fullWidth
+      startIcon={<ExploreOutlinedIcon />}
+      data-testid="arena-discover-adventure-btn"
+      onClick={onDiscover}
+      sx={{ minHeight: 46, borderRadius: '14px', fontWeight: 800 }}
+    >
+      {t('arena.discoverAdventureButton')}
+    </Button>
+  );
+}
+
 export function ResultActions(p: ResultActionsProps): ReactNode {
   const { t } = useTranslation();
-  const rematchSx = tactileCtaSx(p.rematchTone, 46);
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 0.5 }}>
       <Box sx={{ display: 'flex', gap: 1 }}>
@@ -68,7 +87,7 @@ export function ResultActions(p: ResultActionsProps): ReactNode {
           startIcon={<ReplayIcon />}
           data-testid="arena-rematch-btn"
           onClick={p.onRematch}
-          sx={rematchSx}
+          sx={tactileCtaSx(p.rematchTone, 46)}
         >
           {p.rematchLabel}
         </Button>
@@ -82,6 +101,7 @@ export function ResultActions(p: ResultActionsProps): ReactNode {
           {t('arena.rematchPromptChat')}
         </Button>
       </Box>
+      <DiscoverAdventureButton onDiscover={p.onDiscoverAdventure} />
       <Button
         variant="text"
         fullWidth

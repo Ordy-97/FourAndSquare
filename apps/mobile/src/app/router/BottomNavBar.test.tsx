@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { ThemeProvider } from '@mui/material/styles';
 import { theme } from '../theme/index.js';
 import '../../shared/i18n/index.js';
-import { BottomNavBar } from './BottomNavBar.js';
+import { BottomNavBar, getActiveTab } from './BottomNavBar.js';
 import { useEconomyStore } from '../../modules/economy/index.js';
 
 const mockNavigate = vi.fn();
@@ -26,7 +26,7 @@ describe('BottomNavBar', () => {
     useEconomyStore.setState({ xp: 0, isArenaUnlocked: false, isShopUnlocked: false });
   });
 
-  it('renders navigation tabs (Map, Arena, Lounge, Shop) with Shop last and masks Season', () => {
+  it('renders navigation tabs (Map, Online, Free Play, Shop) with Shop last and masks Season', () => {
     render(
       <MemoryRouter>
         <ThemeProvider theme={theme}>
@@ -42,11 +42,13 @@ describe('BottomNavBar', () => {
       'bottom-nav-lounge',
       'bottom-nav-shop',
     ]);
+    expect(screen.getByTestId('bottom-nav-arena').textContent).toContain('En ligne');
+    expect(screen.getByTestId('bottom-nav-lounge').textContent).toContain('Partie libre');
     expect(screen.getByTestId('bottom-nav-shop').getAttribute('data-tour')).toBe('shop-unlock-tab');
     expect(screen.queryByTestId('bottom-nav-season')).toBeNull();
   });
 
-  it('navigates when clicking tabs', () => {
+  it('navigates when clicking tabs and tracks active tab across routes and legacy aliases', () => {
     render(
       <MemoryRouter>
         <ThemeProvider theme={theme}>
@@ -59,13 +61,21 @@ describe('BottomNavBar', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/shop');
 
     fireEvent.click(screen.getByTestId('bottom-nav-arena'));
-    expect(mockNavigate).toHaveBeenCalledWith('/arena');
+    expect(mockNavigate).toHaveBeenCalledWith('/online');
 
     fireEvent.click(screen.getByTestId('bottom-nav-lounge'));
     expect(mockNavigate).toHaveBeenCalledWith('/lounge');
 
     fireEvent.click(screen.getByTestId('bottom-nav-map'));
     expect(mockNavigate).toHaveBeenCalledWith('/');
+
+    expect(getActiveTab('/')).toBe('/');
+    expect(getActiveTab('/online')).toBe('/online');
+    expect(getActiveTab('/arena')).toBe('/online');
+    expect(getActiveTab('/arena/play/ABCD')).toBe('/online');
+    expect(getActiveTab('/lounge')).toBe('/lounge');
+    expect(getActiveTab('/salon')).toBe('/lounge');
+    expect(getActiveTab('/shop')).toBe('/shop');
   });
 
   it('hides on /adventure/play routes', () => {

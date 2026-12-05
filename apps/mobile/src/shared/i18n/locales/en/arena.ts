@@ -1,4 +1,7 @@
+import { enArenaModes } from './arenaModes.js';
+
 export const enArena = {
+  ...enArenaModes,
   title: 'Online Arena',
   lockedTitle: 'Arena Locked',
   lockedSubtitle: 'Complete Chapter 3 ({{requiredXp}} XP) to unlock multiplayer duels',
@@ -117,6 +120,7 @@ export const enArena = {
     ROOM_NOT_FOUND: 'No room found for this code.',
     ROOM_NOT_AVAILABLE: 'This room is no longer available.',
     CANNOT_JOIN_OWN_ROOM: 'You cannot join your own room.',
+    ARENA_LOCKED: 'Arena unlocks in Chapter 4.',
     INSUFFICIENT_COINS: 'Insufficient coin balance.',
     INSUFFICIENT_XP: 'Not enough XP for this tier.',
     INVALID_PSEUDO: 'Nickname must be between 2 and 20 characters.',

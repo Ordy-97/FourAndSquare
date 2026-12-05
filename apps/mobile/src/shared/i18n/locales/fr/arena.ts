@@ -1,4 +1,7 @@
+import { frArenaModes } from './arenaModes.js';
+
 export const frArena = {
+  ...frArenaModes,
   title: 'Arène en ligne',
   lockedTitle: 'Arène verrouillée',
   lockedSubtitle:
@@ -121,6 +124,7 @@ export const frArena = {
     ROOM_NOT_FOUND: 'Aucun salon trouvé pour ce code.',
     ROOM_NOT_AVAILABLE: 'Ce salon n’est plus disponible.',
     CANNOT_JOIN_OWN_ROOM: 'Vous ne pouvez pas rejoindre votre propre salon.',
+    ARENA_LOCKED: 'L’Arène est débloquée au Chapitre 4.',
     INSUFFICIENT_COINS: 'Solde de pièces insuffisant.',
     INSUFFICIENT_XP: 'XP insuffisante pour cette salle.',
     INVALID_PSEUDO: 'Le pseudo doit contenir entre 2 et 20 caractères.',

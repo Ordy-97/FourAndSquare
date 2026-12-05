@@ -11,6 +11,7 @@ export interface ArenaPlayOverlaysProps {
   readonly onCloseChat: () => void;
   readonly onCloseAbandon: () => void;
   readonly onBack: () => void;
+  readonly onDiscoverAdventure?: () => void;
 }
 
 export function ArenaPlayOverlays(p: ArenaPlayOverlaysProps): ReactNode {
@@ -41,6 +42,7 @@ export function ArenaPlayOverlays(p: ArenaPlayOverlaysProps): ReactNode {
         onRequestRematch={requestRematch}
         onSendRelanceChat={() => chat.sendMessage('play_again')}
         onBackToArena={p.onBack}
+        onDiscoverAdventure={p.onDiscoverAdventure}
       />
     </>
   );
