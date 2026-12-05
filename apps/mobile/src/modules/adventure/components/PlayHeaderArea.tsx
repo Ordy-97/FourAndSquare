@@ -70,21 +70,23 @@ function PlayTimerSection(p: {
   );
 }
 
-export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
-  const {
-    props,
-    session,
-    coach,
-    guidedProgress,
-    isEntranceAnimating,
-    isOpponentIntroPending,
-    showHourglassBonus,
-  } = areaProps;
-  const { level, onBack, onGameOver } = props;
+function resolveClockPaused(areaProps: PlayHeaderAreaProps): {
+  readonly isOver: boolean;
+  readonly isPausedBase: boolean;
+  readonly isClockPaused: boolean;
+} {
+  const { session, isEntranceAnimating, isOpponentIntroPending } = areaProps;
   const isOver = session.state.endResult.isGameOver;
   const isPausedBase = isEntranceAnimating || Boolean(isOpponentIntroPending);
   const isClockPaused =
     isPausedBase || session.state.activePlayer !== 'player1' || session.aiThinking;
+  return { isOver, isPausedBase, isClockPaused };
+}
+
+export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
+  const { props, session, coach, guidedProgress, showHourglassBonus } = areaProps;
+  const { level, onBack, onGameOver } = props;
+  const { isOver, isPausedBase, isClockPaused } = resolveClockPaused(areaProps);
   const onTimeUp = () => triggerTimeExhausted(session, onGameOver);
 
   return (

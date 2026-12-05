@@ -36,6 +36,18 @@ export function useGuidedIdleTimer(
   }, [active, setIdleMs]);
 }
 
+function emitRefusedShake(
+  onTriggerAnimation: ((anim: BoardAnimation) => void) | undefined,
+  point: Point,
+): void {
+  onTriggerAnimation?.({
+    type: 'point_shake',
+    point,
+    startMs: Date.now(),
+    durationMs: GUIDED_REFUSED_SHAKE_MS,
+  });
+}
+
 export function useGuidedTapValidator(params: {
   readonly isGuided: boolean;
   readonly currentStep: TutorialStep | null;
@@ -67,12 +79,7 @@ export function useGuidedTapValidator(params: {
       onRefusedTap?.();
       setConsecutiveRefused((c) => c + 1);
       setShowPulsing(true);
-      onTriggerAnimation?.({
-        type: 'point_shake',
-        point,
-        startMs: Date.now(),
-        durationMs: GUIDED_REFUSED_SHAKE_MS,
-      });
+      emitRefusedShake(onTriggerAnimation, point);
       return false;
     },
     [isGuided, currentStep, onRefusedTap, onTriggerAnimation, setIdleMs],
