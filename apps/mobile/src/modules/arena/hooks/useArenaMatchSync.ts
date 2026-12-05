@@ -1,26 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ArenaChatMessage, ArenaPlayerProfile, ArenaRoom } from '../model/index.js';
+import { useEffect } from 'react';
+import type { ArenaBroadcastMove, ArenaChatMessage, ArenaRoom } from '../model/index.js';
 import { resolveArenaTransport } from '../services/resolveTransport.js';
-import {
-  emitArenaRoomEffects,
-  syncArenaWalletOnUpdate,
-  useArenaBoardEffects,
-} from './useArenaMatchEffects.js';
-import { updateArenaSession } from '../storage/arenaStorage.js';
+import { useArenaOptimisticState } from './useArenaOptimisticState.js';
 
 export function useRoomRealtimeSync(params: {
   readonly roomId: string | null;
   readonly roomCode: string | null;
   readonly onRoomUpdate: (next: ArenaRoom) => void;
+  readonly onBroadcastMove?: (move: ArenaBroadcastMove) => void;
   readonly onChat: (msg: ArenaChatMessage) => void;
   readonly onStatus: (s: 'connected' | 'reconnecting' | 'disconnected') => void;
   readonly syncNow: () => Promise<void>;
 }) {
-  const { roomId, roomCode, onRoomUpdate, onChat, onStatus, syncNow } = params;
+  const { roomId, roomCode, onRoomUpdate, onBroadcastMove, onChat, onStatus, syncNow } = params;
   useEffect(() => {
     if (!roomId || !roomCode) return;
     const unsub = resolveArenaTransport().subscribeToRoom(roomId, roomCode, {
       onRoomUpdate,
+      onBroadcastMove,
       onChatMessage: onChat,
       onStatusChange: onStatus,
     });
@@ -34,32 +31,7 @@ export function useRoomRealtimeSync(params: {
       window.removeEventListener('online', syncNow);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [onChat, onRoomUpdate, onStatus, roomCode, roomId, syncNow]);
+  }, [onBroadcastMove, onChat, onRoomUpdate, onStatus, roomCode, roomId, syncNow]);
 }
 
-export function useApplyRoomUpdate(code: string, onNavigateRoom: (nextCode: string) => void) {
-  const [room, setRoom] = useState<ArenaRoom | null>(null);
-  const [serverOffsetMs, setServerOffsetMs] = useState(0);
-  const prevRoomRef = useRef<ArenaRoom | null>(null);
-  const { animations, effectsHandler } = useArenaBoardEffects();
-
-  const applyRoomUpdate = useCallback(
-    (next: ArenaRoom, serverNowMs?: number, updatedPlayer?: ArenaPlayerProfile | null) => {
-      if (serverNowMs !== undefined) setServerOffsetMs(serverNowMs - Date.now());
-      const prev = prevRoomRef.current;
-      if (prev && prev.id === next.id && next.stateVersion < prev.stateVersion) return;
-      if (prev && next.stateVersion > prev.stateVersion)
-        emitArenaRoomEffects(prev, next, effectsHandler);
-      prevRoomRef.current = next;
-      setRoom(next);
-      void syncArenaWalletOnUpdate(prev, next, updatedPlayer);
-      if (next.rematchRoomCode && next.rematchRoomCode !== code) {
-        void updateArenaSession({ activeRoomCode: next.rematchRoomCode });
-        onNavigateRoom(next.rematchRoomCode);
-      }
-    },
-    [code, effectsHandler, onNavigateRoom],
-  );
-
-  return { room, serverOffsetMs, animations, applyRoomUpdate };
-}
+export const useApplyRoomUpdate = useArenaOptimisticState;

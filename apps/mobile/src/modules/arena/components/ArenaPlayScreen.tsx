@@ -48,7 +48,10 @@ function PlayBoardBody({
   const gameState = useMemo(() => (match.room ? roomToGameState(match.room) : null), [match.room]);
   if (!match.room || !gameState) return null;
   const disabled =
-    match.room.status !== 'playing' || !isOnline || match.room.activePlayer !== match.myRole;
+    match.room.status !== 'playing' ||
+    !isOnline ||
+    Boolean(match.pendingMove) ||
+    match.room.activePlayer !== match.myRole;
   return (
     <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
       <BoardCanvas
@@ -57,6 +60,7 @@ function PlayBoardBody({
         onPlay={(pt) => void match.playMove(pt)}
         showAids={true}
         disabled={disabled}
+        pendingPoints={match.pendingPoints}
         animations={match.animations}
       />
     </Box>

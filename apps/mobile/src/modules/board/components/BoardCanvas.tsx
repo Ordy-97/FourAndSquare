@@ -3,8 +3,8 @@ import Box from '@mui/material/Box';
 import type { GameState, Point } from '@fourandsquare/game-core';
 import type { BoardAnimation, BoardEntranceAnimation } from '../animations/index.js';
 import type { BoardIllumination } from '../draw/index.js';
-import { resolveTacticalLabelText } from '../draw/index.js';
 import type { BoardLayout } from '../geometry/index.js';
+import { resolveCanvasAttrs } from './boardCanvasAttrs.js';
 import { BoardTourAnchors } from './BoardTourAnchors.js';
 import { useBoardCanvasController } from './useBoardCanvasController.js';
 import styles from './BoardEntrance.module.scss';
@@ -20,6 +20,7 @@ export interface BoardCanvasProps {
   readonly lastAiMove?: Point | null;
   readonly hintPoint?: Point | null;
   readonly pulsingCells?: readonly Point[];
+  readonly pendingPoints?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
   readonly entranceAnimation?: BoardEntranceAnimation;
   readonly stageFading?: boolean;
@@ -41,34 +42,6 @@ const CONTAINER_SX = {
 function resolveBorderColor(isBonusTurn?: boolean, activePlayer?: string): string {
   if (!isBonusTurn) return 'transparent';
   return activePlayer === 'player1' ? 'primary.main' : 'secondary.main';
-}
-
-function getActiveComboText(animations?: readonly BoardAnimation[]): string | undefined {
-  if (!animations) return undefined;
-  const now = Date.now();
-  const combo = animations.find(
-    (a): a is Extract<BoardAnimation, { type: 'combo_indicator' }> =>
-      a.type === 'combo_indicator' && now < a.startMs + a.durationMs,
-  );
-  return combo ? `Combo x${combo.count}` : undefined;
-}
-
-function getActiveTacticalText(
-  animations?: readonly BoardAnimation[],
-  hasCombo?: boolean,
-): string | undefined {
-  if (!animations || hasCombo) return undefined;
-  const now = Date.now();
-  const tactical = animations.find(
-    (a): a is Extract<BoardAnimation, { type: 'tactical_label' }> =>
-      a.type === 'tactical_label' && now < a.startMs + a.durationMs,
-  );
-  return tactical ? resolveTacticalLabelText(tactical.labelType) : undefined;
-}
-
-function formatPointListAttr(points?: readonly Point[]): string | undefined {
-  if (!points || points.length === 0) return undefined;
-  return points.map((p) => `${p.row},${p.col}`).join(';');
 }
 
 interface BoardWrapperProps {
@@ -106,19 +79,6 @@ function BoardWrapper({
   );
 }
 
-function resolveCanvasAttrs(props: BoardCanvasProps) {
-  const comboText = getActiveComboText(props.animations);
-  return {
-    comboText,
-    tacticalText: getActiveTacticalText(props.animations, Boolean(comboText)),
-    hintCoord: props.hintPoint ? `${props.hintPoint.row},${props.hintPoint.col}` : undefined,
-    pulsingAttr: formatPointListAttr(props.pulsingCells),
-    lastAiMoveAttr: props.lastAiMove
-      ? `${props.lastAiMove.row},${props.lastAiMove.col}`
-      : undefined,
-  };
-}
-
 export function BoardCanvas(props: BoardCanvasProps): ReactNode {
   const { containerRef, canvasRef, layout, pointer, aids } = useBoardCanvasController(props);
   const borderColor = resolveBorderColor(props.isBonusTurn, props.state.activePlayer);
@@ -139,6 +99,7 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
           data-combo-indicator={attrs.comboText}
           data-tactical-label={attrs.tacticalText}
           data-pulsing-cells={attrs.pulsingAttr}
+          data-pending-points={attrs.pendingAttr}
           data-last-ai-move={attrs.lastAiMoveAttr}
           data-show-aids={props.showAids ? 'true' : 'false'}
           data-hint-ring={props.hintPoint ? 'true' : undefined}

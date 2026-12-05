@@ -19,6 +19,7 @@ export interface BoardSchedulerParams {
   readonly lastAiMove?: Point | null;
   readonly hintPoint?: Point | null;
   readonly pulsingCells?: readonly Point[];
+  readonly pendingPoints?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
 }
 
@@ -48,6 +49,7 @@ function performRender(
     lastAiMove: params.lastAiMove,
     hintPoint,
     pulsingCells,
+    pendingPoints: params.pendingPoints,
     illumination: params.illumination,
   });
   const hasPulsing = Boolean(hintPoint) || Boolean(pulsingCells && pulsingCells.length > 0);
@@ -83,6 +85,7 @@ export function useBoardScheduler(params: BoardSchedulerParams): () => void {
     params.cellOwnership,
     params.hintPoint,
     params.pulsingCells,
+    params.pendingPoints,
     params.animations,
     params.illumination,
   ]);

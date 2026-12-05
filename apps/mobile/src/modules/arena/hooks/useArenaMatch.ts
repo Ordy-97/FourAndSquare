@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { PlayerId } from '@fourandsquare/game-core';
-import type { ArenaRoom } from '../model/index.js';
+import type { PlayerId, Point } from '@fourandsquare/game-core';
+import type { ArenaBroadcastMove, ArenaPlayerProfile, ArenaRoom } from '../model/index.js';
 import { resolveArenaTransport } from '../services/resolveTransport.js';
 import { loadArenaSession } from '../storage/arenaStorage.js';
 import { useArenaChat } from './useArenaChat.js';
@@ -17,7 +17,7 @@ function resolveMyRole(room: ArenaRoom | null, playerId: string | null): PlayerI
 function useRoomLoader(
   code: string,
   room: ArenaRoom | null,
-  applyRoomUpdate: ReturnType<typeof useApplyRoomUpdate>['applyRoomUpdate'],
+  applyRoomUpdate: (r: ArenaRoom, now?: number, p?: ArenaPlayerProfile | null) => void,
 ) {
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
@@ -46,10 +46,18 @@ type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected';
 
 interface MatchGameplayParams {
   readonly room: ArenaRoom | null;
+  readonly confirmedRoom: ArenaRoom | null;
+  readonly isMovePending: boolean;
   readonly myRole: PlayerId | null;
   readonly sessionToken: string | null;
   readonly serverOffsetMs: number;
-  readonly applyRoomUpdate: ReturnType<typeof useApplyRoomUpdate>['applyRoomUpdate'];
+  readonly applyRoomUpdate: (r: ArenaRoom, now?: number, p?: ArenaPlayerProfile | null) => void;
+  readonly applyLocalOptimisticMove: (
+    move: Point,
+    myRole: PlayerId,
+    clientMoveId: string,
+  ) => ArenaBroadcastMove | null;
+  readonly rollbackLocalPendingMove: (clientMoveId: string) => void;
   readonly onError: (code: string) => void;
   readonly syncNow: () => Promise<void>;
 }
@@ -59,13 +67,17 @@ function useMatchGameplay(p: MatchGameplayParams) {
     room: p.room,
     sessionToken: p.sessionToken,
     serverOffsetMs: p.serverOffsetMs,
+    isMovePending: p.isMovePending,
     onRoomSync: p.applyRoomUpdate,
   });
   const actions = useArenaMatchActions({
     room: p.room,
+    confirmedRoom: p.confirmedRoom,
     myRole: p.myRole,
     sessionToken: p.sessionToken,
     applyRoomUpdate: p.applyRoomUpdate,
+    applyLocalOptimisticMove: p.applyLocalOptimisticMove,
+    rollbackLocalPendingMove: p.rollbackLocalPendingMove,
     onError: p.onError,
     onSyncFallback: p.syncNow,
   });
@@ -74,41 +86,43 @@ function useMatchGameplay(p: MatchGameplayParams) {
 
 export function useArenaMatch(code: string, onNavigateRoom: (nextCode: string) => void) {
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connected');
-  const syncState = useApplyRoomUpdate(code, onNavigateRoom);
-  const { room, animations, serverOffsetMs, applyRoomUpdate } = syncState;
-  const { myRole, sessionToken, errorCode, setErrorCode, syncNow } = useRoomLoader(
-    code,
-    room,
-    applyRoomUpdate,
-  );
-  useTrackArenaMatchStarted(room);
-  const chat = useArenaChat(room?.id ?? null, myRole, sessionToken);
+  const s = useApplyRoomUpdate(code, onNavigateRoom);
+  const loader = useRoomLoader(code, s.room, s.applyRoomUpdate);
+  useTrackArenaMatchStarted(s.room);
+  const chat = useArenaChat(s.room?.id ?? null, loader.myRole, loader.sessionToken);
   useRoomRealtimeSync({
-    roomId: room?.id ?? null,
-    roomCode: room?.code ?? null,
-    onRoomUpdate: applyRoomUpdate,
+    roomId: s.room?.id ?? null,
+    roomCode: s.room?.code ?? null,
+    onRoomUpdate: s.applyRoomUpdate,
+    onBroadcastMove: s.handleBroadcastMove,
     onChat: chat.handleIncomingChat,
     onStatus: setConnectionStatus,
-    syncNow,
+    syncNow: loader.syncNow,
   });
   const { timers, actions } = useMatchGameplay({
-    room,
-    myRole,
-    sessionToken,
-    serverOffsetMs,
-    applyRoomUpdate,
-    onError: setErrorCode,
-    syncNow,
+    room: s.room,
+    confirmedRoom: s.confirmedRoom,
+    isMovePending: Boolean(s.pendingMove),
+    myRole: loader.myRole,
+    sessionToken: loader.sessionToken,
+    serverOffsetMs: s.serverOffsetMs,
+    applyRoomUpdate: s.applyRoomUpdate,
+    applyLocalOptimisticMove: s.applyLocalOptimisticMove,
+    rollbackLocalPendingMove: s.rollbackLocalPendingMove,
+    onError: loader.setErrorCode,
+    syncNow: loader.syncNow,
   });
   return {
-    room,
-    myRole,
-    animations,
+    room: s.room,
+    myRole: loader.myRole,
+    pendingMove: s.pendingMove,
+    pendingPoints: s.pendingPoints,
+    animations: s.animations,
     connectionStatus,
-    errorCode,
+    errorCode: loader.errorCode,
     timers,
     chat,
     ...actions,
-    syncNow,
+    syncNow: loader.syncNow,
   };
 }

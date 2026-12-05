@@ -43,7 +43,16 @@ function finishSyncAction(
   };
 }
 
-function submitMoveOp(d: InMemoryMatchDeps, input: ArenaSubmitMoveInput, token?: string | null) {
+async function submitMoveOp(
+  d: InMemoryMatchDeps,
+  input: ArenaSubmitMoveInput,
+  token?: string | null,
+) {
+  const delayMs = import.meta.env.DEV
+    ? ((globalThis as { readonly __FAS_ARENA_E2E_SUBMIT_DELAY_MS__?: number })
+        .__FAS_ARENA_E2E_SUBMIT_DELAY_MS__ ?? 0)
+    : 0;
+  if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
   d.sync.hydrate();
   const player = resolveArenaPlayer(d.world, token);
   const room = getRoomOrThrow(d.world, input.roomId);
@@ -127,6 +136,7 @@ export function buildInMemoryMatchActions(
   ArenaTransportPort,
   | 'setReady'
   | 'submitMove'
+  | 'broadcastMove'
   | 'claimTimeout'
   | 'heartbeat'
   | 'abandonMatch'
@@ -137,6 +147,7 @@ export function buildInMemoryMatchActions(
   return {
     setReady: async (roomId, token) => setReadyOp(d, roomId, token),
     submitMove: async (input, token) => submitMoveOp(d, input, token),
+    broadcastMove: (roomId, _code, move) => d.sync.emitBroadcastMove(roomId, move),
     claimTimeout: async (roomId, token) => timeoutOp(d, roomId, token),
     heartbeat: async (roomId, token) => heartbeatOp(d, roomId, token),
     abandonMatch: async (roomId, token) => abandonOp(d, roomId, token),

@@ -40,6 +40,7 @@ export interface RenderBoardParams {
   readonly lastAiMove?: Point | null;
   readonly hintPoint?: Point | null;
   readonly pulsingCells?: readonly Point[];
+  readonly pendingPoints?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
 }
 
@@ -116,6 +117,7 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
     pressedPoint,
     pointToHit: state.config.pointToHit,
     goldDots: getActiveGoldDots(state),
+    pendingPoints: params.pendingPoints,
     animations: pointAnims,
   });
 

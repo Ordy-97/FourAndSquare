@@ -1,4 +1,4 @@
-import type { ArenaChatMessage, ArenaPlayerProfile } from '../model/index.js';
+import type { ArenaBroadcastMove, ArenaChatMessage, ArenaPlayerProfile } from '../model/index.js';
 import type { InMemoryArenaWorld, InternalRoom } from './inMemoryWorld.js';
 
 interface WorldSnapshot {
@@ -7,6 +7,13 @@ interface WorldSnapshot {
   readonly rooms: InternalRoom[];
   readonly chatByRoomId: [string, ArenaChatMessage[]][];
   readonly idSeq: number;
+}
+
+interface SyncMessage {
+  readonly roomId?: string;
+  readonly chat?: ArenaChatMessage;
+  readonly broadcastMove?: ArenaBroadcastMove;
+  readonly snapshot?: WorldSnapshot;
 }
 
 function applySnapshotToWorld(world: InMemoryArenaWorld, snap: WorldSnapshot): void {
@@ -48,13 +55,32 @@ function writeSnapshot(storageKey: string | null, snap: WorldSnapshot): void {
   localStorage.setItem(storageKey, JSON.stringify(snap));
 }
 
+function attachSyncChannel(
+  bc: BroadcastChannel,
+  world: InMemoryArenaWorld,
+  handlers: {
+    readonly hydrate: () => void;
+    readonly emitLocal: (roomId: string, chat?: ArenaChatMessage) => void;
+    readonly emitBroadcastLocal: (roomId: string, move: ArenaBroadcastMove) => void;
+  },
+): void {
+  bc.addEventListener('message', (ev: MessageEvent<SyncMessage>) => {
+    if (ev.data?.broadcastMove && ev.data.roomId) {
+      handlers.emitBroadcastLocal(ev.data.roomId, ev.data.broadcastMove);
+      return;
+    }
+    if (ev.data?.snapshot) applySnapshotToWorld(world, ev.data.snapshot);
+    else handlers.hydrate();
+    if (ev.data?.roomId) handlers.emitLocal(ev.data.roomId, ev.data.chat);
+  });
+}
+
 export function createWorldSyncBridge(world: InMemoryArenaWorld, channelName?: string) {
   const storageKey = channelName ? `fas_inmem_arena_world_${channelName}` : null;
   const bc =
     channelName && typeof BroadcastChannel !== 'undefined'
       ? new BroadcastChannel(channelName)
       : null;
-
   const hydrate = () => {
     const snap = readSnapshot(storageKey);
     if (snap) applySnapshotToWorld(world, snap);
@@ -68,24 +94,19 @@ export function createWorldSyncBridge(world: InMemoryArenaWorld, channelName?: s
       if (chat) cb.onChatMessage(chat);
     }
   };
+  const emitBroadcastLocal = (roomId: string, move: ArenaBroadcastMove) => {
+    for (const cb of world.listeners.get(roomId) ?? []) cb.onBroadcastMove?.(move);
+  };
   const persist = (roomId?: string, chat?: ArenaChatMessage) => {
     const snapshot = buildSnapshot(world);
     writeSnapshot(storageKey, snapshot);
     if (roomId) emitLocal(roomId, chat);
     if (bc && roomId) bc.postMessage({ roomId, chat, snapshot });
   };
-
-  if (bc) {
-    bc.addEventListener(
-      'message',
-      (
-        ev: MessageEvent<{ roomId?: string; chat?: ArenaChatMessage; snapshot?: WorldSnapshot }>,
-      ) => {
-        if (ev.data?.snapshot) applySnapshotToWorld(world, ev.data.snapshot);
-        else hydrate();
-        if (ev.data?.roomId) emitLocal(ev.data.roomId, ev.data.chat);
-      },
-    );
-  }
-  return { hydrate, persist };
+  const emitBroadcastMove = (roomId: string, move: ArenaBroadcastMove) => {
+    if (bc) bc.postMessage({ roomId, broadcastMove: move });
+    else emitBroadcastLocal(roomId, move);
+  };
+  if (bc) attachSyncChannel(bc, world, { hydrate, emitLocal, emitBroadcastLocal });
+  return { hydrate, persist, emitBroadcastMove };
 }

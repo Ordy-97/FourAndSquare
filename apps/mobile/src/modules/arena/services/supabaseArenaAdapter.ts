@@ -1,3 +1,4 @@
+import { FunctionRegion } from '@supabase/supabase-js';
 import { z } from 'zod';
 import type { ArenaQuickChatId } from '@fourandsquare/game-core';
 import { supabase } from '../../../services/supabaseClient.js';
@@ -10,7 +11,7 @@ import {
   type ArenaCreateRoomInput,
   type ArenaSubmitMoveInput,
 } from '../model/index.js';
-import { subscribeArenaRealtimeChannel } from './arenaRealtimeChannel.js';
+import { sendArenaBroadcastMove, subscribeArenaRealtimeChannel } from './arenaRealtimeChannel.js';
 import {
   ArenaTransportError,
   setArenaTransportPort,
@@ -53,6 +54,7 @@ async function invokeArenaApi<T>(
   const { data, error } = await supabase.functions.invoke('arena-api', {
     body: { action, ...payload },
     headers,
+    region: FunctionRegion.EuWest1,
   });
   if (error) throw await extractFunctionError(error);
   if (data && typeof data === 'object' && 'error' in data) {
@@ -114,6 +116,7 @@ export const supabaseArenaAdapter: ArenaTransportPort = {
         token,
       ),
     ),
+  broadcastMove: (roomId, _code, move) => sendArenaBroadcastMove(roomId, move),
   claimTimeout: async (roomId, token) =>
     parseRoomRes(await invokeArenaApi('claim_timeout', { roomId }, token)),
   heartbeat: async (roomId, token) =>

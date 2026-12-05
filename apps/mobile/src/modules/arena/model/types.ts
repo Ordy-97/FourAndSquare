@@ -113,3 +113,16 @@ export interface ArenaSubmitMoveInput {
   readonly clientMoveId: string;
   readonly move: Point;
 }
+
+export interface ArenaBroadcastMove {
+  readonly roomId: string;
+  readonly clientMoveId: string;
+  readonly playerRole: PlayerId;
+  readonly move: Point;
+  readonly baseStateVersion: number;
+}
+
+export interface ArenaPendingMove extends ArenaBroadcastMove {
+  readonly origin: 'local' | 'broadcast';
+  readonly createdAtMs: number;
+}

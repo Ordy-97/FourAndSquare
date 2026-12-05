@@ -76,5 +76,5 @@ export function useArenaBoardEffects() {
     [addAnimation, audio],
   );
 
-  return { animations, effectsHandler };
+  return { animations, effectsHandler, addAnimation };
 }

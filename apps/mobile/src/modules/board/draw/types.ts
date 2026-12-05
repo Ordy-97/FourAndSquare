@@ -42,5 +42,6 @@ export interface DrawDotsOptions {
   readonly submergedDots?: readonly Point[];
   readonly submergedPlayerDots?: readonly { readonly point: Point; readonly player: PlayerId }[];
   readonly warningDots?: readonly Point[];
+  readonly pendingPoints?: readonly Point[];
   readonly animations?: readonly (PointAnimation | PointShakeAnimation)[];
 }

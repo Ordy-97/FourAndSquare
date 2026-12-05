@@ -6,6 +6,7 @@ interface UseArenaTimersOptions {
   readonly room: ArenaRoom | null;
   readonly sessionToken: string | null;
   readonly serverOffsetMs: number;
+  readonly isMovePending?: boolean;
   readonly onRoomSync: (room: ArenaRoom, serverNowMs: number) => void;
 }
 
@@ -56,6 +57,7 @@ export function useArenaTimers({
   room,
   sessionToken,
   serverOffsetMs,
+  isMovePending = false,
   onRoomSync,
 }: UseArenaTimersOptions) {
   const [turnRemainingMs, setTurnRemainingMs] = useState(0);
@@ -71,10 +73,11 @@ export function useArenaTimers({
     }
     const tick = () => {
       const { turnRem, dcRem } = computeTickValues(room, serverOffsetMs);
-      setTurnRemainingMs(turnRem);
+      if (!isMovePending) setTurnRemainingMs(turnRem);
       setDisconnectRemainingSeconds(dcRem);
       const key = `${room.stateVersion}:${room.turnDeadlineAt ?? ''}`;
-      if (((room.turnDeadlineAt && turnRem <= 0) || dcRem === 0) && claimedKeyRef.current !== key) {
+      const turnExpired = !isMovePending && Boolean(room.turnDeadlineAt && turnRem <= 0);
+      if ((turnExpired || dcRem === 0) && claimedKeyRef.current !== key) {
         claimedKeyRef.current = key;
         triggerClaimTimeout(room.id, sessionToken, onRoomSync);
       }
@@ -82,7 +85,7 @@ export function useArenaTimers({
     tick();
     const id = setInterval(tick, TICK_MS);
     return () => clearInterval(id);
-  }, [onRoomSync, room, serverOffsetMs, sessionToken]);
+  }, [isMovePending, onRoomSync, room, serverOffsetMs, sessionToken]);
 
   return { turnRemainingMs, disconnectRemainingSeconds };
 }
