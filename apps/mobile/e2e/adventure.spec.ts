@@ -76,7 +76,7 @@ test.describe('Mode Aventure E2E', () => {
 
     await page.waitForSelector('canvas');
     await expect(page.locator('canvas')).toBeVisible();
-    await expect(page.getByText('Solo')).toBeVisible();
+    await expect(page.getByTestId('guided-stage-indicator')).toBeVisible();
     await expect(page.getByText('Niveau 1')).toBeVisible();
 
     // Return to Map (shows abandon confirmation modal even on free levels)

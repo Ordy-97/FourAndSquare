@@ -55,6 +55,38 @@ function useGuidedStagesHelpersStep(level: AdventureLevel, isGuided: boolean, st
   return isGuided ? (level.tutorial[stageIndex] ?? null) : null;
 }
 
+function useGuidedStageBundle(p: {
+  readonly level: AdventureLevel;
+  readonly isGuided: boolean;
+  readonly stageIndex: number;
+  readonly currentStep: ReturnType<typeof useGuidedStagesHelpersStep>;
+  readonly isFinalStage: boolean;
+  readonly idleMs: number;
+  readonly tap: ReturnType<typeof useGuidedTapValidator>;
+  readonly adv: ReturnType<typeof useGuidedStageAdvance>;
+}) {
+  const derived = useGuidedStepDerived({
+    level: p.level,
+    currentStep: p.currentStep,
+    showPulsing: p.tap.showPulsing,
+    consecutiveRefused: p.tap.consecutiveRefused,
+    idleMs: p.idleMs,
+    threshold: GUIDED_REFUSED_BUBBLE_THRESHOLD,
+    stagePromptVisible: p.adv.stagePromptVisible,
+  });
+  return buildGuidedReturn({
+    isGuided: p.isGuided,
+    levelId: p.level.id,
+    stageIndex: p.stageIndex,
+    totalStages: p.level.tutorial.length,
+    currentStep: p.currentStep,
+    isFinalStage: p.isFinalStage,
+    adv: p.adv,
+    tap: p.tap,
+    derived,
+  });
+}
+
 export function useGuidedStages(params: UseGuidedStagesParams) {
   const { level, enabled, onTriggerAnimation, onRefusedTap } = params;
   const isGuided = isLevelGuided(level);
@@ -83,25 +115,14 @@ export function useGuidedStages(params: UseGuidedStagesParams) {
     isGuided && enabled && !adv.isTransitioning && Boolean(currentStep),
     setIdleMs,
   );
-  const derived = useGuidedStepDerived({
+  return useGuidedStageBundle({
     level,
-    currentStep,
-    showPulsing: tap.showPulsing,
-    consecutiveRefused: tap.consecutiveRefused,
-    idleMs,
-    threshold: GUIDED_REFUSED_BUBBLE_THRESHOLD,
-    stagePromptVisible: adv.stagePromptVisible,
-  });
-
-  return buildGuidedReturn({
     isGuided,
-    levelId: level.id,
     stageIndex,
-    totalStages: level.tutorial.length,
     currentStep,
     isFinalStage,
-    adv,
+    idleMs,
     tap,
-    derived,
+    adv,
   });
 }

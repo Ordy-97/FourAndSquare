@@ -88,6 +88,30 @@ export function useGuidedTapValidator(params: {
   return { showPulsing, consecutiveRefused, stepRefusedRef, resetForNextStep, validateTap };
 }
 
+function useGuidedHintCallbacks(
+  currentStep: TutorialStep | null,
+  showPulsing: boolean,
+  idleMs: number,
+) {
+  const getPulsingCells = useCallback(
+    (state: GameState): readonly Point[] => {
+      if (!currentStep?.allowedCells) return [];
+      return showPulsing || idleMs >= currentStep.idleMs
+        ? getFreeAllowedCells(currentStep, state)
+        : [];
+    },
+    [currentStep, showPulsing, idleMs],
+  );
+  const getIdleHintPoint = useCallback(
+    (state: GameState): Point | null => {
+      if (!currentStep || currentStep.allowedCells || idleMs < currentStep.idleMs) return null;
+      return getHint(state, 'player1', currentStep.intent)?.point ?? null;
+    },
+    [currentStep, idleMs],
+  );
+  return { getPulsingCells, getIdleHintPoint };
+}
+
 export function useGuidedStepDerived(params: {
   readonly level: AdventureLevel;
   readonly currentStep: TutorialStep | null;
@@ -113,21 +137,10 @@ export function useGuidedStepDerived(params: {
         : level.config,
     [currentStep, level.config],
   );
-  const getPulsingCells = useCallback(
-    (state: GameState): readonly Point[] => {
-      if (!currentStep?.allowedCells) return [];
-      return showPulsing || idleMs >= currentStep.idleMs
-        ? getFreeAllowedCells(currentStep, state)
-        : [];
-    },
-    [currentStep, showPulsing, idleMs],
-  );
-  const getIdleHintPoint = useCallback(
-    (state: GameState): Point | null => {
-      if (!currentStep || currentStep.allowedCells || idleMs < currentStep.idleMs) return null;
-      return getHint(state, 'player1', currentStep.intent)?.point ?? null;
-    },
-    [currentStep, idleMs],
+  const { getPulsingCells, getIdleHintPoint } = useGuidedHintCallbacks(
+    currentStep,
+    showPulsing,
+    idleMs,
   );
   const bubbleLimit = currentStep?.bubbleMs ?? Number.MAX_SAFE_INTEGER;
   const forceBubble =
