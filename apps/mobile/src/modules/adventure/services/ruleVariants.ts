@@ -78,12 +78,12 @@ const VARIANT_RULES: ReadonlyArray<readonly [RuleVariantId, (l: AdventureLevel) 
   ['golden_dot', hasGolden],
   ['sprint_timer', (l) => l.config.totalTime > 0],
   ['chrono_turn', (l) => l.config.mode === 'chronoTurn'],
+  ['move_limit', (l) => (l.config.coups ?? 0) > 1],
   ['race_target', (l) => l.config.mode === 'fat' || l.config.victoryCondition === 'fat'],
   ['max_squares', (l) => l.config.victoryCondition === 'maxSquares'],
   ['no_concede', (l) => l.config.victoryCondition === 'noConcede'],
   ['obstacles', (l) => hasLen(l.config.inactiveDots)],
   ['nested_big_squares', hasPreFormedBigSquare],
-  ['move_limit', (l) => (l.config.coups ?? 0) > 0],
 ];
 
 export function detectLevelRuleVariants(level: AdventureLevel): readonly RuleVariantId[] {
@@ -111,7 +111,7 @@ export function getUnseenRuleVariantsForLevel(params: {
       for (const v of detectLevelRuleVariants(lvl)) playedVariants.add(v);
     }
   }
-  const firstUnseen = detectLevelRuleVariants(params.level).find(
+  const firstUnseen = getPrimaryRuleVariantsForLevel(params.level).find(
     (v) => !params.seenRuleVariants.includes(v) && !playedVariants.has(v),
   );
   return firstUnseen ? [firstUnseen] : [];

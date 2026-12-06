@@ -33,7 +33,7 @@ export const frAdventureRules = {
       },
       move_limit: {
         title: 'Coups limités',
-        sentence: 'Atteins ton objectif avant de manquer de coups.',
+        sentence: 'Ferme tes carrés avant 0 coup !',
       },
       sprint_timer: {
         title: 'Contre la montre',

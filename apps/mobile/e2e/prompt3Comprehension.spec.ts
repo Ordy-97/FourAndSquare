@@ -77,7 +77,7 @@ test.describe('Prompt 3 Comprehension: Clean Splash, Coach Welcome, Dynamic Hint
     await expect(page.getByTestId('guided-stage-indicator')).not.toBeVisible();
   });
 
-  test('2. NewRuleSheet shown once on Level 6 (zero Mode FAT jargon) & reviewable via ⓘ', async ({
+  test('2. NewRuleSheet shown once on Level 6 (move_limit, zero Mode FAT jargon) & reviewable via ⓘ', async ({
     page,
   }) => {
     await page.addInitScript(setupUnlockedLevels, { upToLevel: 6, stars: 3 });
@@ -85,8 +85,9 @@ test.describe('Prompt 3 Comprehension: Clean Splash, Coach Welcome, Dynamic Hint
     await page.goto('/#/adventure/play/level-6');
     const sheet = page.getByTestId('new-rule-sheet');
     await expect(sheet).toBeVisible({ timeout: 5000 });
-    await expect(sheet).toHaveAttribute('data-rule-variant', 'race_target');
+    await expect(sheet).toHaveAttribute('data-rule-variant', 'move_limit');
     await expect(page.getByTestId('new-rule-minigrid')).toBeVisible();
+    await expect(page.getByTestId('minigrid-move-counter')).toBeVisible();
     await expect(sheet).not.toContainText('Mode FAT');
     await page.getByTestId('new-rule-confirm-btn').click();
     await expect(sheet).not.toBeVisible();

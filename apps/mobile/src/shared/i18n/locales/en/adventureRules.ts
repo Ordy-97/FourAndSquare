@@ -33,7 +33,7 @@ export const enAdventureRules = {
       },
       move_limit: {
         title: 'Limited Moves',
-        sentence: 'Complete your goal before running out of moves.',
+        sentence: 'Close your squares before running out!',
       },
       sprint_timer: {
         title: 'Beat the Clock',

@@ -47,8 +47,8 @@ describe('ruleVariants detection and one-time filtering', () => {
         seenRuleVariants: [],
       }),
     ).toEqual(['obstacles']);
-    expect(detectLevelRuleVariants(lvl6)).toContain('race_target');
-    expect(getPrimaryRuleVariantForLevel(lvl6)).toBe('race_target');
+    expect(detectLevelRuleVariants(lvl6)).toContain('move_limit');
+    expect(getPrimaryRuleVariantForLevel(lvl6)).toBe('move_limit');
   });
 
   it('skips variants already seen or already encountered in completed levels', () => {
@@ -59,14 +59,23 @@ describe('ruleVariants detection and one-time filtering', () => {
         completedLevels: {},
         seenRuleVariants: [],
       }),
-    ).toBe('race_target');
+    ).toBe('move_limit');
 
     expect(
       getFirstUnseenRuleVariant({
         level: lvl6,
         allLevels,
         completedLevels: { '4': { stars: 3 } },
-        seenRuleVariants: ['race_target'],
+        seenRuleVariants: [],
+      }),
+    ).toBe('move_limit');
+
+    expect(
+      getFirstUnseenRuleVariant({
+        level: lvl6,
+        allLevels,
+        completedLevels: { '4': { stars: 3 } },
+        seenRuleVariants: ['move_limit'],
       }),
     ).toBeNull();
 
