@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import type { GameState, Point, Square, TacticalMoveType } from '@fourandsquare/game-core';
 import { useEconomyStore } from '../../economy/index.js';
 import { evaluateMoveReactions } from '../services/evaluateMoveReactions.js';
@@ -24,6 +31,18 @@ function useReactionTicker(
   }, [hasItems, setQueueState]);
 }
 
+function useReactionEmitEffect(
+  active: ActiveReaction | null,
+  onShowReaction?: (reaction: ActiveReaction) => void,
+): void {
+  const lastIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!active || active.id === lastIdRef.current) return;
+    lastIdRef.current = active.id;
+    onShowReaction?.(active);
+  }, [active, onShowReaction]);
+}
+
 function computeHumanReactions(input: {
   readonly levelId: string;
   readonly stateBefore: GameState;
@@ -42,12 +61,16 @@ function computeHumanReactions(input: {
     currentWinStreak: useEconomyStore.getState().winStreak ?? 0,
   });
   if (evaluated.closed3x3Now) void markClosed3x3Seen();
-  return evaluated.reactions;
+  return evaluated.reactions.map((r) => ({ ...r, point: input.move }));
 }
 
-export function useInGameReactions(levelId: string) {
+export function useInGameReactions(
+  levelId: string,
+  onShowReaction?: (reaction: ActiveReaction) => void,
+) {
   const [queueState, setQueueState] = useState(createReactionQueueState);
   useReactionTicker(Boolean(queueState.active) || queueState.queue.length > 0, setQueueState);
+  useReactionEmitEffect(queueState.active, onShowReaction);
 
   const pushAll = useCallback((candidates: readonly ReactionCandidate[]) => {
     if (candidates.length === 0) return;
@@ -56,8 +79,8 @@ export function useInGameReactions(levelId: string) {
   }, []);
 
   const onTacticalReaction = useCallback(
-    (type: TacticalMoveType) => {
-      pushAll([{ kind: type === 'fork' ? 'fork' : 'block', tone: 'primary' }]);
+    (type: TacticalMoveType, point: Point) => {
+      pushAll([{ kind: type === 'fork' ? 'fork' : 'block', tone: 'primary', point }]);
     },
     [pushAll],
   );
@@ -74,9 +97,5 @@ export function useInGameReactions(levelId: string) {
     [levelId, pushAll],
   );
 
-  return {
-    activeReaction: queueState.active as ActiveReaction | null,
-    onTacticalReaction,
-    onHumanMoveReaction,
-  };
+  return { onTacticalReaction, onHumanMoveReaction };
 }

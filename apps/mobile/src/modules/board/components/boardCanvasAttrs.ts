@@ -35,6 +35,15 @@ function getActiveSquareSizeText(animations?: readonly BoardAnimation[]): string
   return sizeAnim ? `${sizeAnim.square.size}×${sizeAnim.square.size}` : undefined;
 }
 
+function getActiveReaction(animations?: readonly BoardAnimation[]) {
+  if (!animations) return undefined;
+  const now = Date.now();
+  return animations.find(
+    (a): a is Extract<BoardAnimation, { type: 'reaction_label' }> =>
+      a.type === 'reaction_label' && now < a.startMs + a.durationMs,
+  );
+}
+
 function formatPointListAttr(points?: readonly Point[] | null): string | undefined {
   if (!points || points.length === 0) return undefined;
   return points.map((p) => `${p.row},${p.col}`).join(';');
@@ -49,10 +58,13 @@ export function resolveCanvasAttrs(props: {
   readonly lastAiMove?: Point | null;
 }) {
   const comboText = getActiveComboText(props.animations);
+  const reaction = getActiveReaction(props.animations);
   return {
     comboText,
     squareSizeText: getActiveSquareSizeText(props.animations),
     tacticalText: getActiveTacticalText(props.animations, Boolean(comboText)),
+    reactionKind: reaction?.kind,
+    reactionLabel: reaction?.text,
     hintCoord: props.hintPoint ? `${props.hintPoint.row},${props.hintPoint.col}` : undefined,
     hintSquareAttr: formatPointListAttr(props.hintSquare),
     pulsingAttr: formatPointListAttr(props.pulsingCells),

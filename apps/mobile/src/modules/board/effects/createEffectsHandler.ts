@@ -90,7 +90,7 @@ function applyTacticalAnimation(
     startMs: Date.now(),
     durationMs: COMBO_INDICATOR_DURATION_MS,
   });
-  options.onTacticalMove?.(event.tacticalType);
+  options.onTacticalMove?.(event.tacticalType, event.point);
 }
 
 function applyAnimation(

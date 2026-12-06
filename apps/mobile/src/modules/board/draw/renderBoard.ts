@@ -2,12 +2,9 @@ import type { CellOwnershipGrid, GameState, Point, VisualAid } from '@fourandsqu
 import { computeCellOwnership, getActiveGoldDots } from '@fourandsquare/game-core';
 import type {
   BoardAnimation,
-  ComboAnimation,
   PointAnimation,
   PointShakeAnimation,
   SquareAnimation,
-  SquareSizeLabelAnimation,
-  TacticalLabelAnimation,
 } from '../animations/index.js';
 import type { BoardLayout } from '../geometry/index.js';
 import { drawAids } from './drawAids.js';
@@ -17,6 +14,7 @@ import { drawDots } from './drawDots.js';
 import { drawGrid } from './drawGrid.js';
 import { drawHintSquare, drawPulsingRings } from './drawHintRing.js';
 import { drawLastAiMove } from './drawLastAiMove.js';
+import { drawReactionIndicator } from './drawReactionIndicator.js';
 import { drawSquares } from './drawSquares.js';
 import { drawSquareSizeIndicator } from './drawSquareSizeIndicator.js';
 import { drawTacticalIndicator } from './drawTacticalIndicator.js';
@@ -68,6 +66,17 @@ function setupCanvasContext(
   return ctx;
 }
 
+function findActiveAnim<T extends BoardAnimation['type']>(
+  animations: readonly BoardAnimation[],
+  type: T,
+  now: number,
+): Extract<BoardAnimation, { type: T }> | undefined {
+  return animations.find(
+    (a): a is Extract<BoardAnimation, { type: T }> =>
+      a.type === type && now < a.startMs + a.durationMs,
+  );
+}
+
 function drawFloatingOverlay(
   ctx: CanvasRenderingContext2D,
   layout: BoardLayout,
@@ -75,26 +84,21 @@ function drawFloatingOverlay(
   opts: { readonly animations: readonly BoardAnimation[]; readonly suppressTactical?: boolean },
 ): void {
   const now = Date.now();
-  const sizeAnim = opts.animations.find(
-    (a): a is SquareSizeLabelAnimation =>
-      a.type === 'square_size_label' && now < a.startMs + a.durationMs,
-  );
+  const sizeAnim = findActiveAnim(opts.animations, 'square_size_label', now);
   if (sizeAnim) drawSquareSizeIndicator(ctx, layout, { animation: sizeAnim, palette });
-  const comboAnim = opts.animations.find(
-    (a): a is ComboAnimation => a.type === 'combo_indicator' && now < a.startMs + a.durationMs,
-  );
+  const reactionAnim = findActiveAnim(opts.animations, 'reaction_label', now);
+  if (reactionAnim) {
+    drawReactionIndicator(ctx, layout, { animation: reactionAnim, palette });
+    return;
+  }
+  const comboAnim = findActiveAnim(opts.animations, 'combo_indicator', now);
   if (comboAnim) {
     drawComboIndicator(ctx, layout, { animation: comboAnim, palette });
     return;
   }
   if (opts.suppressTactical) return;
-  const tacticalAnim = opts.animations.find(
-    (a): a is TacticalLabelAnimation =>
-      a.type === 'tactical_label' && now < a.startMs + a.durationMs,
-  );
-  if (tacticalAnim) {
-    drawTacticalIndicator(ctx, layout, { animation: tacticalAnim, palette });
-  }
+  const tacticalAnim = findActiveAnim(opts.animations, 'tactical_label', now);
+  if (tacticalAnim) drawTacticalIndicator(ctx, layout, { animation: tacticalAnim, palette });
 }
 
 function filterPointAnims(animations: readonly BoardAnimation[]) {

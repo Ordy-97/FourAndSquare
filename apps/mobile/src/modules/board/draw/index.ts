@@ -14,6 +14,10 @@ export {
 export { drawComboIndicator, type DrawComboIndicatorOptions } from './drawComboIndicator.js';
 export { drawSquareSizeIndicator, type DrawSquareSizeOptions } from './drawSquareSizeIndicator.js';
 export {
+  drawReactionIndicator,
+  type DrawReactionIndicatorOptions,
+} from './drawReactionIndicator.js';
+export {
   drawTacticalIndicator,
   resolveTacticalLabelText,
   type DrawTacticalIndicatorOptions,

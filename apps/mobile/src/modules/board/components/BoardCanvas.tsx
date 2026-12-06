@@ -108,6 +108,8 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
           data-combo-indicator={attrs.comboText}
           data-square-size-label={attrs.squareSizeText}
           data-tactical-label={attrs.tacticalText}
+          data-reaction-kind={attrs.reactionKind}
+          data-reaction-label={attrs.reactionLabel}
           data-pulsing-cells={attrs.pulsingAttr}
           data-pending-points={attrs.pendingAttr}
           data-last-ai-move={attrs.lastAiMoveAttr}

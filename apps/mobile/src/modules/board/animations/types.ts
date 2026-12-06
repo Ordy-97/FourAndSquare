@@ -45,10 +45,21 @@ export interface SquareSizeLabelAnimation {
   readonly durationMs: number;
 }
 
+export interface ReactionLabelAnimation {
+  readonly type: 'reaction_label';
+  readonly point: Point;
+  readonly text: string;
+  readonly kind: string;
+  readonly tone?: 'primary' | 'secondary' | 'success' | 'warning';
+  readonly startMs: number;
+  readonly durationMs: number;
+}
+
 export type BoardAnimation =
   | PointAnimation
   | SquareAnimation
   | PointShakeAnimation
   | ComboAnimation
   | TacticalLabelAnimation
-  | SquareSizeLabelAnimation;
+  | SquareSizeLabelAnimation
+  | ReactionLabelAnimation;

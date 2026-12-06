@@ -1,3 +1,4 @@
+import type { Point } from '@fourandsquare/game-core';
 import {
   REACTION_DISPLAY_MS,
   REACTION_KEYS,
@@ -11,6 +12,7 @@ export interface ReactionCandidate {
   readonly kind: ReactionKind;
   readonly params?: Readonly<Record<string, string | number>>;
   readonly tone?: 'primary' | 'secondary' | 'success' | 'warning';
+  readonly point?: Point;
 }
 
 export interface ActiveReaction extends ReactionCandidate {

@@ -1,17 +1,22 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import type {
   AdaptiveTuning,
   BonusId,
   GameState,
+  Point,
   TacticalMoveType,
 } from '@fourandsquare/game-core';
+import { i18n } from '../../../shared/i18n/index.js';
 import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
 import { createEffectsHandler, getBoardAudio, type BoardAnimation } from '../../board/index.js';
 import { SHOP_UNLOCK_LEVEL, useEconomyStore } from '../../economy/index.js';
 import { useSettingsStore } from '../../settings/index.js';
+import { REACTION_DISPLAY_MS } from '../config/reactionConfig.js';
+import { useInGameReactions } from '../hooks/useInGameReactions.js';
 import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
 import type { AdventureLevel } from '../model/types.js';
 import { useBonusEquipmentStore } from '../services/bonusEquipmentStore.js';
+import type { ActiveReaction } from '../services/reactionQueue.js';
 import type { usePreSessionOnboarding } from './useActiveBoardOnboarding.js';
 
 export interface UseActiveGameBoardProps {
@@ -24,9 +29,44 @@ export interface UseActiveGameBoardProps {
   readonly isEntranceAnimating?: boolean;
 }
 
-export function useBoardEffects(
+export function useAdventureBoardReactions(
+  level: AdventureLevel,
   addAnimation: (anim: BoardAnimation) => void,
   onTacticalMove: (type: TacticalMoveType) => void,
+) {
+  const triggerCanvas = useCallback(
+    (reaction: ActiveReaction) => {
+      const text = reaction.params ? i18n.t(reaction.key, reaction.params) : i18n.t(reaction.key);
+      const point = reaction.point ?? {
+        row: Math.floor(level.config.nbRow / 2),
+        col: Math.floor(level.config.nbCol / 2),
+      };
+      addAnimation({
+        type: 'reaction_label',
+        point,
+        text,
+        kind: reaction.kind,
+        tone: reaction.tone,
+        startMs: Date.now(),
+        durationMs: REACTION_DISPLAY_MS,
+      });
+    },
+    [addAnimation, level.config.nbRow, level.config.nbCol],
+  );
+  const reactions = useInGameReactions(level.id, triggerCanvas);
+  const handleTactical = useCallback(
+    (type: TacticalMoveType, point: Point) => {
+      onTacticalMove(type);
+      reactions.onTacticalReaction(type, point);
+    },
+    [onTacticalMove, reactions],
+  );
+  return { handleTactical, onHumanMoveReaction: reactions.onHumanMoveReaction };
+}
+
+export function useBoardEffects(
+  addAnimation: (anim: BoardAnimation) => void,
+  onTacticalMove: (type: TacticalMoveType, point: Point) => void,
 ) {
   const audio = useMemo(() => getBoardAudio(), []);
   return useMemo(

@@ -29,7 +29,6 @@ export interface ActiveGameBoardProps {
   readonly illumination?: BoardIllumination | null;
   readonly sequencePhase?: SequencePhase;
   readonly playResult?: ApplyLevelResultOutput | null;
-  readonly onOpenResultModal?: () => void;
   readonly onTap?: () => void;
 }
 
@@ -79,17 +78,14 @@ function renderFooterAction(
   props: ActiveGameBoardProps,
   game: ReturnType<typeof useActiveGameBoard>,
 ): ReactNode {
-  const showBanner =
-    Boolean(props.playResult) &&
-    (props.sequencePhase === 'illuminate' || props.sequencePhase === 'review');
-  if (showBanner && props.playResult && props.onOpenResultModal) {
+  const showBanner = Boolean(props.playResult) && props.sequencePhase === 'illuminate';
+  if (showBanner && props.playResult) {
     return (
       <EndGameBanner
         isVictory={props.playResult.isVictory}
         defeatReason={props.playResult.defeatReason}
         gameState={game.session.state}
         level={props.level}
-        onContinue={props.onOpenResultModal}
       />
     );
   }
@@ -118,7 +114,6 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         coach={game.coach}
         guides={game.guides}
         guidedProgress={game.guidedProgress}
-        activeReaction={game.activeReaction}
         isEntranceAnimating={isEntranceAnimating}
         isOpponentIntroPending={game.opponentIntro.isPending}
         isCoachWelcomePending={game.coachWelcome.isPending}
