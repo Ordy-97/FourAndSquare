@@ -15,7 +15,7 @@ export const frLounge = {
   mode: 'Mode de jeu',
   modeNormal: 'Normal',
   modeChrono: 'Chrono (10 s)',
-  modeFat: 'FAT (3 carrés)',
+  modeFat: 'Course (3 carrés)',
   turnTime: 'Temps par tour',
   turnTimeSeconds: '{{count}} s',
   turnTimeOff: 'Illimité',

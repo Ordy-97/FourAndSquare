@@ -4,7 +4,7 @@ export const frAdventureLevels = {
   3: { name: 'Combos en Série' },
   4: { name: 'Blocage Décisif' },
   5: { name: "Zone d'Obstacles" },
-  6: { name: 'Mode FAT' },
+  6: { name: 'Course aux Carrés' },
   7: { name: 'Endurance 25 Coups' },
   8: { name: 'Face aux Rouges' },
   9: { name: 'Course Contre la Montre' },

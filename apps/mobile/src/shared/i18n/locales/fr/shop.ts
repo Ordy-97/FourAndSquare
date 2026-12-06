@@ -40,7 +40,7 @@ export const frShop = {
     undo: 'Précision',
     hourglass: 'Chrono',
     lock: 'Défense',
-    replay: 'Course / FAT',
+    replay: 'Course',
   },
   items: {
     hint: {

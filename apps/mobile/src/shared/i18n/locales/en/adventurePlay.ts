@@ -14,7 +14,7 @@ export const enAdventurePlay = {
     skip: 'Tap to start',
   },
   objectiveVisual: {
-    fatBadge: 'FAT Mode',
+    fatBadge: 'Beat AI',
     goldenCapture: '{{current}}/{{target}} gold',
     shapeTilted: '{{current}}/{{target}} tilted',
     shapeSize3: '{{current}}/{{target}} size 3',

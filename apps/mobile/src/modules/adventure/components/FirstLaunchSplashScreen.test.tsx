@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import '../../../shared/i18n/index.js';
 import { FirstLaunchSplashScreen } from './FirstLaunchSplashScreen.js';
 import * as tutorialStorage from '../storage/tutorialStorage.js';
 import * as pwaInstallHook from '../../../hooks/usePwaInstall.js';
@@ -42,6 +43,7 @@ describe('FirstLaunchSplashScreen', () => {
       firstLaunchDone: false,
       completedStepIds: [],
       seenIntroKeys: [],
+      seenRuleVariants: [],
     });
   });
 
@@ -50,10 +52,22 @@ describe('FirstLaunchSplashScreen', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders splash with logo and application title', async () => {
+  it('renders splash with mascot, welcome title, and Play CTA', async () => {
     renderSplash();
     expect(screen.getByTestId('first-launch-splash')).toBeTruthy();
+    expect(screen.getByTestId('welcome-mascot').getAttribute('data-expression')).toBe('happy');
     expect(screen.getByText('FourAndSquare')).toBeTruthy();
+    expect(screen.getByText('Bienvenue dans FourAndSquare')).toBeTruthy();
+    expect(screen.getByTestId('welcome-play-button').textContent).toContain('Jouer');
+  });
+
+  it('advances to level 1 when clicking the welcome Play button', async () => {
+    mockPwa(false);
+    const markDoneSpy = vi.spyOn(tutorialStorage, 'markFirstLaunchDone').mockResolvedValue();
+    renderSplash();
+    fireEvent.click(screen.getByTestId('welcome-play-button'));
+    expect(markDoneSpy).toHaveBeenCalled();
+    expect(mockNavigate).toHaveBeenCalledWith('/adventure/play/level-1', { replace: true });
   });
 
   it('advances to level 1 and marks first launch done on click when not installable', async () => {
@@ -115,6 +129,7 @@ describe('FirstLaunchSplashScreen', () => {
       firstLaunchDone: true,
       completedStepIds: [],
       seenIntroKeys: [],
+      seenRuleVariants: [],
     });
     renderSplash();
     await act(async () => {

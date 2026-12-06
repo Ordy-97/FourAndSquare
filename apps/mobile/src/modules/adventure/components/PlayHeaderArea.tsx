@@ -6,28 +6,15 @@ import { CoachStrip } from './CoachStrip.js';
 import { ObjectiveProgress } from './objective-progress/index.js';
 import { PlayConstraintBar } from './PlayConstraintBar.js';
 import { PlayHeader } from './PlayHeader.js';
+import {
+  resolveClockPaused,
+  resolveCoachStripProps,
+  triggerTimeExhausted,
+  type PlayHeaderAreaProps,
+} from './playHeaderHelpers.js';
 import { TurnPillsBar } from './TurnPillsBar.js';
-import type { useActiveGameBoard } from './useActiveGameBoard.js';
 
-export interface PlayHeaderAreaProps {
-  readonly props: ActiveGameBoardProps;
-  readonly session: ReturnType<typeof useActiveGameBoard>['session'];
-  readonly coach: ReturnType<typeof useActiveGameBoard>['coach'];
-  readonly guidedProgress?: ReturnType<typeof useActiveGameBoard>['guidedProgress'];
-  readonly isEntranceAnimating: boolean;
-  readonly isOpponentIntroPending?: boolean;
-  readonly showHourglassBonus?: boolean;
-}
-
-function triggerTimeExhausted(
-  session: PlayHeaderAreaProps['session'],
-  onGameOver: ActiveGameBoardProps['onGameOver'],
-) {
-  onGameOver({
-    ...session.state,
-    endResult: { isGameOver: true, isVictory: false, reason: 'timeExhausted' },
-  });
-}
+export type { PlayHeaderAreaProps };
 
 function PlayTimerSection(p: {
   readonly level: ActiveGameBoardProps['level'];
@@ -70,24 +57,12 @@ function PlayTimerSection(p: {
   );
 }
 
-function resolveClockPaused(areaProps: PlayHeaderAreaProps): {
-  readonly isOver: boolean;
-  readonly isPausedBase: boolean;
-  readonly isClockPaused: boolean;
-} {
-  const { session, isEntranceAnimating, isOpponentIntroPending } = areaProps;
-  const isOver = session.state.endResult.isGameOver;
-  const isPausedBase = isEntranceAnimating || Boolean(isOpponentIntroPending);
-  const isClockPaused =
-    isPausedBase || session.state.activePlayer !== 'player1' || session.aiThinking;
-  return { isOver, isPausedBase, isClockPaused };
-}
-
 export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
-  const { props, session, coach, guidedProgress, showHourglassBonus } = areaProps;
+  const { props, session, coach, guides, guidedProgress, showHourglassBonus } = areaProps;
   const { level, onBack, onGameOver } = props;
   const { isOver, isPausedBase, isClockPaused } = resolveClockPaused(areaProps);
   const onTimeUp = () => triggerTimeExhausted(session, onGameOver);
+  const stripProps = resolveCoachStripProps(coach, guides);
 
   return (
     <>
@@ -107,6 +82,7 @@ export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
         addedSeconds={session.bonusState.addedTimeSeconds}
         showHourglassBonus={showHourglassBonus}
         onTimeUp={onTimeUp}
+        onReviewRule={guides?.newRule.primaryVariant ? guides.newRule.openReview : undefined}
       />
       <PlayTimerSection
         level={level}
@@ -115,11 +91,7 @@ export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
         showHourglassBonus={showHourglassBonus}
         onTimeUp={onTimeUp}
       />
-      <CoachStrip
-        messageKey={coach.bubbleKey}
-        completedRecently={coach.completedRecently}
-        completedMessageKey={coach.completedMessageKey}
-      />
+      <CoachStrip {...stripProps} />
     </>
   );
 }

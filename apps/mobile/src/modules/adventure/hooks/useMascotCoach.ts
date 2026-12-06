@@ -71,7 +71,7 @@ function useHumanMoveEvaluator(
   );
 }
 
-export function useMascotCoach(params: UseMascotCoachParams) {
+function useMascotStateRefs() {
   const [active, setActive] = useState<ActiveMascotHint | null>(null);
   const lastShownAtRef = useRef<number | null>(null);
   const streakRef = useRef(0);
@@ -89,6 +89,11 @@ export function useMascotCoach(params: UseMascotCoachParams) {
     const t = setTimeout(() => setActive(null), MASCOT_BUBBLE_AUTO_HIDE_MS);
     return () => clearTimeout(t);
   }, [active]);
+  return { active, refs, showHint, clearBubble };
+}
+
+export function useMascotCoach(params: UseMascotCoachParams) {
+  const { active, refs, showHint, clearBubble } = useMascotStateRefs();
   useMascotIdleTimer(params, refs, showHint);
   const evaluateHumanMove = useHumanMoveEvaluator(params, refs, showHint, clearBubble);
   const evaluatePostAiTurn = useCallback(

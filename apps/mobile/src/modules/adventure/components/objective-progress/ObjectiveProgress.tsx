@@ -18,6 +18,7 @@ export interface ObjectiveProgressProps {
   readonly addedSeconds?: number;
   readonly showHourglassBonus?: boolean;
   readonly onTimeUp?: () => void;
+  readonly onReviewRule?: () => void;
 }
 
 const BUTTON_SX = {
@@ -38,43 +39,64 @@ const BUTTON_SX = {
   '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
 } as const;
 
-export function ObjectiveProgress(props: ObjectiveProgressProps): ReactNode {
+function getSquaresCounts(gameState: GameState) {
+  const p1 = gameState.completedSquares.filter((s) => s.completedBy === 'player1').length;
+  const p2 = gameState.completedSquares.filter((s) => s.completedBy === 'player2').length;
+  return { p1, p2 };
+}
+
+function ObjectiveReminderButton({
+  props,
+  onOpen,
+}: {
+  readonly props: ObjectiveProgressProps;
+  readonly onOpen: () => void;
+}): ReactNode {
   const { level, gameState, isGameOver, paused, addedSeconds, showHourglassBonus, onTimeUp } =
     props;
   const { t } = useTranslation();
-  const [dialogOpen, setDialogOpen] = useState(false);
-
   const objectiveType = resolveObjectiveType(level.config);
-  const p1Squares = gameState.completedSquares.filter((s) => s.completedBy === 'player1').length;
-  const p2Squares = gameState.completedSquares.filter((s) => s.completedBy === 'player2').length;
-  const shortDesc = describeObjectiveShort(level.config).text;
+  const { p1, p2 } = getSquaresCounts(gameState);
   const renderer = OBJECTIVE_PROGRESS_REGISTRY[objectiveType];
+  return (
+    <Box
+      component="button"
+      type="button"
+      onClick={onOpen}
+      data-testid="objective-reminder-line"
+      data-objective-type={objectiveType}
+      data-tour="step-1"
+      aria-label={describeObjectiveShort(level.config).text}
+      sx={BUTTON_SX}
+    >
+      <InfoOutlinedIcon sx={{ fontSize: '0.9rem', color: 'text.secondary' }} />
+      {renderer({ config: level.config, gameState, p1Squares: p1, p2Squares: p2, t })}
+      <ConstraintGauges
+        config={level.config}
+        movesCount={gameState.movesCount}
+        isGameOver={isGameOver}
+        paused={paused}
+        addedSeconds={addedSeconds}
+        showHourglassBonus={showHourglassBonus}
+        onTimeUp={onTimeUp}
+      />
+    </Box>
+  );
+}
+
+export function ObjectiveProgress(props: ObjectiveProgressProps): ReactNode {
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   return (
     <>
-      <Box
-        component="button"
-        type="button"
-        onClick={() => setDialogOpen(true)}
-        data-testid="objective-reminder-line"
-        data-objective-type={objectiveType}
-        data-tour="step-1"
-        aria-label={shortDesc}
-        sx={BUTTON_SX}
-      >
-        <InfoOutlinedIcon sx={{ fontSize: '0.9rem', color: 'text.secondary' }} />
-        {renderer({ config: level.config, gameState, p1Squares, p2Squares, t })}
-        <ConstraintGauges
-          config={level.config}
-          movesCount={gameState.movesCount}
-          isGameOver={isGameOver}
-          paused={paused}
-          addedSeconds={addedSeconds}
-          showHourglassBonus={showHourglassBonus}
-          onTimeUp={onTimeUp}
-        />
-      </Box>
-      <LevelModal level={level} open={dialogOpen} onClose={() => setDialogOpen(false)} readOnly />
+      <ObjectiveReminderButton props={props} onOpen={() => setDialogOpen(true)} />
+      <LevelModal
+        level={props.level}
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onReviewRule={props.onReviewRule}
+        readOnly
+      />
     </>
   );
 }

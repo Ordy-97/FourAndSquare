@@ -14,7 +14,7 @@ export const frAdventurePlay = {
     skip: 'Toucher pour commencer',
   },
   objectiveVisual: {
-    fatBadge: 'Mode FAT',
+    fatBadge: "Avant l'IA",
     goldenCapture: '{{current}}/{{target}} dorés',
     shapeTilted: '{{current}}/{{target}} inclinés',
     shapeSize3: '{{current}}/{{target}} grands',

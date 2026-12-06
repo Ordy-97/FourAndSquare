@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { BoardAnimation } from '../../board/index.js';
+import { useEconomyStore } from '../../economy/index.js';
 import { GUIDED_REFUSED_BUBBLE_THRESHOLD } from '../config/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { useGuidedStageAdvance } from './useGuidedStageAdvance.js';
@@ -87,13 +88,23 @@ function useGuidedStageBundle(p: {
   });
 }
 
-export function useGuidedStages(params: UseGuidedStagesParams) {
-  const { level, enabled, onTriggerAnimation, onRefusedTap } = params;
-  const isGuided = isLevelGuided(level);
+function useGuidedCoreState(level: AdventureLevel) {
+  const [lvl1PassedOnMount] = useState(() =>
+    Boolean(useEconomyStore.getState().completedLevels['1']),
+  );
+  const isGuided = isLevelGuided(level) && !(level.number === 1 && lvl1PassedOnMount);
   const [stageIndex, setStageIndex] = useState(0);
   const [idleMs, setIdleMs] = useState(0);
   const currentStep = useGuidedStagesHelpersStep(level, isGuided, stageIndex);
   const isFinalStage = !isGuided || stageIndex >= level.tutorial.length - 1;
+  return { isGuided, stageIndex, setStageIndex, idleMs, setIdleMs, currentStep, isFinalStage };
+}
+
+export function useGuidedStages(params: UseGuidedStagesParams) {
+  const { level, enabled, onTriggerAnimation, onRefusedTap } = params;
+  const core = useGuidedCoreState(level);
+  const { isGuided, stageIndex, setStageIndex, idleMs, setIdleMs, currentStep, isFinalStage } =
+    core;
   const tap = useGuidedTapValidator({
     isGuided,
     currentStep,

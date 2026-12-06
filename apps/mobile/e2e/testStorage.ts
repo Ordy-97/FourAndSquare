@@ -9,6 +9,14 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
     if (sessionStorage.getItem('__init_storage_done__')) return;
     sessionStorage.setItem('__init_storage_done__', '1');
     localStorage.clear();
+    const allRuleVariants =
+      'bonuses,ice,tide,neutral,shape_tilted,shape_size3,double_square,survive,golden_dot,sprint_timer,chrono_turn,race_target,max_squares,no_concede,obstacles,move_limit'.split(
+        ',',
+      );
+    const allTutKeys =
+      'level1,level2,level3,level4,level5,level6,level14,level15,adventure.tutorial.level6,adventure.tutorial.level14,adventure.tutorial.level15,level1-welcome,nested-square-intro'.split(
+        ',',
+      );
     const eco = {
       xp: 0,
       coins: 0,
@@ -19,20 +27,12 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
       arenaUnlockSeen: false,
       ...ecoOverrides,
     };
-    const tutKeys = [
-      'level1',
-      'level2',
-      'level3',
-      'level4',
-      'level5',
-      'level6',
-      'level14',
-      'level15',
-      'adventure.tutorial.level6',
-      'adventure.tutorial.level14',
-      'adventure.tutorial.level15',
-    ];
-    const tut = { completedStepIds: [], seenIntroKeys: tutKeys, firstLaunchDone: true };
+    const tut = {
+      completedStepIds: [],
+      seenIntroKeys: allTutKeys,
+      seenRuleVariants: allRuleVariants,
+      firstLaunchDone: true,
+    };
     const tour = (ecoOverrides.tour as object) ?? {
       completedTourIds: [
         'level1-onboarding-v1',
@@ -87,20 +87,20 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): vo
       winStreak: 0,
       arenaUnlockSeen: true,
     };
-    const tutKeys = [
-      'level1',
-      'level2',
-      'level3',
-      'level4',
-      'level5',
-      'level6',
-      'level14',
-      'level15',
-      'adventure.tutorial.level6',
-      'adventure.tutorial.level14',
-      'adventure.tutorial.level15',
-    ];
-    const tut = { completedStepIds: [], seenIntroKeys: tutKeys, firstLaunchDone: true };
+    const allRuleVariants =
+      'bonuses,ice,tide,neutral,shape_tilted,shape_size3,double_square,survive,golden_dot,sprint_timer,chrono_turn,race_target,max_squares,no_concede,obstacles,move_limit'.split(
+        ',',
+      );
+    const allTutKeys =
+      'level1,level2,level3,level4,level5,level6,level14,level15,adventure.tutorial.level6,adventure.tutorial.level14,adventure.tutorial.level15,level1-welcome,nested-square-intro'.split(
+        ',',
+      );
+    const tut = {
+      completedStepIds: [],
+      seenIntroKeys: allTutKeys,
+      seenRuleVariants: allRuleVariants,
+      firstLaunchDone: true,
+    };
     const completedTourIds = [
       'level1-onboarding-v1',
       'level1-reminder-v1',

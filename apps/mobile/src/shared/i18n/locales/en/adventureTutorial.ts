@@ -33,4 +33,11 @@ export const enAdventureTutorial = {
   introHourglass: 'Hourglass adds ten extra seconds',
   introLock: 'Lock disables any open dot',
   introReplay: 'Replay grants another free turn',
+  firstSquareDone: 'First square!',
+  mascotIdle: 'Try a dot here?',
+  mascotMissedSquare: 'A square was ready!',
+  mascotNestedReady: 'Square open inside!',
+  mascotNestedDone: 'Square inside a square!',
+  mascotComboReady: 'Chain two squares!',
+  mascotFirstBonus: 'Nice! Bonus activated',
 } as const;

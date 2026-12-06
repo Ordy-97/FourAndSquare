@@ -33,4 +33,11 @@ export const frAdventureTutorial = {
   introHourglass: 'Le Sablier offre dix secondes',
   introLock: 'Le Cadenas bloque un point',
   introReplay: 'Rejouer offre un second tour',
+  firstSquareDone: 'Premier carré !',
+  mascotIdle: 'Un coup par ici ?',
+  mascotMissedSquare: 'Un carré était prêt !',
+  mascotNestedReady: 'Carré possible dedans !',
+  mascotNestedDone: 'Carré dans le carré !',
+  mascotComboReady: 'Enchaîne deux carrés !',
+  mascotFirstBonus: 'Super ! Bonus activé',
 } as const;

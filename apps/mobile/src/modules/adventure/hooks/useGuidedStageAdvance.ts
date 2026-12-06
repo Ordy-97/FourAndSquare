@@ -5,6 +5,7 @@ import {
   type MutableRefObject,
   type SetStateAction,
 } from 'react';
+import confetti from 'canvas-confetti';
 import { isReducedMotionPreferred } from '../../board/index.js';
 import {
   COACH_CHECKMARK_DURATION_MS,
@@ -91,6 +92,22 @@ function handleFinalOrTransition(
   return true;
 }
 
+function resolveDoneKeyAndCelebrate(isFinalStage: boolean, levelId: string, stageIndex: number) {
+  if (isFinalStage && levelId === 'level-1') {
+    if (!isReducedMotionPreferred()) {
+      try {
+        void confetti({ particleCount: 55, spread: 60, origin: { y: 0.6 } });
+      } catch {
+        // Ignore headless canvas environments without 2d context
+      }
+    }
+    return 'adventure.tutorial.firstSquareDone';
+  }
+  return stageIndex === 1
+    ? 'adventure.tutorial.level1Step2Done'
+    : 'adventure.tutorial.level1Step1Done';
+}
+
 export function useGuidedStageAdvance(params: GuidedStageAdvanceParams) {
   const { isGuided, levelId, stageIndex, currentStep, isFinalStage, tap } = params;
   const st = useStageSetters();
@@ -104,11 +121,9 @@ export function useGuidedStageAdvance(params: GuidedStageAdvanceParams) {
     clearTimer(timers.promptRef);
     st.setters.setStagePromptVisible(false);
     st.setters.setCompletedRecently(true);
-    const msgKey =
-      stageIndex === 1
-        ? 'adventure.tutorial.level1Step2Done'
-        : 'adventure.tutorial.level1Step1Done';
-    st.setters.setCompletedMessageKey(msgKey);
+    st.setters.setCompletedMessageKey(
+      resolveDoneKeyAndCelebrate(isFinalStage, levelId, stageIndex),
+    );
     return handleFinalOrTransition(isFinalStage, timers, st.setters, advanceToNextStage);
   }, [
     isGuided,

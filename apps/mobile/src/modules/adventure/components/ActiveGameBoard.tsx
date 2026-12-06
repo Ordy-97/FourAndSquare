@@ -8,10 +8,12 @@ import { useAdventureTour } from '../hooks/useAdventureTour.js';
 import type { AdventureLevel } from '../model/types.js';
 import { AbandonDialog } from './AbandonDialog.js';
 import { InGameBonusBar } from './InGameBonusBar.js';
+import { NewRuleSheet } from './NewRuleSheet/index.js';
 import { OpponentIntroCard } from './OpponentIntroCard.js';
 import { PlayHeaderArea } from './PlayHeaderArea.js';
 import { useActiveGameBoard } from './useActiveGameBoard.js';
 import { useBoardEntrance } from './useBoardEntrance.js';
+import { resolveCanvasDisplayState } from './useBoardInteractiveGuides.js';
 
 export interface ActiveGameBoardProps {
   readonly level: AdventureLevel;
@@ -43,26 +45,22 @@ function CanvasArea({
   entranceAnimation,
   illumination,
 }: CanvasAreaProps): ReactNode {
-  const { session, coach, animations, handlePlay, opponentIntro, isGuidedTransitioning } = game;
-  const disabled =
-    session.aiThinking ||
-    session.status !== 'playing' ||
-    isEntranceAnimating ||
-    opponentIntro.isPending ||
-    isGuidedTransitioning;
+  const view = resolveCanvasDisplayState({
+    session: game.session,
+    coach: game.coach,
+    guides: game.guides,
+    handlePlay: game.handlePlay,
+    isEntranceAnimating,
+    isOpponentIntroPending: game.opponentIntro.isPending,
+    isGuidedTransitioning: game.isGuidedTransitioning,
+  });
 
   return (
     <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
       <BoardCanvas
-        state={session.state}
-        onPlay={handlePlay}
+        {...view}
         showAids={level.showAids}
-        disabled={disabled}
-        isBonusTurn={session.isBonusTurn}
-        lastAiMove={session.lastAiMove}
-        hintPoint={coach.hintPoint}
-        pulsingCells={coach.pulsingCells}
-        animations={animations}
+        animations={game.animations}
         illumination={illumination}
         entranceAnimation={entranceAnimation}
         stageFading={game.isGuidedStageFading}
@@ -90,20 +88,31 @@ function ActiveBonusBar({
   );
 }
 
-function ActiveAbandonDialog({
+function ActiveBoardOverlays({
   props,
-  session,
+  game,
 }: {
   readonly props: ActiveGameBoardProps;
-  readonly session: ReturnType<typeof useActiveGameBoard>['session'];
+  readonly game: ReturnType<typeof useActiveGameBoard>;
 }): ReactNode {
   return (
-    <AbandonDialog
-      open={props.showAbandonDialog}
-      consumesLife={props.level.consumesLife}
-      onCancel={props.onCancelAbandon}
-      onConfirm={() => props.onAbandonConfirm(session.state)}
-    />
+    <>
+      <NewRuleSheet
+        variantId={game.guides.newRule.activeVariant}
+        open={game.guides.newRule.isOpen}
+        onConfirm={game.guides.newRule.dismiss}
+      />
+      <OpponentIntroCard
+        open={game.opponentIntro.isVisible}
+        onDismiss={game.opponentIntro.dismiss}
+      />
+      <AbandonDialog
+        open={props.showAbandonDialog}
+        consumesLife={props.level.consumesLife}
+        onCancel={props.onCancelAbandon}
+        onConfirm={() => props.onAbandonConfirm(game.session.state)}
+      />
+    </>
   );
 }
 
@@ -111,7 +120,6 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
   const { level, attemptId } = props;
   const { entranceAnimation, isEntranceAnimating } = useBoardEntrance(level.id, attemptId);
   const game = useActiveGameBoard({ ...props, isEntranceAnimating });
-
   useAdventureTour({
     level,
     gameState: game.session.state,
@@ -128,6 +136,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         props={props}
         session={game.session}
         coach={game.coach}
+        guides={game.guides}
         guidedProgress={game.guidedProgress}
         isEntranceAnimating={isEntranceAnimating}
         isOpponentIntroPending={game.opponentIntro.isPending}
@@ -140,12 +149,8 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         entranceAnimation={entranceAnimation}
         illumination={props.illumination}
       />
-      {game.areBonusesEnabled && <ActiveBonusBar game={game} />}
-      <OpponentIntroCard
-        open={game.opponentIntro.isVisible}
-        onDismiss={game.opponentIntro.dismiss}
-      />
-      <ActiveAbandonDialog props={props} session={game.session} />
+      {game.areBonusesEnabled && !game.guides.nestedDemo.isActive && <ActiveBonusBar game={game} />}
+      <ActiveBoardOverlays props={props} game={game} />
     </Box>
   );
 }

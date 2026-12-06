@@ -23,7 +23,7 @@ export const enBoard = {
   vsAiMode: 'vs AI',
   aiLevel: 'AI Level',
   chrono: 'Timer (10s)',
-  fatMode: 'FAT Mode',
+  fatMode: 'Race (3 squares)',
   sound: 'Sound',
   vibration: 'Haptics',
   aiThinking: 'AI is thinking…',

@@ -23,7 +23,7 @@ export const frBoard = {
   vsAiMode: "Contre l'IA",
   aiLevel: 'Niveau IA',
   chrono: 'Chrono (10s)',
-  fatMode: 'Mode FAT',
+  fatMode: 'Course (3 carrés)',
   sound: 'Son',
   vibration: 'Vibrations',
   aiThinking: "L'IA réfléchit…",

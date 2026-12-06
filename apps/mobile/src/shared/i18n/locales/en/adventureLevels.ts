@@ -4,7 +4,7 @@ export const enAdventureLevels = {
   3: { name: 'Combo Chain' },
   4: { name: 'Decisive Block' },
   5: { name: 'Obstacle Zone' },
-  6: { name: 'FAT Mode' },
+  6: { name: 'Square Race' },
   7: { name: '25-Turn Endurance' },
   8: { name: 'Facing the Reds' },
   9: { name: 'Race Against Time' },
