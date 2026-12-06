@@ -3,7 +3,7 @@ import type { LevelConfig } from '../config/index.js';
 import type { Square } from '../squares/index.js';
 import type { GameEndReason, GameEndResult } from './types.js';
 import { canAnyPlayerFormSquare } from './potentialSquares.js';
-import { resolveWinner } from './winnerResolver.js';
+import { resolveWinnerFromParams } from './winnerResolver.js';
 import {
   checkCaptureTrigger,
   checkDoubleSquareTrigger,
@@ -62,11 +62,6 @@ export function evaluateGameOver(params: EvaluateGameOverParams): GameEndResult 
     reason = 'noPotentialSquares';
   }
   if (!reason) return { isGameOver: false };
-  const { winner, isVictory } = resolveWinner(
-    params.scores,
-    params.config,
-    params.grid,
-    params.completedSquares,
-  );
+  const { winner, isVictory } = resolveWinnerFromParams(params);
   return { isGameOver: true, reason, winner, isVictory };
 }

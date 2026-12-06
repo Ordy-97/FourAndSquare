@@ -12,6 +12,7 @@ export type ValidationRule =
   | 'pureForbidsGifted'
   | 'tideReachability'
   | 'puzzleGreedy'
+  | 'turnTimerMode'
   | 'tutorialSteps';
 
 export interface TutorialStepMetadata {

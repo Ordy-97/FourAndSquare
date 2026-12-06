@@ -4,8 +4,18 @@ import { FAT_SQUARES_TO_WIN } from '../config/index.js';
 import { isSquareMatchingShape } from '../squares/index.js';
 import { getGoldDots, computeCapturedGold } from '../modifiers/index.js';
 import type { GameEndResult } from './types.js';
-import { resolveWinner } from './winnerResolver.js';
+import { resolveWinnerFromParams } from './winnerResolver.js';
 import type { EvaluateGameOverParams } from './evaluator.js';
+
+function hasCustomWinObjective(config: LevelConfig): boolean {
+  const objType = config.objective?.type;
+  return (
+    objType === 'capture' ||
+    objType === 'shape' ||
+    objType === 'doubleSquare' ||
+    Boolean(config.capture || config.shape || config.doubleSquare)
+  );
+}
 
 export function checkFatTrigger(
   scores: Readonly<Record<PlayerId, number>>,
@@ -13,8 +23,9 @@ export function checkFatTrigger(
 ): GameEndResult | null {
   const isFat = config.mode === 'fat' || config.victoryCondition === 'fat';
   if (!isFat) return null;
-  if (scores.player1 >= FAT_SQUARES_TO_WIN || scores.player2 >= FAT_SQUARES_TO_WIN) {
-    const isVictory = scores.player1 >= FAT_SQUARES_TO_WIN;
+  const target = config.totalPoint > 0 ? config.totalPoint : FAT_SQUARES_TO_WIN;
+  if (scores.player1 >= target || scores.player2 >= target) {
+    const isVictory = scores.player1 >= target;
     return {
       isGameOver: true,
       reason: 'fatReached',
@@ -53,7 +64,7 @@ export function checkScoreTrigger(
   if (config.victoryCondition === 'noConcede' && scores.player2 > 0) {
     return { isGameOver: true, reason: 'opponentScored', winner: 'player2', isVictory: false };
   }
-  if (config.totalPoint <= 0) return null;
+  if (hasCustomWinObjective(config) || config.totalPoint <= 0) return null;
   if (scores.player1 >= config.totalPoint) {
     return { isGameOver: true, reason: 'targetScoreReached', winner: 'player1', isVictory: true };
   }
@@ -64,13 +75,13 @@ export function checkScoreTrigger(
 }
 
 export function checkLimitTrigger(params: EvaluateGameOverParams): GameEndResult | null {
-  const { scores, config, movesCount, elapsedMs, grid, completedSquares } = params;
+  const { config, movesCount, elapsedMs } = params;
   if (config.coups !== undefined && config.coups > 0 && movesCount >= config.coups) {
-    const { winner, isVictory } = resolveWinner(scores, config, grid, completedSquares);
+    const { winner, isVictory } = resolveWinnerFromParams(params);
     return { isGameOver: true, reason: 'movesExhausted', winner, isVictory };
   }
   if (config.totalTime > 0 && elapsedMs !== undefined && elapsedMs >= config.totalTime * 1000) {
-    const { winner, isVictory } = resolveWinner(scores, config, grid, completedSquares);
+    const { winner, isVictory } = resolveWinnerFromParams(params);
     return { isGameOver: true, reason: 'timeExhausted', winner, isVictory };
   }
   return null;

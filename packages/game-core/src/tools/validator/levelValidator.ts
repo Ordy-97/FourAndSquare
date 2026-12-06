@@ -13,6 +13,7 @@ import {
   checkPureForbidsGifted,
   checkPuzzleGreedy,
   checkTideReachability,
+  checkTurnTimerMode,
 } from './rulesV2.js';
 import { checkTutorialSteps } from './rulesTutorial.js';
 import type { LevelMetadata, LevelValidationIssue, LevelValidationResult } from './types.js';
@@ -38,6 +39,7 @@ export function validateLevel(config: LevelConfig, meta?: LevelMetadata): LevelV
     ...checkDotsOverlap(config, meta),
     checkPureForbidsGifted(config, meta),
     ...checkTideReachability(config, meta),
+    checkTurnTimerMode(config, meta),
     checkPuzzleGreedy(config, meta),
     ...checkTutorialSteps(config, meta),
   ].filter((x): x is LevelValidationIssue => x !== null);
