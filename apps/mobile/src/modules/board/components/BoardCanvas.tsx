@@ -19,6 +19,7 @@ export interface BoardCanvasProps {
   readonly isBonusTurn?: boolean;
   readonly lastAiMove?: Point | null;
   readonly hintPoint?: Point | null;
+  readonly hintSquare?: readonly Point[] | null;
   readonly pulsingCells?: readonly Point[];
   readonly pendingPoints?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
@@ -79,6 +80,13 @@ function BoardWrapper({
   );
 }
 
+const canvasStyle = (layout: BoardLayout, disabled?: boolean) => ({
+  width: `${layout.width}px`,
+  height: `${layout.height}px`,
+  display: 'block',
+  cursor: disabled ? 'not-allowed' : 'pointer',
+});
+
 export function BoardCanvas(props: BoardCanvasProps): ReactNode {
   const { containerRef, canvasRef, layout, pointer, aids } = useBoardCanvasController(props);
   const borderColor = resolveBorderColor(props.isBonusTurn, props.state.activePlayer);
@@ -97,6 +105,7 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
           aria-label="Plateau FourAndSquare"
           data-testid="board-canvas"
           data-combo-indicator={attrs.comboText}
+          data-square-size-label={attrs.squareSizeText}
           data-tactical-label={attrs.tacticalText}
           data-pulsing-cells={attrs.pulsingAttr}
           data-pending-points={attrs.pendingAttr}
@@ -104,12 +113,8 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
           data-show-aids={props.showAids ? 'true' : 'false'}
           data-hint-ring={props.hintPoint ? 'true' : undefined}
           data-hint-point={attrs.hintCoord}
-          style={{
-            width: `${layout.width}px`,
-            height: `${layout.height}px`,
-            display: 'block',
-            cursor: props.disabled ? 'not-allowed' : 'pointer',
-          }}
+          data-hint-square={attrs.hintSquareAttr}
+          style={canvasStyle(layout, props.disabled)}
           onPointerDown={pointer.onDown}
           onPointerMove={pointer.onMove}
           onPointerUp={pointer.onUp}

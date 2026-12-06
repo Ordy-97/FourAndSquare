@@ -3,6 +3,7 @@ import {
   COMBO_INDICATOR_DURATION_MS,
   POINT_APPEAR_DURATION_MS,
   SQUARE_FORMED_DURATION_MS,
+  SQUARE_SIZE_LABEL_DURATION_MS,
 } from '../config/index.js';
 import { recordDebugAnimation } from '../debug/debugLogs.js';
 import type { GameSessionEvent, PlayerController } from '../session/types.js';
@@ -116,6 +117,14 @@ export function createEffectsHandler(
     applyAudio(rule, event, controller, options);
     applyHaptics(rule, controller, options);
     applyAnimation(rule, event, controller, options);
+    if (event.type === 'squareFormed' && event.square.size >= 2 && options.triggerAnimation) {
+      options.triggerAnimation({
+        type: 'square_size_label',
+        square: event.square,
+        startMs: Date.now(),
+        durationMs: SQUARE_SIZE_LABEL_DURATION_MS,
+      });
+    }
     if (rule.replayIndicator && event.type === 'bonusTurn') {
       options.onReplayIndicator?.(event.player);
     }

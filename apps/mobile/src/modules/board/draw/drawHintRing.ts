@@ -67,3 +67,37 @@ export function drawPulsingRings(
     drawHintRing(ctx, layout, { hintPoint: pt, palette: options.palette, now: options.now });
   }
 }
+
+export function drawHintSquare(
+  ctx: CanvasRenderingContext2D,
+  layout: BoardLayout,
+  options: {
+    readonly corners?: readonly Point[] | null;
+    readonly palette: BoardPalette;
+    readonly now?: number;
+  },
+): void {
+  const { corners, palette, now } = options;
+  if (!corners || corners.length !== 4) return;
+  const reducedMotion = isReducedMotionPreferred();
+  const time = now ?? Date.now();
+  const opacity = reducedMotion ? 0.85 : 0.4 + 0.5 * (0.5 + 0.5 * Math.sin(time / 450));
+  const pixels = corners.map((pt) => pointToPixel(pt, layout));
+  const first = pixels[0];
+  if (!first) return;
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.strokeStyle = palette.hintRing;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(first.x, first.y);
+  for (let i = 1; i < pixels.length; i += 1) {
+    const p = pixels[i];
+    if (p) ctx.lineTo(p.x, p.y);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}

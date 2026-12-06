@@ -6,6 +6,7 @@ import type {
   PointAnimation,
   PointShakeAnimation,
   SquareAnimation,
+  SquareSizeLabelAnimation,
   TacticalLabelAnimation,
 } from '../animations/index.js';
 import type { BoardLayout } from '../geometry/index.js';
@@ -14,9 +15,10 @@ import { drawCellFills } from './drawCellFills.js';
 import { drawComboIndicator } from './drawComboIndicator.js';
 import { drawDots } from './drawDots.js';
 import { drawGrid } from './drawGrid.js';
-import { drawPulsingRings } from './drawHintRing.js';
+import { drawHintSquare, drawPulsingRings } from './drawHintRing.js';
 import { drawLastAiMove } from './drawLastAiMove.js';
 import { drawSquares } from './drawSquares.js';
+import { drawSquareSizeIndicator } from './drawSquareSizeIndicator.js';
 import { drawTacticalIndicator } from './drawTacticalIndicator.js';
 import { drawWinnerIllumination } from './drawWinnerIllumination.js';
 import type { BoardPalette } from './types.js';
@@ -39,6 +41,7 @@ export interface RenderBoardParams {
   readonly animations?: readonly BoardAnimation[];
   readonly lastAiMove?: Point | null;
   readonly hintPoint?: Point | null;
+  readonly hintSquare?: readonly Point[] | null;
   readonly pulsingCells?: readonly Point[];
   readonly pendingPoints?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
@@ -71,6 +74,11 @@ function drawFloatingOverlay(
   animations: readonly BoardAnimation[],
 ): void {
   const now = Date.now();
+  const sizeAnim = animations.find(
+    (a): a is SquareSizeLabelAnimation =>
+      a.type === 'square_size_label' && now < a.startMs + a.durationMs,
+  );
+  if (sizeAnim) drawSquareSizeIndicator(ctx, layout, { animation: sizeAnim, palette });
   const comboAnim = animations.find(
     (a): a is ComboAnimation => a.type === 'combo_indicator' && now < a.startMs + a.durationMs,
   );
@@ -122,6 +130,7 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
   });
 
   drawLastAiMove(ctx, layout, { lastAiMove: params.lastAiMove, palette });
+  drawHintSquare(ctx, layout, { corners: params.hintSquare, palette });
   drawPulsingRings(ctx, layout, {
     hintPoint: params.hintPoint,
     pulsingCells: params.pulsingCells,

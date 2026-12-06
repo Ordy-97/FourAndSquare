@@ -18,6 +18,7 @@ export interface BoardSchedulerParams {
   readonly animations?: readonly BoardAnimation[];
   readonly lastAiMove?: Point | null;
   readonly hintPoint?: Point | null;
+  readonly hintSquare?: readonly Point[] | null;
   readonly pulsingCells?: readonly Point[];
   readonly pendingPoints?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
@@ -29,12 +30,19 @@ function hasPendingAnimations(animations?: readonly BoardAnimation[]): boolean {
   return animations.some((anim) => now < anim.startMs + anim.durationMs);
 }
 
+function hasActiveLoop(params: BoardSchedulerParams): boolean {
+  const hasHint = Boolean(params.hintPoint) || Boolean(params.hintSquare?.length);
+  const hasPulse = Boolean(params.pulsingCells?.length);
+  const active = hasHint || hasPulse || hasPendingAnimations(params.animations);
+  return active && !isReducedMotionPreferred();
+}
+
 function performRender(
   params: BoardSchedulerParams,
   animFrameRef: React.MutableRefObject<number | null>,
   scheduleRender: () => void,
 ): void {
-  const { canvasRef, layout, pressedRef, animations, hintPoint, pulsingCells } = params;
+  const { canvasRef, layout, pressedRef } = params;
   if (!canvasRef.current || layout.width <= 0 || layout.height <= 0) return;
   renderBoard({
     canvas: canvasRef.current,
@@ -45,19 +53,15 @@ function performRender(
     showAids: params.showAids,
     aids: params.aids,
     pressedPoint: pressedRef.current,
-    animations,
+    animations: params.animations,
     lastAiMove: params.lastAiMove,
-    hintPoint,
-    pulsingCells,
+    hintPoint: params.hintPoint,
+    hintSquare: params.hintSquare,
+    pulsingCells: params.pulsingCells,
     pendingPoints: params.pendingPoints,
     illumination: params.illumination,
   });
-  const hasPulsing = Boolean(hintPoint) || Boolean(pulsingCells && pulsingCells.length > 0);
-  const shouldLoop =
-    (hasPulsing || hasPendingAnimations(animations)) && !isReducedMotionPreferred();
-  if (shouldLoop) {
-    animFrameRef.current = requestAnimationFrame(scheduleRender);
-  }
+  if (hasActiveLoop(params)) animFrameRef.current = requestAnimationFrame(scheduleRender);
 }
 
 export function useBoardScheduler(params: BoardSchedulerParams): () => void {
@@ -84,6 +88,7 @@ export function useBoardScheduler(params: BoardSchedulerParams): () => void {
     params.palette,
     params.cellOwnership,
     params.hintPoint,
+    params.hintSquare,
     params.pulsingCells,
     params.pendingPoints,
     params.animations,

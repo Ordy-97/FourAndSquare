@@ -74,6 +74,7 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
     animations: props.animations,
     lastAiMove: props.lastAiMove,
     hintPoint: props.hintPoint,
+    hintSquare: props.hintSquare,
     pulsingCells: props.pulsingCells,
     pendingPoints: props.pendingPoints,
     illumination: props.illumination,

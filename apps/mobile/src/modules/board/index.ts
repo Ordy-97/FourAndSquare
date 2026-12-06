@@ -56,6 +56,8 @@ export {
   AI_POINT_APPEAR_DURATION_MS,
   ENTRANCE_MAX_DURATION_MS,
   GUIDED_REFUSED_SHAKE_MS,
+  SQUARE_FORMED_DURATION_MS,
+  SQUARE_SIZE_LABEL_DURATION_MS,
 } from './config/index.js';
 export type {
   BoardAnimation,

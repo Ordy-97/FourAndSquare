@@ -38,5 +38,17 @@ export interface TacticalLabelAnimation {
   readonly durationMs: number;
 }
 
+export interface SquareSizeLabelAnimation {
+  readonly type: 'square_size_label';
+  readonly square: Square;
+  readonly startMs: number;
+  readonly durationMs: number;
+}
+
 export type BoardAnimation =
-  PointAnimation | SquareAnimation | PointShakeAnimation | ComboAnimation | TacticalLabelAnimation;
+  | PointAnimation
+  | SquareAnimation
+  | PointShakeAnimation
+  | ComboAnimation
+  | TacticalLabelAnimation
+  | SquareSizeLabelAnimation;

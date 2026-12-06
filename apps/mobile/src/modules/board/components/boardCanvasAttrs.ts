@@ -25,7 +25,17 @@ function getActiveTacticalText(
   return tactical ? resolveTacticalLabelText(tactical.labelType) : undefined;
 }
 
-function formatPointListAttr(points?: readonly Point[]): string | undefined {
+function getActiveSquareSizeText(animations?: readonly BoardAnimation[]): string | undefined {
+  if (!animations) return undefined;
+  const now = Date.now();
+  const sizeAnim = animations.find(
+    (a): a is Extract<BoardAnimation, { type: 'square_size_label' }> =>
+      a.type === 'square_size_label' && now < a.startMs + a.durationMs,
+  );
+  return sizeAnim ? `${sizeAnim.square.size}×${sizeAnim.square.size}` : undefined;
+}
+
+function formatPointListAttr(points?: readonly Point[] | null): string | undefined {
   if (!points || points.length === 0) return undefined;
   return points.map((p) => `${p.row},${p.col}`).join(';');
 }
@@ -33,6 +43,7 @@ function formatPointListAttr(points?: readonly Point[]): string | undefined {
 export function resolveCanvasAttrs(props: {
   readonly animations?: readonly BoardAnimation[];
   readonly hintPoint?: Point | null;
+  readonly hintSquare?: readonly Point[] | null;
   readonly pulsingCells?: readonly Point[];
   readonly pendingPoints?: readonly Point[];
   readonly lastAiMove?: Point | null;
@@ -40,8 +51,10 @@ export function resolveCanvasAttrs(props: {
   const comboText = getActiveComboText(props.animations);
   return {
     comboText,
+    squareSizeText: getActiveSquareSizeText(props.animations),
     tacticalText: getActiveTacticalText(props.animations, Boolean(comboText)),
     hintCoord: props.hintPoint ? `${props.hintPoint.row},${props.hintPoint.col}` : undefined,
+    hintSquareAttr: formatPointListAttr(props.hintSquare),
     pulsingAttr: formatPointListAttr(props.pulsingCells),
     pendingAttr: formatPointListAttr(props.pendingPoints),
     lastAiMoveAttr: props.lastAiMove
