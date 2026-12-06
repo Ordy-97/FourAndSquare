@@ -21,6 +21,8 @@ export type LevelStats = z.infer<typeof levelStatsSchema>;
 
 export const adventureStatsSchema = z.object({
   levels: z.record(z.string(), levelStatsSchema).default({}),
+  hasClosed3x3: z.boolean().default(false),
+  bestMovesByLevel: z.record(z.string(), z.number().int().positive()).default({}),
 });
 
 export type AdventureStats = z.infer<typeof adventureStatsSchema>;

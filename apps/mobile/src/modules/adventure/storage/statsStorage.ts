@@ -12,7 +12,7 @@ import {
 
 export * from './statsSchema.js';
 
-const defaultStats: AdventureStats = { levels: {} };
+const defaultStats: AdventureStats = { levels: {}, hasClosed3x3: false, bestMovesByLevel: {} };
 let activePort: StoragePort = createCapacitorStorage();
 let activeStorage: VersionedStorage<AdventureStats> = buildStorage(activePort);
 let cachedStats: AdventureStats = defaultStats;
@@ -105,6 +105,23 @@ export async function loadAdventureStats(): Promise<AdventureStats> {
   return cachedStats;
 }
 
+export function getReactionHistory(levelId: string): {
+  readonly hasClosed3x3: boolean;
+  readonly bestMoves: number | null;
+} {
+  return {
+    hasClosed3x3: cachedStats.hasClosed3x3 ?? false,
+    bestMoves: cachedStats.bestMovesByLevel?.[levelId] ?? null,
+  };
+}
+
+export async function markClosed3x3Seen(): Promise<void> {
+  if (cachedStats.hasClosed3x3) return;
+  const nextStats: AdventureStats = { ...cachedStats, hasClosed3x3: true };
+  cachedStats = nextStats;
+  await activeStorage.save(nextStats);
+}
+
 export async function recordLevelResult(
   levelId: string,
   input: RecordResultInput,
@@ -125,8 +142,16 @@ export async function recordLevelResult(
     averageDurationMs: Math.round(totalDurationMs / attempts),
   };
 
+  const prevBest = cachedStats.bestMovesByLevel?.[levelId];
+  const nextBestMap =
+    input.isVictory && input.movesCount > 0 && (!prevBest || input.movesCount < prevBest)
+      ? { ...cachedStats.bestMovesByLevel, [levelId]: input.movesCount }
+      : (cachedStats.bestMovesByLevel ?? {});
+
   const nextStats: AdventureStats = {
+    ...cachedStats,
     levels: { ...cachedStats.levels, [levelId]: updated },
+    bestMovesByLevel: nextBestMap,
   };
   cachedStats = nextStats;
   await activeStorage.save(nextStats);

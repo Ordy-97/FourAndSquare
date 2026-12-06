@@ -50,10 +50,10 @@ function useBoardDebugRegistration(
   }, [state, layout, canvasRef, lastAiMove]);
 }
 
-export function useBoardCanvasController(props: BoardCanvasProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pressedRef = useRef<Point | null>(null);
+function useCanvasRenderInputs(
+  containerRef: RefObject<HTMLDivElement | null>,
+  props: BoardCanvasProps,
+) {
   const palette = useBoardPalette();
   const layout = useBoardLayout(containerRef, props.state, props.onLayoutChange);
   const aids = useVisualAids(props.state, props.showAids ?? false);
@@ -61,6 +61,14 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
     () => computeCellOwnership(props.state),
     [props.state.completedSquares, props.state.grid.nbRow, props.state.grid.nbCol],
   );
+  return { palette, layout, aids, cellOwnership };
+}
+
+export function useBoardCanvasController(props: BoardCanvasProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pressedRef = useRef<Point | null>(null);
+  const { palette, layout, aids, cellOwnership } = useCanvasRenderInputs(containerRef, props);
 
   const scheduleRender = useBoardScheduler({
     canvasRef,
@@ -78,6 +86,7 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
     pulsingCells: props.pulsingCells,
     pendingPoints: props.pendingPoints,
     illumination: props.illumination,
+    suppressCanvasTacticalLabel: props.suppressCanvasTacticalLabel,
   });
 
   const pointer = useBoardPointer({

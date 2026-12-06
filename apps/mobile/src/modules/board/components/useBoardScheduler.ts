@@ -22,6 +22,7 @@ export interface BoardSchedulerParams {
   readonly pulsingCells?: readonly Point[];
   readonly pendingPoints?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
+  readonly suppressCanvasTacticalLabel?: boolean;
 }
 
 function hasPendingAnimations(animations?: readonly BoardAnimation[]): boolean {
@@ -60,6 +61,7 @@ function performRender(
     pulsingCells: params.pulsingCells,
     pendingPoints: params.pendingPoints,
     illumination: params.illumination,
+    suppressCanvasTacticalLabel: params.suppressCanvasTacticalLabel,
   });
   if (hasActiveLoop(params)) animFrameRef.current = requestAnimationFrame(scheduleRender);
 }

@@ -25,6 +25,7 @@ export interface BoardCanvasProps {
   readonly illumination?: BoardIllumination | null;
   readonly entranceAnimation?: BoardEntranceAnimation;
   readonly stageFading?: boolean;
+  readonly suppressCanvasTacticalLabel?: boolean;
 }
 
 const CONTAINER_SX = {

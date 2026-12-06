@@ -45,6 +45,7 @@ export interface RenderBoardParams {
   readonly pulsingCells?: readonly Point[];
   readonly pendingPoints?: readonly Point[];
   readonly illumination?: BoardIllumination | null;
+  readonly suppressCanvasTacticalLabel?: boolean;
 }
 
 function setupCanvasContext(
@@ -71,22 +72,23 @@ function drawFloatingOverlay(
   ctx: CanvasRenderingContext2D,
   layout: BoardLayout,
   palette: BoardPalette,
-  animations: readonly BoardAnimation[],
+  opts: { readonly animations: readonly BoardAnimation[]; readonly suppressTactical?: boolean },
 ): void {
   const now = Date.now();
-  const sizeAnim = animations.find(
+  const sizeAnim = opts.animations.find(
     (a): a is SquareSizeLabelAnimation =>
       a.type === 'square_size_label' && now < a.startMs + a.durationMs,
   );
   if (sizeAnim) drawSquareSizeIndicator(ctx, layout, { animation: sizeAnim, palette });
-  const comboAnim = animations.find(
+  const comboAnim = opts.animations.find(
     (a): a is ComboAnimation => a.type === 'combo_indicator' && now < a.startMs + a.durationMs,
   );
   if (comboAnim) {
     drawComboIndicator(ctx, layout, { animation: comboAnim, palette });
     return;
   }
-  const tacticalAnim = animations.find(
+  if (opts.suppressTactical) return;
+  const tacticalAnim = opts.animations.find(
     (a): a is TacticalLabelAnimation =>
       a.type === 'tactical_label' && now < a.startMs + a.durationMs,
   );
@@ -95,29 +97,34 @@ function drawFloatingOverlay(
   }
 }
 
-function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParams): void {
-  const { state, layout, palette, showAids, aids = [], pressedPoint, animations = [] } = params;
-  const squareAnims = animations.filter((a): a is SquareAnimation => a.type === 'square_formed');
-  const pointAnims = animations.filter(
+function filterPointAnims(animations: readonly BoardAnimation[]) {
+  return animations.filter(
     (a): a is PointAnimation | PointShakeAnimation =>
       a.type === 'point_placed' || a.type === 'point_shake',
   );
+}
+
+function drawIlluminationIfActive(ctx: CanvasRenderingContext2D, params: RenderBoardParams): void {
+  if (!params.illumination) return;
+  drawWinnerIllumination(ctx, {
+    squares: params.state.completedSquares,
+    layout: params.layout,
+    palette: params.palette,
+    progress: params.illumination.progress,
+    isVictory: params.illumination.isVictory,
+    winner: params.illumination.winner,
+  });
+}
+
+function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParams): void {
+  const { state, layout, palette, showAids, aids = [], pressedPoint, animations = [] } = params;
+  const squareAnims = animations.filter((a): a is SquareAnimation => a.type === 'square_formed');
   const ownership = params.cellOwnership ?? computeCellOwnership(state);
 
   drawGrid(ctx, layout, palette);
   drawCellFills(ctx, ownership, layout, palette);
   drawSquares(ctx, state.completedSquares, layout, { palette, animations: squareAnims });
-
-  if (params.illumination) {
-    drawWinnerIllumination(ctx, {
-      squares: state.completedSquares,
-      layout,
-      palette,
-      progress: params.illumination.progress,
-      isVictory: params.illumination.isVictory,
-      winner: params.illumination.winner,
-    });
-  }
+  drawIlluminationIfActive(ctx, params);
   if (showAids) drawAids(ctx, { aids, activePlayer: state.activePlayer, layout, palette });
 
   drawDots(ctx, state.grid, layout, {
@@ -126,7 +133,7 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
     pointToHit: state.config.pointToHit,
     goldDots: getActiveGoldDots(state),
     pendingPoints: params.pendingPoints,
-    animations: pointAnims,
+    animations: filterPointAnims(animations),
   });
 
   drawLastAiMove(ctx, layout, { lastAiMove: params.lastAiMove, palette });
@@ -136,7 +143,10 @@ function drawBoardLayers(ctx: CanvasRenderingContext2D, params: RenderBoardParam
     pulsingCells: params.pulsingCells,
     palette,
   });
-  drawFloatingOverlay(ctx, layout, palette, animations);
+  drawFloatingOverlay(ctx, layout, palette, {
+    animations,
+    suppressTactical: params.suppressCanvasTacticalLabel,
+  });
 }
 
 export function renderBoard(params: RenderBoardParams): void {
