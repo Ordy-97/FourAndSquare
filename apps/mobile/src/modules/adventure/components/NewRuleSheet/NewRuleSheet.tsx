@@ -10,6 +10,7 @@ import CheckIcon from '@mui/icons-material/Check';
 import { useTranslation } from 'react-i18next';
 import type { RuleVariantId } from '../../services/ruleVariants.js';
 import { MascotAvatar } from '../MascotAvatar.js';
+import { formatCoachText } from '../formatCoachText.js';
 import { NewRuleMiniGrid } from './NewRuleMiniGrid.js';
 
 export interface NewRuleSheetProps {
@@ -67,8 +68,12 @@ function NewRuleContent(p: {
         {t(`adventure.newRule.variants.${p.variantId}.title`)}
       </Typography>
       <NewRuleMiniGrid variant={p.variantId} />
-      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
-        {t(`adventure.newRule.variants.${p.variantId}.sentence`)}
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ fontWeight: 600, textWrap: 'balance', maxWidth: 280 }}
+      >
+        {formatCoachText(t(`adventure.newRule.variants.${p.variantId}.sentence`))}
       </Typography>
       <Button
         variant="contained"

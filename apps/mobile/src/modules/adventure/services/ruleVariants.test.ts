@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import chapter1Data from '../data/chapter-1.json';
+import chapter2Data from '../data/chapter-2.json';
 import { adventureLevelSchema } from '../model/schema.js';
 import {
   detectLevelRuleVariants,
@@ -9,9 +10,11 @@ import {
   getUnseenRuleVariantsForLevel,
 } from './ruleVariants.js';
 
-const allLevels = chapter1Data.levels.map((l) => adventureLevelSchema.parse(l));
+const ch1Levels = chapter1Data.levels.map((l) => adventureLevelSchema.parse(l));
+const ch2Levels = chapter2Data.levels.map((l) => adventureLevelSchema.parse(l));
+const allLevels = [...ch1Levels, ...ch2Levels];
 const getLvl = (index: number) => {
-  const found = allLevels[index];
+  const found = ch1Levels[index];
   if (!found) throw new Error(`Missing level at index ${index}`);
   return found;
 };
@@ -19,12 +22,15 @@ const lvl1 = getLvl(0);
 const lvl4 = getLvl(3);
 const lvl5 = getLvl(4);
 const lvl6 = getLvl(5);
+const lvl8 = ch2Levels[1];
+if (!lvl8) throw new Error('Missing chapter 2 level 8');
 
 describe('ruleVariants detection and one-time filtering', () => {
-  it('returns empty variants for baseline levels 1-3 and detects obstacles + nested_big_squares on level 5', () => {
+  it('separates nested_big_squares on level 5 and obstacles on chapter 2 level 8', () => {
     expect(detectLevelRuleVariants(lvl1)).toEqual([]);
     expect(getPrimaryRuleVariantForLevel(lvl1)).toBeNull();
-    expect(getPrimaryRuleVariantsForLevel(lvl5)).toEqual(['obstacles', 'nested_big_squares']);
+    expect(getPrimaryRuleVariantsForLevel(lvl5)).toEqual(['nested_big_squares']);
+    expect(getPrimaryRuleVariantsForLevel(lvl8)).toEqual(['obstacles']);
     expect(
       getUnseenRuleVariantsForLevel({
         level: lvl5,
@@ -32,7 +38,15 @@ describe('ruleVariants detection and one-time filtering', () => {
         completedLevels: {},
         seenRuleVariants: [],
       }),
-    ).toEqual(['obstacles', 'nested_big_squares']);
+    ).toEqual(['nested_big_squares']);
+    expect(
+      getUnseenRuleVariantsForLevel({
+        level: lvl8,
+        allLevels,
+        completedLevels: {},
+        seenRuleVariants: [],
+      }),
+    ).toEqual(['obstacles']);
     expect(detectLevelRuleVariants(lvl6)).toContain('race_target');
     expect(getPrimaryRuleVariantForLevel(lvl6)).toBe('race_target');
   });

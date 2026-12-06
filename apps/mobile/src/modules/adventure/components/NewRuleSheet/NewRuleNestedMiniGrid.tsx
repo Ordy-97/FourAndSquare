@@ -2,16 +2,24 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import styles from './NewRuleNestedMiniGrid.module.scss';
 
-const CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] as const;
-const CORAL_3X3 = [0, 3, 12] as const;
-const INNER_1X1 = [6, 9, 10] as const;
-const SHARED_BLUE = [5, 7, 13, 15] as const;
+const COORDS = [29, 63, 97, 131] as const;
 
-function resolveDotClass(idx: number): string {
-  if (CORAL_3X3.includes(idx as (typeof CORAL_3X3)[number])) return styles.dotCoralOuter ?? '';
-  if (INNER_1X1.includes(idx as (typeof INNER_1X1)[number])) return styles.dotBlueInner ?? '';
-  if (SHARED_BLUE.includes(idx as (typeof SHARED_BLUE)[number])) return styles.dotBlueBig ?? '';
-  return '';
+function NestedGridBackdrop(): ReactNode {
+  return (
+    <>
+      {COORDS.map((c) => (
+        <g key={c}>
+          <line x1={29} y1={c} x2={131} y2={c} className={styles.gridLine} />
+          <line x1={c} y1={29} x2={c} y2={131} className={styles.gridLine} />
+        </g>
+      ))}
+      {COORDS.flatMap((y) =>
+        COORDS.map((x) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r={3} className={styles.baseDot} />
+        )),
+      )}
+    </>
+  );
 }
 
 export function NewRuleNestedMiniGrid(): ReactNode {
@@ -20,18 +28,30 @@ export function NewRuleNestedMiniGrid(): ReactNode {
       aria-hidden="true"
       data-testid="new-rule-minigrid"
       data-variant="nested_big_squares"
-      className={styles.board}
+      className={styles.boardCard}
     >
-      {CELLS.map((idx) => (
-        <span key={idx} className={`${styles.dot} ${resolveDotClass(idx)}`.trim()} />
-      ))}
-      <span className={styles.outer3x3}>
-        <span className={`${styles.sizePill} ${styles.pillCoral}`}>3×3</span>
-      </span>
-      <span className={styles.inner1x1} />
-      <span className={styles.big2x2}>
-        <span className={`${styles.sizePill} ${styles.pillBlue}`}>2×2</span>
-      </span>
+      <svg viewBox="0 0 160 160" className={styles.svg}>
+        <NestedGridBackdrop />
+        <rect x={29} y={29} width={102} height={102} className={styles.outerFill} />
+        <rect x={29} y={29} width={102} height={102} className={styles.outerStroke} />
+        <g className={styles.sizePillGroup}>
+          <rect x={63} y={4} width={34} height={16} rx={8} className={styles.sizePillBg} />
+          <text x={80} y={15} textAnchor="middle" className={styles.sizePillText}>
+            3×3
+          </text>
+        </g>
+        <circle cx={29} cy={29} r={6.5} className={styles.coralDot} />
+        <circle cx={131} cy={29} r={6.5} className={styles.coralDot} />
+        <circle cx={29} cy={131} r={6.5} className={styles.coralDot} />
+        <circle cx={131} cy={131} r={6.5} className={styles.coralFourthDot} />
+        <rect x={63} y={63} width={34} height={34} className={styles.innerFill} />
+        <rect x={63} y={63} width={34} height={34} className={styles.innerStroke} />
+        <circle cx={63} cy={63} r={6.5} className={styles.blueBaseDots} />
+        <circle cx={97} cy={63} r={6.5} className={styles.blueBaseDots} />
+        <circle cx={63} cy={97} r={6.5} className={styles.blueBaseDots} />
+        <circle cx={97} cy={97} r={6.5} className={styles.blueCloseDot} />
+        <circle cx={97} cy={97} r={11} className={styles.blueTapRing} />
+      </svg>
     </Box>
   );
 }

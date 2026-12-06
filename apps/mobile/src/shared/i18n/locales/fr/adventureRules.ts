@@ -25,13 +25,11 @@ export const frAdventureRules = {
       },
       obstacles: {
         title: 'Points bloqués',
-        sentence:
-          "Les points marqués d'une croix sont bloqués : contourne-les pour former un autre carré.",
+        sentence: 'Point barré : contourne-le !',
       },
       nested_big_squares: {
         title: 'Grands carrés & imbriqués',
-        sentence:
-          'Un grand carré (2×2, 3×3) compte aussi, et tu peux fermer un carré à l’intérieur !',
+        sentence: 'Grands carrés permis, même à l’intérieur !',
       },
       move_limit: {
         title: 'Coups limités',

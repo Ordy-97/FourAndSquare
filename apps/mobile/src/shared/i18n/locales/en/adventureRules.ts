@@ -25,11 +25,11 @@ export const enAdventureRules = {
       },
       obstacles: {
         title: 'Blocked Dots',
-        sentence: 'Crossed dots are blocked: build another square nearby to work around them.',
+        sentence: 'Crossed dot: build around it!',
       },
       nested_big_squares: {
         title: 'Big & nested squares',
-        sentence: 'Big squares (2×2, 3×3) count too, and you can still close a square inside one!',
+        sentence: 'Big squares count — even inside another!',
       },
       move_limit: {
         title: 'Limited Moves',

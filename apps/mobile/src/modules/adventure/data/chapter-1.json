@@ -317,12 +317,6 @@
           "two": 5,
           "three": 3
         },
-        "inactiveDots": [
-          {
-            "row": 0,
-            "col": 4
-          }
-        ],
         "victoryCondition": "targetScore",
         "mode": "normal"
       },

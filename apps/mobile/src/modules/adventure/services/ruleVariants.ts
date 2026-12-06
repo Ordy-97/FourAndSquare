@@ -91,11 +91,8 @@ export function detectLevelRuleVariants(level: AdventureLevel): readonly RuleVar
 }
 
 export function getPrimaryRuleVariantsForLevel(level: AdventureLevel): readonly RuleVariantId[] {
-  const detected = detectLevelRuleVariants(level);
-  if (detected.includes('obstacles') && detected.includes('nested_big_squares')) {
-    return ['obstacles', 'nested_big_squares'];
-  }
-  return detected[0] ? [detected[0]] : [];
+  const first = detectLevelRuleVariants(level)[0];
+  return first ? [first] : [];
 }
 
 export function getPrimaryRuleVariantForLevel(level: AdventureLevel): RuleVariantId | null {
@@ -114,13 +111,10 @@ export function getUnseenRuleVariantsForLevel(params: {
       for (const v of detectLevelRuleVariants(lvl)) playedVariants.add(v);
     }
   }
-  const unseen = detectLevelRuleVariants(params.level).filter(
+  const firstUnseen = detectLevelRuleVariants(params.level).find(
     (v) => !params.seenRuleVariants.includes(v) && !playedVariants.has(v),
   );
-  if (unseen.includes('obstacles') && unseen.includes('nested_big_squares')) {
-    return ['obstacles', 'nested_big_squares'];
-  }
-  return unseen[0] ? [unseen[0]] : [];
+  return firstUnseen ? [firstUnseen] : [];
 }
 
 export function getFirstUnseenRuleVariant(params: {

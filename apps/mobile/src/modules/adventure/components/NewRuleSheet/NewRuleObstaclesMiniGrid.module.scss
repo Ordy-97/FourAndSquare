@@ -1,166 +1,267 @@
-.board {
-  position: relative;
-  width: 140px;
-  height: 140px;
-  margin: 0 auto;
-  padding: 20px;
+.boardCard {
+  width: 144px;
+  height: 144px;
   border-radius: 16px;
   background: var(--fas-arena-tray-bg);
   border: 1.5px solid var(--fas-arena-tray-border);
+  box-shadow: var(--fas-arena-tray-shadow);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
   place-items: center;
-  box-sizing: border-box;
 }
 
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--fas-arena-dot-inactive);
-  position: relative;
-  z-index: 2;
+.svg {
+  width: 144px;
+  height: 144px;
+  display: block;
 }
 
-.dotBlocked {
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 3;
+.gridLine {
+  stroke: var(--fas-mascot-grid-line);
+  stroke-width: 1.4;
 }
 
-.dotBlueBase {
-  width: 15px;
-  height: 15px;
-  background: var(--fas-mascot-body);
+.baseDot {
+  fill: var(--fas-mascot-inactive);
+  opacity: 0.45;
 }
 
-.dotBlueStep {
-  width: 15px;
-  height: 15px;
-  background: var(--fas-mascot-body);
-  animation: dotJoin 3.6s ease-in-out infinite;
+.blockedGroup {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blockedShake 6.4s ease-in-out infinite;
 }
 
-.impossibleBox {
-  position: absolute;
-  inset: 24px;
-  border: 2.5px dashed var(--fas-mascot-coral);
-  border-radius: 10px;
-  background: var(--fas-mascot-danger-soft);
-  pointer-events: none;
-  animation: impossibleShake 3.6s ease-in-out infinite;
+.blockedDot {
+  fill: var(--fas-mascot-inactive);
 }
 
-.impossibleCross {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--fas-mascot-coral);
-  color: var(--fas-mascot-eye);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
-  font-weight: 900;
+.blockedArm {
+  stroke: var(--fas-mascot-inactive);
+  stroke-width: 2.4;
+  stroke-linecap: round;
 }
 
-.bypassSquare {
-  position: absolute;
-  inset: 69px 25px 25px 69px;
-  border: 3px solid var(--fas-mascot-body);
-  border-radius: 8px;
-  pointer-events: none;
-  animation: bypassAppear 3.6s ease-in-out infinite;
+.blockedRing {
+  fill: none;
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 2;
+  opacity: 0;
+  animation: tryRingPulse 6.4s ease-in-out infinite;
 }
 
-@keyframes impossibleShake {
+.impossibleRect {
+  fill: var(--fas-mascot-danger-soft);
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 4;
+  opacity: 0;
+  animation: impossibleFlash 6.4s ease-in-out infinite;
+}
+
+.impossibleBadge {
+  opacity: 0;
+  animation: impossibleFlash 6.4s ease-in-out infinite;
+}
+
+.impossibleX {
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.blueFixed {
+  fill: var(--fas-mascot-body);
+}
+
+.blueStepOne,
+.blueStepTwo {
+  fill: var(--fas-mascot-body);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.blueStepOne {
+  animation: dotStepOne 6.4s ease-out infinite;
+}
+
+.blueStepTwo {
+  animation: dotStepTwo 6.4s ease-out infinite;
+}
+
+.blueTapRing {
+  fill: none;
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2;
+  opacity: 0;
+  animation: validTapRing 6.4s ease-out infinite;
+}
+
+.validFill {
+  fill: var(--fas-mascot-primary-soft);
+  opacity: 0;
+  animation: validFillAnim 6.4s ease-out infinite;
+}
+
+.validStroke {
+  fill: none;
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 176;
+  stroke-dashoffset: 176;
+  animation: validDraw 6.4s ease-in-out infinite;
+}
+
+@keyframes blockedShake {
   0%,
-  12% {
-    opacity: 0.95;
+  12%,
+  32%,
+  100% {
     transform: translateX(0);
   }
 
-  18% {
-    opacity: 0.95;
-    transform: translateX(-4px);
-  }
-
+  16%,
   24% {
-    opacity: 0.95;
-    transform: translateX(4px);
-  }
-
-  30% {
-    opacity: 0.95;
     transform: translateX(-2px);
   }
 
+  20%,
+  28% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes tryRingPulse {
+  0%,
+  5%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+
+  12%,
+  22% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes impossibleFlash {
+  0%,
+  8%,
+  34%,
+  100% {
+    opacity: 0;
+  }
+
+  14%,
+  26% {
+    opacity: 1;
+  }
+}
+
+@keyframes dotStepOne {
+  0%,
+  34%,
+  96%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
   42%,
-  100% {
-    opacity: 0;
-    transform: translateX(0);
-  }
-}
-
-@keyframes dotJoin {
-  0%,
-  38% {
-    opacity: 0.25;
-    transform: scale(0.65);
-  }
-
-  52%,
   90% {
     opacity: 1;
     transform: scale(1);
   }
-
-  100% {
-    opacity: 0.25;
-    transform: scale(0.65);
-  }
 }
 
-@keyframes bypassAppear {
+@keyframes dotStepTwo {
   0%,
-  48% {
+  46%,
+  96%,
+  100% {
     opacity: 0;
-    transform: scale(0.85);
+    transform: scale(0.3);
   }
 
-  62%,
+  54%,
   90% {
     opacity: 1;
     transform: scale(1);
   }
+}
 
+@keyframes validTapRing {
+  0%,
+  48%,
+  64%,
   100% {
     opacity: 0;
-    transform: scale(0.9);
+  }
+
+  54% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes validDraw {
+  0%,
+  54% {
+    stroke-dashoffset: 176;
+    opacity: 0;
+  }
+
+  56% {
+    stroke-dashoffset: 176;
+    opacity: 1;
+  }
+
+  72%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes validFillAnim {
+  0%,
+  66%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+
+  74%,
+  90% {
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dotBlueStep,
-  .impossibleBox,
-  .bypassSquare {
+  .blockedGroup,
+  .blockedRing,
+  .impossibleRect,
+  .impossibleBadge,
+  .blueStepOne,
+  .blueStepTwo,
+  .blueTapRing,
+  .validFill,
+  .validStroke {
     animation: none;
   }
 
-  .impossibleBox {
-    opacity: 0.4;
-  }
-
-  .dotBlueStep,
-  .bypassSquare {
+  .blueStepOne,
+  .blueStepTwo,
+  .validFill,
+  .validStroke {
     opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
   }
 }
