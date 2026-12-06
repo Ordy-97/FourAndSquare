@@ -5,8 +5,11 @@ import type { BoardEntranceAnimation, BoardIllumination } from '../../board/inde
 import { BoardCanvas } from '../../board/index.js';
 import { useAdventureTour } from '../hooks/useAdventureTour.js';
 import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
+import type { SequencePhase } from '../model/sequenceTypes.js';
 import type { AdventureLevel } from '../model/types.js';
+import type { ApplyLevelResultOutput } from '../services/applyLevelResult.js';
 import { ActiveBoardOverlays, ActiveBonusBar } from './ActiveBoardOverlays.js';
+import { EndGameBanner } from './EndGameBanner.js';
 import { PlayHeaderArea } from './PlayHeaderArea.js';
 import { useActiveGameBoard } from './useActiveGameBoard.js';
 import { useBoardEntrance } from './useBoardEntrance.js';
@@ -24,6 +27,9 @@ export interface ActiveGameBoardProps {
   readonly showAbandonDialog: boolean;
   readonly onCancelAbandon: () => void;
   readonly illumination?: BoardIllumination | null;
+  readonly sequencePhase?: SequencePhase;
+  readonly playResult?: ApplyLevelResultOutput | null;
+  readonly onOpenResultModal?: () => void;
   readonly onTap?: () => void;
 }
 
@@ -47,6 +53,7 @@ function CanvasArea({
     coach: game.coach,
     guides: game.guides,
     handlePlay: game.handlePlay,
+    lockThreatPoints: game.bonuses.lockThreatPoints,
     isEntranceAnimating,
     isOpponentIntroPending: game.opponentIntro.isPending,
     isCoachWelcomePending: game.coachWelcome.isPending,
@@ -62,9 +69,31 @@ function CanvasArea({
         illumination={illumination}
         entranceAnimation={entranceAnimation}
         stageFading={game.isGuidedStageFading}
+        suppressCanvasTacticalLabel
       />
     </Box>
   );
+}
+
+function renderFooterAction(
+  props: ActiveGameBoardProps,
+  game: ReturnType<typeof useActiveGameBoard>,
+): ReactNode {
+  const showBanner =
+    Boolean(props.playResult) &&
+    (props.sequencePhase === 'illuminate' || props.sequencePhase === 'review');
+  if (showBanner && props.playResult && props.onOpenResultModal) {
+    return (
+      <EndGameBanner
+        isVictory={props.playResult.isVictory}
+        defeatReason={props.playResult.defeatReason}
+        gameState={game.session.state}
+        level={props.level}
+        onContinue={props.onOpenResultModal}
+      />
+    );
+  }
+  return game.areBonusesEnabled ? <ActiveBonusBar game={game} /> : null;
 }
 
 export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
@@ -89,6 +118,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         coach={game.coach}
         guides={game.guides}
         guidedProgress={game.guidedProgress}
+        activeReaction={game.activeReaction}
         isEntranceAnimating={isEntranceAnimating}
         isOpponentIntroPending={game.opponentIntro.isPending}
         isCoachWelcomePending={game.coachWelcome.isPending}
@@ -101,7 +131,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         entranceAnimation={entranceAnimation}
         illumination={props.illumination}
       />
-      {game.areBonusesEnabled && <ActiveBonusBar game={game} />}
+      {renderFooterAction(props, game)}
       <ActiveBoardOverlays props={props} game={game} />
     </Box>
   );

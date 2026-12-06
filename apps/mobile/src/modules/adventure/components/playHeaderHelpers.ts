@@ -1,3 +1,4 @@
+import type { ActiveReaction } from '../services/reactionQueue.js';
 import type { ActiveGameBoardProps } from './ActiveGameBoard.js';
 import type { MascotExpression } from './MascotAvatar.js';
 import type { useActiveGameBoard } from './useActiveGameBoard.js';
@@ -9,6 +10,7 @@ export interface PlayHeaderAreaProps {
   readonly coach: ReturnType<typeof useActiveGameBoard>['coach'];
   readonly guides?: ReturnType<typeof useActiveGameBoard>['guides'];
   readonly guidedProgress?: ReturnType<typeof useActiveGameBoard>['guidedProgress'];
+  readonly activeReaction?: ActiveReaction | null;
   readonly isEntranceAnimating: boolean;
   readonly isOpponentIntroPending?: boolean;
   readonly isCoachWelcomePending?: boolean;

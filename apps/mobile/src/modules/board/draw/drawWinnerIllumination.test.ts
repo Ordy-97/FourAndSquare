@@ -116,6 +116,6 @@ describe('drawWinnerIllumination', () => {
 
     expect(ctx.shadowBlur).toBe(0);
     expect(ctx.fillRect).toHaveBeenCalledTimes(1); // Only player2 square
-    expect(ctx.lineWidth).toBe(1.5);
+    expect(ctx.lineWidth).toBe(3.2); // Decisive last square highlighted on defeat
   });
 });

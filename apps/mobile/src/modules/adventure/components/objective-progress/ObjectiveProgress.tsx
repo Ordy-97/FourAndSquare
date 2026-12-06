@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import Chip from '@mui/material/Chip';
 import { useTranslation } from 'react-i18next';
 import type { GameState } from '@fourandsquare/game-core';
 import type { AdventureLevel } from '../../model/types.js';
@@ -17,6 +19,7 @@ export interface ObjectiveProgressProps {
   readonly paused?: boolean;
   readonly addedSeconds?: number;
   readonly showHourglassBonus?: boolean;
+  readonly endOutcome?: 'victory' | 'defeat' | null;
   readonly onTimeUp?: () => void;
   readonly onReviewRule?: () => void;
 }
@@ -45,6 +48,44 @@ function getSquaresCounts(gameState: GameState) {
   return { p1, p2 };
 }
 
+function resolveOutcomeSx(outcome?: 'victory' | 'defeat' | null) {
+  if (outcome === 'defeat') {
+    return {
+      color: 'error.main',
+      border: '1px solid',
+      borderColor: 'error.main',
+      borderRadius: 2,
+    };
+  }
+  if (outcome === 'victory') {
+    return {
+      color: 'success.main',
+      border: '1px solid',
+      borderColor: 'success.main',
+      borderRadius: 2,
+    };
+  }
+  return {};
+}
+
+function ObjectiveOutcomeBadge({
+  outcome,
+}: {
+  readonly outcome?: 'victory' | 'defeat' | null;
+}): ReactNode {
+  if (outcome !== 'victory') return null;
+  return (
+    <Chip
+      size="small"
+      color="success"
+      icon={<CheckCircleIcon />}
+      label="✓"
+      data-testid="objective-complete-badge"
+      sx={{ height: 20, fontWeight: 900, '& .MuiChip-label': { px: 0.5 } }}
+    />
+  );
+}
+
 function ObjectiveReminderButton({
   props,
   onOpen,
@@ -52,8 +93,16 @@ function ObjectiveReminderButton({
   readonly props: ObjectiveProgressProps;
   readonly onOpen: () => void;
 }): ReactNode {
-  const { level, gameState, isGameOver, paused, addedSeconds, showHourglassBonus, onTimeUp } =
-    props;
+  const {
+    level,
+    gameState,
+    isGameOver,
+    paused,
+    addedSeconds,
+    showHourglassBonus,
+    endOutcome,
+    onTimeUp,
+  } = props;
   const { t } = useTranslation();
   const objectiveType = resolveObjectiveType(level.config);
   const { p1, p2 } = getSquaresCounts(gameState);
@@ -65,12 +114,14 @@ function ObjectiveReminderButton({
       onClick={onOpen}
       data-testid="objective-reminder-line"
       data-objective-type={objectiveType}
+      data-outcome={endOutcome ?? undefined}
       data-tour="step-1"
       aria-label={describeObjectiveShort(level.config).text}
-      sx={BUTTON_SX}
+      sx={{ ...BUTTON_SX, ...resolveOutcomeSx(endOutcome) }}
     >
-      <InfoOutlinedIcon sx={{ fontSize: '0.9rem', color: 'text.secondary' }} />
+      <InfoOutlinedIcon sx={{ fontSize: '0.9rem', color: 'inherit' }} />
       {renderer({ config: level.config, gameState, p1Squares: p1, p2Squares: p2, t })}
+      <ObjectiveOutcomeBadge outcome={endOutcome} />
       <ConstraintGauges
         config={level.config}
         movesCount={gameState.movesCount}

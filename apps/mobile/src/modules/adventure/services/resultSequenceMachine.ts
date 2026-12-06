@@ -5,6 +5,7 @@ import {
   createVictoryStartState,
   handleCelebrateEvents,
   handleContinue,
+  handleOpenResultModal,
   handleSkip,
 } from './sequenceTransitions.js';
 
@@ -74,6 +75,7 @@ function handleLifecycleEvent(
   if (event.type === 'START') return handleStart(event.context, reduced);
   if (event.type === 'RESET') return INITIAL_SEQUENCE_STATE;
   if (event.type === 'SKIP') return handleSkip(state);
+  if (event.type === 'OPEN_RESULT_MODAL') return handleOpenResultModal(state, reduced);
   if (event.type === 'CONTINUE_CLICKED' || event.type === 'NEXT_LEVEL_CLICKED') {
     return handleContinue(state, reduced);
   }
@@ -86,7 +88,7 @@ function handlePhaseEvent(
   ctx: SequenceContext,
 ): SequenceState {
   if (event.type === 'FINISH_ILLUMINATE' && state.phase === 'illuminate') {
-    return { ...state, phase: ctx.isVictory ? 'celebrate' : 'ready', isIlluminating: false };
+    return { ...state, phase: 'review', isIlluminating: false };
   }
   if (state.phase === 'celebrate') return handleCelebrateEvents(state, event, ctx);
   if (state.phase === 'flight') return handleFlightEvents(state, event, ctx);

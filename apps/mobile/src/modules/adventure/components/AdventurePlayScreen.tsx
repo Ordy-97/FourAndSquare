@@ -62,7 +62,7 @@ function PlayScreenWithLevel({
   const loop = useAdventurePlayLoop(level);
   const sequence = useResultSequence();
   const illumination = getBoardIllumination(
-    sequence.isIlluminating,
+    sequence.phase,
     loop.playResult,
     sequence.illuminateProgress,
   );

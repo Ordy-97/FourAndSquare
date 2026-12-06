@@ -32,7 +32,7 @@ describe('resultSequenceMachine pure service', () => {
     chapterUnlocked: false,
   };
 
-  it('runs complete victory sequence: idle -> illuminate -> celebrate -> ready -> flight -> pawn -> done', () => {
+  it('runs complete victory sequence: idle -> illuminate -> review -> celebrate -> ready -> flight -> pawn -> done', () => {
     let state = transitionSequence(INITIAL_SEQUENCE_STATE, {
       type: 'START',
       context: victoryContext,
@@ -41,6 +41,14 @@ describe('resultSequenceMachine pure service', () => {
     expect(state.isIlluminating).toBe(true);
 
     state = transitionSequence(state, { type: 'FINISH_ILLUMINATE' });
+    expect(state.phase).toBe('review');
+    expect(state.isIlluminating).toBe(false);
+
+    // Tap skip must NOT bypass mandatory Continuer button on review banner
+    state = transitionSequence(state, { type: 'SKIP' });
+    expect(state.phase).toBe('review');
+
+    state = transitionSequence(state, { type: 'OPEN_RESULT_MODAL' });
     expect(state.phase).toBe('celebrate');
     expect(state.displayedStars).toBe(0);
 
@@ -76,15 +84,18 @@ describe('resultSequenceMachine pure service', () => {
     expect(state.isPawnMoving).toBe(false);
   });
 
-  it('handles user skip at any point (tap or early continue)', () => {
+  it('handles user skip on celebrate/flight/pawn after opening result modal', () => {
     let state = transitionSequence(INITIAL_SEQUENCE_STATE, {
       type: 'START',
       context: victoryContext,
     });
     expect(state.phase).toBe('illuminate');
 
-    // Skip during illumination -> celebrate
+    // Skip during illumination moves to mandatory review banner (never opens modal automatically)
     state = transitionSequence(state, { type: 'SKIP' });
+    expect(state.phase).toBe('review');
+
+    state = transitionSequence(state, { type: 'OPEN_RESULT_MODAL' });
     expect(state.phase).toBe('celebrate');
 
     // Skip during celebrate -> ready with full values
@@ -109,29 +120,34 @@ describe('resultSequenceMachine pure service', () => {
     expect(state.phase).toBe('done');
   });
 
-  it('immediately jumps to final states when prefersReducedMotion is true', () => {
-    const state = transitionSequence(
+  it('starts in review when prefersReducedMotion is true and requires OPEN_RESULT_MODAL', () => {
+    const started = transitionSequence(
       INITIAL_SEQUENCE_STATE,
       { type: 'START', context: victoryContext },
       { prefersReducedMotion: true },
     );
-    expect(state.phase).toBe('ready');
-    expect(state.displayedStars).toBe(3);
-    expect(state.displayedXp).toBe(30);
-    expect(state.displayedCoins).toBe(100);
-    expect(state.displayedWinStreak).toBe(3);
-    expect(state.topBarCoins).toBe(300);
-    expect(state.topBarStars).toBe(8);
+    expect(started.phase).toBe('review');
+
+    const ready = transitionSequence(
+      started,
+      { type: 'OPEN_RESULT_MODAL' },
+      { prefersReducedMotion: true },
+    );
+    expect(ready.phase).toBe('ready');
+    expect(ready.displayedStars).toBe(3);
+    expect(ready.displayedXp).toBe(30);
+    expect(ready.displayedCoins).toBe(100);
+    expect(ready.displayedWinStreak).toBe(3);
 
     const contState = transitionSequence(
-      state,
+      ready,
       { type: 'CONTINUE_CLICKED' },
       { prefersReducedMotion: true },
     );
     expect(contState.phase).toBe('done');
   });
 
-  it('defeat transitions: illuminate -> ready with no celebration and zero gains', () => {
+  it('defeat transitions: illuminate -> review -> OPEN_RESULT_MODAL -> ready with zero gains', () => {
     let state = transitionSequence(INITIAL_SEQUENCE_STATE, {
       type: 'START',
       context: defeatContext,
@@ -140,6 +156,9 @@ describe('resultSequenceMachine pure service', () => {
     expect(state.displayedStars).toBe(0);
 
     state = transitionSequence(state, { type: 'FINISH_ILLUMINATE' });
+    expect(state.phase).toBe('review');
+
+    state = transitionSequence(state, { type: 'OPEN_RESULT_MODAL' });
     expect(state.phase).toBe('ready');
     expect(state.displayedStars).toBe(0);
     expect(state.displayedXp).toBe(0);

@@ -7,14 +7,14 @@ import type {
 
 export function createReducedStartState(ctx: SequenceContext): SequenceState {
   return {
-    phase: 'ready',
+    phase: 'review',
     context: ctx,
-    displayedStars: ctx.isVictory ? ctx.starsEarned : 0,
-    displayedXp: ctx.isVictory ? ctx.xpGained : 0,
-    displayedCoins: ctx.isVictory ? ctx.coinsGained : 0,
-    displayedWinStreak: ctx.isVictory ? ctx.nextWinStreak : 0,
-    topBarCoins: ctx.isVictory ? ctx.previousCoins + ctx.coinsGained : ctx.previousCoins,
-    topBarStars: ctx.isVictory ? ctx.previousStars + ctx.starsEarned : ctx.previousStars,
+    displayedStars: 0,
+    displayedXp: 0,
+    displayedCoins: 0,
+    displayedWinStreak: ctx.previousWinStreak,
+    topBarCoins: ctx.previousCoins,
+    topBarStars: ctx.previousStars,
     isIlluminating: false,
     isFlightActive: false,
     isPawnMoving: false,
@@ -90,11 +90,28 @@ function skipFlight(state: SequenceState, ctx: SequenceContext): SequenceState {
   };
 }
 
+export function handleOpenResultModal(state: SequenceState, reduced: boolean): SequenceState {
+  const ctx = state.context;
+  if (!ctx || (state.phase !== 'illuminate' && state.phase !== 'review')) return state;
+  if (!ctx.isVictory || reduced) {
+    return {
+      ...state,
+      phase: 'ready',
+      isIlluminating: false,
+      displayedStars: ctx.isVictory ? ctx.starsEarned : 0,
+      displayedXp: ctx.isVictory ? ctx.xpGained : 0,
+      displayedCoins: ctx.isVictory ? ctx.coinsGained : 0,
+      displayedWinStreak: ctx.isVictory ? ctx.nextWinStreak : 0,
+    };
+  }
+  return { ...state, phase: 'celebrate', isIlluminating: false };
+}
+
 export function handleSkip(state: SequenceState): SequenceState {
   const ctx = state.context;
-  if (!ctx) return state;
+  if (!ctx || state.phase === 'review') return state;
   if (state.phase === 'illuminate') {
-    return { ...state, phase: ctx.isVictory ? 'celebrate' : 'ready', isIlluminating: false };
+    return { ...state, phase: 'review', isIlluminating: false };
   }
   if (state.phase === 'celebrate') {
     return {

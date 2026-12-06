@@ -1,5 +1,13 @@
 export type SequencePhase =
-  'idle' | 'illuminate' | 'celebrate' | 'ready' | 'flight' | 'pawn' | 'objective' | 'done';
+  | 'idle'
+  | 'illuminate'
+  | 'review'
+  | 'celebrate'
+  | 'ready'
+  | 'flight'
+  | 'pawn'
+  | 'objective'
+  | 'done';
 
 export interface SequenceContext {
   readonly sequenceId?: string;
@@ -38,6 +46,7 @@ export type SequenceEvent =
   | { readonly type: 'STEP_STAR'; readonly starIndex: number }
   | { readonly type: 'PROGRESS_COUNTERS'; readonly xp: number; readonly coins: number }
   | { readonly type: 'FINISH_ILLUMINATE' }
+  | { readonly type: 'OPEN_RESULT_MODAL' }
   | { readonly type: 'FINISH_CELEBRATE' }
   | { readonly type: 'CONTINUE_CLICKED' }
   | { readonly type: 'NEXT_LEVEL_CLICKED' }

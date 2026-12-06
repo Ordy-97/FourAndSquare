@@ -16,6 +16,7 @@ function renderIlluminatedSquare(
   ctx: CanvasRenderingContext2D,
   sq: Square,
   opts: DrawIlluminationOptions,
+  isDecisiveDefeat = false,
 ): void {
   const topLeft = pointToPixel(sq.topLeft, opts.layout);
   const sizePx = sq.size * opts.layout.cellSize;
@@ -23,7 +24,11 @@ function renderIlluminatedSquare(
 
   const fillColor = opts.isVictory ? opts.palette.squareFill1 : opts.palette.squareFill2;
   const borderColor = opts.isVictory ? opts.palette.squareBorder1 : opts.palette.squareBorder2;
-  const fillAlpha = opts.isVictory ? 0.2 + 0.35 * clampedProgress : 0.1 + 0.18 * clampedProgress;
+  const fillAlpha = isDecisiveDefeat
+    ? 0.25 + 0.22 * clampedProgress
+    : opts.isVictory
+      ? 0.2 + 0.35 * clampedProgress
+      : 0.1 + 0.18 * clampedProgress;
 
   ctx.save();
   ctx.shadowBlur = 0; // Strictly no blurry halo per ui-design rules
@@ -36,9 +41,9 @@ function renderIlluminatedSquare(
   ctx.fillRect(topLeft.x, fillY, sizePx, fillHeight);
 
   // Crisp outline border
-  ctx.globalAlpha = opts.isVictory ? 0.9 : 0.6;
+  ctx.globalAlpha = opts.isVictory || isDecisiveDefeat ? 0.95 : 0.6;
   ctx.strokeStyle = borderColor;
-  ctx.lineWidth = opts.isVictory ? 2 : 1.5;
+  ctx.lineWidth = isDecisiveDefeat ? 3.2 : opts.isVictory ? 2 : 1.5;
   ctx.strokeRect(topLeft.x, topLeft.y, sizePx, sizePx);
   ctx.restore();
 }
@@ -47,15 +52,16 @@ export function drawWinnerIllumination(
   ctx: CanvasRenderingContext2D,
   options: DrawIlluminationOptions,
 ): void {
-  const { squares, progress, winner } = options;
+  const { squares, progress, winner, isVictory } = options;
   if (squares.length === 0 || progress <= 0) return;
 
   const winnerSquares = squares.filter((s) => s.completedBy === winner);
   if (winnerSquares.length === 0) return;
 
   ctx.save();
-  for (const sq of winnerSquares) {
-    renderIlluminatedSquare(ctx, sq, options);
-  }
+  winnerSquares.forEach((sq, idx) => {
+    const isDecisive = !isVictory && idx === winnerSquares.length - 1;
+    renderIlluminatedSquare(ctx, sq, options, isDecisive);
+  });
   ctx.restore();
 }

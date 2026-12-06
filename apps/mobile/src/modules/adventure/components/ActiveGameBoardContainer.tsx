@@ -5,14 +5,15 @@ import type { AdventureLevel } from '../model/types.js';
 import { ActiveGameBoard } from './ActiveGameBoard.js';
 
 export function getBoardIllumination(
-  isIlluminating: boolean,
+  phase: ReturnType<typeof useResultSequence>['phase'],
   playResult: ReturnType<typeof useAdventurePlayLoop>['playResult'],
   progress: number,
 ) {
-  if (!isIlluminating || !playResult) return null;
+  const active = phase === 'illuminate' || phase === 'review';
+  if (!active || !playResult) return null;
   return {
     winner: playResult.isVictory ? ('player1' as const) : ('player2' as const),
-    progress,
+    progress: phase === 'review' ? 1 : progress,
     isVictory: playResult.isVictory,
   };
 }
@@ -42,6 +43,9 @@ export function ActiveGameBoardContainer({
       showAbandonDialog={loop.showAbandonDialog}
       onCancelAbandon={loop.cancelAbandon}
       illumination={illumination}
+      sequencePhase={sequence.phase}
+      playResult={loop.playResult}
+      onOpenResultModal={sequence.openResultModal}
       onTap={() => {
         if (sequence.isIlluminating) sequence.skip();
       }}
