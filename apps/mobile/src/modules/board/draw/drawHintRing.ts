@@ -98,7 +98,7 @@ export function drawHintSquare(
 
   ctx.save();
   ctx.globalAlpha = opacity;
-  ctx.strokeStyle = palette.hintRing;
+  ctx.strokeStyle = palette.player1;
   ctx.lineWidth = 2;
   ctx.setLineDash([6, 4]);
   ctx.beginPath();

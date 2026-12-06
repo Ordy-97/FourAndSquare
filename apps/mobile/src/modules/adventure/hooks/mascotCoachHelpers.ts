@@ -118,7 +118,7 @@ export function resolveLevel5LiveHint(params: {
       bubbleKey: 'adventure.tutorial.mascotNestedReady',
       expression: 'surprised',
       hintPoint: nested.point,
-      hintSquare: nested.corners,
+      hintSquare: null,
     };
   }
   const big = findBigClosableSquare(gameState, 'player1');
@@ -128,7 +128,7 @@ export function resolveLevel5LiveHint(params: {
     bubbleKey: 'adventure.tutorial.mascotBigSquare',
     expression: 'encouraging',
     hintPoint: big.point,
-    hintSquare: big.corners,
+    hintSquare: null,
   };
 }
 

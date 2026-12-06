@@ -40,6 +40,7 @@ describe('drawHintSquare', () => {
       now: 0,
     });
 
+    expect(ctx.strokeStyle).toBe(palette.player1);
     expect(pathPoints).toHaveLength(4);
     for (let i = 0; i < pathPoints.length; i += 1) {
       const a = pathPoints[i];
