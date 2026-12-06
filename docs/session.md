@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/tester-feedback-v1`
-- Dernier commit : `a0f2cd7` (Prompt 4 Game Feel E2E) ; série Prompt 4 : `479217c`, `9127825`, `6dfb7b8`, `78ab0d7`, `fee4e21`, `a0f2cd7`
-- Dernier `pnpm check` : vert (`exit 0` — `eslint .`, `stylelint`, `typecheck`, tests Vitest `game-core` + `ui` + `mobile`, build PWA, 6 décembre 2026)
-- Dernier `pnpm e2e` : vert — `52/52` passés sur 14 specs (`prompt4GameFeel.spec.ts` 6/6 + 13 specs Aventure/Feedback/Séquence/Boutique/Bonus, 6 décembre 2026)
+- Dernier commit : `ff2aa5b` (2e passe Prompt 4 : ouverture auto fin `1,8 s` & réactions Canvas clampées) ; série Prompt 4 : `479217c`..`06e05cb`, `21c56a3`, `6c96692`, `ff2aa5b`
+- Dernier `pnpm check` : vert (`exit 0` — `eslint .`, `stylelint`, `typecheck`, Vitest complet + `drawFloatingLabel.test.ts`, build PWA, 6 décembre 2026)
+- Dernier `pnpm e2e` : vert — `52/52` passés sur 14 specs (`prompt4GameFeel.spec.ts` `6/6` + 13 specs Aventure/Feedback/Séquence/Boutique/Bonus, 6 décembre 2026)
 - Mis à jour le : 6 décembre 2026
 
 ## Reprise rapide
