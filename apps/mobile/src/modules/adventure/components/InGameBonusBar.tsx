@@ -10,9 +10,7 @@ export interface InGameBonusBarProps {
   readonly session: ReturnType<typeof useGameSession>;
   readonly onHintTriggered?: (point: Point) => void;
   readonly isLockSelecting: boolean;
-  readonly pendingLockPoint: Point | null;
   readonly onStartLock: () => void;
-  readonly onConfirmLock: () => void;
   readonly onCancelLock: () => void;
   readonly onHourglassTriggered?: () => void;
 }
@@ -47,7 +45,7 @@ function useUndoToast(): [boolean, (val: boolean) => void] {
 }
 
 export function InGameBonusBar(props: InGameBonusBarProps): ReactNode {
-  const { session, isLockSelecting, pendingLockPoint, onConfirmLock, onCancelLock } = props;
+  const { session, isLockSelecting, onCancelLock } = props;
   const [undoToast, setUndoToast] = useUndoToast();
   const slots = session.bonusState.slots;
   const isHuman =
@@ -69,11 +67,7 @@ export function InGameBonusBar(props: InGameBonusBarProps): ReactNode {
         replayActive={session.bonusState.replayActive}
       />
       {isLockSelecting ? (
-        <LockConfirmationBar
-          pendingPoint={pendingLockPoint}
-          onConfirm={onConfirmLock}
-          onCancel={onCancelLock}
-        />
+        <LockConfirmationBar onCancel={onCancelLock} />
       ) : (
         <InGameBonusButtonsRow
           slots={slots}

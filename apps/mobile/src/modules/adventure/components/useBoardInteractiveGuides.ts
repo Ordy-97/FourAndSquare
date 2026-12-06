@@ -46,32 +46,43 @@ export function useBoardInteractiveGuides(params: BoardInteractiveGuidesParams) 
   return { newRule, mascot, coachEnabled };
 }
 
+function computeCanvasDisabled(params: {
+  readonly session: ReturnType<typeof useGameSession>;
+  readonly guides: ReturnType<typeof useBoardInteractiveGuides>;
+  readonly isEntranceAnimating: boolean;
+  readonly isOpponentIntroPending: boolean;
+  readonly isCoachWelcomePending: boolean;
+  readonly isGuidedTransitioning: boolean;
+}): boolean {
+  const blockedByOverlay =
+    params.isEntranceAnimating ||
+    params.isOpponentIntroPending ||
+    params.isCoachWelcomePending ||
+    params.guides.newRule.isPending ||
+    params.isGuidedTransitioning;
+  return blockedByOverlay || params.session.aiThinking || params.session.status !== 'playing';
+}
+
 export function resolveCanvasDisplayState(params: {
   readonly session: ReturnType<typeof useGameSession>;
   readonly coach: { readonly hintPoint: Point | null; readonly pulsingCells: readonly Point[] };
   readonly guides: ReturnType<typeof useBoardInteractiveGuides>;
   readonly handlePlay: (pt: Point) => void;
+  readonly lockThreatPoints?: readonly Point[];
   readonly isEntranceAnimating: boolean;
   readonly isOpponentIntroPending: boolean;
   readonly isCoachWelcomePending: boolean;
   readonly isGuidedTransitioning: boolean;
 }) {
-  const { session, coach, guides, handlePlay } = params;
-  const blocked =
-    params.isEntranceAnimating ||
-    params.isOpponentIntroPending ||
-    params.isCoachWelcomePending ||
-    guides.newRule.isPending ||
-    params.isGuidedTransitioning;
-  const gameplayLocked = session.aiThinking || session.status !== 'playing';
+  const { session, coach, guides, handlePlay, lockThreatPoints = [] } = params;
   return {
     state: session.state,
     onPlay: handlePlay,
-    disabled: blocked || gameplayLocked,
+    disabled: computeCanvasDisabled(params),
     isBonusTurn: session.isBonusTurn,
     lastAiMove: session.lastAiMove,
     hintPoint: coach.hintPoint ?? guides.mascot.active?.hintPoint,
     hintSquare: guides.mascot.active?.hintSquare,
-    pulsingCells: coach.pulsingCells,
+    pulsingCells: lockThreatPoints.length > 0 ? lockThreatPoints : coach.pulsingCells,
   };
 }

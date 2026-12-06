@@ -90,4 +90,5 @@ export interface GameSessionReturn {
   readonly lastAiMove: Point | null;
   readonly bonusState: BonusSessionState;
   readonly useBonus: (bonusId: BonusId, targetPoint?: Point) => BonusCommandResult;
+  readonly revertLock?: (lockedPoint: Point) => void;
 }

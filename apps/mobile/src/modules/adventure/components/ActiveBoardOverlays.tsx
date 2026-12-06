@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import Button from '@mui/material/Button';
+import Snackbar from '@mui/material/Snackbar';
+import { useTranslation } from 'react-i18next';
 import { AbandonDialog } from './AbandonDialog.js';
 import type { ActiveGameBoardProps } from './ActiveGameBoard.js';
 import { CoachWelcomeOverlay } from './CoachWelcomeOverlay/index.js';
@@ -16,12 +19,39 @@ export function ActiveBonusBar({
     <InGameBonusBar
       session={game.session}
       isLockSelecting={game.bonuses.isLockSelecting}
-      pendingLockPoint={game.bonuses.pendingLockPoint}
       onStartLock={game.bonuses.startLock}
-      onConfirmLock={game.bonuses.confirmLock}
       onCancelLock={game.bonuses.cancelLock}
       onHintTriggered={game.bonuses.setBonusHintPoint}
       onHourglassTriggered={game.bonuses.triggerHourglass}
+    />
+  );
+}
+
+function LockUndoSnackbar({
+  open,
+  onUndo,
+}: {
+  readonly open: boolean;
+  readonly onUndo: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Snackbar
+      open={open}
+      message={t('adventure.bonuses.lockApplied')}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      data-testid="lock-undo-snackbar"
+      action={
+        <Button
+          color="secondary"
+          size="small"
+          data-testid="lock-undo-btn"
+          onClick={onUndo}
+          sx={{ fontWeight: 900, textTransform: 'none' }}
+        >
+          {t('adventure.bonuses.lockCancelBtn')}
+        </Button>
+      }
     />
   );
 }
@@ -53,6 +83,10 @@ export function ActiveBoardOverlays({
         consumesLife={props.level.consumesLife}
         onCancel={props.onCancelAbandon}
         onConfirm={() => props.onAbandonConfirm(game.session.state)}
+      />
+      <LockUndoSnackbar
+        open={Boolean(game.bonuses.undoableLockPoint)}
+        onUndo={game.bonuses.undoRecentLock}
       />
     </>
   );

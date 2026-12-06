@@ -1,37 +1,64 @@
-import { useCallback, useState } from 'react';
-import type { Point } from '@fourandsquare/game-core';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { findOpponentThreats, type Point } from '@fourandsquare/game-core';
 import type { useGameSession } from '../../board/index.js';
 import { useEconomyStore } from '../../economy/index.js';
 
+const LOCK_UNDO_WINDOW_MS = 3000;
+
+function useUndoTimer() {
+  const ref = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clear = useCallback(() => {
+    if (ref.current) clearTimeout(ref.current);
+    ref.current = null;
+  }, []);
+  const schedule = useCallback((fn: () => void) => {
+    if (ref.current) clearTimeout(ref.current);
+    ref.current = setTimeout(fn, LOCK_UNDO_WINDOW_MS);
+  }, []);
+  useEffect(() => clear, [clear]);
+  return { clear, schedule };
+}
+
 function useLockBonusAction(session: ReturnType<typeof useGameSession>) {
   const [isLockSelecting, setIsLockSelecting] = useState(false);
-  const [pendingLockPoint, setPendingLockPoint] = useState<Point | null>(null);
+  const [undoableLockPoint, setUndoableLockPoint] = useState<Point | null>(null);
+  const timer = useUndoTimer();
 
-  const startLock = useCallback(() => {
-    setIsLockSelecting(true);
-    setPendingLockPoint(null);
-  }, []);
+  const applyLockAt = useCallback(
+    (point: Point) => {
+      const res = session.useBonus('lock', point);
+      if (!res.success) return;
+      void useEconomyStore.getState().consumeBonus('lock');
+      setIsLockSelecting(false);
+      setUndoableLockPoint(point);
+      timer.schedule(() => setUndoableLockPoint(null));
+    },
+    [session, timer],
+  );
 
-  const cancelLock = useCallback(() => {
-    setIsLockSelecting(false);
-    setPendingLockPoint(null);
-  }, []);
-
-  const confirmLock = useCallback(() => {
-    if (!pendingLockPoint) return;
-    const res = session.useBonus('lock', pendingLockPoint);
-    if (res.success) void useEconomyStore.getState().consumeBonus('lock');
-    setIsLockSelecting(false);
-    setPendingLockPoint(null);
-  }, [pendingLockPoint, session]);
+  const undoRecentLock = useCallback(() => {
+    if (!undoableLockPoint) return;
+    timer.clear();
+    session.revertLock?.(undoableLockPoint);
+    void useEconomyStore.getState().grantBonus('lock', 1);
+    setUndoableLockPoint(null);
+  }, [session, timer, undoableLockPoint]);
 
   return {
     isLockSelecting,
-    pendingLockPoint,
-    setPendingLockPoint,
-    startLock,
-    cancelLock,
-    confirmLock,
+    lockThreatPoints: useMemo(
+      () => (isLockSelecting ? findOpponentThreats(session.state, 'player2') : []),
+      [isLockSelecting, session.state],
+    ),
+    undoableLockPoint,
+    startLock: useCallback(() => setIsLockSelecting(true), []),
+    cancelLock: useCallback(() => setIsLockSelecting(false), []),
+    applyLockAt,
+    undoRecentLock,
+    commitPendingUndo: useCallback(() => {
+      timer.clear();
+      setUndoableLockPoint(null);
+    }, [timer]),
   };
 }
 

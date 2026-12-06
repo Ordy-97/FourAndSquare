@@ -75,7 +75,12 @@ function useSessionHandlers(
     scheduleAi,
     handleSkip,
   });
-  const useBonus = useSessionBonusAction({ ...refs, ...s, ports, isChrono: s.isChrono });
+  const { useBonus, revertLock } = useSessionBonusAction({
+    ...refs,
+    ...s,
+    ports,
+    isChrono: s.isChrono,
+  });
   const actions = useSessionActions({
     config,
     vsAi,
@@ -86,7 +91,7 @@ function useSessionHandlers(
     handleMove,
     equippedBonuses: ctx.equippedBonuses,
   });
-  return { ...actions, useBonus };
+  return { ...actions, useBonus, revertLock };
 }
 
 export function useGameSession(
@@ -94,7 +99,7 @@ export function useGameSession(
   options: GameSessionOptions = {},
 ): GameSessionReturn {
   const ctx = useSessionContext(config, options);
-  const { play, restart, useBonus } = useSessionHandlers(ctx, config);
+  const { play, restart, useBonus, revertLock } = useSessionHandlers(ctx, config);
   const { s, controllers } = ctx;
 
   return {
@@ -110,5 +115,6 @@ export function useGameSession(
     lastAiMove: s.lastAiMove,
     bonusState: s.bonusState,
     useBonus,
+    revertLock,
   };
 }
