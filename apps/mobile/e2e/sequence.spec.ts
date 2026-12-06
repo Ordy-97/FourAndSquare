@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { clickEndGameContinue, triggerGameOverAndContinue } from './endGameHelpers.js';
 import { setupLocalStorage } from './testStorage.js';
 
 interface FasDebugWindow {
@@ -60,8 +61,9 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
       await page.clock.runFor(150);
     }
 
-    // Illumination phase (700ms) - dialog opens after illumination
+    // Illumination phase (700ms) -> mandatory review banner -> click Continuer -> dialog opens
     await page.clock.runFor(750);
+    await clickEndGameContinue(page);
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Victoire !')).toBeVisible();
     const nextBtn = page.getByTestId('result-next-level-button');
@@ -110,9 +112,7 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
-    });
+    await triggerGameOverAndContinue(page, true);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Victoire !')).toBeVisible();
@@ -130,12 +130,7 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
     await page.goto('/#/adventure/play/level-6');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(
-        false,
-        'opponentWon',
-      );
-    });
+    await triggerGameOverAndContinue(page, false, 'opponentWon');
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Défaite')).toBeVisible();

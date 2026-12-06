@@ -1,10 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { triggerGameOverAndContinue } from './endGameHelpers.js';
 import { setupLocalStorage } from './testStorage.js';
-
-interface FasDebugWindow {
-  pointToClient(col: number, row: number): { x: number; y: number } | null;
-  triggerGameOver(isVictory: boolean, reason?: string): void;
-}
 
 test.describe('Next Level & Result Dialog Flow E2E', () => {
   test('1. "Rejouer" restarts level 1', async ({ page }) => {
@@ -12,9 +8,7 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
-    });
+    await triggerGameOverAndContinue(page, true);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await page.getByTestId('result-replay-button').click();
@@ -29,9 +23,7 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
-    });
+    await triggerGameOverAndContinue(page, true);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await page.getByTestId('result-close-button').click();
@@ -55,9 +47,7 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await page.goto('/#/adventure/play/level-6');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
-    });
+    await triggerGameOverAndContinue(page, true);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await page.getByTestId('result-next-level-button').click();
@@ -76,9 +66,7 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await page.goto('/#/adventure/play/level-72');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
-    });
+    await triggerGameOverAndContinue(page, true);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByTestId('result-view-progress-button')).toBeVisible();
@@ -100,9 +88,7 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
-    });
+    await triggerGameOverAndContinue(page, true);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await page.getByTestId('result-next-level-button').click();

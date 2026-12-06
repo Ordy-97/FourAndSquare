@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { clickEndGameContinue } from './endGameHelpers.js';
 import { setupUnlockedLevels } from './testStorage.js';
 
 interface FasDebugWindow {
@@ -81,7 +82,8 @@ test.describe('Chapter 3, Objectives & Star Calibration E2E', () => {
       await page.waitForTimeout(300);
     }
 
-    // Victory modal should appear and award 3 stars
+    // Victory banner appears first -> click Continue -> Victory modal opens and awards 3 stars
+    await clickEndGameContinue(page);
     await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByTestId('star-filled')).toHaveCount(3);
     await expect(page.getByTestId('star-empty')).toHaveCount(0);
@@ -97,10 +99,12 @@ test.describe('Chapter 3, Objectives & Star Calibration E2E', () => {
     // Advance clock by 10 seconds (well under 30s threshold)
     await page.clock.runFor(10000);
 
-    // Trigger victory
+    // Trigger victory -> advance past illumination timer under fake clock -> click Continue
     await page.evaluate(() => {
       (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
     });
+    await page.clock.runFor(750);
+    await clickEndGameContinue(page);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByTestId('star-filled')).toHaveCount(3);

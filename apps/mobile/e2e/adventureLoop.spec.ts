@@ -1,10 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { clickEndGameContinue, triggerGameOverAndContinue } from './endGameHelpers.js';
 import { completeGuidedLevel1 } from './onboardingHelpers.js';
 import { setupLocalStorage } from './testStorage.js';
-
-interface FasDebugWindow {
-  triggerGameOver(isVictory: boolean, reason?: string): void;
-}
 
 test.describe('Adventure Loop E2E', () => {
   test('1. Winning level 1 updates XP, coins, and stars in top bar', async ({ page }) => {
@@ -14,6 +11,7 @@ test.describe('Adventure Loop E2E', () => {
     await page.waitForTimeout(500);
 
     await completeGuidedLevel1(page);
+    await clickEndGameContinue(page);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Victoire !')).toBeVisible();
@@ -33,12 +31,7 @@ test.describe('Adventure Loop E2E', () => {
     await page.goto('/#/adventure/play/level-6');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(
-        false,
-        'opponentWon',
-      );
-    });
+    await triggerGameOverAndContinue(page, false, 'opponentWon');
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Défaite')).toBeVisible();
@@ -54,12 +47,7 @@ test.describe('Adventure Loop E2E', () => {
     await page.goto('/#/adventure/play/level-3');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(
-        false,
-        'opponentWon',
-      );
-    });
+    await triggerGameOverAndContinue(page, false, 'opponentWon');
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Défaite')).toBeVisible();
@@ -78,9 +66,7 @@ test.describe('Adventure Loop E2E', () => {
     await page.goto('/#/adventure/play/level-22');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
-    });
+    await triggerGameOverAndContinue(page, true);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await page.getByTestId('result-next-level-button').click();

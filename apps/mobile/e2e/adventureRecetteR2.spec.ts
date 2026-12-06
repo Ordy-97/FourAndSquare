@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { triggerGameOverAndContinue } from './endGameHelpers.js';
 import { setupLocalStorage, setupUnlockedLevels } from './testStorage.js';
 
 test.describe('Adventure R2 - Recette globale de bout en bout', () => {
@@ -93,10 +94,7 @@ test.describe('Adventure R2 - Recette globale de bout en bout', () => {
     await page.waitForSelector('canvas');
 
     // Déclencheur dev force-victory uniquement pour les tests
-    await page.evaluate(() => {
-      // @ts-expect-error dev debug helper
-      window.__FAS_DEBUG__?.triggerGameOver?.(true);
-    });
+    await triggerGameOverAndContinue(page, true);
 
     const resultDialog = page.getByTestId('result-dialog');
     await expect(resultDialog).toBeVisible({ timeout: 5000 });

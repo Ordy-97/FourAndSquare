@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export interface E2eFeedbackEntry {
   readonly clientId: string;
@@ -36,6 +36,8 @@ export async function triggerEndGame(page: Page, isVictory: boolean): Promise<vo
   await page.evaluate((victory) => {
     (window as unknown as E2eWindow).__FAS_DEBUG__?.triggerGameOver(victory);
   }, isVictory);
+  await expect(page.getByTestId('end-game-banner')).toBeVisible({ timeout: 5000 });
+  await page.getByTestId('end-game-continue-btn').click();
 }
 
 export async function getFeedbackEntries(page: Page): Promise<readonly E2eFeedbackEntry[]> {

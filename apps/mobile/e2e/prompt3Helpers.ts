@@ -1,4 +1,17 @@
 import { expect, type Page } from '@playwright/test';
+import { clickCell } from './onboardingHelpers.js';
+
+export async function completeLvl1Stage3(page: Page): Promise<void> {
+  for (const [r, c] of [
+    [1, 1],
+    [1, 2],
+    [2, 2],
+    [2, 1],
+  ] as const) {
+    await clickCell(page, r, c);
+    await page.waitForTimeout(150);
+  }
+}
 
 export function initCleanLvl1Storage(): void {
   if (sessionStorage.getItem('__p3_init_1__')) return;

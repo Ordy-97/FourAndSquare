@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { triggerGameOverAndContinue } from './endGameHelpers.js';
 import { setupLocalStorage } from './testStorage.js';
-
-interface FasDebugWindow {
-  triggerGameOver(isVictory: boolean, reason?: string): void;
-}
 
 test.describe('Scroll to Next Level E2E', () => {
   test('level nodes carry data-level-id attribute', async ({ page }) => {
@@ -23,9 +20,7 @@ test.describe('Scroll to Next Level E2E', () => {
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
-    });
+    await triggerGameOverAndContinue(page, true);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await page.getByTestId('result-next-level-button').click();

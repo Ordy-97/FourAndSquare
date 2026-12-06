@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { clickEndGameContinue } from './endGameHelpers.js';
 import {
   clickCell,
   readCell,
@@ -33,6 +34,7 @@ test.describe('ONB-1 Onboarding & AI Visibility E2E', () => {
 
     // Stages 1 -> 2 -> 3 with celebratory feedback & next-step prompts
     await verifyGuidedLevel1Transitions(page);
+    await clickEndGameContinue(page);
     await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Victoire !')).toBeVisible();
   });

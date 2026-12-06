@@ -1,13 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { triggerGameOverAndContinue } from './endGameHelpers.js';
 import {
   installMockSaveTransferBackend,
   mockStandaloneDisplayMode,
 } from './saveTransferHelpers.js';
 import { setupLocalStorage, setupUnlockedLevels } from './testStorage.js';
-
-interface FasDebugWindow {
-  triggerGameOver(isVictory: boolean): void;
-}
 
 test.describe('PWA Save Transfer E2E', () => {
   test('1 & 2. Level 1 victory in Browser A -> install guide code -> auto-restore via ?restore=CODE in Context B', async ({
@@ -21,9 +18,7 @@ test.describe('PWA Save Transfer E2E', () => {
 
     await pageA.goto('/#/adventure/play/level-1');
     await pageA.waitForSelector('canvas');
-    await pageA.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
-    });
+    await triggerGameOverAndContinue(pageA, true);
     await expect(pageA.getByTestId('result-dialog')).toBeVisible();
     await pageA.getByTestId('result-close-button').click();
     await expect(pageA).toHaveURL(/.*#\//);
