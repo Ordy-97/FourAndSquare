@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { createGame } from '../turn/createGame.js';
+import { applyMove } from '../turn/applyMove.js';
+import { parseLevelConfig } from '../config/levelConfig.js';
+import {
+  findComboOpportunity,
+  findMissedClosableSquare,
+  findNestedClosableSquare,
+  isSquareStrictlyInside,
+} from './coachHints.js';
+import { createSquare } from '../squares/squareUtils.js';
+
+describe('coachHints tactical detectors', () => {
+  it('detects nested closable square strictly inside a completed 3x3 square', () => {
+    const cfg = parseLevelConfig({
+      nbRow: 5,
+      nbCol: 5,
+      only: false,
+      preList: [
+        { point: { row: 0, col: 0 }, player: 'player2' },
+        { point: { row: 0, col: 3 }, player: 'player2' },
+        { point: { row: 3, col: 0 }, player: 'player2' },
+        { point: { row: 1, col: 1 }, player: 'player1' },
+        { point: { row: 1, col: 2 }, player: 'player1' },
+        { point: { row: 2, col: 1 }, player: 'player1' },
+      ],
+    });
+    const afterAi = applyMove(
+      { ...createGame(cfg), activePlayer: 'player2' },
+      { row: 3, col: 3 },
+    ).state;
+    const nested = findNestedClosableSquare(afterAi, 'player1');
+    expect(nested?.point).toEqual({ row: 2, col: 2 });
+    expect(nested?.size).toBe(1);
+
+    const outer = createSquare({ row: 0, col: 0 }, 3, 'player2');
+    expect(isSquareStrictlyInside({ corners: outer.corners, size: 3 }, outer)).toBe(false);
+  });
+
+  it('flags missed nested square preferentially and ignores closing moves', () => {
+    const cfg = parseLevelConfig({
+      nbRow: 5,
+      nbCol: 5,
+      only: false,
+      preList: [
+        { point: { row: 0, col: 0 }, player: 'player2' },
+        { point: { row: 0, col: 3 }, player: 'player2' },
+        { point: { row: 3, col: 0 }, player: 'player2' },
+        { point: { row: 1, col: 1 }, player: 'player1' },
+        { point: { row: 1, col: 2 }, player: 'player1' },
+        { point: { row: 2, col: 1 }, player: 'player1' },
+      ],
+    });
+    const stateBefore = applyMove(
+      { ...createGame(cfg), activePlayer: 'player2' },
+      { row: 3, col: 3 },
+    ).state;
+
+    const missed = findMissedClosableSquare(stateBefore, { row: 4, col: 4 }, 'player1');
+    expect(missed).toMatchObject({ point: { row: 2, col: 2 }, isNested: true, size: 1 });
+
+    expect(findMissedClosableSquare(stateBefore, { row: 2, col: 2 }, 'player1')).toBeNull();
+  });
+
+  it('finds combo opportunity when closing one square enables another', () => {
+    const cfg = parseLevelConfig({
+      nbRow: 4,
+      nbCol: 4,
+      only: true,
+      preList: [
+        { point: { row: 0, col: 0 }, player: 'player1' },
+        { point: { row: 0, col: 1 }, player: 'player1' },
+        { point: { row: 1, col: 0 }, player: 'player1' },
+        { point: { row: 1, col: 2 }, player: 'player1' },
+        { point: { row: 2, col: 1 }, player: 'player1' },
+      ],
+    });
+    const state = createGame(cfg);
+    expect(findComboOpportunity(state, 'player1')).toEqual({ row: 1, col: 1 });
+    expect(
+      findComboOpportunity(
+        createGame(parseLevelConfig({ nbRow: 4, nbCol: 4, only: true })),
+        'player1',
+      ),
+    ).toBeNull();
+  });
+});
