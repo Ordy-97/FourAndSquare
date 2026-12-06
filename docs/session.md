@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/tester-feedback-v1`
-- Dernier commit : `3d42ae1` (E2E Prompt 3) ; précédents Prompt 3 : `eb24d22`, `0ff4332`, `1b9f7c6`, `0723f5f`, `867cb1b`, `828f8bc`, `d020cee` (avant : `53808a4`, `ffc5208`)
-- Dernier `pnpm check` : vert — `eslint .`, `stylelint`, `typecheck`, 888 tests (271 game-core + 10 ui + 607 mobile) et build PWA (6 décembre 2026)
-- Dernier `pnpm e2e` : vert — 22/22 ciblés Prompt 3 (`prompt3Comprehension`, `onboarding`, `onboardingStrategy`, `tutorial`, `chapter3AndObjectives`, `settings`, `navigationAndI18n`) + 5/5 post-refacto (`prompt3Comprehension` + `arenaFriendDuel`, 6 décembre 2026)
+- Dernier commit : `e3284de` (correctifs retours Prompt 3) ; précédents : `4497be7`, `a7babee`, `7f40e0c`, `bba281b`, Prompt 3 initial : `d020cee`..`3d42ae1` (avant : `53808a4`, `ffc5208`)
+- Dernier `pnpm check` : vert — `eslint .`, `stylelint`, `typecheck`, 892 tests (272 game-core + 10 ui + 610 mobile) et build PWA (6 décembre 2026)
+- Dernier `pnpm e2e` : vert — 22/22 ciblés Prompt 3 (`prompt3Comprehension`, `onboarding`, `onboardingStrategy`, `tutorial`, `chapter3AndObjectives`, `settings`, `navigationAndI18n`, 6 décembre 2026)
 - Mis à jour le : 6 décembre 2026
 
 ## Reprise rapide
