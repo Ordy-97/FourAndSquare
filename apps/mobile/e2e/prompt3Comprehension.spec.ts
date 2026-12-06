@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { clickCell } from './onboardingHelpers.js';
-import { clearSeenRuleVariants, initCleanLvl1Storage } from './prompt3Helpers.js';
+import {
+  clearSeenRuleVariants,
+  initCleanLvl1Storage,
+  passCleanSplashToLevel1,
+} from './prompt3Helpers.js';
 import { setupUnlockedLevels } from './testStorage.js';
 
 test.describe('Prompt 3 Comprehension: Clean Splash, Coach Welcome, Dynamic Hints & Level 5', () => {
@@ -8,18 +12,7 @@ test.describe('Prompt 3 Comprehension: Clean Splash, Coach Welcome, Dynamic Hint
     page,
   }) => {
     await page.addInitScript(initCleanLvl1Storage);
-    await page.goto('/#/');
-    const splash = page.getByTestId('first-launch-splash');
-    await splash.waitFor({ state: 'visible', timeout: 5000 });
-    await expect(page.getByTestId('welcome-mascot')).not.toBeVisible();
-    await expect(page.getByTestId('welcome-play-button')).not.toBeVisible();
-    await splash.click();
-
-    const pwaDismiss = page.getByTestId('pwa-install-dismiss');
-    await Promise.race([
-      page.waitForURL(/.*#\/adventure\/play\/level-1/, { timeout: 5000 }),
-      pwaDismiss.waitFor({ state: 'visible', timeout: 5000 }).then(() => pwaDismiss.click()),
-    ]);
+    await passCleanSplashToLevel1(page);
     await expect(page).toHaveURL(/.*#\/adventure\/play\/level-1/, { timeout: 5000 });
 
     const welcomeOverlay = page.getByTestId('coach-welcome-overlay');
@@ -28,7 +21,7 @@ test.describe('Prompt 3 Comprehension: Clean Splash, Coach Welcome, Dynamic Hint
       'data-expression',
       'happy',
     );
-    await expect(page.getByText('Bienvenue dans FourAndSquare !')).toBeVisible();
+    await expect(page.getByText(/Bienvenue dans FourAndSquare/)).toBeVisible();
     await page.getByTestId('coach-welcome-start-btn').click();
     await expect(welcomeOverlay).not.toBeVisible({ timeout: 3000 });
 
@@ -110,7 +103,7 @@ test.describe('Prompt 3 Comprehension: Clean Splash, Coach Welcome, Dynamic Hint
     await page.getByTestId('new-rule-confirm-btn').click();
   });
 
-  test('3. Level 5 shows Obstacles (cross) + Nested/Big NewRuleSheet, then playable nested 1x1 -> big 2x2 win', async ({
+  test('3. Level 5 shows Nested/Big NewRuleSheet alone, then playable nested 1x1 -> big 2x2 win', async ({
     page,
   }) => {
     await page.addInitScript(setupUnlockedLevels, { upToLevel: 5, stars: 3 });
@@ -118,11 +111,8 @@ test.describe('Prompt 3 Comprehension: Clean Splash, Coach Welcome, Dynamic Hint
     await page.goto('/#/adventure/play/level-5');
     const sheet = page.getByTestId('new-rule-sheet');
     await expect(sheet).toBeVisible({ timeout: 5000 });
-    await expect(sheet).toHaveAttribute('data-rule-variant', 'obstacles');
-    await expect(page.getByTestId('minigrid-blocked-cross')).toBeVisible();
-
-    await page.getByTestId('new-rule-next-btn').click();
     await expect(sheet).toHaveAttribute('data-rule-variant', 'nested_big_squares');
+    await expect(page.getByTestId('new-rule-next-btn')).not.toBeVisible();
     await page.getByTestId('new-rule-confirm-btn').click();
     await expect(sheet).not.toBeVisible();
 
@@ -148,5 +138,27 @@ test.describe('Prompt 3 Comprehension: Clean Splash, Coach Welcome, Dynamic Hint
     await expect(canvas).toHaveAttribute('data-square-size-label', '2×2', { timeout: 2000 });
     await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Victoire !')).toBeVisible();
+  });
+
+  test('4. Chapter 2 Level 8 shows Obstacles NewRuleSheet alone and immediate opening objective in CoachStrip', async ({
+    page,
+  }) => {
+    await page.addInitScript(setupUnlockedLevels, { upToLevel: 8, stars: 3 });
+    await page.addInitScript(clearSeenRuleVariants);
+    await page.goto('/#/adventure/play/level-8');
+    const sheet = page.getByTestId('new-rule-sheet');
+    await expect(sheet).toBeVisible({ timeout: 5000 });
+    await expect(sheet).toHaveAttribute('data-rule-variant', 'obstacles');
+    await expect(page.getByTestId('minigrid-blocked-cross')).toBeVisible();
+    await expect(page.getByTestId('new-rule-next-btn')).not.toBeVisible();
+    await page.getByTestId('new-rule-confirm-btn').click();
+    await expect(sheet).not.toBeVisible();
+
+    await page.waitForSelector('canvas[data-testid="board-canvas"]');
+    await expect(page.getByTestId('coach-strip')).toHaveAttribute(
+      'data-coach-message',
+      'adventure.objectives.obstacles',
+      { timeout: 3000 },
+    );
   });
 });

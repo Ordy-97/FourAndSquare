@@ -1,3 +1,5 @@
+import { expect, type Page } from '@playwright/test';
+
 export function initCleanLvl1Storage(): void {
   if (sessionStorage.getItem('__p3_init_1__')) return;
   sessionStorage.setItem('__p3_init_1__', '1');
@@ -27,4 +29,18 @@ export function clearSeenRuleVariants(): void {
     parsed.data.seenRuleVariants = [];
     localStorage.setItem(k, JSON.stringify(parsed));
   }
+}
+
+export async function passCleanSplashToLevel1(page: Page): Promise<void> {
+  await page.goto('/#/');
+  const splash = page.getByTestId('first-launch-splash');
+  await splash.waitFor({ state: 'visible', timeout: 5000 });
+  await expect(page.getByTestId('welcome-mascot')).not.toBeVisible();
+  await expect(page.getByTestId('welcome-play-button')).not.toBeVisible();
+  await splash.click();
+  const pwaDismiss = page.getByTestId('pwa-install-dismiss');
+  await Promise.race([
+    page.waitForURL(/.*#\/adventure\/play\/level-1/, { timeout: 5000 }),
+    pwaDismiss.waitFor({ state: 'visible', timeout: 5000 }).then(() => pwaDismiss.click()),
+  ]);
 }
