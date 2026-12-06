@@ -1,4 +1,5 @@
 import type { ActiveGameBoardProps } from './ActiveGameBoard.js';
+import type { MascotExpression } from './MascotAvatar.js';
 import type { useActiveGameBoard } from './useActiveGameBoard.js';
 
 export interface PlayHeaderAreaProps {
@@ -9,6 +10,7 @@ export interface PlayHeaderAreaProps {
   readonly guidedProgress?: ReturnType<typeof useActiveGameBoard>['guidedProgress'];
   readonly isEntranceAnimating: boolean;
   readonly isOpponentIntroPending?: boolean;
+  readonly isCoachWelcomePending?: boolean;
   readonly showHourglassBonus?: boolean;
 }
 
@@ -27,46 +29,55 @@ export function resolveClockPaused(areaProps: PlayHeaderAreaProps): {
   readonly isPausedBase: boolean;
   readonly isClockPaused: boolean;
 } {
-  const { session, isEntranceAnimating, isOpponentIntroPending, guides } = areaProps;
+  const { session, isEntranceAnimating, isOpponentIntroPending, isCoachWelcomePending, guides } =
+    areaProps;
   const isOver = session.state.endResult.isGameOver;
   const isBlocked =
     isEntranceAnimating ||
     Boolean(isOpponentIntroPending) ||
-    Boolean(guides?.newRule.isPending) ||
-    Boolean(guides?.nestedDemo.isActive);
+    Boolean(isCoachWelcomePending) ||
+    Boolean(guides?.newRule.isPending);
   const isClockPaused = isBlocked || session.state.activePlayer !== 'player1' || session.aiThinking;
   return { isOver, isPausedBase: isBlocked, isClockPaused };
 }
 
-function resolveDemoStripProps(demo: NonNullable<PlayHeaderAreaProps['guides']>['nestedDemo']) {
+function resolveCompletedBanner(
+  coach: PlayHeaderAreaProps['coach'],
+  happyClosedNested: boolean | null | undefined,
+) {
+  const happy = happyClosedNested !== null && happyClosedNested !== undefined;
+  const nestedKey = happyClosedNested ? 'adventure.tutorial.mascotNestedDone' : null;
   return {
-    messageKey: demo.bubbleKey,
-    completedRecently: demo.completedRecently,
-    completedMessageKey: demo.completedMessageKey,
-    expression: demo.phase === 'celebrating' ? ('happy' as const) : ('encouraging' as const),
-    showMascot: true,
+    completedRecently: coach.completedRecently || happy,
+    completedMessageKey: coach.completedMessageKey ?? nestedKey,
   };
 }
 
-function resolveStandardStripProps(
-  coach: PlayHeaderAreaProps['coach'],
-  guides?: PlayHeaderAreaProps['guides'],
-) {
-  const mascot = guides?.mascot.active;
-  const fallbackExpr = coach.completedRecently ? ('happy' as const) : ('neutral' as const);
-  return {
-    messageKey: coach.bubbleKey ?? mascot?.bubbleKey ?? null,
-    completedRecently: coach.completedRecently,
-    completedMessageKey: coach.completedMessageKey,
-    expression: mascot?.expression ?? fallbackExpr,
-    showMascot: guides?.coachEnabled ?? true,
-  };
+function resolveStripExpression(
+  mascotExpr: MascotExpression | undefined,
+  completedRecently: boolean,
+  coachExpr: MascotExpression | undefined,
+): MascotExpression {
+  if (mascotExpr) return mascotExpr;
+  if (completedRecently) return 'happy';
+  return coachExpr ?? 'neutral';
 }
 
 export function resolveCoachStripProps(
   coach: PlayHeaderAreaProps['coach'],
   guides?: PlayHeaderAreaProps['guides'],
 ) {
-  if (guides?.nestedDemo.isActive) return resolveDemoStripProps(guides.nestedDemo);
-  return resolveStandardStripProps(coach, guides);
+  const mascot = guides?.mascot.active;
+  const banner = resolveCompletedBanner(coach, guides?.mascot.happyClosedNested);
+  return {
+    messageKey: coach.bubbleKey ?? mascot?.bubbleKey ?? null,
+    completedRecently: banner.completedRecently,
+    completedMessageKey: banner.completedMessageKey,
+    expression: resolveStripExpression(
+      mascot?.expression,
+      banner.completedRecently,
+      coach.expression,
+    ),
+    showMascot: guides?.coachEnabled ?? true,
+  };
 }

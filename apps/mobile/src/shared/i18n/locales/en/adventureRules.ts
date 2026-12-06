@@ -1,10 +1,13 @@
 export const enAdventureRules = {
   welcome: {
-    title: 'Welcome to FourAndSquare',
+    title: 'Welcome to FourAndSquare!',
+    subtitle: "I'm your coach, follow me step by step!",
     play: 'Play',
+    start: "Let's go!",
   },
   newRule: {
     badge: 'New rule',
+    next: 'Next',
     gotIt: 'Got it',
     reviewBtn: 'Review rule',
     variants: {
@@ -22,7 +25,11 @@ export const enAdventureRules = {
       },
       obstacles: {
         title: 'Blocked Dots',
-        sentence: 'Grey dots are locked: build around them.',
+        sentence: 'Crossed dots are blocked: build another square nearby to work around them.',
+      },
+      nested_big_squares: {
+        title: 'Big & nested squares',
+        sentence: 'Big squares (2×2, 3×3) count too, and you can still close a square inside one!',
       },
       move_limit: {
         title: 'Limited Moves',

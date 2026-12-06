@@ -4,18 +4,18 @@ import type { AdventureLevel } from '../model/types.js';
 import { getLevelRepository } from '../services/levelRepository.js';
 import {
   detectLevelRuleVariants,
-  getFirstUnseenRuleVariant,
-  getPrimaryRuleVariantForLevel,
+  getPrimaryRuleVariantsForLevel,
+  getUnseenRuleVariantsForLevel,
   type RuleVariantId,
 } from '../services/ruleVariants.js';
 import { loadTutorialData, markRuleVariantSeen } from '../storage/tutorialStorage.js';
 
-function useUnseenVariantLoader(
+function useUnseenVariantsLoader(
   level: AdventureLevel,
   hasVariants: boolean,
   completedLevels: Readonly<Record<string, unknown>>,
 ) {
-  const [autoVariant, setAutoVariant] = useState<RuleVariantId | null>(null);
+  const [autoVariants, setAutoVariants] = useState<readonly RuleVariantId[]>([]);
   const [loaded, setLoaded] = useState(() => !hasVariants);
 
   useEffect(() => {
@@ -25,8 +25,8 @@ function useUnseenVariantLoader(
       ([chapters, tut]) => {
         if (!active) return;
         const allLevels = chapters.flatMap((c) => c.levels);
-        setAutoVariant(
-          getFirstUnseenRuleVariant({
+        setAutoVariants(
+          getUnseenRuleVariantsForLevel({
             level,
             allLevels,
             completedLevels,
@@ -41,37 +41,38 @@ function useUnseenVariantLoader(
     };
   }, [completedLevels, hasVariants, level]);
 
-  return { autoVariant, setAutoVariant, loaded };
+  return { autoVariants, setAutoVariants, loaded };
 }
 
 export function useNewRulePrompt(level: AdventureLevel) {
   const completedLevels = useEconomyStore((s) => s.completedLevels);
   const hasVariants = detectLevelRuleVariants(level).length > 0;
-  const { autoVariant, setAutoVariant, loaded } = useUnseenVariantLoader(
+  const { autoVariants, setAutoVariants, loaded } = useUnseenVariantsLoader(
     level,
     hasVariants,
     completedLevels,
   );
-  const [reviewVariant, setReviewVariant] = useState<RuleVariantId | null>(null);
-  const primaryVariant = getPrimaryRuleVariantForLevel(level);
+  const [reviewVariants, setReviewVariants] = useState<readonly RuleVariantId[]>([]);
+  const primaryVariants = getPrimaryRuleVariantsForLevel(level);
 
   const dismiss = useCallback(() => {
-    if (autoVariant) {
-      void markRuleVariantSeen(autoVariant);
-      setAutoVariant(null);
+    if (autoVariants.length > 0) {
+      for (const variant of autoVariants) void markRuleVariantSeen(variant);
+      setAutoVariants([]);
     }
-    setReviewVariant(null);
-  }, [autoVariant, setAutoVariant]);
+    setReviewVariants([]);
+  }, [autoVariants, setAutoVariants]);
 
   const openReview = useCallback(() => {
-    if (primaryVariant) setReviewVariant(primaryVariant);
-  }, [primaryVariant]);
+    if (primaryVariants.length > 0) setReviewVariants(primaryVariants);
+  }, [primaryVariants]);
 
+  const activeVariants = reviewVariants.length > 0 ? reviewVariants : autoVariants;
   return {
-    activeVariant: reviewVariant ?? autoVariant,
-    isPending: hasVariants && (!loaded || Boolean(autoVariant)),
-    isOpen: Boolean(reviewVariant ?? autoVariant),
-    primaryVariant,
+    activeVariants,
+    isPending: hasVariants && (!loaded || autoVariants.length > 0),
+    isOpen: activeVariants.length > 0,
+    hasPrimaryRule: primaryVariants.length > 0,
     dismiss,
     openReview,
   };

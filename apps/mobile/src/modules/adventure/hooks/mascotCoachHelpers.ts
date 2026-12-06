@@ -1,17 +1,20 @@
 import type { MutableRefObject } from 'react';
 import {
+  findBigClosableSquare,
   findComboOpportunity,
   findNestedClosableSquare,
   getHint,
+  isSquareStrictlyInside,
   type GameState,
   type Point,
+  type Square,
 } from '@fourandsquare/game-core';
 import type { MascotExpression } from '../components/MascotAvatar.js';
 import { MASCOT_IDLE_TRIGGER_MS } from '../config/mascotConfig.js';
 import { buildMascotTriggerHint, type MascotTriggerKind } from '../services/mascotCoachPolicy.js';
 
 export interface ActiveMascotHint {
-  readonly kind: MascotTriggerKind;
+  readonly kind: MascotTriggerKind | 'proactive_nested' | 'proactive_big';
   readonly bubbleKey: string;
   readonly expression: MascotExpression;
   readonly hintPoint: Point | null;
@@ -97,4 +100,43 @@ export function resolvePostAiHint(input: {
     point: comboPoint,
     square: null,
   });
+}
+
+export function resolveLevel5LiveHint(params: {
+  readonly levelNumber: number;
+  readonly gameState: GameState;
+  readonly aiThinking: boolean;
+  readonly enabled: boolean;
+}): ActiveMascotHint | null {
+  const { levelNumber, gameState, aiThinking, enabled } = params;
+  if (levelNumber !== 5 || !enabled || aiThinking || gameState.endResult.isGameOver) return null;
+  if (gameState.activePlayer !== 'player1') return null;
+  const nested = findNestedClosableSquare(gameState, 'player1');
+  if (nested) {
+    return {
+      kind: 'proactive_nested',
+      bubbleKey: 'adventure.tutorial.mascotNestedReady',
+      expression: 'surprised',
+      hintPoint: nested.point,
+      hintSquare: nested.corners,
+    };
+  }
+  const big = findBigClosableSquare(gameState, 'player1');
+  if (!big) return null;
+  return {
+    kind: 'proactive_big',
+    bubbleKey: 'adventure.tutorial.mascotBigSquare',
+    expression: 'encouraging',
+    hintPoint: big.point,
+    hintSquare: big.corners,
+  };
+}
+
+export function closedAnyNestedSquare(
+  closedSquares: readonly Square[],
+  existingSquares: readonly Square[],
+): boolean {
+  return closedSquares.some((sq) =>
+    existingSquares.some((outer) => isSquareStrictlyInside(sq, outer)),
+  );
 }

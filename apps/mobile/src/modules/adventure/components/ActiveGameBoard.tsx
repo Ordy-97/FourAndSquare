@@ -1,15 +1,12 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import type { AdaptiveTuning, GameState } from '@fourandsquare/game-core';
-import type { BoardIllumination, BoardEntranceAnimation } from '../../board/index.js';
+import type { BoardEntranceAnimation, BoardIllumination } from '../../board/index.js';
 import { BoardCanvas } from '../../board/index.js';
-import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
 import { useAdventureTour } from '../hooks/useAdventureTour.js';
+import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
 import type { AdventureLevel } from '../model/types.js';
-import { AbandonDialog } from './AbandonDialog.js';
-import { InGameBonusBar } from './InGameBonusBar.js';
-import { NewRuleSheet } from './NewRuleSheet/index.js';
-import { OpponentIntroCard } from './OpponentIntroCard.js';
+import { ActiveBoardOverlays, ActiveBonusBar } from './ActiveBoardOverlays.js';
 import { PlayHeaderArea } from './PlayHeaderArea.js';
 import { useActiveGameBoard } from './useActiveGameBoard.js';
 import { useBoardEntrance } from './useBoardEntrance.js';
@@ -52,6 +49,7 @@ function CanvasArea({
     handlePlay: game.handlePlay,
     isEntranceAnimating,
     isOpponentIntroPending: game.opponentIntro.isPending,
+    isCoachWelcomePending: game.coachWelcome.isPending,
     isGuidedTransitioning: game.isGuidedTransitioning,
   });
 
@@ -66,53 +64,6 @@ function CanvasArea({
         stageFading={game.isGuidedStageFading}
       />
     </Box>
-  );
-}
-
-function ActiveBonusBar({
-  game,
-}: {
-  readonly game: ReturnType<typeof useActiveGameBoard>;
-}): ReactNode {
-  return (
-    <InGameBonusBar
-      session={game.session}
-      isLockSelecting={game.bonuses.isLockSelecting}
-      pendingLockPoint={game.bonuses.pendingLockPoint}
-      onStartLock={game.bonuses.startLock}
-      onConfirmLock={game.bonuses.confirmLock}
-      onCancelLock={game.bonuses.cancelLock}
-      onHintTriggered={game.bonuses.setBonusHintPoint}
-      onHourglassTriggered={game.bonuses.triggerHourglass}
-    />
-  );
-}
-
-function ActiveBoardOverlays({
-  props,
-  game,
-}: {
-  readonly props: ActiveGameBoardProps;
-  readonly game: ReturnType<typeof useActiveGameBoard>;
-}): ReactNode {
-  return (
-    <>
-      <NewRuleSheet
-        variantId={game.guides.newRule.activeVariant}
-        open={game.guides.newRule.isOpen}
-        onConfirm={game.guides.newRule.dismiss}
-      />
-      <OpponentIntroCard
-        open={game.opponentIntro.isVisible}
-        onDismiss={game.opponentIntro.dismiss}
-      />
-      <AbandonDialog
-        open={props.showAbandonDialog}
-        consumesLife={props.level.consumesLife}
-        onCancel={props.onCancelAbandon}
-        onConfirm={() => props.onAbandonConfirm(game.session.state)}
-      />
-    </>
   );
 }
 
@@ -140,6 +91,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         guidedProgress={game.guidedProgress}
         isEntranceAnimating={isEntranceAnimating}
         isOpponentIntroPending={game.opponentIntro.isPending}
+        isCoachWelcomePending={game.coachWelcome.isPending}
         showHourglassBonus={game.bonuses.showHourglassBonus}
       />
       <CanvasArea
@@ -149,7 +101,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         entranceAnimation={entranceAnimation}
         illumination={props.illumination}
       />
-      {game.areBonusesEnabled && !game.guides.nestedDemo.isActive && <ActiveBonusBar game={game} />}
+      {game.areBonusesEnabled && <ActiveBonusBar game={game} />}
       <ActiveBoardOverlays props={props} game={game} />
     </Box>
   );

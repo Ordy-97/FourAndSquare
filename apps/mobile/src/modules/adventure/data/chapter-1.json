@@ -294,24 +294,7 @@
       "pacing": "rise",
       "showAids": true,
       "consumesLife": false,
-      "tutorial": [
-        {
-          "id": "lvl5-complete",
-          "intent": "complete",
-          "idleMs": 3000,
-          "bubbleMs": 6000,
-          "bubbleKey": "adventure.tutorial.level5",
-          "completeWhen": "squareFormed"
-        },
-        {
-          "id": "lvl5-chain",
-          "intent": "chain",
-          "idleMs": 3000,
-          "bubbleMs": 6000,
-          "bubbleKey": "adventure.tutorial.level5",
-          "completeWhen": "chained"
-        }
-      ],
+      "tutorial": [],
       "config": {
         "nbRow": 5,
         "nbCol": 5,
@@ -319,30 +302,25 @@
         "iaLevel": 3,
         "totalPoint": 2,
         "preList": [
-          {
-            "point": {
-              "row": 1,
-              "col": 1
-            },
-            "player": "player1"
-          },
-          {
-            "point": {
-              "row": 1,
-              "col": 2
-            },
-            "player": "player1"
-          }
+          { "point": { "row": 0, "col": 0 }, "player": "player2" },
+          { "point": { "row": 0, "col": 3 }, "player": "player2" },
+          { "point": { "row": 3, "col": 0 }, "player": "player2" },
+          { "point": { "row": 3, "col": 3 }, "player": "player2" },
+          { "point": { "row": 1, "col": 1 }, "player": "player1" },
+          { "point": { "row": 1, "col": 2 }, "player": "player1" },
+          { "point": { "row": 2, "col": 1 }, "player": "player1" },
+          { "point": { "row": 1, "col": 4 }, "player": "player1" },
+          { "point": { "row": 3, "col": 4 }, "player": "player1" }
         ],
         "stars": {
           "metric": "moves",
-          "two": 7,
-          "three": 5
+          "two": 5,
+          "three": 3
         },
         "inactiveDots": [
           {
-            "row": 2,
-            "col": 2
+            "row": 0,
+            "col": 4
           }
         ],
         "victoryCondition": "targetScore",

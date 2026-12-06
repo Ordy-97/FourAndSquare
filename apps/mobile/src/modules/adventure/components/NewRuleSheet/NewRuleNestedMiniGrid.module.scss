@@ -1,0 +1,158 @@
+.board {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  margin: 0 auto;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--fas-arena-tray-bg);
+  border: 1.5px solid var(--fas-arena-tray-border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  place-items: center;
+  box-sizing: border-box;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--fas-arena-dot-inactive);
+  position: relative;
+  z-index: 2;
+}
+
+.dotCoralOuter {
+  width: 13px;
+  height: 13px;
+  background: var(--fas-mascot-coral);
+  animation: phaseNested 4s ease-in-out infinite;
+}
+
+.dotBlueInner {
+  width: 13px;
+  height: 13px;
+  background: var(--fas-mascot-body);
+  animation: phaseNestedInner 4s ease-in-out infinite;
+}
+
+.dotBlueBig {
+  width: 13px;
+  height: 13px;
+  background: var(--fas-mascot-body);
+  animation: phaseBig2x2 4s ease-in-out infinite;
+}
+
+.outer3x3 {
+  position: absolute;
+  inset: 22px;
+  border: 2.5px solid var(--fas-mascot-coral);
+  border-radius: 9px;
+  pointer-events: none;
+  animation: phaseNested 4s ease-in-out infinite;
+}
+
+.inner1x1 {
+  position: absolute;
+  inset: 55px;
+  border: 2.5px solid var(--fas-mascot-body);
+  border-radius: 6px;
+  pointer-events: none;
+  animation: phaseNestedInner 4s ease-in-out infinite;
+}
+
+.big2x2 {
+  position: absolute;
+  inset: 55px 22px 22px 55px;
+  border: 3px solid var(--fas-mascot-body);
+  border-radius: 8px;
+  pointer-events: none;
+  animation: phaseBig2x2 4s ease-in-out infinite;
+}
+
+.sizePill {
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-size: 0.65rem;
+  font-weight: 900;
+  color: var(--fas-mascot-eye);
+}
+
+.pillCoral {
+  background: var(--fas-mascot-coral);
+}
+
+.pillBlue {
+  background: var(--fas-mascot-body);
+}
+
+@keyframes phaseNested {
+  0%,
+  46% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  54%,
+  95% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes phaseNestedInner {
+  0%,
+  16% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+
+  26%,
+  46% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  54%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes phaseBig2x2 {
+  0%,
+  52% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+
+  62%,
+  92% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dotCoralOuter,
+  .dotBlueInner,
+  .dotBlueBig,
+  .outer3x3,
+  .inner1x1,
+  .big2x2 {
+    animation: none;
+    opacity: 1;
+  }
+}

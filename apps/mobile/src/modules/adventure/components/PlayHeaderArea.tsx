@@ -82,7 +82,7 @@ export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
         addedSeconds={session.bonusState.addedTimeSeconds}
         showHourglassBonus={showHourglassBonus}
         onTimeUp={onTimeUp}
-        onReviewRule={guides?.newRule.primaryVariant ? guides.newRule.openReview : undefined}
+        onReviewRule={guides?.newRule.hasPrimaryRule ? guides.newRule.openReview : undefined}
       />
       <PlayTimerSection
         level={level}

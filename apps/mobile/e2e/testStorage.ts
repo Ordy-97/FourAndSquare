@@ -10,7 +10,7 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
     sessionStorage.setItem('__init_storage_done__', '1');
     localStorage.clear();
     const allRuleVariants =
-      'bonuses,ice,tide,neutral,shape_tilted,shape_size3,double_square,survive,golden_dot,sprint_timer,chrono_turn,race_target,max_squares,no_concede,obstacles,move_limit'.split(
+      'bonuses,ice,tide,neutral,shape_tilted,shape_size3,double_square,survive,golden_dot,sprint_timer,chrono_turn,race_target,max_squares,no_concede,obstacles,nested_big_squares,move_limit'.split(
         ',',
       );
     const allTutKeys =
@@ -88,7 +88,7 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): vo
       arenaUnlockSeen: true,
     };
     const allRuleVariants =
-      'bonuses,ice,tide,neutral,shape_tilted,shape_size3,double_square,survive,golden_dot,sprint_timer,chrono_turn,race_target,max_squares,no_concede,obstacles,move_limit'.split(
+      'bonuses,ice,tide,neutral,shape_tilted,shape_size3,double_square,survive,golden_dot,sprint_timer,chrono_turn,race_target,max_squares,no_concede,obstacles,nested_big_squares,move_limit'.split(
         ',',
       );
     const allTutKeys =

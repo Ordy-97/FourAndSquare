@@ -5,6 +5,8 @@ import {
   detectLevelRuleVariants,
   getFirstUnseenRuleVariant,
   getPrimaryRuleVariantForLevel,
+  getPrimaryRuleVariantsForLevel,
+  getUnseenRuleVariantsForLevel,
 } from './ruleVariants.js';
 
 const allLevels = chapter1Data.levels.map((l) => adventureLevelSchema.parse(l));
@@ -15,12 +17,22 @@ const getLvl = (index: number) => {
 };
 const lvl1 = getLvl(0);
 const lvl4 = getLvl(3);
+const lvl5 = getLvl(4);
 const lvl6 = getLvl(5);
 
 describe('ruleVariants detection and one-time filtering', () => {
-  it('returns empty variants for baseline levels 1-3 and detects race_target on level 6', () => {
+  it('returns empty variants for baseline levels 1-3 and detects obstacles + nested_big_squares on level 5', () => {
     expect(detectLevelRuleVariants(lvl1)).toEqual([]);
     expect(getPrimaryRuleVariantForLevel(lvl1)).toBeNull();
+    expect(getPrimaryRuleVariantsForLevel(lvl5)).toEqual(['obstacles', 'nested_big_squares']);
+    expect(
+      getUnseenRuleVariantsForLevel({
+        level: lvl5,
+        allLevels,
+        completedLevels: {},
+        seenRuleVariants: [],
+      }),
+    ).toEqual(['obstacles', 'nested_big_squares']);
     expect(detectLevelRuleVariants(lvl6)).toContain('race_target');
     expect(getPrimaryRuleVariantForLevel(lvl6)).toBe('race_target');
   });

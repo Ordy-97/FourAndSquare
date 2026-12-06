@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import type { RuleVariantId } from '../../services/ruleVariants.js';
 import styles from './NewRuleMiniGrid.module.scss';
+import { NewRuleNestedMiniGrid } from './NewRuleNestedMiniGrid.js';
+import { NewRuleObstaclesMiniGrid } from './NewRuleObstaclesMiniGrid.js';
 
 const CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8] as const;
 
@@ -39,6 +41,8 @@ function resolveDotClass(idx: number, variant: RuleVariantId): string {
 }
 
 export function NewRuleMiniGrid({ variant }: { readonly variant: RuleVariantId }): ReactNode {
+  if (variant === 'obstacles') return <NewRuleObstaclesMiniGrid />;
+  if (variant === 'nested_big_squares') return <NewRuleNestedMiniGrid />;
   const sqCls = [styles.squarePreview, PRESETS[variant]?.tilted ? styles.squarePreviewTilted : '']
     .filter(Boolean)
     .join(' ');

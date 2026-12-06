@@ -1,32 +1,30 @@
 import { useEffect, useRef } from 'react';
 import type { Point } from '@fourandsquare/game-core';
-import type { BoardAnimation, useGameSession } from '../../board/index.js';
+import type { useGameSession } from '../../board/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import { useMascotCoach } from '../hooks/useMascotCoach.js';
-import { useNestedSquareDemo } from '../hooks/useNestedSquareDemo.js';
 import { useNewRulePrompt } from '../hooks/useNewRulePrompt.js';
 import type { AdventureLevel } from '../model/types.js';
 
 export interface BoardInteractiveGuidesParams {
   readonly level: AdventureLevel;
   readonly session: ReturnType<typeof useGameSession>;
-  readonly addAnimation: (anim: BoardAnimation) => void;
-  readonly isEntranceAnimating?: boolean;
   readonly isOpponentIntroPending: boolean;
+  readonly isCoachWelcomePending: boolean;
   readonly isTutorialActive: boolean;
 }
 
 export function useBoardInteractiveGuides(params: BoardInteractiveGuidesParams) {
-  const { level, session, addAnimation, isEntranceAnimating, isOpponentIntroPending } = params;
+  const { level, session, isOpponentIntroPending, isCoachWelcomePending } = params;
   const coachEnabled = useSettingsStore((s) => s.coachEnabled);
   const newRule = useNewRulePrompt(level);
-  const demoEnabled = !isEntranceAnimating && !isOpponentIntroPending && !newRule.isPending;
-  const nestedDemo = useNestedSquareDemo(level.number, demoEnabled, addAnimation);
 
   const mascot = useMascotCoach({
+    levelNumber: level.number,
     gameState: session.state,
     aiThinking: session.aiThinking,
-    enabled: coachEnabled && !nestedDemo.isActive && !newRule.isPending,
+    enabled:
+      coachEnabled && !newRule.isPending && !isCoachWelcomePending && !isOpponentIntroPending,
     isTutorialActive: params.isTutorialActive,
   });
 
@@ -45,37 +43,26 @@ export function useBoardInteractiveGuides(params: BoardInteractiveGuidesParams) 
     prevBonusCountRef.current = count;
   }, [mascot, session.bonusState.bonusUsed.length]);
 
-  return { newRule, nestedDemo, mascot, coachEnabled };
+  return { newRule, mascot, coachEnabled };
 }
 
-interface CanvasDisplayParams {
+export function resolveCanvasDisplayState(params: {
   readonly session: ReturnType<typeof useGameSession>;
   readonly coach: { readonly hintPoint: Point | null; readonly pulsingCells: readonly Point[] };
   readonly guides: ReturnType<typeof useBoardInteractiveGuides>;
   readonly handlePlay: (pt: Point) => void;
   readonly isEntranceAnimating: boolean;
   readonly isOpponentIntroPending: boolean;
+  readonly isCoachWelcomePending: boolean;
   readonly isGuidedTransitioning: boolean;
-}
-
-function resolveDemoCanvasState(
-  demo: ReturnType<typeof useBoardInteractiveGuides>['nestedDemo'],
-  blocked: boolean,
-) {
-  return {
-    state: demo.state,
-    onPlay: demo.handleTap,
-    disabled: blocked,
-    isBonusTurn: false,
-    lastAiMove: null,
-    hintPoint: demo.hintPoint,
-    hintSquare: demo.hintSquare,
-    pulsingCells: demo.pulsingCells,
-  };
-}
-
-function resolveLiveCanvasState(params: CanvasDisplayParams, blocked: boolean) {
+}) {
   const { session, coach, guides, handlePlay } = params;
+  const blocked =
+    params.isEntranceAnimating ||
+    params.isOpponentIntroPending ||
+    params.isCoachWelcomePending ||
+    guides.newRule.isPending ||
+    params.isGuidedTransitioning;
   const gameplayLocked = session.aiThinking || session.status !== 'playing';
   return {
     state: session.state,
@@ -87,16 +74,4 @@ function resolveLiveCanvasState(params: CanvasDisplayParams, blocked: boolean) {
     hintSquare: guides.mascot.active?.hintSquare,
     pulsingCells: coach.pulsingCells,
   };
-}
-
-export function resolveCanvasDisplayState(params: CanvasDisplayParams) {
-  const blocked =
-    params.isEntranceAnimating ||
-    params.isOpponentIntroPending ||
-    params.guides.newRule.isPending ||
-    params.isGuidedTransitioning;
-  if (params.guides.nestedDemo.isActive) {
-    return resolveDemoCanvasState(params.guides.nestedDemo, blocked);
-  }
-  return resolveLiveCanvasState(params, blocked);
 }

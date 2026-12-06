@@ -1,10 +1,13 @@
 export const frAdventureRules = {
   welcome: {
-    title: 'Bienvenue dans FourAndSquare',
+    title: 'Bienvenue dans FourAndSquare !',
+    subtitle: 'Je suis ton coach, suis-moi pas à pas !',
     play: 'Jouer',
+    start: "C'est parti !",
   },
   newRule: {
     badge: 'Nouvelle règle',
+    next: 'Suivant',
     gotIt: 'Compris',
     reviewBtn: 'Revoir la règle',
     variants: {
@@ -22,7 +25,13 @@ export const frAdventureRules = {
       },
       obstacles: {
         title: 'Points bloqués',
-        sentence: 'Les points grisés sont bloqués : contourne-les.',
+        sentence:
+          "Les points marqués d'une croix sont bloqués : contourne-les pour former un autre carré.",
+      },
+      nested_big_squares: {
+        title: 'Grands carrés & imbriqués',
+        sentence:
+          'Un grand carré (2×2, 3×3) compte aussi, et tu peux fermer un carré à l’intérieur !',
       },
       move_limit: {
         title: 'Coups limités',

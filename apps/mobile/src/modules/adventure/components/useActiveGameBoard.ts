@@ -52,7 +52,7 @@ function useBoardPlayHandler(p: {
         newSquaresCount: res.newSquares.length,
         point,
       });
-      guides.mascot.evaluateHumanMove(stateBefore, point, res.newSquares.length);
+      guides.mascot.evaluateHumanMove(stateBefore, point, res.newSquares);
       session.play(point);
     },
     [bonuses, guides.mascot, pre, post, session],
@@ -112,9 +112,8 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
   const guides = useBoardInteractiveGuides({
     level: props.level,
     session,
-    addAnimation,
-    isEntranceAnimating: props.isEntranceAnimating,
     isOpponentIntroPending: pre.opponentIntro.isPending,
+    isCoachWelcomePending: pre.coachWelcome.isPending,
     isTutorialActive: pre.guided.isGuided || post.coach.isTutorialActive,
   });
   const handlePlay = useActiveBoardLifecycle({ props, session, pre, bonuses, post, guides });
@@ -123,6 +122,7 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
     coach: post.effectiveCoach,
     guides,
     opponentIntro: pre.opponentIntro,
+    coachWelcome: pre.coachWelcome,
     isGuidedTransitioning: pre.guided.isTransitioning,
     isGuidedStageFading: pre.guided.isStageFading,
     guidedProgress: buildGuidedProgress(pre.guided),

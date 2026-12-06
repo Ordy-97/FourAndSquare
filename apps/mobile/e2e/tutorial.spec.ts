@@ -25,7 +25,7 @@ test.describe('Tutorial Gamifié E2E', () => {
         version: 1,
         data: {
           completedStepIds: [],
-          seenIntroKeys: [],
+          seenIntroKeys: ['level1-welcome'],
           seenRuleVariants: ['golden_dot', 'no_concede', 'move_limit', 'race_target'],
           firstLaunchDone: false,
         },
