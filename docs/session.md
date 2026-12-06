@@ -5,10 +5,10 @@
 ## État actuel
 
 - Branche en cours : `feat/tester-feedback-v1`
-- Dernier commit : `ec9cf9d` (refonte UI gaming En ligne/Arène) ; précédents : `204edf8` (fix invite DEV/mémoire), `1dfeb67`, `ab78fbf`, `5e2bdf9`, `9cf6567`
-- Dernier `pnpm check` : vert — `eslint .`, `stylelint`, `typecheck`, 879 tests (268 game-core + 10 ui + 601 mobile) et build PWA (5 décembre 2026)
-- Dernier `pnpm e2e` : vert — 102/102 suite complète + 10/10 ciblés post-edit En ligne/Arène/Dark mode (5 décembre 2026)
-- Mis à jour le : 5 décembre 2026
+- Dernier commit : `ffc5208` (transition invitation sans flash) ; précédents : `b7363ba` (avatar gate amical), `804dd15`, `ec9cf9d`, `204edf8`, `ab78fbf`
+- Dernier `pnpm check` : vert — `eslint .`, `stylelint`, `typecheck`, 879 tests (268 game-core + 10 ui + 601 mobile) et build PWA (6 décembre 2026)
+- Dernier `pnpm e2e` : vert — 102/102 suite complète + 8/8 ciblés post-edit (`friendlyInviteFlow`, `arenaFriendDuel`, `arenaOptimisticLatency`, `navigationAndI18n`, 6 décembre 2026)
+- Mis à jour le : 6 décembre 2026
 
 ## Reprise rapide
 
