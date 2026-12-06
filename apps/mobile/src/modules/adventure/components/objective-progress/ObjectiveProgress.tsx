@@ -93,16 +93,7 @@ function ObjectiveReminderButton({
   readonly props: ObjectiveProgressProps;
   readonly onOpen: () => void;
 }): ReactNode {
-  const {
-    level,
-    gameState,
-    isGameOver,
-    paused,
-    addedSeconds,
-    showHourglassBonus,
-    endOutcome,
-    onTimeUp,
-  } = props;
+  const { level, gameState, endOutcome } = props;
   const { t } = useTranslation();
   const objectiveType = resolveObjectiveType(level.config);
   const { p1, p2 } = getSquaresCounts(gameState);
@@ -125,11 +116,11 @@ function ObjectiveReminderButton({
       <ConstraintGauges
         config={level.config}
         movesCount={gameState.movesCount}
-        isGameOver={isGameOver}
-        paused={paused}
-        addedSeconds={addedSeconds}
-        showHourglassBonus={showHourglassBonus}
-        onTimeUp={onTimeUp}
+        isGameOver={props.isGameOver}
+        paused={props.paused}
+        addedSeconds={props.addedSeconds}
+        showHourglassBonus={props.showHourglassBonus}
+        onTimeUp={props.onTimeUp}
       />
     </Box>
   );

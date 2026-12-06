@@ -6,13 +6,14 @@ import type {
 } from '../model/sequenceTypes.js';
 
 export function createReducedStartState(ctx: SequenceContext): SequenceState {
+  const victory = ctx.isVictory;
   return {
-    phase: 'review',
+    phase: 'ready',
     context: ctx,
-    displayedStars: 0,
-    displayedXp: 0,
-    displayedCoins: 0,
-    displayedWinStreak: ctx.previousWinStreak,
+    displayedStars: victory ? ctx.starsEarned : 0,
+    displayedXp: victory ? ctx.xpGained : 0,
+    displayedCoins: victory ? ctx.coinsGained : 0,
+    displayedWinStreak: victory ? ctx.nextWinStreak : 0,
     topBarCoins: ctx.previousCoins,
     topBarStars: ctx.previousStars,
     isIlluminating: false,
@@ -90,18 +91,18 @@ function skipFlight(state: SequenceState, ctx: SequenceContext): SequenceState {
   };
 }
 
-export function handleOpenResultModal(state: SequenceState, reduced: boolean): SequenceState {
+export function finishIlluminate(state: SequenceState): SequenceState {
   const ctx = state.context;
-  if (!ctx || (state.phase !== 'illuminate' && state.phase !== 'review')) return state;
-  if (!ctx.isVictory || reduced) {
+  if (!ctx || state.phase !== 'illuminate') return state;
+  if (!ctx.isVictory) {
     return {
       ...state,
       phase: 'ready',
       isIlluminating: false,
-      displayedStars: ctx.isVictory ? ctx.starsEarned : 0,
-      displayedXp: ctx.isVictory ? ctx.xpGained : 0,
-      displayedCoins: ctx.isVictory ? ctx.coinsGained : 0,
-      displayedWinStreak: ctx.isVictory ? ctx.nextWinStreak : 0,
+      displayedStars: 0,
+      displayedXp: 0,
+      displayedCoins: 0,
+      displayedWinStreak: 0,
     };
   }
   return { ...state, phase: 'celebrate', isIlluminating: false };
@@ -109,10 +110,8 @@ export function handleOpenResultModal(state: SequenceState, reduced: boolean): S
 
 export function handleSkip(state: SequenceState): SequenceState {
   const ctx = state.context;
-  if (!ctx || state.phase === 'review') return state;
-  if (state.phase === 'illuminate') {
-    return { ...state, phase: 'review', isIlluminating: false };
-  }
+  if (!ctx) return state;
+  if (state.phase === 'illuminate') return finishIlluminate(state);
   if (state.phase === 'celebrate') {
     return {
       ...state,

@@ -9,11 +9,10 @@ export function getBoardIllumination(
   playResult: ReturnType<typeof useAdventurePlayLoop>['playResult'],
   progress: number,
 ) {
-  const active = phase === 'illuminate' || phase === 'review';
-  if (!active || !playResult) return null;
+  if (phase !== 'illuminate' || !playResult) return null;
   return {
     winner: playResult.isVictory ? ('player1' as const) : ('player2' as const),
-    progress: phase === 'review' ? 1 : progress,
+    progress,
     isVictory: playResult.isVictory,
   };
 }
@@ -45,7 +44,6 @@ export function ActiveGameBoardContainer({
       illumination={illumination}
       sequencePhase={sequence.phase}
       playResult={loop.playResult}
-      onOpenResultModal={sequence.openResultModal}
       onTap={() => {
         if (sequence.isIlluminating) sequence.skip();
       }}

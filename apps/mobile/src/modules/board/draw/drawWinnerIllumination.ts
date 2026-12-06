@@ -40,7 +40,7 @@ function renderIlluminatedSquare(
   const fillY = topLeft.y + (sizePx - fillHeight);
   ctx.fillRect(topLeft.x, fillY, sizePx, fillHeight);
 
-  // Crisp outline border
+  // Crisp outline border (highlight last formed square on victory & defeat)
   ctx.globalAlpha = opts.isVictory || isDecisiveDefeat ? 0.95 : 0.6;
   ctx.strokeStyle = borderColor;
   ctx.lineWidth = isDecisiveDefeat ? 3.2 : opts.isVictory ? 2 : 1.5;
@@ -52,7 +52,7 @@ export function drawWinnerIllumination(
   ctx: CanvasRenderingContext2D,
   options: DrawIlluminationOptions,
 ): void {
-  const { squares, progress, winner, isVictory } = options;
+  const { squares, progress, winner } = options;
   if (squares.length === 0 || progress <= 0) return;
 
   const winnerSquares = squares.filter((s) => s.completedBy === winner);
@@ -60,8 +60,8 @@ export function drawWinnerIllumination(
 
   ctx.save();
   winnerSquares.forEach((sq, idx) => {
-    const isDecisive = !isVictory && idx === winnerSquares.length - 1;
-    renderIlluminatedSquare(ctx, sq, options, isDecisive);
+    const isLastSquare = idx === winnerSquares.length - 1;
+    renderIlluminatedSquare(ctx, sq, options, isLastSquare);
   });
   ctx.restore();
 }

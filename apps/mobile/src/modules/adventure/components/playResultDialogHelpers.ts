@@ -8,7 +8,6 @@ import { extractResultStats, resolveBonusesOffered } from './PlayResultFeedback.
 
 export const NON_DIALOG_PHASES = new Set([
   'illuminate',
-  'review',
   'idle',
   'flight',
   'pawn',

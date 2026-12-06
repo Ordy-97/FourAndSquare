@@ -16,10 +16,6 @@ export function useResultSequence() {
     store.dispatch({ type: 'CONTINUE_CLICKED' });
   }, [store]);
 
-  const openResultModal = useCallback(() => {
-    store.dispatch({ type: 'OPEN_RESULT_MODAL' });
-  }, [store]);
-
   return {
     phase: store.phase,
     context: store.context,
@@ -35,7 +31,6 @@ export function useResultSequence() {
     illuminateProgress,
     startSequence: store.startSequence,
     skip,
-    openResultModal,
     handleContinue,
     reset: store.reset,
   };

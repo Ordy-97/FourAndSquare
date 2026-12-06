@@ -89,7 +89,7 @@ describe('drawWinnerIllumination', () => {
     expect(ctx.shadowBlur).toBe(0);
     expect(ctx.fillRect).toHaveBeenCalledTimes(1); // Only player1 square
     expect(ctx.strokeRect).toHaveBeenCalledTimes(1);
-    expect(ctx.lineWidth).toBe(2);
+    expect(ctx.lineWidth).toBe(3.2); // Emphasizes the final winning square
   });
 
   it('draws sober illumination for opponent squares on defeat', () => {

@@ -32,7 +32,7 @@ describe('resultSequenceMachine pure service', () => {
     chapterUnlocked: false,
   };
 
-  it('runs complete victory sequence: idle -> illuminate -> review -> celebrate -> ready -> flight -> pawn -> done', () => {
+  it('runs complete victory sequence: idle -> illuminate -> celebrate -> ready -> flight -> pawn -> done', () => {
     let state = transitionSequence(INITIAL_SEQUENCE_STATE, {
       type: 'START',
       context: victoryContext,
@@ -41,15 +41,8 @@ describe('resultSequenceMachine pure service', () => {
     expect(state.isIlluminating).toBe(true);
 
     state = transitionSequence(state, { type: 'FINISH_ILLUMINATE' });
-    expect(state.phase).toBe('review');
-    expect(state.isIlluminating).toBe(false);
-
-    // Tap skip must NOT bypass mandatory Continuer button on review banner
-    state = transitionSequence(state, { type: 'SKIP' });
-    expect(state.phase).toBe('review');
-
-    state = transitionSequence(state, { type: 'OPEN_RESULT_MODAL' });
     expect(state.phase).toBe('celebrate');
+    expect(state.isIlluminating).toBe(false);
     expect(state.displayedStars).toBe(0);
 
     state = transitionSequence(state, { type: 'STEP_STAR', starIndex: 1 });
@@ -84,18 +77,15 @@ describe('resultSequenceMachine pure service', () => {
     expect(state.isPawnMoving).toBe(false);
   });
 
-  it('handles user skip on celebrate/flight/pawn after opening result modal', () => {
+  it('handles user skip on illuminate/celebrate/flight/pawn', () => {
     let state = transitionSequence(INITIAL_SEQUENCE_STATE, {
       type: 'START',
       context: victoryContext,
     });
     expect(state.phase).toBe('illuminate');
 
-    // Skip during illumination moves to mandatory review banner (never opens modal automatically)
+    // Skip during illumination moves directly to celebrate
     state = transitionSequence(state, { type: 'SKIP' });
-    expect(state.phase).toBe('review');
-
-    state = transitionSequence(state, { type: 'OPEN_RESULT_MODAL' });
     expect(state.phase).toBe('celebrate');
 
     // Skip during celebrate -> ready with full values
@@ -120,17 +110,10 @@ describe('resultSequenceMachine pure service', () => {
     expect(state.phase).toBe('done');
   });
 
-  it('starts in review when prefersReducedMotion is true and requires OPEN_RESULT_MODAL', () => {
-    const started = transitionSequence(
+  it('starts directly in ready when prefersReducedMotion is true', () => {
+    const ready = transitionSequence(
       INITIAL_SEQUENCE_STATE,
       { type: 'START', context: victoryContext },
-      { prefersReducedMotion: true },
-    );
-    expect(started.phase).toBe('review');
-
-    const ready = transitionSequence(
-      started,
-      { type: 'OPEN_RESULT_MODAL' },
       { prefersReducedMotion: true },
     );
     expect(ready.phase).toBe('ready');
@@ -147,7 +130,7 @@ describe('resultSequenceMachine pure service', () => {
     expect(contState.phase).toBe('done');
   });
 
-  it('defeat transitions: illuminate -> review -> OPEN_RESULT_MODAL -> ready with zero gains', () => {
+  it('defeat transitions: illuminate -> ready with zero gains', () => {
     let state = transitionSequence(INITIAL_SEQUENCE_STATE, {
       type: 'START',
       context: defeatContext,
@@ -156,9 +139,6 @@ describe('resultSequenceMachine pure service', () => {
     expect(state.displayedStars).toBe(0);
 
     state = transitionSequence(state, { type: 'FINISH_ILLUMINATE' });
-    expect(state.phase).toBe('review');
-
-    state = transitionSequence(state, { type: 'OPEN_RESULT_MODAL' });
     expect(state.phase).toBe('ready');
     expect(state.displayedStars).toBe(0);
     expect(state.displayedXp).toBe(0);

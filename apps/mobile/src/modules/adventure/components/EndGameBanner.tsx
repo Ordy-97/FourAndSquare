@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import type { GameState } from '@fourandsquare/game-core';
@@ -16,53 +14,22 @@ export interface EndGameBannerProps {
   readonly defeatReason?: AdventureDefeatReason;
   readonly gameState: GameState;
   readonly level: AdventureLevel;
-  readonly onContinue: () => void;
 }
 
 const BANNER_SX = {
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 1.25,
-  px: 1.5,
-  py: 1,
+  justifyContent: 'center',
+  gap: 1,
+  px: 1.75,
+  py: 0.75,
   mt: 0.75,
+  mx: 'auto',
   borderRadius: '14px',
   border: '1.5px solid',
   animation: 'fasFadeIn 180ms ease-out',
   '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
 } as const;
-
-const BTN_SX = {
-  minHeight: 44,
-  borderRadius: '12px',
-  fontWeight: 900,
-  textTransform: 'none',
-  px: 2,
-  flexShrink: 0,
-} as const;
-
-function BannerReason({
-  isVictory,
-  label,
-}: {
-  readonly isVictory: boolean;
-  readonly label: string;
-}): ReactNode {
-  const color = isVictory ? 'success.main' : 'error.main';
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-      {isVictory ? <CheckCircleOutlineIcon color="success" /> : <ErrorOutlineIcon color="error" />}
-      <Typography
-        variant="body2"
-        data-testid="end-game-banner-reason"
-        sx={{ fontWeight: 800, color, minWidth: 0 }}
-      >
-        {label}
-      </Typography>
-    </Box>
-  );
-}
 
 export function EndGameBanner(props: EndGameBannerProps): ReactNode {
   const { t } = useTranslation();
@@ -77,17 +44,18 @@ export function EndGameBanner(props: EndGameBannerProps): ReactNode {
       data-outcome={props.isVictory ? 'victory' : 'defeat'}
       sx={{ ...BANNER_SX, borderColor: `${tone}.main`, bgcolor: 'background.paper' }}
     >
-      <BannerReason isVictory={props.isVictory} label={label} />
-      <Button
-        variant="contained"
-        color={tone}
-        endIcon={<ArrowForwardIcon />}
-        data-testid="end-game-continue-btn"
-        onClick={props.onContinue}
-        sx={BTN_SX}
+      {props.isVictory ? (
+        <CheckCircleOutlineIcon fontSize="small" color="success" />
+      ) : (
+        <ErrorOutlineIcon fontSize="small" color="error" />
+      )}
+      <Typography
+        variant="body2"
+        data-testid="end-game-banner-reason"
+        sx={{ fontWeight: 800, color: `${tone}.main`, minWidth: 0 }}
       >
-        {t('adventure.play.endBanner.continueButton')}
-      </Button>
+        {label}
+      </Typography>
     </Box>
   );
 }

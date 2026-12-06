@@ -68,7 +68,6 @@ describe('ResultSequence Celebration Component with Fake Timers', () => {
         chapterUnlocked: false,
       });
       useResultSequenceStore.getState().dispatch({ type: 'FINISH_ILLUMINATE' });
-      useResultSequenceStore.getState().dispatch({ type: 'OPEN_RESULT_MODAL' });
     });
 
     render(<TestCelebrationRunner isVictory />);
@@ -124,7 +123,6 @@ describe('ResultSequence Celebration Component with Fake Timers', () => {
         chapterUnlocked: false,
       });
       useResultSequenceStore.getState().dispatch({ type: 'FINISH_ILLUMINATE' });
-      useResultSequenceStore.getState().dispatch({ type: 'OPEN_RESULT_MODAL' });
     });
 
     render(<TestCelebrationRunner isVictory />);

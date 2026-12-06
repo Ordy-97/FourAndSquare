@@ -25,8 +25,6 @@ describe('resultSequenceMachine Next Level & Objective Phase', () => {
       context: baseContext,
     });
     state = transitionSequence(state, { type: 'FINISH_ILLUMINATE' });
-    expect(state.phase).toBe('review');
-    state = transitionSequence(state, { type: 'OPEN_RESULT_MODAL' });
     state = transitionSequence(state, { type: 'FINISH_CELEBRATE' });
     expect(state.phase).toBe('ready');
 
@@ -82,12 +80,6 @@ describe('resultSequenceMachine Next Level & Objective Phase', () => {
     let state = transitionSequence(
       INITIAL_SEQUENCE_STATE,
       { type: 'START', context: baseContext },
-      { prefersReducedMotion: true },
-    );
-    expect(state.phase).toBe('review');
-    state = transitionSequence(
-      state,
-      { type: 'OPEN_RESULT_MODAL' },
       { prefersReducedMotion: true },
     );
     expect(state.phase).toBe('ready');
