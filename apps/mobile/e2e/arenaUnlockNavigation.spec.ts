@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { triggerGameOverAndContinue } from './endGameHelpers.js';
+import { triggerDebugGameOver } from './endGameHelpers.js';
 import { setupLocalStorage } from './testStorage.js';
 
 test.describe('Arena Unlock Modal Navigation E2E', () => {
@@ -8,9 +8,9 @@ test.describe('Arena Unlock Modal Navigation E2E', () => {
     await page.goto('/#/adventure/play/level-22');
     await page.waitForSelector('canvas');
 
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await page.getByTestId('result-next-level-button').click();
 
     await expect(page.getByTestId('arena-unlock-dialog')).toBeVisible();
@@ -27,9 +27,9 @@ test.describe('Arena Unlock Modal Navigation E2E', () => {
     await page.goto('/#/adventure/play/level-22');
     await page.waitForSelector('canvas');
 
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await page.getByTestId('result-next-level-button').click();
 
     await expect(page.getByTestId('arena-unlock-dialog')).toBeVisible();

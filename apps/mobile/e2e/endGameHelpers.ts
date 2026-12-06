@@ -1,16 +1,10 @@
-import { expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 interface FasDebugGameOver {
   triggerGameOver(isVictory: boolean, reason?: string): void;
 }
 
-export async function clickEndGameContinue(page: Page, timeout = 6000): Promise<void> {
-  const banner = page.getByTestId('end-game-banner');
-  await expect(banner).toBeVisible({ timeout });
-  await page.getByTestId('end-game-continue-btn').click();
-}
-
-export async function triggerGameOverAndContinue(
+export async function triggerDebugGameOver(
   page: Page,
   isVictory: boolean,
   reason?: string,
@@ -24,5 +18,4 @@ export async function triggerGameOverAndContinue(
     },
     { victory: isVictory, defeatReason: reason },
   );
-  await clickEndGameContinue(page);
 }

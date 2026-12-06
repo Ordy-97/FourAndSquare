@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { triggerGameOverAndContinue } from './endGameHelpers.js';
+import { triggerDebugGameOver } from './endGameHelpers.js';
 import { setupLocalStorage } from './testStorage.js';
 
 test.describe('Next Level & Result Dialog Flow E2E', () => {
@@ -8,9 +8,9 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
 
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await page.getByTestId('result-replay-button').click();
 
     await expect(page.getByTestId('result-dialog')).not.toBeVisible();
@@ -23,9 +23,9 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
 
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await page.getByTestId('result-close-button').click();
 
     await expect(page).toHaveURL(/.*#\//);
@@ -47,9 +47,9 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await page.goto('/#/adventure/play/level-6');
     await page.waitForSelector('canvas');
 
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await page.getByTestId('result-next-level-button').click();
 
     await expect(page).toHaveURL(/.*#\//);
@@ -66,9 +66,9 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await page.goto('/#/adventure/play/level-72');
     await page.waitForSelector('canvas');
 
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByTestId('result-view-progress-button')).toBeVisible();
     await expect(page.getByTestId('result-next-level-button')).not.toBeVisible();
 
@@ -88,9 +88,9 @@ test.describe('Next Level & Result Dialog Flow E2E', () => {
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
 
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await page.getByTestId('result-next-level-button').click();
 
     await expect(page).toHaveURL(/.*#\//);

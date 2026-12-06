@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { clickEndGameContinue } from './endGameHelpers.js';
 import { clickCell } from './onboardingHelpers.js';
 import {
   clearSeenRuleVariants,
@@ -57,7 +56,6 @@ test.describe('Prompt 3 Comprehension: Clean Splash, Coach Welcome, Dynamic Hint
       'data-coach-completed-message',
       'adventure.tutorial.firstSquareDone',
     );
-    await clickEndGameContinue(page);
     await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await page
       .getByRole('button', { name: /Fermer|Rejouer/i })
@@ -132,7 +130,6 @@ test.describe('Prompt 3 Comprehension: Clean Splash, Coach Welcome, Dynamic Hint
     await clickCell(page, 3, 2);
 
     await expect(canvas).toHaveAttribute('data-square-size-label', '2×2', { timeout: 2000 });
-    await clickEndGameContinue(page);
     await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Victoire !')).toBeVisible();
   });

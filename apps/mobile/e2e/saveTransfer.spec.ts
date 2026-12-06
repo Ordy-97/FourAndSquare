@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { triggerGameOverAndContinue } from './endGameHelpers.js';
+import { triggerDebugGameOver } from './endGameHelpers.js';
 import {
   installMockSaveTransferBackend,
   mockStandaloneDisplayMode,
@@ -18,8 +18,8 @@ test.describe('PWA Save Transfer E2E', () => {
 
     await pageA.goto('/#/adventure/play/level-1');
     await pageA.waitForSelector('canvas');
-    await triggerGameOverAndContinue(pageA, true);
-    await expect(pageA.getByTestId('result-dialog')).toBeVisible();
+    await triggerDebugGameOver(pageA, true);
+    await expect(pageA.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await pageA.getByTestId('result-close-button').click();
     await expect(pageA).toHaveURL(/.*#\//);
 

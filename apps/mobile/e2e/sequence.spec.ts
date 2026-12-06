@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickEndGameContinue, triggerGameOverAndContinue } from './endGameHelpers.js';
+import { triggerDebugGameOver } from './endGameHelpers.js';
 import { setupLocalStorage } from './testStorage.js';
 
 interface FasDebugWindow {
@@ -61,9 +61,8 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
       await page.clock.runFor(150);
     }
 
-    // Illumination phase (700ms) -> mandatory review banner -> click Continuer -> dialog opens
-    await page.clock.runFor(750);
-    await clickEndGameContinue(page);
+    // Illumination phase (1800ms) -> auto-opens result dialog
+    await page.clock.runFor(1850);
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Victoire !')).toBeVisible();
     const nextBtn = page.getByTestId('result-next-level-button');
@@ -112,9 +111,9 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
     await page.goto('/#/adventure/play/level-1');
     await page.waitForSelector('canvas');
 
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Victoire !')).toBeVisible();
     await expect(page.getByTestId('result-xp-chip')).toContainText('+10 XP');
     await expect(page.getByTestId('result-coins-pill')).toContainText('+100');
@@ -130,9 +129,9 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
     await page.goto('/#/adventure/play/level-6');
     await page.waitForSelector('canvas');
 
-    await triggerGameOverAndContinue(page, false, 'opponentWon');
+    await triggerDebugGameOver(page, false, 'opponentWon');
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Défaite')).toBeVisible();
     await expect(page.getByTestId('result-stars-row')).not.toBeVisible();
     await expect(page.getByTestId('result-xp-chip')).not.toBeVisible();

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickEndGameContinue, triggerGameOverAndContinue } from './endGameHelpers.js';
+import { triggerDebugGameOver } from './endGameHelpers.js';
 import { clickCell, readCell } from './onboardingHelpers.js';
 import {
   equipLockAndOpenLevel,
@@ -9,60 +9,48 @@ import {
 import { setupLocalStorage, setupUnlockedLevels } from './testStorage.js';
 
 test.describe('Prompt 4 (RET1-P4) Game Feel E2E', () => {
-  test('1. Victory & defeat stay in mandatory review banner with clear cues until Continuer', async ({
+  test('1. Victory & defeat highlight final board state then auto-open modal without Continuer', async ({
     page,
   }) => {
     await page.addInitScript(setupUnlockedLevels, { upToLevel: 6, stars: 3 });
     await page.goto('/#/adventure/play/level-6');
     await page.waitForSelector('canvas');
-    await page.evaluate(() => {
-      // @ts-expect-error dev debug helper
-      window.__FAS_DEBUG__?.triggerGameOver?.(true);
-    });
+    await triggerDebugGameOver(page, true);
+
     const banner = page.getByTestId('end-game-banner');
-    await expect(banner).toBeVisible({ timeout: 5000 });
+    await expect(banner).toBeVisible({ timeout: 3000 });
+    await expect(page.getByTestId('end-game-continue-btn')).toHaveCount(0);
     await expect(page.getByTestId('end-game-banner-reason')).toContainText('Objectif atteint');
     await expect(page.getByTestId('objective-complete-badge')).toBeVisible();
-    await page.waitForTimeout(1000);
-    await expect(page.getByTestId('result-dialog')).not.toBeVisible();
-    await clickEndGameContinue(page);
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
 
     await page.getByTestId('result-replay-button').click();
     await page.waitForSelector('canvas');
-    await page.evaluate(() => {
-      // @ts-expect-error dev debug helper
-      window.__FAS_DEBUG__?.triggerGameOver?.(false, 'movesExhausted');
-    });
-    await expect(banner).toBeVisible({ timeout: 5000 });
+    await triggerDebugGameOver(page, false, 'movesExhausted');
+    await expect(banner).toBeVisible({ timeout: 3000 });
+    await expect(page.getByTestId('end-game-continue-btn')).toHaveCount(0);
     await expect(page.getByTestId('objective-reminder-line')).toHaveAttribute(
       'data-outcome',
       'defeat',
     );
     await expect(page.getByTestId('end-game-banner-reason')).toContainText('Plus de coups');
-    await expect(page.getByTestId('result-dialog')).not.toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
   });
 
-  test('2. In-game reaction banner renders above board without clipping on nested square', async ({
+  test('2. In-game reaction emerges directly on canvas without top DOM banner', async ({
     page,
   }) => {
     await page.addInitScript(setupUnlockedLevels, { upToLevel: 5, stars: 3 });
     await page.goto('/#/adventure/play/level-5');
     const canvas = page.getByTestId('board-canvas');
     await expect(canvas).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('reaction-banner')).toHaveCount(0);
     await page.waitForTimeout(500);
 
     await clickCell(page, 2, 2);
 
-    const reaction = page.getByTestId('reaction-banner');
-    await expect(reaction).toHaveAttribute('data-reaction-kind', /.+/, { timeout: 3000 });
-    const reactionBox = await reaction.boundingBox();
-    const canvasBox = await canvas.boundingBox();
-    expect(reactionBox).not.toBeNull();
-    expect(canvasBox).not.toBeNull();
-    if (reactionBox && canvasBox) {
-      expect(reactionBox.y + reactionBox.height).toBeLessThanOrEqual(canvasBox.y + 4);
-    }
+    await expect(canvas).toHaveAttribute('data-reaction-kind', 'nested_square', { timeout: 3000 });
+    await expect(canvas).toHaveAttribute('data-reaction-label', 'Carré dans le carré !');
   });
 
   test('3. 1-tap Lock locks immediately without modal confirmation and 3s Undo refunds it', async ({
@@ -115,12 +103,14 @@ test.describe('Prompt 4 (RET1-P4) Game Feel E2E', () => {
     await page.addInitScript(setupUnlockedLevels, { upToLevel: 5, stars: 3 });
     await page.goto('/#/adventure/play/level-2');
     await page.waitForSelector('canvas');
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByTestId('online-challenge-reminder')).toBeVisible();
 
     await page.getByTestId('result-replay-button').click();
     await page.waitForSelector('canvas');
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByTestId('online-challenge-reminder')).not.toBeVisible();
   });
 
@@ -130,7 +120,8 @@ test.describe('Prompt 4 (RET1-P4) Game Feel E2E', () => {
     await page.addInitScript(setupLocalStorage, { xp: 2310, lives: 5, arenaUnlockSeen: false });
     await page.goto('/#/adventure/play/level-22');
     await page.waitForSelector('canvas');
-    await triggerGameOverAndContinue(page, true);
+    await triggerDebugGameOver(page, true);
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await page.getByTestId('result-next-level-button').click();
 
     await expect(page.getByTestId('arena-unlock-dialog')).toBeVisible();
