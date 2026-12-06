@@ -31,11 +31,12 @@ test.describe('Prompt 3 Comprehension: Welcome, Mascot, Nested 3x3 & NewRuleShee
     await page.getByTestId('welcome-play-button').click();
 
     const pwaDismiss = page.getByTestId('pwa-install-dismiss');
-    if (await pwaDismiss.isVisible({ timeout: 800 }).catch(() => false)) {
-      await pwaDismiss.click();
-    }
+    await Promise.race([
+      page.waitForURL(/.*#\/adventure\/play\/level-1/, { timeout: 5000 }),
+      pwaDismiss.waitFor({ state: 'visible', timeout: 5000 }).then(() => pwaDismiss.click()),
+    ]);
 
-    await expect(page).toHaveURL(/.*#\/adventure\/play\/level-1/);
+    await expect(page).toHaveURL(/.*#\/adventure\/play\/level-1/, { timeout: 5000 });
     await page.waitForSelector('canvas[data-testid="board-canvas"]');
     await page.waitForTimeout(550);
     const indicator = page.getByTestId('guided-stage-indicator');
