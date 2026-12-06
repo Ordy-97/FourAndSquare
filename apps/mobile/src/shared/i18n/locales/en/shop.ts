@@ -92,4 +92,10 @@ export const enShop = {
       description: 'Refills gauge to 5/5 lives.',
     },
   },
+  giftGuide: {
+    claimTitle: 'Welcome to the Shop! Claim your free Magnifier.',
+    claimBtn: 'Claim (0 coins)',
+    equipTitle: 'Nice! Equip it on your next level.',
+    equipBtn: 'Equip on next level',
+  },
 } as const;

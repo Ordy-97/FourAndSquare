@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { GameModal } from '@fourandsquare/ui';
@@ -27,12 +28,19 @@ function ArenaUnlockTitle(): ReactNode {
   const { t } = useTranslation();
   return (
     <>
+      <Chip
+        size="small"
+        color="secondary"
+        label={t('adventure.play.arenaMilestoneChip', 'Étape franchie !')}
+        data-testid="arena-unlock-milestone-chip"
+        sx={{ fontWeight: 800, mb: 0.75 }}
+      />
       <Typography
         variant="h6"
         component="h2"
         id="arena-unlock-title"
         data-testid="arena-unlock-title"
-        sx={{ fontWeight: 'bold', mt: 2 }}
+        sx={{ fontWeight: 'bold', mt: 0.75 }}
       >
         {t('adventure.arenaUnlock.title', 'Arène débloquée !')}
       </Typography>

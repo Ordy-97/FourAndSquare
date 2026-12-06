@@ -69,6 +69,7 @@ function useLevelFeedbackContext(
 
 function renderSlot(isVictory: boolean, prompt: ReturnType<typeof useFeedbackPrompt>): ReactNode {
   if (isVictory) {
+    if (!prompt.showSentimentRow && !prompt.sentimentSubmitted) return null;
     return (
       <VictoryFeedbackSlot
         visible={prompt.showSentimentRow}

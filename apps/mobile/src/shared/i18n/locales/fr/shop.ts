@@ -92,4 +92,10 @@ export const frShop = {
       description: 'Remplit la jauge à 5/5 vies.',
     },
   },
+  giftGuide: {
+    claimTitle: 'Bienvenue au Comptoir ! Prends ta Loupe offerte.',
+    claimBtn: 'Prendre (0 pièce)',
+    equipTitle: 'Parfait ! Équipe-la avant ta prochaine partie.',
+    equipBtn: 'Équiper sur le niveau suivant',
+  },
 } as const;

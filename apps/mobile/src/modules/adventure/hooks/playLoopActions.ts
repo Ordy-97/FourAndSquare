@@ -1,18 +1,9 @@
 import { useCallback, useState, type MutableRefObject } from 'react';
 import type { GameState } from '@fourandsquare/game-core';
-import {
-  ONLINE_UNLOCK_LEVEL,
-  ONLINE_UNLOCK_XP,
-  calculateTotalStars,
-  toEconomyData,
-  useEconomyStore,
-  type EconomyData,
-} from '../../economy/index.js';
 import type { AdventureLevel } from '../model/types.js';
-import { applyLevelResult, type ApplyLevelResultOutput } from '../services/applyLevelResult.js';
+import type { ApplyLevelResultOutput } from '../services/applyLevelResult.js';
 import { resolveNextActiveLevel } from '../services/progression.js';
-import { recordLevelResult } from '../storage/index.js';
-import { useResultSequenceStore } from '../store/resultSequenceStore.js';
+import { buildPlayResult, commitPlayResult, startResultSequence } from './playLoopCommit.js';
 import type { OnboardingAttemptMetrics } from './useOnboardingMetrics.js';
 
 export { usePlayLoopAbandon } from './usePlayLoopAbandon.js';
@@ -26,98 +17,32 @@ export interface PlayLoopGameOverParams {
   readonly allLevels?: readonly AdventureLevel[];
 }
 
-function commitResult(
-  level: AdventureLevel,
-  res: ApplyLevelResultOutput,
-  prev: EconomyData,
-  state: GameState,
-): boolean {
-  const prevXp = prev.xp;
-  const seen = prev.arenaUnlockSeen ?? false;
-  void useEconomyStore.getState().applyEconomyData(res.nextEconomy);
-  void recordLevelResult(level.id, {
-    isVictory: res.isVictory,
-    movesCount: state.movesCount,
-    durationMs: state.elapsedMs ?? 0,
-    starsEarned: res.starsEarned,
-  });
-  const justUnlockedByLevel = level.number === ONLINE_UNLOCK_LEVEL && res.isVictory;
-  const justUnlockedByXp = prevXp < ONLINE_UNLOCK_XP && res.nextEconomy.xp >= ONLINE_UNLOCK_XP;
-  return (justUnlockedByLevel || justUnlockedByXp) && !seen;
-}
-
-function buildResult(
-  attemptId: string,
-  level: AdventureLevel,
-  state: GameState,
-  attempts: Set<string>,
-) {
-  const prev = toEconomyData(useEconomyStore.getState());
-  const res = applyLevelResult({
-    attemptId,
-    levelNumber: level.number,
-    levelConfig: level.config,
-    consumesLife: level.consumesLife,
-    movesCount: state.movesCount,
-    playerSquares: state.scores.player1,
-    playerSeconds: Math.floor((state.elapsedMs ?? 0) / 1000),
-    margin: state.scores.player1 - state.scores.player2,
-    isVictory: state.endResult?.isVictory ?? false,
-    endResult: state.endResult,
-    previousEconomy: prev,
-    processedAttempts: attempts,
-  });
-  return { prev, res };
-}
 const MAX_ADVENTURE_LEVEL = 72;
-function startSeq(
+
+function resolveNextTarget(
+  level: AdventureLevel,
   res: ApplyLevelResultOutput,
-  prev: EconomyData,
-  lvl: AdventureLevel,
-  next?: AdventureLevel | null,
-) {
-  const nextLevelNumber =
-    lvl.number >= MAX_ADVENTURE_LEVEL
-      ? null
-      : (next?.number ?? (lvl.number < MAX_ADVENTURE_LEVEL ? lvl.number + 1 : null));
-  useResultSequenceStore.getState().startSequence({
-    sequenceId: `seq_${lvl.id}_${Date.now()}`,
-    isVictory: res.isVictory,
-    starsEarned: res.starsEarned,
-    xpGained: res.xpGained,
-    coinsGained: res.coinsGained,
-    previousCoins: prev.coins,
-    previousStars: calculateTotalStars(prev.completedLevels),
-    previousWinStreak: prev.winStreak ?? 0,
-    nextWinStreak: res.nextEconomy.winStreak ?? 0,
-    defeatReason: res.defeatReason,
-    fromLevelNumber: lvl.number,
-    toLevelNumber: nextLevelNumber,
-    chapterUnlocked: true,
-    autoOpenNext: false,
-    advancePawn: res.isFirstWin,
-  });
+  allLevels?: readonly AdventureLevel[],
+  nextLevel?: AdventureLevel | null,
+): AdventureLevel | null {
+  if (level.number >= MAX_ADVENTURE_LEVEL) return null;
+  return allLevels
+    ? resolveNextActiveLevel(allLevels, res.nextEconomy.completedLevels)
+    : (nextLevel ?? null);
 }
 
-function processGameOverCommit(
-  params: PlayLoopGameOverParams,
-  gameState: GameState,
-): { res: ApplyLevelResultOutput; resolved: AdventureLevel | null; unlocked: boolean } | null {
+function processGameOverCommit(params: PlayLoopGameOverParams, gameState: GameState) {
   const { attemptId, level, processedAttempts, nextLevel, allLevels } = params;
   if (processedAttempts.current.has(attemptId)) return null;
-  const { prev, res } = buildResult(attemptId, level, gameState, processedAttempts.current);
+  const { prev, res } = buildPlayResult(attemptId, level, gameState, processedAttempts.current);
   if (res.isDuplicate) return null;
   processedAttempts.current.add(attemptId);
-  const unlocked = commitResult(level, res, prev, gameState);
-  const resolved =
-    level.number >= MAX_ADVENTURE_LEVEL
-      ? null
-      : allLevels
-        ? resolveNextActiveLevel(allLevels, res.nextEconomy.completedLevels)
-        : (nextLevel ?? null);
-  startSeq(res, prev, level, resolved);
+  const unlocked = commitPlayResult(level, res, prev, gameState);
+  const resolved = resolveNextTarget(level, res, allLevels, nextLevel);
+  startResultSequence(res, prev, level, resolved);
   return { res, resolved, unlocked };
 }
+
 export function usePlayLoopGameOver(params: PlayLoopGameOverParams) {
   const [playResult, setPlayResult] = useState<ApplyLevelResultOutput | null>(null);
   const [onboardingMetrics, setOnboardingMetrics] = useState<OnboardingAttemptMetrics>();

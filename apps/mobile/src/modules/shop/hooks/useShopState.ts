@@ -1,6 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { BonusId } from '@fourandsquare/game-core';
 import { useNavigate } from 'react-router';
+import {
+  getShopIntroStage,
+  loadTutorialData,
+  setShopIntroStage,
+} from '../../../shared/tutorial/index.js';
 import { getBoardAudio } from '../../board/index.js';
 import { useEconomy, useLives } from '../../economy/index.js';
 import { useSettingsStore } from '../../settings/index.js';
@@ -41,6 +46,30 @@ function useBundleModeState(clearConfirm: () => void) {
   return { bundleMode, setBundleMode };
 }
 
+function useShopGiftGuide(
+  grantBonus: (bonusId: BonusId, count: number) => Promise<void>,
+  navigate: ReturnType<typeof useNavigate>,
+) {
+  const [shopGiftStage, setShopGiftStage] = useState(getShopIntroStage);
+  useEffect(() => {
+    void loadTutorialData().then(() => setShopGiftStage(getShopIntroStage()));
+  }, []);
+
+  const claimFreeGift = useCallback(() => {
+    playTapSound();
+    void grantBonus('hint', 1);
+    void setShopIntroStage('equip_next');
+    setShopGiftStage('equip_next');
+  }, [grantBonus]);
+
+  const goToEquipNextLevel = useCallback(() => {
+    playTapSound();
+    void navigate('/');
+  }, [navigate]);
+
+  return { shopGiftStage, claimFreeGift, goToEquipNextLevel };
+}
+
 export function useShopState() {
   const navigate = useNavigate();
   const economy = useEconomy();
@@ -49,11 +78,13 @@ export function useShopState() {
   const effects = usePurchaseEffects();
   const { bundleMode, setBundleMode } = useBundleModeState(confirm.clear);
   const { highlightedBonusId, focusBonusCard } = useFocusBonusCard();
+  const { purchaseItem, grantBonus } = economy;
   const action = useShopPurchaseAction({
-    purchaseItem: economy.purchaseItem,
+    purchaseItem,
     confirm,
     triggerBurst: effects.triggerBurst,
   });
+  const giftGuide = useShopGiftGuide(grantBonus, navigate);
 
   const handleBack = useCallback(() => {
     if (window.history.length > 1) navigate(-1);
@@ -73,6 +104,7 @@ export function useShopState() {
     highlightedBonusId,
     focusBonusCard,
     effects,
+    ...giftGuide,
     handleBack,
     ...action,
   };

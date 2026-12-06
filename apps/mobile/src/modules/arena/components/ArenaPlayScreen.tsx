@@ -1,7 +1,8 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Container from '@mui/material/Container';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { clearPendingInviteRoom } from '../../../shared/invite/index.js';
+import { markOnlineMatchPlayed } from '../../../shared/tutorial/index.js';
 import { useEconomy } from '../../economy/index.js';
 import type { MatchReadyHandoff } from '../hooks/useArenaLobby.js';
 import { useArenaMatch } from '../hooks/useArenaMatch.js';
@@ -35,6 +36,12 @@ function extractHandoff(state: unknown, code: string): MatchReadyHandoff | undef
   return candidate.initialRoom?.code === code ? (candidate as MatchReadyHandoff) : undefined;
 }
 
+function useMarkOnlinePlayed(hasRoom: boolean): void {
+  useEffect(() => {
+    if (hasRoom) void markOnlineMatchPlayed();
+  }, [hasRoom]);
+}
+
 export function ArenaPlayScreen(): ReactNode {
   const { code = '' } = useParams();
   const location = useLocation();
@@ -48,6 +55,7 @@ export function ArenaPlayScreen(): ReactNode {
   );
   const { completedLevels } = useEconomy();
   const match = useArenaMatch(code, handleNav, extractHandoff(location.state, code));
+  useMarkOnlinePlayed(Boolean(match.room));
   const { onBack, onDiscoverAdventure } = usePlayBackActions(
     match,
     Object.keys(completedLevels).length === 0,

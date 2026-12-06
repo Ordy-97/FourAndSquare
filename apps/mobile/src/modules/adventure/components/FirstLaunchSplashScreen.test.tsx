@@ -44,6 +44,8 @@ describe('FirstLaunchSplashScreen', () => {
       completedStepIds: [],
       seenIntroKeys: [],
       seenRuleVariants: [],
+      shopIntroStage: 'none',
+      hasPlayedOnlineMatch: false,
     });
   });
 
@@ -120,6 +122,8 @@ describe('FirstLaunchSplashScreen', () => {
       completedStepIds: [],
       seenIntroKeys: [],
       seenRuleVariants: [],
+      shopIntroStage: 'none',
+      hasPlayedOnlineMatch: false,
     });
     renderSplash();
     await act(async () => {

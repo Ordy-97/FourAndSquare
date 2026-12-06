@@ -11,6 +11,7 @@ import {
   type ClaimAttemptInput,
   type PurchaseItemInput,
 } from '../services/index.js';
+import { getShopIntroStage, setShopIntroStage } from '../../../shared/tutorial/index.js';
 import { getEconomyStorage, toEconomyData } from './economyActions.js';
 
 export interface BonusStoreContext {
@@ -76,6 +77,9 @@ export async function executePurchaseItem(
 
 export async function executeMarkShopUnlocked(ctx: BonusStoreContext): Promise<void> {
   const current = toEconomyData(ctx.get());
+  if (getShopIntroStage() === 'none') {
+    void setShopIntroStage('claim_free');
+  }
   if (current.shopUnlocked) {
     ctx.set({ isShopUnlocked: true });
     return;

@@ -1,0 +1,92 @@
+import type { GameState } from '@fourandsquare/game-core';
+import { getShopIntroStage, setShopIntroStage } from '../../../shared/tutorial/index.js';
+import {
+  ONLINE_UNLOCK_LEVEL,
+  ONLINE_UNLOCK_XP,
+  calculateTotalStars,
+  toEconomyData,
+  useEconomyStore,
+  type EconomyData,
+} from '../../economy/index.js';
+import type { AdventureLevel } from '../model/types.js';
+import { applyLevelResult, type ApplyLevelResultOutput } from '../services/applyLevelResult.js';
+import { recordLevelResult } from '../storage/index.js';
+import { useResultSequenceStore } from '../store/resultSequenceStore.js';
+
+const MAX_ADVENTURE_LEVEL = 72;
+
+function maybeInitShopIntro(isVictory: boolean, levelNumber: number, prevUnlocked: boolean): void {
+  if (!isVictory || levelNumber < 17 || prevUnlocked) return;
+  if (getShopIntroStage() === 'none') void setShopIntroStage('claim_free');
+}
+
+export function commitPlayResult(
+  level: AdventureLevel,
+  res: ApplyLevelResultOutput,
+  prev: EconomyData,
+  state: GameState,
+): boolean {
+  const seen = prev.arenaUnlockSeen ?? false;
+  void useEconomyStore.getState().applyEconomyData(res.nextEconomy);
+  void recordLevelResult(level.id, {
+    isVictory: res.isVictory,
+    movesCount: state.movesCount,
+    durationMs: state.elapsedMs ?? 0,
+    starsEarned: res.starsEarned,
+  });
+  maybeInitShopIntro(res.isVictory, level.number, prev.shopUnlocked);
+  const byLevel = level.number === ONLINE_UNLOCK_LEVEL && res.isVictory;
+  const byXp = prev.xp < ONLINE_UNLOCK_XP && res.nextEconomy.xp >= ONLINE_UNLOCK_XP;
+  return (byLevel || byXp) && !seen;
+}
+
+export function buildPlayResult(
+  attemptId: string,
+  level: AdventureLevel,
+  state: GameState,
+  processedAttempts: Set<string>,
+) {
+  const prev = toEconomyData(useEconomyStore.getState());
+  const { number: levelNumber, config: levelConfig, consumesLife } = level;
+  const res = applyLevelResult({
+    attemptId,
+    levelNumber,
+    levelConfig,
+    consumesLife,
+    movesCount: state.movesCount,
+    playerSquares: state.scores.player1,
+    playerSeconds: Math.floor((state.elapsedMs ?? 0) / 1000),
+    margin: state.scores.player1 - state.scores.player2,
+    isVictory: state.endResult?.isVictory ?? false,
+    endResult: state.endResult,
+    previousEconomy: prev,
+    processedAttempts,
+  });
+  return { prev, res };
+}
+
+export function startResultSequence(
+  res: ApplyLevelResultOutput,
+  prev: EconomyData,
+  lvl: AdventureLevel,
+  next?: AdventureLevel | null,
+): void {
+  const toLevelNumber = lvl.number >= MAX_ADVENTURE_LEVEL ? null : (next?.number ?? lvl.number + 1);
+  useResultSequenceStore.getState().startSequence({
+    sequenceId: `seq_${lvl.id}_${Date.now()}`,
+    isVictory: res.isVictory,
+    starsEarned: res.starsEarned,
+    xpGained: res.xpGained,
+    coinsGained: res.coinsGained,
+    previousCoins: prev.coins,
+    previousStars: calculateTotalStars(prev.completedLevels),
+    previousWinStreak: prev.winStreak ?? 0,
+    nextWinStreak: res.nextEconomy.winStreak ?? 0,
+    defeatReason: res.defeatReason,
+    fromLevelNumber: lvl.number,
+    toLevelNumber,
+    chapterUnlocked: true,
+    autoOpenNext: false,
+    advancePawn: res.isFirstWin,
+  });
+}
