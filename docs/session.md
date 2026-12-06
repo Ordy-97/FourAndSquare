@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/tester-feedback-v1`
-- Dernier commit : `7c11b08` (2e passe retours Prompt 3) ; précédents : `59f1327`, `9c17ce8`, `4d9419f`, `cb10f25` (docs), `7f40e0c`..`e3284de` (avant : `d020cee`..`bba281b`)
+- Dernier commit : `285256c` (3e passe Prompt 3 : `move_limit` niv. 6 + largeur bulle coach) ; précédents : `6f5a06b`, `1c7b110` (docs), `4d9419f`..`7c11b08`
 - Dernier `pnpm check` : vert — `eslint .`, `stylelint`, `typecheck`, 894 tests (272 game-core + 10 ui + 612 mobile) et build PWA (6 décembre 2026)
-- Dernier `pnpm e2e` : vert — 23/23 ciblés Prompt 3 (`prompt3Comprehension` 4/4, `onboarding`, `onboardingStrategy`, `tutorial`, `chapter3AndObjectives`, `settings`, `navigationAndI18n`, 6 décembre 2026)
+- Dernier `pnpm e2e` : vert — `prompt3Comprehension.spec.ts` 4/4 (`move_limit` niv. 6, `nested_big_squares` niv. 5, `obstacles` niv. 8, niv. 1, 6 décembre 2026) ; suite 23/23 ciblée passée en 2e passe (`7c11b08`)
 - Mis à jour le : 6 décembre 2026
 
 ## Reprise rapide
