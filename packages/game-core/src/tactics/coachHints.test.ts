@@ -3,6 +3,7 @@ import { createGame } from '../turn/createGame.js';
 import { applyMove } from '../turn/applyMove.js';
 import { parseLevelConfig } from '../config/levelConfig.js';
 import {
+  findBigClosableSquare,
   findComboOpportunity,
   findMissedClosableSquare,
   findNestedClosableSquare,
@@ -83,5 +84,34 @@ describe('coachHints tactical detectors', () => {
         'player1',
       ),
     ).toBeNull();
+  });
+
+  it('detects a closable square of size >= 2 and returns null when only 1x1 exists', () => {
+    const bigCfg = parseLevelConfig({
+      nbRow: 5,
+      nbCol: 5,
+      only: true,
+      preList: [
+        { point: { row: 2, col: 1 }, player: 'player1' },
+        { point: { row: 2, col: 3 }, player: 'player1' },
+        { point: { row: 4, col: 1 }, player: 'player1' },
+      ],
+    });
+    expect(findBigClosableSquare(createGame(bigCfg), 'player1')).toMatchObject({
+      point: { row: 4, col: 3 },
+      size: 2,
+    });
+
+    const smallCfg = parseLevelConfig({
+      nbRow: 4,
+      nbCol: 4,
+      only: true,
+      preList: [
+        { point: { row: 0, col: 0 }, player: 'player1' },
+        { point: { row: 0, col: 1 }, player: 'player1' },
+        { point: { row: 1, col: 0 }, player: 'player1' },
+      ],
+    });
+    expect(findBigClosableSquare(createGame(smallCfg), 'player1')).toBeNull();
   });
 });

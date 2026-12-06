@@ -68,6 +68,16 @@ export function drawPulsingRings(
   }
 }
 
+function sortPixelsCyclically(
+  pixels: readonly { readonly x: number; readonly y: number }[],
+): readonly { readonly x: number; readonly y: number }[] {
+  const cx = pixels.reduce((sum, p) => sum + p.x, 0) / pixels.length;
+  const cy = pixels.reduce((sum, p) => sum + p.y, 0) / pixels.length;
+  return [...pixels].sort(
+    (a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx),
+  );
+}
+
 export function drawHintSquare(
   ctx: CanvasRenderingContext2D,
   layout: BoardLayout,
@@ -82,7 +92,7 @@ export function drawHintSquare(
   const reducedMotion = isReducedMotionPreferred();
   const time = now ?? Date.now();
   const opacity = reducedMotion ? 0.85 : 0.4 + 0.5 * (0.5 + 0.5 * Math.sin(time / 450));
-  const pixels = corners.map((pt) => pointToPixel(pt, layout));
+  const pixels = sortPixelsCyclically(corners.map((pt) => pointToPixel(pt, layout)));
   const first = pixels[0];
   if (!first) return;
 

@@ -85,6 +85,12 @@ export function findMissedClosableSquare(
   return regular ? { ...regular, isNested: false } : null;
 }
 
+export function findBigClosableSquare(state: GameState, player: PlayerId): CoachSquareHint | null {
+  const { closables } = scanClosableSquares(state, player);
+  const big = [...closables].filter((sq) => sq.size >= 2).sort((a, b) => b.size - a.size)[0];
+  return toCoachHint(big);
+}
+
 export function findComboOpportunity(state: GameState, player: PlayerId): Point | null {
   const { scanned } = scanClosableSquares(state, player);
   const combos = findComboMoves(
