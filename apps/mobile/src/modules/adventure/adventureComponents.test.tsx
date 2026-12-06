@@ -114,7 +114,7 @@ describe('Adventure Map Components', () => {
 
     const strip = screen.getByTestId('coach-strip');
     expect(strip).toBeTruthy();
-    expect(window.getComputedStyle(strip).height).toBe('40px');
+    expect(window.getComputedStyle(strip).height).toBe('48px');
 
     const board = screen.getByTestId('board-canvas');
     expect(board).toBeTruthy();

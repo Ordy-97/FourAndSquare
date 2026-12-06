@@ -1,0 +1,5 @@
+export const MASCOT_IDLE_TRIGGER_MS = 8000;
+export const MASCOT_COOLDOWN_MS = 20000;
+export const MASCOT_BUBBLE_AUTO_HIDE_MS = 4500;
+export const MASCOT_GOOD_STREAK_SILENCE = 2;
+export const MASCOT_SIZE_PX = 44;

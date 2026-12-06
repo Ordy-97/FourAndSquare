@@ -108,6 +108,14 @@
     rgb(248 250 252 / 90%) 0%,
     rgb(241 245 249 / 90%) 100%
   );
+  --fas-mascot-body: #2e3192;
+  --fas-mascot-outline: #1e2273;
+  --fas-mascot-eye: #fff;
+  --fas-mascot-pupil: #0f172a;
+  --fas-mascot-coral: #f2594b;
+  --fas-mascot-gold: #eab308;
+  --fas-mascot-bubble-bg: #fff;
+  --fas-mascot-bubble-border: rgb(46 49 146 / 24%);
 }
 
 [data-theme='dark'] {
@@ -211,4 +219,12 @@
     rgb(30 41 59 / 65%) 0%,
     rgb(15 23 42 / 75%) 100%
   );
+  --fas-mascot-body: #4b55d6;
+  --fas-mascot-outline: #818cf8;
+  --fas-mascot-eye: #fff;
+  --fas-mascot-pupil: #0f172a;
+  --fas-mascot-coral: #f2594b;
+  --fas-mascot-gold: #eab308;
+  --fas-mascot-bubble-bg: #1c2434;
+  --fas-mascot-bubble-border: rgb(129 140 248 / 38%);
 }
