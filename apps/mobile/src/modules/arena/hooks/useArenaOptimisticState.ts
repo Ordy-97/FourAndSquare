@@ -99,19 +99,13 @@ function useOptimisticStateBag(initialRoom: ArenaRoom | null) {
   return { confirmedRoom, pendingMove, serverOffsetMs, stable };
 }
 
-export function useArenaOptimisticState(
+function useApplyConfirmedRoom(
   code: string,
   onNavigateRoom: (nextCode: string) => void,
-  initialRoom: ArenaRoom | null = null,
+  effectsHandler: ReturnType<typeof useArenaBoardEffects>['effectsHandler'],
+  stable: ReturnType<typeof useOptimisticStateBag>['stable'],
 ) {
-  const { confirmedRoom, pendingMove, serverOffsetMs, stable } = useOptimisticStateBag(initialRoom);
-  const { animations, effectsHandler, addAnimation } = useArenaBoardEffects();
-  const room = useMemo(
-    () => projectDisplayRoom(confirmedRoom, pendingMove),
-    [confirmedRoom, pendingMove],
-  );
-  const pendingPoints = useMemo(() => (pendingMove ? [pendingMove.move] : []), [pendingMove]);
-  const applyRoomUpdate = useCallback(
+  return useCallback(
     (next: ArenaRoom, serverNowMs?: number, updatedPlayer?: ArenaPlayerProfile | null) => {
       if (serverNowMs !== undefined) stable.setServerOffsetMs(serverNowMs - Date.now());
       reconcileConfirmedRoom({
@@ -127,6 +121,21 @@ export function useArenaOptimisticState(
     },
     [code, effectsHandler, onNavigateRoom, stable],
   );
+}
+
+export function useArenaOptimisticState(
+  code: string,
+  onNavigateRoom: (nextCode: string) => void,
+  initialRoom: ArenaRoom | null = null,
+) {
+  const { confirmedRoom, pendingMove, serverOffsetMs, stable } = useOptimisticStateBag(initialRoom);
+  const { animations, effectsHandler, addAnimation } = useArenaBoardEffects();
+  const room = useMemo(
+    () => projectDisplayRoom(confirmedRoom, pendingMove),
+    [confirmedRoom, pendingMove],
+  );
+  const pendingPoints = useMemo(() => (pendingMove ? [pendingMove.move] : []), [pendingMove]);
+  const applyRoomUpdate = useApplyConfirmedRoom(code, onNavigateRoom, effectsHandler, stable);
   const actions = usePendingActions(
     stable.refs,
     effectsHandler,

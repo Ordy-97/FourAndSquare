@@ -92,6 +92,31 @@ function resolveMatchedHandoff(handoff: MatchReadyHandoff | undefined, code: str
   return handoff?.initialRoom.code === code ? handoff : undefined;
 }
 
+function useArenaMatchBindings(
+  s: ReturnType<typeof useApplyRoomUpdate>,
+  loader: ReturnType<typeof useRoomLoader>,
+  onStatus: (next: ConnectionStatus) => void,
+) {
+  const chat = useMatchChatAndRealtime({
+    room: s.room,
+    myRole: loader.myRole,
+    sessionToken: loader.sessionToken,
+    applyRoomUpdate: s.applyRoomUpdate,
+    handleBroadcastMove: s.handleBroadcastMove,
+    onStatus,
+    syncNow: loader.syncNow,
+  });
+  const { timers, actions } = useMatchGameplay({
+    ...s,
+    isMovePending: Boolean(s.pendingMove),
+    myRole: loader.myRole,
+    sessionToken: loader.sessionToken,
+    onError: loader.setErrorCode,
+    syncNow: loader.syncNow,
+  });
+  return { chat, timers, actions };
+}
+
 export function useArenaMatch(
   code: string,
   onNavigateRoom: (nextCode: string) => void,
@@ -106,23 +131,7 @@ export function useArenaMatch(
     handoff: matched,
     applyRoomUpdate: s.applyRoomUpdate,
   });
-  const chat = useMatchChatAndRealtime({
-    room: s.room,
-    myRole: loader.myRole,
-    sessionToken: loader.sessionToken,
-    applyRoomUpdate: s.applyRoomUpdate,
-    handleBroadcastMove: s.handleBroadcastMove,
-    onStatus: setConnectionStatus,
-    syncNow: loader.syncNow,
-  });
-  const { timers, actions } = useMatchGameplay({
-    ...s,
-    isMovePending: Boolean(s.pendingMove),
-    myRole: loader.myRole,
-    sessionToken: loader.sessionToken,
-    onError: loader.setErrorCode,
-    syncNow: loader.syncNow,
-  });
+  const { chat, timers, actions } = useArenaMatchBindings(s, loader, setConnectionStatus);
   return {
     ...s,
     ...actions,
