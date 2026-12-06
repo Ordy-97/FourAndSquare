@@ -3,11 +3,7 @@ import { useNavigate } from 'react-router';
 import { getPendingInviteRoom } from '../../../shared/invite/index.js';
 import { usePwaInstall } from '../../../hooks/usePwaInstall.js';
 import { generateSaveTransferCode } from '../../save-transfer/index.js';
-import {
-  loadTutorialData,
-  markFirstLaunchDone,
-  markIntroSeen,
-} from '../storage/tutorialStorage.js';
+import { loadTutorialData, markFirstLaunchDone } from '../storage/tutorialStorage.js';
 
 const SPLASH_DURATION_MS = 2500;
 const MODAL_APPEAR_DELAY_MS = 300;
@@ -90,7 +86,6 @@ export function useFirstLaunchSplashController(targetRoute: string) {
     if (advancedRef.current) return;
     advancedRef.current = true;
     void markFirstLaunchDone();
-    void markIntroSeen('level1-welcome');
     void navigate(targetRoute, { replace: true });
   }, [navigate, targetRoute]);
   const { showInstall, setShowInstall } = useSplashTimers(pwa.isInstallable, advance);

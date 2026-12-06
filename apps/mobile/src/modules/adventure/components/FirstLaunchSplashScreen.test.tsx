@@ -52,22 +52,12 @@ describe('FirstLaunchSplashScreen', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders splash with mascot, welcome title, and Play CTA', async () => {
+  it('renders clean splash screen without mascot or extra play button', async () => {
     renderSplash();
     expect(screen.getByTestId('first-launch-splash')).toBeTruthy();
-    expect(screen.getByTestId('welcome-mascot').getAttribute('data-expression')).toBe('happy');
+    expect(screen.queryByTestId('welcome-mascot')).toBeNull();
+    expect(screen.queryByTestId('welcome-play-button')).toBeNull();
     expect(screen.getByText('FourAndSquare')).toBeTruthy();
-    expect(screen.getByText('Bienvenue dans FourAndSquare')).toBeTruthy();
-    expect(screen.getByTestId('welcome-play-button').textContent).toContain('Jouer');
-  });
-
-  it('advances to level 1 when clicking the welcome Play button', async () => {
-    mockPwa(false);
-    const markDoneSpy = vi.spyOn(tutorialStorage, 'markFirstLaunchDone').mockResolvedValue();
-    renderSplash();
-    fireEvent.click(screen.getByTestId('welcome-play-button'));
-    expect(markDoneSpy).toHaveBeenCalled();
-    expect(mockNavigate).toHaveBeenCalledWith('/adventure/play/level-1', { replace: true });
   });
 
   it('advances to level 1 and marks first launch done on click when not installable', async () => {
