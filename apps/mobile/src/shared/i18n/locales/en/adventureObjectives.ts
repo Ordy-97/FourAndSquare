@@ -2,6 +2,7 @@ export const enAdventureObjectives = {
   solo: 'Close {{totalPoint}} square in {{coups}} moves max.',
   soloFree: 'Close {{totalPoint}} square to win.',
   duel: 'Close {{totalPoint}} squares before the AI.',
+  duelOne: 'Close 1 square before the AI.',
   puzzleBlock: 'Block the AI without conceding a square!',
   puzzleEfficiency: 'Close {{totalPoint}} squares in {{coups}} moves max.',
   sprint: 'Close {{totalPoint}} squares within {{totalTime}}s!',

@@ -18,14 +18,39 @@ function countPlayer1Dots(state: GameState): number {
   return count;
 }
 
-function resolveStage3FreeBuildCue(state: GameState, baseBubbleKey: string | null): GuidedCoachCue {
+function resolveStage3FreeBuildCue(state: GameState, fallbackKey: string): GuidedCoachCue {
   if (getHint(state, 'player1', 'complete')) {
     return { bubbleKey: 'adventure.tutorial.oneCornerLeft', expression: 'surprised' };
   }
   if (countPlayer1Dots(state) >= 1) {
     return { bubbleKey: 'adventure.tutorial.keepBuilding', expression: 'encouraging' };
   }
-  return { bubbleKey: baseBubbleKey, expression: 'encouraging' };
+  return { bubbleKey: fallbackKey, expression: 'encouraging' };
+}
+
+function resolveAllowedCellsCue(
+  currentStep: TutorialStep,
+  gameState: GameState,
+  fallbackKey: string,
+): GuidedCoachCue {
+  if (getFreeAllowedCells(currentStep, gameState).length === 1) {
+    return { bubbleKey: 'adventure.tutorial.oneCornerLeft', expression: 'encouraging' };
+  }
+  return { bubbleKey: fallbackKey, expression: 'encouraging' };
+}
+
+function resolveActiveStepCue(
+  currentStep: TutorialStep,
+  gameState: GameState,
+  resolvedKey: string,
+): GuidedCoachCue {
+  if ((currentStep.allowedCells?.length ?? 0) >= 2) {
+    return resolveAllowedCellsCue(currentStep, gameState, resolvedKey);
+  }
+  if (!currentStep.allowedCells && currentStep.id === 'lvl1-build') {
+    return resolveStage3FreeBuildCue(gameState, resolvedKey);
+  }
+  return { bubbleKey: resolvedKey, expression: 'encouraging' };
 }
 
 export function resolveGuidedDynamicCoach(params: {
@@ -43,14 +68,5 @@ export function resolveGuidedDynamicCoach(params: {
   if (consecutiveRefused >= 2) {
     return { bubbleKey: currentStep.bubbleKey, expression: 'oops' };
   }
-  if (currentStep.allowedCells && currentStep.allowedCells.length >= 2) {
-    if (getFreeAllowedCells(currentStep, gameState).length === 1) {
-      return { bubbleKey: 'adventure.tutorial.oneCornerLeft', expression: 'encouraging' };
-    }
-    return { bubbleKey: baseBubbleKey, expression: 'encouraging' };
-  }
-  if (!currentStep.allowedCells && currentStep.id === 'lvl1-build') {
-    return resolveStage3FreeBuildCue(gameState, baseBubbleKey);
-  }
-  return { bubbleKey: baseBubbleKey, expression: 'encouraging' };
+  return resolveActiveStepCue(currentStep, gameState, baseBubbleKey ?? currentStep.bubbleKey);
 }

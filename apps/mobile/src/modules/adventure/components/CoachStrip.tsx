@@ -1,61 +1,21 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { keyframes } from '@mui/material/styles';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { useTranslation } from 'react-i18next';
 import { MascotAvatar, type MascotExpression } from './MascotAvatar.js';
 import styles from './MascotAvatar.module.scss';
+import { ANIMATED_ROW_SX, BUBBLE_TEXT_SX, STRIP_SX } from './coachStripStyles.js';
+import { formatCoachText } from './formatCoachText.js';
 
 export interface CoachStripProps {
   readonly messageKey?: string | null;
+  readonly messageParams?: Readonly<Record<string, string | number>>;
   readonly completedRecently?: boolean;
   readonly completedMessageKey?: string | null;
   readonly expression?: MascotExpression;
   readonly showMascot?: boolean;
 }
-
-const fadeSlideIn = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-`;
-
-const ANIMATED_ROW_SX = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 0.75,
-  maxWidth: '100%',
-  minWidth: 0,
-  animation: `${fadeSlideIn} 200ms ease-out`,
-  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-} as const;
-
-const STRIP_SX = {
-  minHeight: 48,
-  width: '100%',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 0.75,
-  px: 1,
-  py: 0.25,
-  boxSizing: 'border-box',
-} as const;
-
-const BUBBLE_TEXT_SX = {
-  fontSize: 'clamp(0.76rem, 3.1vw, 0.875rem)',
-  lineHeight: 1.22,
-  whiteSpace: 'normal',
-  overflowWrap: 'break-word',
-  textAlign: 'left',
-} as const;
 
 function CompletedCoachView({
   completedMessageKey,
@@ -80,7 +40,7 @@ function CompletedCoachView({
             variant="body2"
             sx={{ ...BUBBLE_TEXT_SX, fontWeight: 800, color: 'success.main' }}
           >
-            {t(completedMessageKey)}
+            {formatCoachText(t(completedMessageKey))}
           </Typography>
         )}
       </Box>
@@ -90,14 +50,17 @@ function CompletedCoachView({
 
 function MessageCoachView({
   messageKey,
+  messageParams,
   expression,
   showMascot,
 }: {
   readonly messageKey: string;
+  readonly messageParams?: Readonly<Record<string, string | number>>;
   readonly expression?: MascotExpression;
   readonly showMascot: boolean;
 }): ReactNode {
   const { t } = useTranslation();
+  const label = messageParams ? t(messageKey, messageParams) : t(messageKey);
   return (
     <Box key={messageKey} sx={ANIMATED_ROW_SX}>
       {showMascot && (
@@ -108,7 +71,7 @@ function MessageCoachView({
           variant="body2"
           sx={{ ...BUBBLE_TEXT_SX, fontWeight: 700, color: 'text.primary' }}
         >
-          {t(messageKey)}
+          {formatCoachText(label)}
         </Typography>
       </Box>
     </Box>
@@ -126,6 +89,7 @@ function CoachContent(props: CoachStripProps): ReactNode {
     return (
       <MessageCoachView
         messageKey={props.messageKey}
+        messageParams={props.messageParams}
         expression={props.expression}
         showMascot={showMascot}
       />

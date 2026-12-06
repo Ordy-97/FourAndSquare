@@ -10,6 +10,19 @@ const step2 = level1.tutorial[1] ?? null;
 const step3 = level1.tutorial[2] ?? null;
 
 describe('resolveGuidedDynamicCoach', () => {
+  it('shows stage 1 cue immediately even when baseBubbleKey is null before idle timer', () => {
+    const state = createGame(parseLevelConfig({ ...level1.config, preList: step1?.preList ?? [] }));
+    expect(
+      resolveGuidedDynamicCoach({
+        isGuided: true,
+        currentStep: step1,
+        gameState: state,
+        consecutiveRefused: 0,
+        baseBubbleKey: null,
+      }),
+    ).toEqual({ bubbleKey: 'adventure.tutorial.level1Step1', expression: 'encouraging' });
+  });
+
   it('switches to oops expression and tapRingHint on 1st wrong tap, then restores step key on 2nd', () => {
     const state = createGame(parseLevelConfig({ ...level1.config, preList: step1?.preList ?? [] }));
     expect(

@@ -8,7 +8,7 @@ import { PlayConstraintBar } from './PlayConstraintBar.js';
 import { PlayHeader } from './PlayHeader.js';
 import {
   resolveClockPaused,
-  resolveCoachStripProps,
+  resolveHeaderCoachStripProps,
   triggerTimeExhausted,
   type PlayHeaderAreaProps,
 } from './playHeaderHelpers.js';
@@ -58,11 +58,10 @@ function PlayTimerSection(p: {
 }
 
 export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
-  const { props, session, coach, guides, guidedProgress, showHourglassBonus } = areaProps;
+  const { props, session, guides, guidedProgress, showHourglassBonus } = areaProps;
   const { level, onBack, onGameOver } = props;
   const { isOver, isPausedBase, isClockPaused } = resolveClockPaused(areaProps);
   const onTimeUp = () => triggerTimeExhausted(session, onGameOver);
-  const stripProps = resolveCoachStripProps(coach, guides);
 
   return (
     <>
@@ -91,7 +90,7 @@ export function PlayHeaderArea(areaProps: PlayHeaderAreaProps): ReactNode {
         showHourglassBonus={showHourglassBonus}
         onTimeUp={onTimeUp}
       />
-      <CoachStrip {...stripProps} />
+      <CoachStrip {...resolveHeaderCoachStripProps(areaProps)} />
     </>
   );
 }

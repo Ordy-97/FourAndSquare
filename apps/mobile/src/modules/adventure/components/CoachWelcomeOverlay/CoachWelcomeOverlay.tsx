@@ -6,6 +6,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { useTranslation } from 'react-i18next';
 import { isReducedMotionPreferred } from '../../../board/index.js';
 import { MascotAvatar } from '../MascotAvatar.js';
+import { formatCoachText } from '../formatCoachText.js';
 import styles from './CoachWelcomeOverlay.module.scss';
 
 export interface CoachWelcomeOverlayProps {
@@ -41,7 +42,7 @@ function CoachWelcomeCta({
         onClick={onStart}
         sx={START_BTN_SX}
       >
-        {t('adventure.welcome.start')}
+        {formatCoachText(t('adventure.welcome.start'))}
       </Button>
     </Box>
   );
@@ -63,7 +64,7 @@ function CoachWelcomeCard({
         <MascotAvatar expression="happy" size={76} testId="coach-welcome-mascot" />
       </Box>
       <Typography variant="h6" sx={{ fontWeight: 900 }} className={textCls ?? styles.revealTitle}>
-        {t('adventure.welcome.title')}
+        {formatCoachText(t('adventure.welcome.title'))}
       </Typography>
       <Typography
         variant="body2"
@@ -71,7 +72,7 @@ function CoachWelcomeCard({
         sx={{ fontWeight: 600 }}
         className={textCls ?? styles.revealSubtitle}
       >
-        {t('adventure.welcome.subtitle')}
+        {formatCoachText(t('adventure.welcome.subtitle'))}
       </Typography>
       <CoachWelcomeCta leaving={leaving} onStart={onStart} />
     </Box>

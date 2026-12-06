@@ -40,4 +40,15 @@ describe('CoachStrip', () => {
       'adventure.tutorial.firstSquareDone',
     );
   });
+
+  it('interpolates messageParams and binds trailing exclamation mark with non-breaking space', () => {
+    render(
+      <CoachStrip messageKey="adventure.objectives.obstacles" messageParams={{ totalPoint: 3 }} />,
+    );
+    expect(screen.getByText('Évite les points barrés et ferme 3 carrés.')).toBeTruthy();
+
+    const view = render(<CoachStrip messageKey="adventure.tutorial.tapRingHint" />);
+    const paragraph = view.container.querySelector('p');
+    expect(paragraph?.textContent).toBe('Touche un point cerclé\u00A0!');
+  });
 });
