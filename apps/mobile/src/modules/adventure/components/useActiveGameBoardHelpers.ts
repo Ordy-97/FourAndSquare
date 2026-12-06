@@ -121,6 +121,7 @@ export function buildSessionOpts(
     stageKey: deps.pre.guided.stageKey,
     onEvent: deps.effectsHandler,
     isPaused: deps.isPaused,
+    chronoSeconds: props.level.config.turnTimer,
   };
 }
 

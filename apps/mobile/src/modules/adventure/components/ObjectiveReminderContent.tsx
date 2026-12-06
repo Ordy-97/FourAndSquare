@@ -32,6 +32,9 @@ function renderCoupsProgress(
       moves: movesText,
     });
   }
+  if (config.victoryCondition === 'noConcede' && config.totalPoint <= 0) {
+    return `${describeObjectiveShort(config).text} · ${movesText}`;
+  }
   return t('adventure.reminder.squaresWithMoves', {
     p1,
     total: config.totalPoint,
@@ -55,7 +58,9 @@ function renderDefaultProgress(props: DefaultProgressProps): string {
       : t('adventure.reminder.moreSquaresThanAi');
   }
   if (config.victoryCondition === 'noConcede') {
-    return t('adventure.reminder.noConcedeScore', { p1, total: config.totalPoint });
+    return config.totalPoint > 0
+      ? t('adventure.reminder.noConcedeScore', { p1, total: config.totalPoint })
+      : describeObjectiveShort(config).text;
   }
   if (config.pointToHit) {
     return t('adventure.reminder.pointToHitSquares', { p1, total: config.totalPoint });

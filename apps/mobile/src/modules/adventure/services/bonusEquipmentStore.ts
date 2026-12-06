@@ -61,6 +61,22 @@ function computeSlots(params: ComputeSlotsParams): [BonusId | null, BonusId | nu
   return [valid0, valid1];
 }
 
+async function applyNoConcedeLockGuard(
+  level: AdventureLevel,
+  econ: ReturnType<typeof useEconomyStore.getState>,
+  slots: [BonusId | null, BonusId | null],
+): Promise<[BonusId | null, BonusId | null]> {
+  const needsLock =
+    level.config.victoryCondition === 'noConcede' &&
+    (level.config.bonusPolicy?.gifted?.lock ?? 0) > 0;
+  if (!needsLock) return slots;
+  if ((econ.bonusInventory.lock ?? 0) <= 0) {
+    await econ.grantBonus('lock', 1);
+  }
+  if (slots.includes('lock')) return slots;
+  return slots[0] ? [slots[0], 'lock'] : ['lock', slots[1]];
+}
+
 async function runInitForLevel(
   level: AdventureLevel,
   get: () => BonusEquipmentState,
@@ -77,19 +93,21 @@ async function runInitForLevel(
   const { introBonus, giftedToCredit } = resolveEquipmentOnIntro(level, econ.giftedLevelsCredited);
 
   if (giftedToCredit) {
-    void econ.creditGifted(level.id, giftedToCredit);
+    await econ.creditGifted(level.id, giftedToCredit);
   }
-  if (pity && (econ.bonusInventory[pity] ?? 0) <= 0) {
-    void econ.grantBonus(pity, 1);
+  if (pity && (useEconomyStore.getState().bonusInventory[pity] ?? 0) <= 0) {
+    await econ.grantBonus(pity, 1);
   }
 
-  const nextSlots = computeSlots({
+  const latestEcon = useEconomyStore.getState();
+  const baseSlots = computeSlots({
     current: get().equippedSlots,
     intro: introBonus,
     pity,
     level,
-    inventory: econ.bonusInventory,
+    inventory: latestEcon.bonusInventory,
   });
+  const nextSlots = await applyNoConcedeLockGuard(level, latestEcon, baseSlots);
   set({
     equippedSlots: nextSlots,
     pityBonusOffered: pity,

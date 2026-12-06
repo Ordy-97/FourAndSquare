@@ -47,7 +47,7 @@ function PlayTimerSection(p: {
       />
       <TurnTimer
         activePlayer={state.activePlayer}
-        turnDurationMs={10000}
+        turnDurationMs={(config.turnTimer ?? 10) * 1000}
         movesCount={state.movesCount}
         isChrono={config.mode === 'chronoTurn'}
         isGameOver={isOver}

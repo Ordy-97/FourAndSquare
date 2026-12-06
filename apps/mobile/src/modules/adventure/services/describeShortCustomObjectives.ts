@@ -31,6 +31,23 @@ function getShapeData(config: LevelConfig) {
   return config.shape ?? null;
 }
 
+function resolveShortShapeMeta(
+  isTilted: boolean,
+  hasExtraTotal: boolean,
+  totalPoint: number,
+): { readonly key: string; readonly fallback: string } {
+  if (!isTilted) {
+    return { key: 'adventure.objectivesShort.shapeSize3', fallback: 'Grand carré (côté 3)' };
+  }
+  if (hasExtraTotal) {
+    return {
+      key: 'adventure.objectivesShort.shapeTiltedWithTotal',
+      fallback: `${totalPoint} carrés (dont 1 incliné)`,
+    };
+  }
+  return { key: 'adventure.objectivesShort.shapeTilted', fallback: 'Carré incliné' };
+}
+
 function describeShortShape(
   config: LevelConfig,
   makeDesc: DescFactory,
@@ -38,15 +55,13 @@ function describeShortShape(
   const shape = getShapeData(config);
   if (!shape) return null;
   const isTilted = shape.shape === 'tilted';
-  const key = isTilted
-    ? 'adventure.objectivesShort.shapeTilted'
-    : 'adventure.objectivesShort.shapeSize3';
-  return makeDesc(
-    'constraints',
-    key,
-    { count: shape.count ?? 1 },
-    isTilted ? 'Carré incliné' : 'Grand carré (côté 3)',
-  );
+  const count = shape.count ?? 1;
+  const hasExtraTotal = isTilted && config.totalPoint > count;
+  const meta = resolveShortShapeMeta(isTilted, hasExtraTotal, config.totalPoint);
+  const params: Record<string, string | number> = hasExtraTotal
+    ? { count, totalPoint: config.totalPoint }
+    : { count };
+  return makeDesc('constraints', meta.key, params, meta.fallback);
 }
 
 function describeShortDoubleSquare(

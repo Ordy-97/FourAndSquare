@@ -266,8 +266,7 @@
         "preList": [
           { "point": { "row": 1, "col": 1 }, "player": "player1" },
           { "point": { "row": 1, "col": 4 }, "player": "player1" },
-          { "point": { "row": 4, "col": 1 }, "player": "player1" },
-          { "point": { "row": 4, "col": 4 }, "player": "player1" }
+          { "point": { "row": 4, "col": 1 }, "player": "player1" }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -381,6 +380,7 @@
         "only": false,
         "iaLevel": 7,
         "aiStyle": "racer",
+        "mode": "chronoTurn",
         "turnTimer": 6,
         "victoryCondition": "maxSquares",
         "inactiveDots": [

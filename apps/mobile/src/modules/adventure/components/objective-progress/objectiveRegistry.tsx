@@ -45,6 +45,27 @@ function renderCapture(ctx: ObjectiveProgressContext): ReactNode {
   );
 }
 
+function resolveShapeLabel(
+  ctx: ObjectiveProgressContext,
+  shape: 'tilted' | 'size3',
+  current: number,
+  target: number,
+): string {
+  const hasExtraTotal = ctx.config.totalPoint > target;
+  if (hasExtraTotal) {
+    const key =
+      shape === 'tilted'
+        ? 'adventure.play.objectiveVisual.shapeTiltedWithTotal'
+        : 'adventure.play.objectiveVisual.shapeSize3WithTotal';
+    return ctx.t(key, { current, target, score: ctx.p1Squares, total: ctx.config.totalPoint });
+  }
+  const key =
+    shape === 'tilted'
+      ? 'adventure.play.objectiveVisual.shapeTilted'
+      : 'adventure.play.objectiveVisual.shapeSize3';
+  return ctx.t(key, { current, target });
+}
+
 function renderShape(ctx: ObjectiveProgressContext): ReactNode {
   const shapeObj = ctx.config.objective?.type === 'shape' ? ctx.config.objective : ctx.config.shape;
   const shape = shapeObj?.shape ?? 'tilted';
@@ -52,14 +73,10 @@ function renderShape(ctx: ObjectiveProgressContext): ReactNode {
   const current = ctx.gameState.completedSquares.filter(
     (sq) => sq.completedBy === 'player1' && isSquareMatchingShape(sq, shape),
   ).length;
-  const key =
-    shape === 'tilted'
-      ? 'adventure.play.objectiveVisual.shapeTilted'
-      : 'adventure.play.objectiveVisual.shapeSize3';
   return (
     <IconCounter
       icon={<CategoryOutlinedIcon sx={{ fontSize: '0.95rem', color: 'primary.main' }} />}
-      label={ctx.t(key, { current, target })}
+      label={resolveShapeLabel(ctx, shape, current, target)}
       testId="objective-shape-counter"
     />
   );
@@ -119,10 +136,14 @@ export const OBJECTIVE_PROGRESS_REGISTRY: Readonly<Record<VisualObjectiveType, O
     noConcede: (ctx) => (
       <IconCounter
         icon={<ShieldOutlinedIcon sx={{ fontSize: '0.95rem', color: 'primary.main' }} />}
-        label={ctx.t('adventure.play.objectiveVisual.noConcede', {
-          current: ctx.p1Squares,
-          target: ctx.config.totalPoint,
-        })}
+        label={
+          ctx.config.totalPoint > 0
+            ? ctx.t('adventure.play.objectiveVisual.noConcede', {
+                current: ctx.p1Squares,
+                target: ctx.config.totalPoint,
+              })
+            : ctx.t('adventure.play.objectiveVisual.noConcedeBlock')
+        }
         testId="objective-noconcede-counter"
       />
     ),
