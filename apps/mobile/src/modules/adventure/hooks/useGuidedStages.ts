@@ -42,6 +42,7 @@ function buildGuidedReturn(p: {
     isStageFading: p.adv.isStageFading,
     effectiveConfig: p.derived.effectiveConfig,
     forceBubble: p.derived.forceBubble,
+    consecutiveRefused: p.tap.consecutiveRefused,
     guidedBubbleKey: p.derived.forceBubble ? (p.currentStep?.bubbleKey ?? null) : null,
     completedRecently: p.adv.completedRecently,
     completedMessageKey: p.adv.completedMessageKey,

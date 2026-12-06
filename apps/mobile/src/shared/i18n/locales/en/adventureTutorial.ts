@@ -40,4 +40,8 @@ export const enAdventureTutorial = {
   mascotNestedDone: 'Square inside a square!',
   mascotComboReady: 'Chain two squares!',
   mascotFirstBonus: 'Nice! Bonus activated',
+  tapRingHint: 'Tap the circled dots!',
+  oneCornerLeft: 'One more dot to close!',
+  keepBuilding: 'Nice, keep building your square!',
+  mascotBigSquare: 'Close that big 2×2 square!',
 } as const;

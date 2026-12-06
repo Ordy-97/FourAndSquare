@@ -1,8 +1,15 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import styles from './MascotAvatar.module.scss';
+import {
+  MascotBrows,
+  MascotCheeks,
+  MascotEyes,
+  MascotMouth,
+  type MascotExpression,
+} from './MascotFaceParts.js';
 
-export type MascotExpression = 'neutral' | 'happy' | 'surprised' | 'encouraging';
+export type { MascotExpression };
 
 export interface MascotAvatarProps {
   readonly expression?: MascotExpression;
@@ -10,74 +17,31 @@ export interface MascotAvatarProps {
   readonly testId?: string;
 }
 
-function MascotEyes({ expression }: { readonly expression: MascotExpression }): ReactNode {
-  const rx = expression === 'surprised' ? 3.2 : 2.5;
-  const ry = expression === 'happy' ? 1.4 : expression === 'surprised' ? 3.4 : 2.7;
-  const pupilShift = expression === 'encouraging' ? 0.6 : 0;
-  return (
-    <g className={styles.mascotEyes}>
-      <ellipse cx="16.5" cy="19.5" rx={rx + 1.5} ry={ry + 1.5} fill="var(--fas-mascot-eye)" />
-      <ellipse cx="27.5" cy="19.5" rx={rx + 1.5} ry={ry + 1.5} fill="var(--fas-mascot-eye)" />
-      <circle cx={16.5 + pupilShift} cy="19.5" r={ry} fill="var(--fas-mascot-pupil)" />
-      <circle cx={27.5 + pupilShift} cy="19.5" r={ry} fill="var(--fas-mascot-pupil)" />
-    </g>
-  );
-}
+const MOOD_CLASS: Readonly<Record<MascotExpression, string | undefined>> = {
+  neutral: undefined,
+  happy: styles.mascotHappy,
+  surprised: styles.mascotSurprised,
+  oops: styles.mascotOops,
+  thinking: styles.mascotThinking,
+  encouraging: styles.mascotEncouraging,
+};
 
-function MascotMouth({ expression }: { readonly expression: MascotExpression }): ReactNode {
-  if (expression === 'happy') {
-    return (
-      <path
-        d="M17.5 26.5 Q22 31 26.5 26.5"
-        fill="none"
-        stroke="var(--fas-mascot-eye)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    );
-  }
-  if (expression === 'surprised') {
-    return <circle cx="22" cy="28" r="2.2" fill="var(--fas-mascot-coral)" />;
-  }
-  if (expression === 'encouraging') {
-    return (
-      <path
-        d="M18 27 Q22.5 29.5 26.5 26.5"
-        fill="none"
-        stroke="var(--fas-mascot-gold)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    );
-  }
-  return (
-    <path
-      d="M18.5 27.5 H25.5"
-      fill="none"
-      stroke="var(--fas-mascot-eye)"
-      strokeWidth="2"
-      strokeLinecap="round"
-    />
-  );
-}
+const RING_STROKE: Readonly<Record<MascotExpression, string>> = {
+  neutral: 'var(--fas-mascot-outline)',
+  encouraging: 'var(--fas-mascot-outline)',
+  happy: 'var(--fas-mascot-gold)',
+  thinking: 'var(--fas-mascot-gold)',
+  surprised: 'var(--fas-mascot-coral)',
+  oops: 'var(--fas-mascot-coral)',
+};
 
 export function MascotAvatar({
   expression = 'neutral',
   size = 44,
   testId = 'mascot-avatar',
 }: MascotAvatarProps): ReactNode {
-  const moodCls =
-    expression === 'happy'
-      ? styles.mascotHappy
-      : expression === 'surprised'
-        ? styles.mascotSurprised
-        : '';
-  const ringStroke =
-    expression === 'happy'
-      ? 'var(--fas-mascot-gold)'
-      : expression === 'surprised'
-        ? 'var(--fas-mascot-coral)'
-        : 'var(--fas-mascot-outline)';
+  const moodCls = MOOD_CLASS[expression] ?? '';
+  const ringStroke = RING_STROKE[expression];
   return (
     <Box
       data-testid={testId}
@@ -94,6 +58,8 @@ export function MascotAvatar({
           stroke={ringStroke}
           strokeWidth="3"
         />
+        <MascotBrows expression={expression} />
+        <MascotCheeks expression={expression} />
         <MascotEyes expression={expression} />
         <MascotMouth expression={expression} />
       </svg>

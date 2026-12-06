@@ -61,6 +61,6 @@ describe('mascotCoachPolicy triggers and caps', () => {
   it('maps each trigger to a concise tutorial key and expression', () => {
     expect(resolveMascotBubbleSpec('missed_square').expression).toBe('surprised');
     expect(resolveMascotBubbleSpec('first_bonus').expression).toBe('happy');
-    expect(resolveMascotBubbleSpec('idle_8s').expression).toBe('encouraging');
+    expect(resolveMascotBubbleSpec('idle_8s').expression).toBe('thinking');
   });
 });

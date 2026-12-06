@@ -19,10 +19,10 @@ export interface MascotBubbleSpec {
 }
 
 const TRIGGER_SPECS: Readonly<Record<MascotTriggerKind, MascotBubbleSpec>> = {
-  idle_8s: { bubbleKey: 'adventure.tutorial.mascotIdle', expression: 'encouraging' },
+  idle_8s: { bubbleKey: 'adventure.tutorial.mascotIdle', expression: 'thinking' },
   missed_square: { bubbleKey: 'adventure.tutorial.mascotMissedSquare', expression: 'surprised' },
-  missed_nested: { bubbleKey: 'adventure.tutorial.mascotNestedReady', expression: 'encouraging' },
-  combo_available: { bubbleKey: 'adventure.tutorial.mascotComboReady', expression: 'happy' },
+  missed_nested: { bubbleKey: 'adventure.tutorial.mascotNestedReady', expression: 'surprised' },
+  combo_available: { bubbleKey: 'adventure.tutorial.mascotComboReady', expression: 'encouraging' },
   first_bonus: { bubbleKey: 'adventure.tutorial.mascotFirstBonus', expression: 'happy' },
   new_rule: { bubbleKey: 'adventure.newRule.badge', expression: 'neutral' },
 };

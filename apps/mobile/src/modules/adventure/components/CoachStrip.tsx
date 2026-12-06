@@ -32,22 +32,29 @@ const ANIMATED_ROW_SX = {
   justifyContent: 'center',
   gap: 0.75,
   maxWidth: '100%',
+  minWidth: 0,
   animation: `${fadeSlideIn} 200ms ease-out`,
   '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
 } as const;
 
 const STRIP_SX = {
-  height: 48,
   minHeight: 48,
-  maxHeight: 48,
   width: '100%',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: 1,
-  px: 1.5,
-  overflow: 'hidden',
+  gap: 0.75,
+  px: 1,
+  py: 0.25,
   boxSizing: 'border-box',
+} as const;
+
+const BUBBLE_TEXT_SX = {
+  fontSize: 'clamp(0.76rem, 3.1vw, 0.875rem)',
+  lineHeight: 1.22,
+  whiteSpace: 'normal',
+  overflowWrap: 'break-word',
+  textAlign: 'left',
 } as const;
 
 function CompletedCoachView({
@@ -60,7 +67,7 @@ function CompletedCoachView({
   const { t } = useTranslation();
   return (
     <Box key={completedMessageKey ?? 'done'} sx={ANIMATED_ROW_SX}>
-      {showMascot && <MascotAvatar expression="happy" size={44} testId="coach-mascot" />}
+      {showMascot && <MascotAvatar expression="happy" size={38} testId="coach-mascot" />}
       <Box className={styles.mascotBubble}>
         <CheckCircleOutlineIcon
           color="success"
@@ -69,7 +76,10 @@ function CompletedCoachView({
           aria-label="Succès"
         />
         {completedMessageKey && (
-          <Typography variant="body2" sx={{ fontWeight: 800, color: 'success.main' }} noWrap>
+          <Typography
+            variant="body2"
+            sx={{ ...BUBBLE_TEXT_SX, fontWeight: 800, color: 'success.main' }}
+          >
             {t(completedMessageKey)}
           </Typography>
         )}
@@ -91,10 +101,13 @@ function MessageCoachView({
   return (
     <Box key={messageKey} sx={ANIMATED_ROW_SX}>
       {showMascot && (
-        <MascotAvatar expression={expression ?? 'encouraging'} size={44} testId="coach-mascot" />
+        <MascotAvatar expression={expression ?? 'encouraging'} size={38} testId="coach-mascot" />
       )}
       <Box className={styles.mascotBubble}>
-        <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }} noWrap>
+        <Typography
+          variant="body2"
+          sx={{ ...BUBBLE_TEXT_SX, fontWeight: 700, color: 'text.primary' }}
+        >
           {t(messageKey)}
         </Typography>
       </Box>
@@ -118,23 +131,24 @@ function CoachContent(props: CoachStripProps): ReactNode {
       />
     );
   }
-  return showMascot ? (
-    <MascotAvatar expression={props.expression ?? 'neutral'} size={44} testId="coach-mascot" />
-  ) : null;
+  if (!showMascot) return null;
+  return (
+    <MascotAvatar expression={props.expression ?? 'neutral'} size={38} testId="coach-mascot" />
+  );
 }
 
 export function CoachStrip(props: CoachStripProps): ReactNode {
-  const { messageKey, completedRecently, completedMessageKey } = props;
+  const completedMsg = props.completedRecently
+    ? (props.completedMessageKey ?? undefined)
+    : undefined;
   return (
     <Box
-      data-testid="coach-strip"
-      data-coach-message={messageKey ?? undefined}
-      data-coach-completed={completedRecently ? 'true' : undefined}
-      data-coach-completed-message={
-        completedRecently && completedMessageKey ? completedMessageKey : undefined
-      }
       role="status"
       aria-live="polite"
+      data-testid="coach-strip"
+      data-coach-message={props.messageKey ?? undefined}
+      data-coach-completed={props.completedRecently ? 'true' : undefined}
+      data-coach-completed-message={completedMsg}
       sx={STRIP_SX}
     >
       <CoachContent {...props} />

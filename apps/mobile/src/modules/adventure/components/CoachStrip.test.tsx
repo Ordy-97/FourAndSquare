@@ -4,18 +4,18 @@ import '../../../shared/i18n/index.js';
 import { CoachStrip } from './CoachStrip.js';
 
 describe('CoachStrip', () => {
-  it('renders fixed 48px height container with mascot', () => {
+  it('renders minHeight 48px container with mascot without clipping text', () => {
     render(<CoachStrip />);
     const strip = screen.getByTestId('coach-strip');
     expect(strip).toBeTruthy();
-    expect(window.getComputedStyle(strip).height).toBe('48px');
+    expect(window.getComputedStyle(strip).minHeight).toBe('48px');
     expect(screen.getByTestId('coach-mascot').getAttribute('data-expression')).toBe('neutral');
   });
 
   it('renders mascot with expression and bubble when messageKey is provided', () => {
-    render(<CoachStrip messageKey="adventure.tutorial.level1" expression="encouraging" />);
+    render(<CoachStrip messageKey="adventure.tutorial.level1" expression="oops" />);
     const mascot = screen.getByTestId('coach-mascot');
-    expect(mascot.getAttribute('data-expression')).toBe('encouraging');
+    expect(mascot.getAttribute('data-expression')).toBe('oops');
     const strip = screen.getByTestId('coach-strip');
     expect(strip.getAttribute('data-coach-message')).toBe('adventure.tutorial.level1');
   });

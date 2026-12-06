@@ -40,4 +40,8 @@ export const frAdventureTutorial = {
   mascotNestedDone: 'Carré dans le carré !',
   mascotComboReady: 'Enchaîne deux carrés !',
   mascotFirstBonus: 'Super ! Bonus activé',
+  tapRingHint: 'Joue sur les points cerclés !',
+  oneCornerLeft: "Plus qu'un point pour fermer !",
+  keepBuilding: 'Super, continue ton carré !',
+  mascotBigSquare: 'Ferme ce grand carré 2×2 !',
 } as const;
