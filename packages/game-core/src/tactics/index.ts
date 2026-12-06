@@ -6,6 +6,7 @@ export {
   findNestedClosableSquare,
   findMissedClosableSquare,
   findComboOpportunity,
+  findOpponentThreats,
   type CoachSquareHint,
   type MissedSquareResult,
 } from './coachHints.js';

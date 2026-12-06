@@ -104,3 +104,21 @@ export function findComboOpportunity(state: GameState, player: PlayerId): Point 
   );
   return combos[0] ?? null;
 }
+
+export function findOpponentThreats(
+  state: GameState,
+  opponent: PlayerId = 'player2',
+): readonly Point[] {
+  const { closables } = scanClosableSquares(state, opponent);
+  const seen = new Set<string>();
+  const points: Point[] = [];
+  for (const sq of closables) {
+    const pt = sq.emptyCorners[0];
+    if (!pt) continue;
+    const key = `${pt.row},${pt.col}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    points.push(pt);
+  }
+  return points;
+}

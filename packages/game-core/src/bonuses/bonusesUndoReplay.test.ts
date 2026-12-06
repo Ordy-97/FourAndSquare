@@ -3,6 +3,7 @@ import { applyMove, createPoint, getCell, parseLevelConfig } from '../index.js';
 import { createGame } from '../turn/index.js';
 import { executeBonus } from './executeBonus.js';
 import { initBonusSession } from './initBonusSession.js';
+import { revertLockBonus } from './revertLockBonus.js';
 
 describe('Bonuses: Undo, Replay & Scenarios', () => {
   const vsAiConfig = parseLevelConfig({
@@ -130,5 +131,29 @@ describe('Bonuses: Undo, Replay & Scenarios', () => {
     expect(moveRes.extraTurn).toBe(true);
     expect(moveRes.state.scores.player1).toBe(1);
     expect(moveRes.state.movesCount).toBe(1);
+  });
+
+  it('reverts a lock bonus move back to empty cell, clears inactiveDot, and refunds slot', () => {
+    const lockCfg = parseLevelConfig({
+      nbRow: 4,
+      nbCol: 4,
+      coups: 10,
+      bonusPolicy: { allowed: ['lock'] },
+    });
+    const game = createGame(lockCfg);
+    const session = initBonusSession(lockCfg, ['lock', null]);
+    const target = createPoint(1, 2);
+
+    const locked = executeBonus(game, session, 'lock', { targetPoint: target });
+    expect(locked.success).toBe(true);
+    expect(getCell(locked.gameState.grid, target)).toBe('inactive');
+    expect(locked.bonusState.slots[0]?.used).toBe(true);
+    expect(locked.bonusState.bonusUsed).toEqual(['lock']);
+
+    const reverted = revertLockBonus(locked.gameState, locked.bonusState, target);
+    expect(getCell(reverted.gameState.grid, target)).toBe('empty');
+    expect(reverted.gameState.config.inactiveDots ?? []).toHaveLength(0);
+    expect(reverted.bonusState.slots[0]?.used).toBe(false);
+    expect(reverted.bonusState.bonusUsed).toEqual([]);
   });
 });

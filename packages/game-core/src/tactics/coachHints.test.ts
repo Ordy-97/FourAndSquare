@@ -7,6 +7,7 @@ import {
   findComboOpportunity,
   findMissedClosableSquare,
   findNestedClosableSquare,
+  findOpponentThreats,
   isSquareStrictlyInside,
 } from './coachHints.js';
 import { createSquare } from '../squares/squareUtils.js';
@@ -113,5 +114,23 @@ describe('coachHints tactical detectors', () => {
       ],
     });
     expect(findBigClosableSquare(createGame(smallCfg), 'player1')).toBeNull();
+  });
+
+  it('finds deduplicated opponent threat points where opponent has 3 of 4 corners', () => {
+    const cfg = parseLevelConfig({
+      nbRow: 4,
+      nbCol: 4,
+      only: false,
+      preList: [
+        { point: { row: 0, col: 0 }, player: 'player2' },
+        { point: { row: 0, col: 1 }, player: 'player2' },
+        { point: { row: 1, col: 0 }, player: 'player2' },
+        { point: { row: 2, col: 0 }, player: 'player2' },
+        { point: { row: 2, col: 1 }, player: 'player2' },
+      ],
+    });
+    const threats = findOpponentThreats(createGame(cfg), 'player2');
+    expect(threats).toHaveLength(1);
+    expect(threats[0]).toEqual({ row: 1, col: 1 });
   });
 });
