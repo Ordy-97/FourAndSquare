@@ -12,10 +12,11 @@ export const fadeSlideIn = keyframes`
 `;
 
 export const ANIMATED_ROW_SX = {
-  display: 'inline-flex',
+  display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   gap: 0.75,
+  width: '100%',
   maxWidth: '100%',
   minWidth: 0,
   animation: `${fadeSlideIn} 200ms ease-out`,
@@ -39,6 +40,5 @@ export const BUBBLE_TEXT_SX = {
   lineHeight: 1.25,
   whiteSpace: 'normal',
   overflowWrap: 'break-word',
-  textWrap: 'balance',
   textAlign: 'left',
 } as const;

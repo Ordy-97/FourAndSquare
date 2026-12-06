@@ -110,6 +110,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: 0 1 auto;
   padding: 5px 12px;
   border: 1.5px solid var(--fas-mascot-bubble-border);
   border-radius: 14px;
