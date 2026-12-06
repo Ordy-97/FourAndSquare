@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { GameState, Point } from '@fourandsquare/game-core';
 import { applyMove } from '@fourandsquare/game-core';
 import { useAnimationEngine, useGameSession } from '../../board/index.js';
+import { useNewRulePrompt } from '../hooks/useNewRulePrompt.js';
 import type { useInGameReactions } from '../hooks/useInGameReactions.js';
 import {
   clearInteractiveCoach,
@@ -14,6 +15,7 @@ import { useDebugGameOver, useGameOverEffect } from './useActiveGameBoardGameOve
 import {
   buildGuidedProgress,
   buildSessionOpts,
+  isSessionGameplayPaused,
   useAdventureBoardReactions,
   useBoardEffects,
   useEquippedBonuses,
@@ -84,6 +86,8 @@ function useActiveBoardPipeline(
 ) {
   const { areBonusesEnabled, equippedBonuses } = useEquippedBonuses(props.level.number);
   const pre = usePreSessionOnboarding(props.level, props.isEntranceAnimating, addAnimation);
+  const newRule = useNewRulePrompt(props.level);
+  const isPaused = isSessionGameplayPaused(props, pre, newRule);
   const { handleTactical, onHumanMoveReaction } = useAdventureBoardReactions(
     props.level,
     addAnimation,
@@ -92,7 +96,7 @@ function useActiveBoardPipeline(
   const effectsHandler = useBoardEffects(addAnimation, handleTactical);
   const session = useGameSession(
     pre.guided.effectiveConfig,
-    buildSessionOpts(props, equippedBonuses, effectsHandler, pre),
+    buildSessionOpts(props, { equippedBonuses, effectsHandler, pre, isPaused }),
   );
   const bonuses = useActiveGameBoardBonuses(session);
   const post = usePostSessionOnboarding({
@@ -105,23 +109,21 @@ function useActiveBoardPipeline(
     pre,
     bonusHintPoint: bonuses.bonusHintPoint,
   });
-  return { areBonusesEnabled, pre, session, bonuses, post, onMoveReaction: onHumanMoveReaction };
+  return { areBonusesEnabled, pre, newRule, session, bonuses, post, onHumanMoveReaction };
 }
 
 export function useActiveGameBoard(props: UseActiveGameBoardProps) {
   const [, setFrameTick] = useState(0);
   const { animations, addAnimation } = useAnimationEngine(() => setFrameTick((t) => t + 1));
-  const { areBonusesEnabled, pre, session, bonuses, post, onMoveReaction } = useActiveBoardPipeline(
-    props,
-    addAnimation,
-  );
-  const isTutorialActive = pre.guided.isGuided || post.coach.isTutorialActive;
+  const { areBonusesEnabled, pre, newRule, session, bonuses, post, onHumanMoveReaction } =
+    useActiveBoardPipeline(props, addAnimation);
   const guides = useBoardInteractiveGuides({
     level: props.level,
     session,
+    newRule,
     isOpponentIntroPending: pre.opponentIntro.isPending,
     isCoachWelcomePending: pre.coachWelcome.isPending,
-    isTutorialActive,
+    isTutorialActive: pre.guided.isGuided || post.coach.isTutorialActive,
   });
   const handlePlay = useActiveBoardLifecycle({
     props,
@@ -130,7 +132,7 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
     bonuses,
     post,
     guides,
-    onMoveReaction,
+    onMoveReaction: onHumanMoveReaction,
   });
   return {
     session,

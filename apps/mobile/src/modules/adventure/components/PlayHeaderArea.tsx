@@ -101,6 +101,7 @@ function PlayTopSection(p: {
         endOutcome={p.endState.endOutcome}
         onTimeUp={p.onTimeUp}
         onReviewRule={guides?.newRule.hasPrimaryRule ? guides.newRule.openReview : undefined}
+        onDialogOpenChange={p.areaProps.onObjectiveModalOpenChange}
       />
     </>
   );

@@ -3,21 +3,21 @@ import type { Point } from '@fourandsquare/game-core';
 import type { useGameSession } from '../../board/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import { useMascotCoach } from '../hooks/useMascotCoach.js';
-import { useNewRulePrompt } from '../hooks/useNewRulePrompt.js';
+import type { useNewRulePrompt } from '../hooks/useNewRulePrompt.js';
 import type { AdventureLevel } from '../model/types.js';
 
 export interface BoardInteractiveGuidesParams {
   readonly level: AdventureLevel;
   readonly session: ReturnType<typeof useGameSession>;
+  readonly newRule: ReturnType<typeof useNewRulePrompt>;
   readonly isOpponentIntroPending: boolean;
   readonly isCoachWelcomePending: boolean;
   readonly isTutorialActive: boolean;
 }
 
 export function useBoardInteractiveGuides(params: BoardInteractiveGuidesParams) {
-  const { level, session, isOpponentIntroPending, isCoachWelcomePending } = params;
+  const { level, session, newRule, isOpponentIntroPending, isCoachWelcomePending } = params;
   const coachEnabled = useSettingsStore((s) => s.coachEnabled);
-  const newRule = useNewRulePrompt(level);
 
   const mascot = useMascotCoach({
     levelNumber: level.number,

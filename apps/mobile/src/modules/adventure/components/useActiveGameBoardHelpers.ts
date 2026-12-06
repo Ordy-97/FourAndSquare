@@ -27,6 +27,8 @@ export interface UseActiveGameBoardProps {
   readonly adaptiveTuning?: AdaptiveTuning;
   readonly onGameOver: (state: GameState, metrics?: OnboardingAttemptMetrics) => void;
   readonly isEntranceAnimating?: boolean;
+  readonly showAbandonDialog?: boolean;
+  readonly isObjectiveModalOpen?: boolean;
 }
 
 export function useAdventureBoardReactions(
@@ -96,9 +98,12 @@ export function useEquippedBonuses(levelNumber: number) {
 
 export function buildSessionOpts(
   props: UseActiveGameBoardProps,
-  equippedBonuses: readonly (BonusId | null)[],
-  effectsHandler: ReturnType<typeof useBoardEffects>,
-  pre: ReturnType<typeof usePreSessionOnboarding>,
+  deps: {
+    readonly equippedBonuses: readonly (BonusId | null)[];
+    readonly effectsHandler: ReturnType<typeof useBoardEffects>;
+    readonly pre: ReturnType<typeof usePreSessionOnboarding>;
+    readonly isPaused: boolean;
+  },
 ) {
   return {
     vsAi: !props.level.config.only,
@@ -108,14 +113,32 @@ export function buildSessionOpts(
       player1: 'human' as const,
       player2: props.level.config.only ? ('human' as const) : ('ai' as const),
     },
-    equippedBonuses,
+    equippedBonuses: deps.equippedBonuses,
     defenseMalus: props.defenseMalus,
     attackDelta: props.adaptiveTuning?.attackDelta,
     defenseDelta: props.adaptiveTuning?.defenseDelta,
-    tacticalFeedback: pre.tactical.tacticalFeedback,
-    stageKey: pre.guided.stageKey,
-    onEvent: effectsHandler,
+    tacticalFeedback: deps.pre.tactical.tacticalFeedback,
+    stageKey: deps.pre.guided.stageKey,
+    onEvent: deps.effectsHandler,
+    isPaused: deps.isPaused,
   };
+}
+
+export function isSessionGameplayPaused(
+  props: UseActiveGameBoardProps,
+  pre: ReturnType<typeof usePreSessionOnboarding>,
+  newRule: { readonly isPending: boolean; readonly isOpen: boolean },
+): boolean {
+  return [
+    props.isEntranceAnimating,
+    pre.opponentIntro.isPending,
+    pre.coachWelcome.isPending,
+    pre.guided.isTransitioning,
+    newRule.isPending,
+    newRule.isOpen,
+    props.showAbandonDialog,
+    props.isObjectiveModalOpen,
+  ].some(Boolean);
 }
 
 export function buildGuidedProgress(guided: ReturnType<typeof usePreSessionOnboarding>['guided']) {

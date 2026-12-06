@@ -53,6 +53,7 @@ function useSessionContext(config: LevelConfig | LevelConfigInput, options: Game
     ports,
     turnDurationMs,
     equippedBonuses: options.equippedBonuses,
+    isPaused: Boolean(options.isPaused),
     s,
     refs,
   };
@@ -62,15 +63,18 @@ function useSessionHandlers(
   ctx: ReturnType<typeof useSessionContext>,
   config: LevelConfig | LevelConfigInput,
 ) {
-  const { s, refs, ports, turnDurationMs, vsAi, controllers, tacticalFeedback, onEvent } = ctx;
+  const { s, refs, ports, turnDurationMs, vsAi, controllers, tacticalFeedback, onEvent, isPaused } =
+    ctx;
   const moveCtx = { ...refs, ...s, turnDurationMs, ports, controllers, tacticalFeedback, onEvent };
   const { handleMove, handleSkip } = useSessionMoveHandler(moveCtx);
   const scheduleAi = useSessionAi({ ...ctx, ...refs, handleMove, setAiThinking: s.setAiThinking });
   useSessionLifecycle({
     ...s,
     vsAi,
+    isPaused,
     turnDurationMs,
     timerRefs: refs.timerRefs,
+    turnStartTimeRef: refs.turnStartTimeRef,
     ports,
     scheduleAi,
     handleSkip,

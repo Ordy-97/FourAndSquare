@@ -22,6 +22,7 @@ export interface ObjectiveProgressProps {
   readonly endOutcome?: 'victory' | 'defeat' | null;
   readonly onTimeUp?: () => void;
   readonly onReviewRule?: () => void;
+  readonly onDialogOpenChange?: (open: boolean) => void;
 }
 
 const BUTTON_SX = {
@@ -128,14 +129,21 @@ function ObjectiveReminderButton({
 
 export function ObjectiveProgress(props: ObjectiveProgressProps): ReactNode {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const setOpen = (next: boolean) => {
+    setDialogOpen(next);
+    props.onDialogOpenChange?.(next);
+  };
 
   return (
     <>
-      <ObjectiveReminderButton props={props} onOpen={() => setDialogOpen(true)} />
+      <ObjectiveReminderButton
+        props={{ ...props, paused: Boolean(props.paused) || dialogOpen }}
+        onOpen={() => setOpen(true)}
+      />
       <LevelModal
         level={props.level}
         open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
+        onClose={() => setOpen(false)}
         onReviewRule={props.onReviewRule}
         readOnly
       />

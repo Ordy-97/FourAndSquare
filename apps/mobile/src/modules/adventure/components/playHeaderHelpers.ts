@@ -13,6 +13,8 @@ export interface PlayHeaderAreaProps {
   readonly isOpponentIntroPending?: boolean;
   readonly isCoachWelcomePending?: boolean;
   readonly showHourglassBonus?: boolean;
+  readonly isObjectiveModalOpen?: boolean;
+  readonly onObjectiveModalOpenChange?: (open: boolean) => void;
 }
 
 export function triggerTimeExhausted(
@@ -25,19 +27,27 @@ export function triggerTimeExhausted(
   });
 }
 
+function hasBlockingOverlay(areaProps: PlayHeaderAreaProps): boolean {
+  const { isEntranceAnimating, isOpponentIntroPending, isCoachWelcomePending, guides } = areaProps;
+  return [
+    isEntranceAnimating,
+    isOpponentIntroPending,
+    isCoachWelcomePending,
+    guides?.newRule.isPending,
+    guides?.newRule.isOpen,
+    areaProps.props.showAbandonDialog,
+    areaProps.isObjectiveModalOpen,
+  ].some(Boolean);
+}
+
 export function resolveClockPaused(areaProps: PlayHeaderAreaProps): {
   readonly isOver: boolean;
   readonly isPausedBase: boolean;
   readonly isClockPaused: boolean;
 } {
-  const { session, isEntranceAnimating, isOpponentIntroPending, isCoachWelcomePending, guides } =
-    areaProps;
+  const { session } = areaProps;
   const isOver = session.state.endResult.isGameOver;
-  const isBlocked =
-    isEntranceAnimating ||
-    Boolean(isOpponentIntroPending) ||
-    Boolean(isCoachWelcomePending) ||
-    Boolean(guides?.newRule.isPending);
+  const isBlocked = hasBlockingOverlay(areaProps);
   const isClockPaused = isBlocked || session.state.activePlayer !== 'player1' || session.aiThinking;
   return { isOver, isPausedBase: isBlocked, isClockPaused };
 }

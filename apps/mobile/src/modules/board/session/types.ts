@@ -75,6 +75,7 @@ export interface GameSessionOptions {
   readonly equippedBonuses?: readonly (BonusId | null)[];
   readonly tacticalFeedback?: TacticalFeedbackOptions;
   readonly stageKey?: string | number;
+  readonly isPaused?: boolean;
 }
 
 export interface GameSessionReturn {

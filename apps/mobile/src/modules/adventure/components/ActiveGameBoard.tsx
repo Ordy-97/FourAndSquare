@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import type { AdaptiveTuning, GameState } from '@fourandsquare/game-core';
 import type { BoardEntranceAnimation, BoardIllumination } from '../../board/index.js';
@@ -92,36 +92,51 @@ function renderFooterAction(
   return game.areBonusesEnabled ? <ActiveBonusBar game={game} /> : null;
 }
 
+function renderPlayHeader(
+  props: ActiveGameBoardProps,
+  game: ReturnType<typeof useActiveGameBoard>,
+  entrance: boolean,
+  modal: { readonly open: boolean; readonly setOpen: (v: boolean) => void },
+): ReactNode {
+  return (
+    <PlayHeaderArea
+      props={props}
+      session={game.session}
+      coach={game.coach}
+      guides={game.guides}
+      guidedProgress={game.guidedProgress}
+      isEntranceAnimating={entrance}
+      isOpponentIntroPending={game.opponentIntro.isPending}
+      isCoachWelcomePending={game.coachWelcome.isPending}
+      showHourglassBonus={game.bonuses.showHourglassBonus}
+      isObjectiveModalOpen={modal.open}
+      onObjectiveModalOpenChange={modal.setOpen}
+    />
+  );
+}
+
 export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
-  const { level, attemptId } = props;
-  const { entranceAnimation, isEntranceAnimating } = useBoardEntrance(level.id, attemptId);
-  const game = useActiveGameBoard({ ...props, isEntranceAnimating });
+  const [open, setOpen] = useState(false);
+  const { entranceAnimation, isEntranceAnimating } = useBoardEntrance(
+    props.level.id,
+    props.attemptId,
+  );
+  const game = useActiveGameBoard({ ...props, isEntranceAnimating, isObjectiveModalOpen: open });
   useAdventureTour({
-    level,
+    level: props.level,
     gameState: game.session.state,
     hintPoint: game.coach.hintPoint,
     isEntranceAnimating,
   });
-
   return (
     <Box
       onClick={props.onTap}
       sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, width: '100%' }}
     >
-      <PlayHeaderArea
-        props={props}
-        session={game.session}
-        coach={game.coach}
-        guides={game.guides}
-        guidedProgress={game.guidedProgress}
-        isEntranceAnimating={isEntranceAnimating}
-        isOpponentIntroPending={game.opponentIntro.isPending}
-        isCoachWelcomePending={game.coachWelcome.isPending}
-        showHourglassBonus={game.bonuses.showHourglassBonus}
-      />
+      {renderPlayHeader(props, game, isEntranceAnimating, { open, setOpen })}
       <CanvasArea
         game={game}
-        level={level}
+        level={props.level}
         isEntranceAnimating={isEntranceAnimating}
         entranceAnimation={entranceAnimation}
         illumination={props.illumination}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 
 export interface UseTotalTimeCountdownOptions {
   readonly totalTime: number;
@@ -8,27 +8,44 @@ export interface UseTotalTimeCountdownOptions {
   readonly onTimeUp?: () => void;
 }
 
+function usePauseTracking(
+  paused: boolean,
+  elapsedAccumulatedRef: MutableRefObject<number>,
+  resumeTimeRef: MutableRefObject<number>,
+  wasPausedRef: MutableRefObject<boolean>,
+): void {
+  useEffect(() => {
+    if (paused) {
+      if (!wasPausedRef.current) {
+        elapsedAccumulatedRef.current += Math.max(0, Date.now() - resumeTimeRef.current);
+      }
+      wasPausedRef.current = true;
+      return;
+    }
+    if (wasPausedRef.current) {
+      resumeTimeRef.current = Date.now();
+      wasPausedRef.current = false;
+    }
+  }, [paused, elapsedAccumulatedRef, resumeTimeRef, wasPausedRef]);
+}
+
 export function useTotalTimeCountdown(options: UseTotalTimeCountdownOptions): number {
   const { totalTime, isGameOver, paused = false, addedSeconds = 0, onTimeUp } = options;
   const [remainingSec, setRemainingSec] = useState(totalTime);
   const elapsedAccumulatedRef = useRef(0);
   const resumeTimeRef = useRef(Date.now());
+  const wasPausedRef = useRef(paused);
   const hasEndedRef = useRef(false);
 
   useEffect(() => {
     elapsedAccumulatedRef.current = 0;
     resumeTimeRef.current = Date.now();
+    wasPausedRef.current = paused;
     hasEndedRef.current = false;
     setRemainingSec(totalTime + addedSeconds);
   }, [totalTime]);
 
-  useEffect(() => {
-    if (paused) {
-      elapsedAccumulatedRef.current += Date.now() - resumeTimeRef.current;
-      return;
-    }
-    resumeTimeRef.current = Date.now();
-  }, [paused]);
+  usePauseTracking(paused, elapsedAccumulatedRef, resumeTimeRef, wasPausedRef);
 
   useEffect(() => {
     if (totalTime <= 0 || isGameOver || paused) return;
