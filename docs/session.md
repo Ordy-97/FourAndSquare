@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/tester-feedback-v1`
-- Dernier commit : `ff2aa5b` (2e passe Prompt 4 : ouverture auto fin `1,8 s` & réactions Canvas clampées) ; série Prompt 4 : `479217c`..`06e05cb`, `21c56a3`, `6c96692`, `ff2aa5b`
-- Dernier `pnpm check` : vert (`exit 0` — `eslint .`, `stylelint`, `typecheck`, Vitest complet + `drawFloatingLabel.test.ts`, build PWA, 6 décembre 2026)
-- Dernier `pnpm e2e` : vert — `52/52` passés sur 14 specs (`prompt4GameFeel.spec.ts` `6/6` + 13 specs Aventure/Feedback/Séquence/Boutique/Bonus, 6 décembre 2026)
+- Dernier commit : `ffefdf6` (3e passe Prompt 4 : seuil `Double menace` niv. 2, 17 visuels `NewRuleSheet`, pause timers pré-jeu & import paresseux `storageRegistry` ; série Prompt 4 : `479217c`..`06e05cb`, `21c56a3`..`ff2aa5b`, `3fa2d43`, `ef6e9c4`, `ffefdf6`)
+- Dernier `pnpm check` : vert (`exit 0` — `eslint .`, `stylelint`, `typecheck`, Vitest complet sur 3 packages + `snapshotAndRestore.test.ts` en 15 ms, build PWA, 6 décembre 2026)
+- Dernier E2E Playwright : vert (`prompt4TimerAndRules.spec.ts` `3/3` + 6 specs clés Aventure/Onboarding/Prompt 3/Prompt 4 `25/25` = `28/28`, 6 décembre 2026)
 - Mis à jour le : 6 décembre 2026
 
 ## Reprise rapide
@@ -121,7 +121,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | RET1-P1                                                          | Latence mode en ligne (optimiste + broadcast)                            | Validé      | [r2-plus.md](history/r2-plus.md) |
 | RET1-P2                                                          | En ligne : Amical ouvert, nav, paliers, invitation & UI gaming           | Validé      | [r2-plus.md](history/r2-plus.md) |
 | RET1-P3                                                          | Compréhension du jeu : mascotte coach, niv. 1/5, NewRuleSheet & libellés | Validé      | [r2-plus.md](history/r2-plus.md) |
-| RET1-P4                                                          | Game feel : bandeau fin, réactions, Verrou 1 tap, Boutique/Arène         | En revue    | [r2-plus.md](history/r2-plus.md) |
+| RET1-P4                                                          | Game feel, visuels 17 règles, pause timers & seuil niv. 2                | En revue    | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
