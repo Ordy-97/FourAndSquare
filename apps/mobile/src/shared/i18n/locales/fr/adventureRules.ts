@@ -36,12 +36,12 @@ export const frAdventureRules = {
         sentence: 'Ferme tes carrés avant 0 coup !',
       },
       sprint_timer: {
-        title: 'Contre la montre',
-        sentence: 'Remplis l’objectif avant que le chrono arrive à zéro.',
+        title: 'Temps max (Contre la montre)',
+        sentence: 'Remplis l’objectif avant que le chrono global arrive à zéro.',
       },
       chrono_turn: {
-        title: 'Chrono par tour',
-        sentence: 'Joue vite : chaque tour a un temps limité.',
+        title: 'Temps limité par joueur',
+        sentence: 'Joue avant la fin du chrono à chacun de tes tours.',
       },
       golden_dot: {
         title: 'Point doré',

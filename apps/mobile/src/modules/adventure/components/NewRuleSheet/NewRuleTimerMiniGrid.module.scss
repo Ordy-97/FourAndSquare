@@ -1,0 +1,259 @@
+.boardCard {
+  width: 160px;
+  height: 160px;
+  border-radius: 16px;
+  background: var(--fas-arena-tray-bg);
+  border: 1.5px solid var(--fas-arena-tray-border);
+  box-shadow: var(--fas-arena-tray-shadow);
+  display: grid;
+  place-items: center;
+}
+
+.svg {
+  width: 160px;
+  height: 160px;
+  display: block;
+}
+
+.gridLine {
+  stroke: var(--fas-mascot-grid-line);
+  stroke-width: 1.3;
+}
+
+.baseDot {
+  fill: var(--fas-mascot-inactive);
+  opacity: 0.45;
+}
+
+.hudPill {
+  fill: var(--fas-mascot-card-bg);
+  stroke: var(--fas-mascot-bubble-border);
+  stroke-width: 1.4;
+}
+
+.bluePill {
+  fill: var(--fas-mascot-card-bg);
+  stroke: var(--fas-mascot-body);
+  stroke-width: 1.6;
+  animation: blueTurnActive 4.8s ease-in-out infinite;
+}
+
+.coralPill {
+  fill: var(--fas-mascot-card-bg);
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 1.6;
+  animation: coralTurnActive 4.8s ease-in-out infinite;
+}
+
+.trackBar {
+  fill: var(--fas-mascot-grid-line);
+}
+
+.sprintFill {
+  fill: var(--fas-mascot-body);
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: sprintShrink 4.8s linear infinite;
+}
+
+.turnFillBlue {
+  fill: var(--fas-mascot-body);
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: turnBarBlue 4.8s linear infinite;
+}
+
+.turnFillCoral {
+  fill: var(--fas-mascot-coral);
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: turnBarCoral 4.8s linear infinite;
+}
+
+.blueDot {
+  fill: var(--fas-mascot-body);
+}
+
+.coralDot {
+  fill: var(--fas-mascot-coral);
+  animation: coralPop 4.8s ease-out infinite;
+}
+
+.blueAnimDot {
+  fill: var(--fas-mascot-body);
+  animation: dotFinish 4.8s ease-out infinite;
+}
+
+.squareFill {
+  fill: var(--fas-mascot-body);
+  fill-opacity: 0.14;
+  animation: squareShow 4.8s ease-out infinite;
+}
+
+.squareStroke {
+  fill: none;
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  animation: squareShow 4.8s ease-out infinite;
+}
+
+.checkIcon {
+  fill: none;
+  stroke: var(--fas-mascot-success);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: squareShow 4.8s ease-out infinite;
+}
+
+@keyframes sprintShrink {
+  0% {
+    transform: scaleX(1);
+  }
+
+  75% {
+    transform: scaleX(0.24);
+  }
+
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes blueTurnActive {
+  0%,
+  45%,
+  100% {
+    opacity: 1;
+  }
+
+  50%,
+  95% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes coralTurnActive {
+  0%,
+  45%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50%,
+  95% {
+    opacity: 1;
+  }
+}
+
+@keyframes turnBarBlue {
+  0% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  45% {
+    transform: scaleX(0.2);
+    opacity: 1;
+  }
+
+  48%,
+  96% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes turnBarCoral {
+  0%,
+  47% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  94% {
+    transform: scaleX(0.2);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+@keyframes dotFinish {
+  0%,
+  52% {
+    opacity: 0;
+  }
+
+  62%,
+  95% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes coralPop {
+  0%,
+  55% {
+    opacity: 0.25;
+  }
+
+  65%,
+  95% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes squareShow {
+  0%,
+  56% {
+    opacity: 0;
+  }
+
+  68%,
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bluePill,
+  .coralPill,
+  .sprintFill,
+  .turnFillBlue,
+  .turnFillCoral,
+  .coralDot,
+  .blueAnimDot,
+  .squareFill,
+  .squareStroke,
+  .checkIcon {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

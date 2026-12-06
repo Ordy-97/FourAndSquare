@@ -36,12 +36,12 @@ export const enAdventureRules = {
         sentence: 'Close your squares before running out!',
       },
       sprint_timer: {
-        title: 'Beat the Clock',
-        sentence: 'Complete your goal before the timer hits zero.',
+        title: 'Max Level Time',
+        sentence: 'Reach your goal before the match clock runs out.',
       },
       chrono_turn: {
-        title: 'Turn Timer',
-        sentence: 'Play fast: each turn has a countdown.',
+        title: 'Turn Timer per Player',
+        sentence: 'Play before your turn clock expires on every turn.',
       },
       golden_dot: {
         title: 'Golden Dot',
