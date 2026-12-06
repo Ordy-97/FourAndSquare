@@ -3,11 +3,9 @@ import type { PlayerId, Point } from '@fourandsquare/game-core';
 import type { ArenaBroadcastMove, ArenaPlayerProfile, ArenaRoom } from '../model/index.js';
 import { resolveArenaTransport } from '../services/resolveTransport.js';
 import { loadArenaSession } from '../storage/arenaStorage.js';
-import { useArenaChat } from './useArenaChat.js';
 import type { MatchReadyHandoff } from './useArenaLobby.js';
 import { useArenaMatchActions } from './useArenaMatchActions.js';
-import { useTrackArenaMatchStarted } from './useArenaMatchAnalytics.js';
-import { useApplyRoomUpdate, useRoomRealtimeSync } from './useArenaMatchSync.js';
+import { useApplyRoomUpdate, useMatchChatAndRealtime } from './useArenaMatchSync.js';
 import { useArenaTimers } from './useArenaTimers.js';
 
 function resolveMyRole(room: ArenaRoom | null, playerId: string | null): PlayerId | null {
@@ -108,14 +106,12 @@ export function useArenaMatch(
     handoff: matched,
     applyRoomUpdate: s.applyRoomUpdate,
   });
-  useTrackArenaMatchStarted(s.room);
-  const chat = useArenaChat(s.room?.id ?? null, loader.myRole, loader.sessionToken);
-  useRoomRealtimeSync({
-    roomId: s.room?.id ?? null,
-    roomCode: s.room?.code ?? null,
-    onRoomUpdate: s.applyRoomUpdate,
-    onBroadcastMove: s.handleBroadcastMove,
-    onChat: chat.handleIncomingChat,
+  const chat = useMatchChatAndRealtime({
+    room: s.room,
+    myRole: loader.myRole,
+    sessionToken: loader.sessionToken,
+    applyRoomUpdate: s.applyRoomUpdate,
+    handleBroadcastMove: s.handleBroadcastMove,
     onStatus: setConnectionStatus,
     syncNow: loader.syncNow,
   });

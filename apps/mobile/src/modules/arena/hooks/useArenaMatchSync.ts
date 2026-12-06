@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import type { ArenaBroadcastMove, ArenaChatMessage, ArenaRoom } from '../model/index.js';
 import { resolveArenaTransport } from '../services/resolveTransport.js';
+import { useArenaChat } from './useArenaChat.js';
+import { useTrackArenaMatchStarted } from './useArenaMatchAnalytics.js';
 import { useArenaOptimisticState } from './useArenaOptimisticState.js';
 
 export function useRoomRealtimeSync(params: {
@@ -35,3 +37,26 @@ export function useRoomRealtimeSync(params: {
 }
 
 export const useApplyRoomUpdate = useArenaOptimisticState;
+
+export function useMatchChatAndRealtime(p: {
+  readonly room: ArenaRoom | null;
+  readonly myRole: 'player1' | 'player2' | null;
+  readonly sessionToken: string | null;
+  readonly applyRoomUpdate: (r: ArenaRoom) => void;
+  readonly handleBroadcastMove: (move: ArenaBroadcastMove) => void;
+  readonly onStatus: (s: 'connected' | 'reconnecting' | 'disconnected') => void;
+  readonly syncNow: () => Promise<void>;
+}) {
+  useTrackArenaMatchStarted(p.room);
+  const chat = useArenaChat(p.room?.id ?? null, p.myRole, p.sessionToken);
+  useRoomRealtimeSync({
+    roomId: p.room?.id ?? null,
+    roomCode: p.room?.code ?? null,
+    onRoomUpdate: p.applyRoomUpdate,
+    onBroadcastMove: p.handleBroadcastMove,
+    onChat: chat.handleIncomingChat,
+    onStatus: p.onStatus,
+    syncNow: p.syncNow,
+  });
+  return chat;
+}

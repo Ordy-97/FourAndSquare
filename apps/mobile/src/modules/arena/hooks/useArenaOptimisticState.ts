@@ -119,10 +119,10 @@ export function useArenaOptimisticState(
         code,
         refs: stable.refs,
         effectsHandler,
-        setConfirmedRoom: stable.setConfirmedRoom,
-        setPendingMove: stable.setPendingMove,
         onNavigateRoom,
         updatedPlayer,
+        setConfirmedRoom: stable.setConfirmedRoom,
+        setPendingMove: stable.setPendingMove,
       });
     },
     [code, effectsHandler, onNavigateRoom, stable],
