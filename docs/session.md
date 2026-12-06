@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/tester-feedback-v1`
-- Dernier commit : `285256c` (3e passe Prompt 3 : `move_limit` niv. 6 + largeur bulle coach) ; précédents : `6f5a06b`, `1c7b110` (docs), `4d9419f`..`7c11b08`
-- Dernier `pnpm check` : vert — `eslint .`, `stylelint`, `typecheck`, 894 tests (272 game-core + 10 ui + 612 mobile) et build PWA (6 décembre 2026)
-- Dernier `pnpm e2e` : vert — `prompt3Comprehension.spec.ts` 4/4 (`move_limit` niv. 6, `nested_big_squares` niv. 5, `obstacles` niv. 8, niv. 1, 6 décembre 2026) ; suite 23/23 ciblée passée en 2e passe (`7c11b08`)
+- Dernier commit : `a0f2cd7` (Prompt 4 Game Feel E2E) ; série Prompt 4 : `479217c`, `9127825`, `6dfb7b8`, `78ab0d7`, `fee4e21`, `a0f2cd7`
+- Dernier `pnpm check` : vert (`exit 0` — `eslint .`, `stylelint`, `typecheck`, tests Vitest `game-core` + `ui` + `mobile`, build PWA, 6 décembre 2026)
+- Dernier `pnpm e2e` : vert — `52/52` passés sur 14 specs (`prompt4GameFeel.spec.ts` 6/6 + 13 specs Aventure/Feedback/Séquence/Boutique/Bonus, 6 décembre 2026)
 - Mis à jour le : 6 décembre 2026
 
 ## Reprise rapide
@@ -120,7 +120,8 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | FIX-TRANSFER-PUSH                                                | Déploiement save-transfer & fiabilisation Push                           | Validé      | [r2-plus.md](history/r2-plus.md) |
 | RET1-P1                                                          | Latence mode en ligne (optimiste + broadcast)                            | Validé      | [r2-plus.md](history/r2-plus.md) |
 | RET1-P2                                                          | En ligne : Amical ouvert, nav, paliers, invitation & UI gaming           | Validé      | [r2-plus.md](history/r2-plus.md) |
-| RET1-P3                                                          | Compréhension du jeu : mascotte coach, niv. 1/5, NewRuleSheet & libellés | En revue    | [r2-plus.md](history/r2-plus.md) |
+| RET1-P3                                                          | Compréhension du jeu : mascotte coach, niv. 1/5, NewRuleSheet & libellés | Validé      | [r2-plus.md](history/r2-plus.md) |
+| RET1-P4                                                          | Game feel : bandeau fin, réactions, Verrou 1 tap, Boutique/Arène         | En revue    | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
