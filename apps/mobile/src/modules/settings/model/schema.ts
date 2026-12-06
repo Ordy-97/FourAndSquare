@@ -8,6 +8,7 @@ export const settingsSchema = z.object({
   colorBlindMode: z.boolean().default(false),
   reduceMotion: z.boolean().default(false),
   themeMode: z.enum(['system', 'light', 'dark']).default('system'),
+  coachEnabled: z.boolean().default(true),
 });
 
 export const DEFAULT_SETTINGS: SettingsData = {
@@ -17,6 +18,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   colorBlindMode: false,
   reduceMotion: false,
   themeMode: 'system',
+  coachEnabled: true,
 };
 
 export const SETTINGS_STORAGE_KEY = 'fourandsquare:settings:v1';

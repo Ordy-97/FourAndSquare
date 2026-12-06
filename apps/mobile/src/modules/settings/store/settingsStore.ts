@@ -30,6 +30,7 @@ function extractData(state: SettingsState): SettingsData {
     colorBlindMode: state.colorBlindMode,
     reduceMotion: state.reduceMotion,
     themeMode: state.themeMode,
+    coachEnabled: state.coachEnabled,
   };
 }
 
@@ -63,6 +64,7 @@ function createSettingsActions(ctx: SettingsStoreContext) {
         colorBlindMode: data.colorBlindMode,
         reduceMotion: data.reduceMotion,
         themeMode: data.themeMode,
+        coachEnabled: data.coachEnabled,
         isLoaded: true,
       });
       applyDOMPreferences(data);
@@ -78,10 +80,12 @@ function createSettingsActions(ctx: SettingsStoreContext) {
     setColorBlindMode: (enabled: boolean) => updateSetting(ctx, 'colorBlindMode', enabled),
     setReduceMotion: (enabled: boolean) => updateSetting(ctx, 'reduceMotion', enabled),
     setThemeMode: (mode: ThemeMode) => updateSetting(ctx, 'themeMode', mode),
+    setCoachEnabled: (enabled: boolean) => updateSetting(ctx, 'coachEnabled', enabled),
     toggleSound: () => updateSetting(ctx, 'soundEnabled', !ctx.get().soundEnabled),
     toggleHaptics: () => updateSetting(ctx, 'hapticsEnabled', !ctx.get().hapticsEnabled),
     toggleColorBlindMode: () => updateSetting(ctx, 'colorBlindMode', !ctx.get().colorBlindMode),
     toggleReduceMotion: () => updateSetting(ctx, 'reduceMotion', !ctx.get().reduceMotion),
+    toggleCoachEnabled: () => updateSetting(ctx, 'coachEnabled', !ctx.get().coachEnabled),
   };
 }
 

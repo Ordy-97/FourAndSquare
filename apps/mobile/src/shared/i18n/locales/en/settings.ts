@@ -29,6 +29,8 @@ export const enSettings = {
   },
   walkthrough: {
     title: 'Walkthroughs & Tutorials',
+    coachMascot: 'Coach mascot',
+    coachMascotDesc: 'Shows the companion and discreet hints during matches',
     resetBtn: 'Replay walkthroughs',
     resetDesc: 'Resets all in-game hint bubbles and walkthroughs',
     resetSuccess: 'Walkthroughs reset successfully!',

@@ -8,6 +8,7 @@ export const TUTORIAL_SCHEMA_VERSION = 1;
 export const tutorialDataSchema = z.object({
   completedStepIds: z.array(z.string()),
   seenIntroKeys: z.array(z.string()),
+  seenRuleVariants: z.array(z.string()).default([]),
   firstLaunchDone: z.boolean(),
 });
 
@@ -16,6 +17,7 @@ export type TutorialData = z.infer<typeof tutorialDataSchema>;
 const defaultTutorialData: TutorialData = {
   completedStepIds: [],
   seenIntroKeys: [],
+  seenRuleVariants: [],
   firstLaunchDone: false,
 };
 
@@ -72,6 +74,20 @@ export async function markIntroSeen(introKey: string): Promise<void> {
   const nextData: TutorialData = {
     ...cachedTutorialData,
     seenIntroKeys: [...cachedTutorialData.seenIntroKeys, introKey],
+  };
+  cachedTutorialData = nextData;
+  await activeVersionedStorage.save(nextData);
+}
+
+export function isRuleVariantSeen(variantId: string): boolean {
+  return cachedTutorialData.seenRuleVariants.includes(variantId);
+}
+
+export async function markRuleVariantSeen(variantId: string): Promise<void> {
+  if (cachedTutorialData.seenRuleVariants.includes(variantId)) return;
+  const nextData: TutorialData = {
+    ...cachedTutorialData,
+    seenRuleVariants: [...cachedTutorialData.seenRuleVariants, variantId],
   };
   cachedTutorialData = nextData;
   await activeVersionedStorage.save(nextData);
