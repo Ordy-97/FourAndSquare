@@ -17,4 +17,9 @@ export const frArenaModes = {
   inviteUnavailableSubtitle: 'Cette invitation n’est plus active ou la partie a déjà commencé.',
   playAdventureButton: 'Jouer l’Aventure',
   discoverAdventureButton: 'Découvre l’Aventure',
+  editProfileAria: 'Modifier le pseudo',
+  editProfileTitle: 'Modifier le profil en ligne',
+  saveProfileButton: 'Enregistrer',
+  cancelProfileButton: 'Annuler',
+  profileUpdatedToast: 'Profil en ligne mis à jour',
 } as const;

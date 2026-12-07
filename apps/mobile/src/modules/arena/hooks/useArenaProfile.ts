@@ -4,6 +4,7 @@ import {
   handleProfileLoadError,
   loadProfileSession,
   performRegister,
+  performUpdateProfile,
   syncWalletStore,
 } from './useArenaProfileOps.js';
 
@@ -56,17 +57,28 @@ function useRegisterAction(
   );
 }
 
-export function useArenaProfile(isOnline: boolean) {
+function useUpdateProfileAction(
+  sessionToken: string | null,
+  setProfile: (p: ArenaPlayerProfile | null) => void,
+) {
+  return useCallback(
+    async (pseudo: string, avatarSeed?: string): Promise<ArenaPlayerProfile> => {
+      if (!sessionToken) throw new Error('UNAUTHORIZED');
+      const updated = await performUpdateProfile({ sessionToken, pseudo, avatarSeed });
+      setProfile(updated);
+      return updated;
+    },
+    [sessionToken, setProfile],
+  );
+}
+
+function useProfileState() {
   const [profile, setProfile] = useState<ArenaPlayerProfile | null>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [activeRoom, setActiveRoom] = useState<ArenaRoom | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRegistering, setIsRegistering] = useState(false);
   const [errorCode, setErrorCode] = useState<string | null>(null);
-  const syncWalletToStore = useCallback(async (p: ArenaPlayerProfile) => {
-    setProfile(p);
-    await syncWalletStore(p);
-  }, []);
   const setters = useMemo(
     () => ({
       setLoading: setIsLoading,
@@ -77,22 +89,47 @@ export function useArenaProfile(isOnline: boolean) {
     }),
     [],
   );
-  const refreshProfile = useRefreshAction(isOnline, setters);
-  const registerProfile = useRegisterAction(setIsRegistering, setters);
-
-  useEffect(() => {
-    void refreshProfile();
-  }, [refreshProfile]);
   return {
     profile,
+    setProfile,
     sessionToken,
     activeRoom,
     setActiveRoom,
     isLoading,
     isRegistering,
+    setIsRegistering,
     errorCode,
+    setters,
+  };
+}
+
+export function useArenaProfile(isOnline: boolean) {
+  const st = useProfileState();
+  const syncWalletToStore = useCallback(
+    async (p: ArenaPlayerProfile) => {
+      st.setProfile(p);
+      await syncWalletStore(p);
+    },
+    [st],
+  );
+  const refreshProfile = useRefreshAction(isOnline, st.setters);
+  const registerProfile = useRegisterAction(st.setIsRegistering, st.setters);
+  const updateProfile = useUpdateProfileAction(st.sessionToken, st.setProfile);
+
+  useEffect(() => {
+    void refreshProfile();
+  }, [refreshProfile]);
+  return {
+    profile: st.profile,
+    sessionToken: st.sessionToken,
+    activeRoom: st.activeRoom,
+    setActiveRoom: st.setActiveRoom,
+    isLoading: st.isLoading,
+    isRegistering: st.isRegistering,
+    errorCode: st.errorCode,
     refreshProfile,
     registerProfile,
+    updateProfile,
     syncWalletToStore,
   };
 }

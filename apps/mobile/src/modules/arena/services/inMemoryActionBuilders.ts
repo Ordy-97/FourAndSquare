@@ -64,6 +64,8 @@ function syncWalletOp(d: InMemoryBridgeDeps, input: ArenaSyncWalletInput) {
   d.sync.hydrate();
   const player = resolveArenaPlayer(d.world, input.sessionToken);
   const nextXp = Math.max(player.xp, Math.floor(input.localXp));
+  const rawPseudo = typeof input.pseudo === 'string' ? input.pseudo.trim() : '';
+  const pseudo = rawPseudo.length >= 2 ? rawPseudo.slice(0, 20) : player.pseudo;
   const updated: ArenaPlayerProfile = {
     ...player,
     xp: nextXp,
@@ -71,7 +73,7 @@ function syncWalletOp(d: InMemoryBridgeDeps, input: ArenaSyncWalletInput) {
       Boolean(player.isArenaUnlocked) ||
       Boolean(input.arenaUnlocked) ||
       nextXp >= ARENA_ONLINE_UNLOCK_XP,
-    pseudo: input.pseudo?.trim() || player.pseudo,
+    pseudo,
     avatarSeed: input.avatarSeed || player.avatarSeed,
   };
   d.world.players.set(player.id, updated);

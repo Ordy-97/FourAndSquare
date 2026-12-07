@@ -36,9 +36,9 @@ function renderSplash() {
   );
 }
 
-function mockEmptyTutorial() {
+function mockEmptyTutorial(firstLaunchDone = false) {
   vi.spyOn(tutorialStorage, 'loadTutorialData').mockResolvedValue({
-    firstLaunchDone: false,
+    firstLaunchDone,
     completedStepIds: [],
     seenIntroKeys: [],
     seenRuleVariants: [],
@@ -124,14 +124,7 @@ describe('FirstLaunchSplashScreen', () => {
   });
 
   it('redirects to / immediately if first launch is already completed', async () => {
-    vi.spyOn(tutorialStorage, 'loadTutorialData').mockResolvedValue({
-      firstLaunchDone: true,
-      completedStepIds: [],
-      seenIntroKeys: [],
-      seenRuleVariants: [],
-      shopIntroStage: 'none',
-      hasPlayedOnlineMatch: false,
-    });
+    mockEmptyTutorial(true);
     renderSplash();
     await act(async () => {
       await Promise.resolve();
@@ -141,14 +134,12 @@ describe('FirstLaunchSplashScreen', () => {
 
   it('never shows PwaInstallModal or PwaInstallDialog when already in standalone mode', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(
-      (query) =>
+      (q) =>
         ({
-          matches: query === '(display-mode: standalone)',
-          media: query,
+          matches: q === '(display-mode: standalone)',
+          media: q,
           addListener: vi.fn(),
           removeListener: vi.fn(),
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
         }) as unknown as MediaQueryList,
     );
     const markDoneSpy = vi.spyOn(tutorialStorage, 'markFirstLaunchDone').mockResolvedValue();

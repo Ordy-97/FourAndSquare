@@ -2,7 +2,9 @@ import type { ReactNode } from 'react';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
+import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import GroupAddOutlinedIcon from '@mui/icons-material/GroupAddOutlined';
 import MonetizationOnOutlinedIcon from '@mui/icons-material/MonetizationOnOutlined';
 import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined';
@@ -47,13 +49,56 @@ const XP_CHIP_SX = {
   bgcolor: 'var(--fas-arena-banner-badge-bg)',
   border: '1px solid var(--fas-arena-banner-badge-border)',
 } as const;
+const EDIT_BTN_SX = {
+  color: 'common.white',
+  minWidth: 44,
+  minHeight: 44,
+  ml: -0.75,
+  mr: -0.5,
+} as const;
+
+function HeroPseudoRow({
+  profile,
+  onEditProfile,
+}: {
+  readonly profile: ArenaPlayerProfile;
+  readonly onEditProfile?: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.25 }}>
+      <Typography
+        variant="caption"
+        data-testid="arena-profile-pseudo"
+        sx={{ fontWeight: 700, opacity: 0.92 }}
+        noWrap
+      >
+        {profile.pseudo}
+      </Typography>
+      {onEditProfile && (
+        <IconButton
+          size="small"
+          onClick={onEditProfile}
+          aria-label={t('arena.editProfileAria')}
+          data-testid="arena-edit-pseudo-btn"
+          sx={EDIT_BTN_SX}
+        >
+          <EditOutlinedIcon sx={{ fontSize: 16 }} />
+        </IconButton>
+      )}
+      <Chip size="small" label={t('arena.xpBadge', { xp: profile.xp })} sx={XP_CHIP_SX} />
+    </Box>
+  );
+}
 
 function HeroIdentity({
   profile,
   mode,
+  onEditProfile,
 }: {
   readonly profile: ArenaPlayerProfile;
   readonly mode: OnlineMode;
+  readonly onEditProfile?: () => void;
 }): ReactNode {
   const { t } = useTranslation();
   return (
@@ -68,12 +113,7 @@ function HeroIdentity({
         >
           {mode === 'friendly' ? t('arena.friendlyTitle') : t('arena.title')}
         </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.25 }}>
-          <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.92 }} noWrap>
-            {profile.pseudo}
-          </Typography>
-          <Chip size="small" label={t('arena.xpBadge', { xp: profile.xp })} sx={XP_CHIP_SX} />
-        </Box>
+        <HeroPseudoRow profile={profile} onEditProfile={onEditProfile} />
       </Box>
     </Box>
   );
@@ -82,13 +122,15 @@ function HeroIdentity({
 export function HubHeroPassport({
   profile,
   mode = 'arena',
+  onEditProfile,
 }: {
   readonly profile: ArenaPlayerProfile;
   readonly mode?: OnlineMode;
+  readonly onEditProfile?: () => void;
 }): ReactNode {
   return (
     <Box className={styles.bannerHero} sx={HERO_ROW_SX}>
-      <HeroIdentity profile={profile} mode={mode} />
+      <HeroIdentity profile={profile} mode={mode} onEditProfile={onEditProfile} />
       <Chip
         icon={<MonetizationOnOutlinedIcon />}
         label={profile.coins}

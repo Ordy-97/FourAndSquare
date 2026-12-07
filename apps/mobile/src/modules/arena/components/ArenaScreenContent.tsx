@@ -46,6 +46,9 @@ function HubBody(p: ArenaScreenContentProps & { readonly profile: ArenaPlayerPro
       }}
       onClearPreview={lobby.clearPreview}
       onResumeMatch={onResume}
+      onUpdateProfile={async (pseudo, avatarSeed) => {
+        await profileState.updateProfile(pseudo, avatarSeed);
+      }}
     />
   );
 }
