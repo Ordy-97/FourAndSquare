@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/tester-feedback-v1`
-- Dernier commit : `e3962e3` (Règle `shape_tilted` niveau 54 prioritaire sur `bonuses` & animation SVG ; audit niveaux 35–72 : `b08a0dd`..`8044e8d`)
-- Dernier `pnpm check` : vert (`exit 0` — `eslint .`, `stylelint`, `typecheck`, Vitest complet sur 3 packages + `ruleVariants.test.ts` + `levelCoherence.test.ts` + `adventureLevel35AndUpCoherence.test.ts`, build PWA, 7 décembre 2026)
-- Dernier E2E Playwright : vert (`8/8` ciblés `prompt3Comprehension` + `prompt4TimerAndRules` dont niveau 54 `shape_tilted`, 7 décembre 2026 ; `pnpm e2e` complet à lancer)
+- Dernier commit : `4b4cbc4` (Pause victoire `2,6 s` & réaction objectif atteint sur grille ; `shape_tilted` niv. 54 : `e3962e3`..`13ec64d` ; audit 35–72 : `b08a0dd`..`8044e8d`)
+- Dernier `pnpm check` : vert (`exit 0` — `eslint .`, `stylelint`, `typecheck`, Vitest complet sur 3 packages + `resolveVictoryGridLabel.test.ts` + `drawWinnerIllumination.test.ts`, build PWA, 7 décembre 2026)
+- Dernier E2E Playwright : vert (`17/17` ciblés `prompt3Comprehension`, `prompt4GameFeel`, `onboardingStrategy`, `prompt4TimerAndRules`, 7 décembre 2026 ; `pnpm e2e` complet à lancer)
 - Mis à jour le : 7 décembre 2026
 
 ## Reprise rapide
