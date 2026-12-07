@@ -56,6 +56,41 @@
   animation: dotAppear 4.6s ease-out infinite;
 }
 
+.tiltedFinishDot {
+  fill: var(--fas-mascot-body);
+  animation: tiltedDotPlace 4.6s ease-out infinite;
+}
+
+.tiltedTargetRing {
+  fill: none;
+  stroke: var(--fas-mascot-gold);
+  stroke-width: 2;
+  animation: tiltedTargetHint 4.6s ease-out infinite;
+}
+
+.tiltedSq {
+  fill: var(--fas-mascot-body);
+  fill-opacity: 0.16;
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  animation: tiltedSquareReveal 4.6s ease-out infinite;
+}
+
+.tiltedBadgeBg {
+  fill: var(--fas-mascot-success);
+  animation: tiltedBadgeShow 4.6s ease-out infinite;
+}
+
+.tiltedBadgeCheck {
+  fill: none;
+  stroke: var(--fas-mascot-card-bg);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: tiltedBadgeShow 4.6s ease-out infinite;
+}
+
 .blueSq {
   fill: var(--fas-mascot-body);
   fill-opacity: 0.14;
@@ -145,12 +180,81 @@
   }
 }
 
+@keyframes tiltedTargetHint {
+  0%,
+  26% {
+    opacity: 0.95;
+  }
+
+  32%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tiltedDotPlace {
+  0%,
+  28% {
+    opacity: 0;
+  }
+
+  36%,
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tiltedSquareReveal {
+  0%,
+  36% {
+    opacity: 0;
+  }
+
+  48%,
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tiltedBadgeShow {
+  0%,
+  46% {
+    opacity: 0;
+  }
+
+  54%,
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .blueFinishDot,
   .blueSq,
   .bonusBtn,
-  .hintRing {
+  .hintRing,
+  .tiltedFinishDot,
+  .tiltedSq,
+  .tiltedBadgeBg,
+  .tiltedBadgeCheck {
     animation: none;
     opacity: 1;
+  }
+
+  .tiltedTargetRing {
+    animation: none;
+    opacity: 0;
   }
 }

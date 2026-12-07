@@ -29,11 +29,14 @@ function TiltedScene(): ReactNode {
   return (
     <g data-testid="minigrid-shape-tilted">
       <Grid coords={COORDS_3X3} />
-      <polygon points="80,40 120,80 80,120 40,80" className={styles.blueSq} />
+      <polygon points="80,40 120,80 80,120 40,80" className={styles.tiltedSq} />
       <circle cx={80} cy={40} r={6} className={styles.blueDot} />
       <circle cx={120} cy={80} r={6} className={styles.blueDot} />
       <circle cx={40} cy={80} r={6} className={styles.blueDot} />
-      <circle cx={80} cy={120} r={6} className={styles.blueFinishDot} />
+      <circle cx={80} cy={120} r={10} className={styles.tiltedTargetRing} />
+      <circle cx={80} cy={120} r={6} className={styles.tiltedFinishDot} />
+      <circle cx={128} cy={22} r={9} className={styles.tiltedBadgeBg} />
+      <path d="M124 22.5 L127 25.5 L133 19" className={styles.tiltedBadgeCheck} />
     </g>
   );
 }

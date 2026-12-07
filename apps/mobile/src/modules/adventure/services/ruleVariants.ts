@@ -59,7 +59,13 @@ function hasPreFormedBigSquare(lvl: AdventureLevel): boolean {
 }
 
 const VARIANT_RULES: ReadonlyArray<readonly [RuleVariantId, (l: AdventureLevel) => boolean]> = [
-  ['bonuses', (l) => l.number >= SHOP_UNLOCK_LEVEL && l.config.bonusPolicy?.allowed !== 'none'],
+  ['shape_tilted', (l) => hasShape(l, 'tilted')],
+  ['shape_size3', (l) => hasShape(l, 'size3')],
+  [
+    'double_square',
+    (l) => l.config.objective?.type === 'doubleSquare' || Boolean(l.config.doubleSquare),
+  ],
+  ['survive', (l) => l.config.objective?.type === 'survive' || Boolean(l.config.survive)],
   ['ice', (l) => hasModifier(l, 'ice')],
   ['tide', (l) => hasModifier(l, 'tide')],
   [
@@ -68,13 +74,6 @@ const VARIANT_RULES: ReadonlyArray<readonly [RuleVariantId, (l: AdventureLevel) 
       hasModifier(l, 'neutral') ||
       (Array.isArray(l.config.preList) && l.config.preList.some((p) => p.player === 'neutral')),
   ],
-  ['shape_tilted', (l) => hasShape(l, 'tilted')],
-  ['shape_size3', (l) => hasShape(l, 'size3')],
-  [
-    'double_square',
-    (l) => l.config.objective?.type === 'doubleSquare' || Boolean(l.config.doubleSquare),
-  ],
-  ['survive', (l) => l.config.objective?.type === 'survive' || Boolean(l.config.survive)],
   ['golden_dot', hasGolden],
   ['sprint_timer', (l) => l.config.totalTime > 0],
   ['chrono_turn', (l) => l.config.mode === 'chronoTurn'],
@@ -84,6 +83,7 @@ const VARIANT_RULES: ReadonlyArray<readonly [RuleVariantId, (l: AdventureLevel) 
   ['no_concede', (l) => l.config.victoryCondition === 'noConcede'],
   ['obstacles', (l) => hasLen(l.config.inactiveDots)],
   ['nested_big_squares', hasPreFormedBigSquare],
+  ['bonuses', (l) => l.number >= SHOP_UNLOCK_LEVEL && l.config.bonusPolicy?.allowed !== 'none'],
 ];
 
 export function detectLevelRuleVariants(level: AdventureLevel): readonly RuleVariantId[] {

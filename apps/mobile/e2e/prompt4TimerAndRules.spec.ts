@@ -82,4 +82,25 @@ test.describe('Prompt 4 Timers, Rule Visuals & Early Tactical Feedback E2E', () 
     await expect(canvas).toHaveAttribute('data-reaction-kind', 'fork', { timeout: 3000 });
     await expect(canvas).toHaveAttribute('data-reaction-label', 'Double menace');
   });
+
+  test('4. Level 54 presents tilted square NewRuleSheet once and never re-opens after dismiss', async ({
+    page,
+  }) => {
+    await page.addInitScript(setupUnlockedLevels, { upToLevel: 54, stars: 3 });
+    await page.addInitScript(clearSeenRuleVariants);
+    await page.goto('/#/adventure/play/level-54');
+
+    const sheet = page.getByTestId('new-rule-sheet');
+    await expect(sheet).toBeVisible({ timeout: 5000 });
+    await expect(sheet).toHaveAttribute('data-rule-variant', 'shape_tilted');
+    await expect(page.getByTestId('minigrid-shape-tilted')).toBeVisible();
+
+    await page.getByTestId('new-rule-confirm-btn').click();
+    await expect(sheet).not.toBeVisible();
+
+    await page.reload();
+    await page.waitForSelector('canvas[data-testid="board-canvas"]');
+    await page.waitForTimeout(400);
+    await expect(sheet).not.toBeVisible();
+  });
 });
