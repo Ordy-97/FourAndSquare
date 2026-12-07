@@ -12,6 +12,7 @@ import { ResultHeroBanner, ResultScoreboard } from './ArenaResultParts.js';
 export interface ArenaResultDialogProps {
   readonly room: ArenaRoom;
   readonly myRole: PlayerId | null;
+  readonly isResultReady?: boolean;
   readonly bubbles: Readonly<Record<PlayerId, ArenaChatMessage | null>>;
   readonly onRequestRematch: () => Promise<void>;
   readonly onSendRelanceChat: () => Promise<void>;
@@ -22,7 +23,9 @@ export interface ArenaResultDialogProps {
 export function ArenaResultDialog(props: ArenaResultDialogProps): ReactNode {
   const { t } = useTranslation();
   const { room, myRole } = props;
-  const v = room.status === 'finished' && myRole ? computeArenaResultView(room, myRole, t) : null;
+  const ready = props.isResultReady ?? true;
+  const v =
+    ready && room.status === 'finished' && myRole ? computeArenaResultView(room, myRole, t) : null;
   useArenaConfetti(Boolean(v?.iWon));
   if (!v) return null;
 

@@ -44,9 +44,6 @@ export function ActiveGameBoardContainer({
       illumination={illumination}
       sequencePhase={sequence.phase}
       playResult={loop.playResult}
-      onTap={() => {
-        if (sequence.isIlluminating) sequence.skip();
-      }}
     />
   );
 }

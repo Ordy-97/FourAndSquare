@@ -61,6 +61,7 @@ test.describe('Board Actor and Timing E2E', () => {
   }) => {
     await page.clock.install();
     await page.goto('/#/dev/board?chrono=true&vsAi=false');
+    await page.clock.runFor(3100);
     await page.waitForSelector('canvas');
 
     const timer = page.getByTestId('turn-timer');

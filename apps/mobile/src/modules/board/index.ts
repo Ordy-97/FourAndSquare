@@ -23,7 +23,13 @@ export type {
   RenderBoardParams,
 } from './draw/index.js';
 
-export { useBoardPalette, buildBoardPalette } from './hooks/index.js';
+export {
+  useBoardPalette,
+  buildBoardPalette,
+  useEndGameIllumination,
+  END_GAME_ILLUMINATION_MS,
+} from './hooks/index.js';
+export type { EndGameIlluminationState, UseEndGameIlluminationOptions } from './hooks/index.js';
 
 export { BoardCanvas, TurnTimer, ActivePlayerTimerSeconds } from './components/index.js';
 export type { BoardCanvasProps, TurnTimerProps } from './components/index.js';

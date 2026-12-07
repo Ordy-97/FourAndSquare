@@ -29,7 +29,6 @@ export interface ActiveGameBoardProps {
   readonly illumination?: BoardIllumination | null;
   readonly sequencePhase?: SequencePhase;
   readonly playResult?: ApplyLevelResultOutput | null;
-  readonly onTap?: () => void;
 }
 
 interface CanvasAreaProps {
@@ -129,10 +128,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
     isEntranceAnimating,
   });
   return (
-    <Box
-      onClick={props.onTap}
-      sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, width: '100%' }}
-    >
+    <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, width: '100%' }}>
       {renderPlayHeader(props, game, isEntranceAnimating, { open, setOpen })}
       <CanvasArea
         game={game}

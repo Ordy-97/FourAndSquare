@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import '../../../shared/i18n/index.js';
+import { markStartupSplashShown, resetStartupSplashShown } from '../../../shared/startup/index.js';
 import { FirstLaunchSplashScreen } from './FirstLaunchSplashScreen.js';
 import * as tutorialStorage from '../storage/tutorialStorage.js';
 import * as pwaInstallHook from '../../../hooks/usePwaInstall.js';
@@ -35,21 +36,27 @@ function renderSplash() {
   );
 }
 
+function mockEmptyTutorial() {
+  vi.spyOn(tutorialStorage, 'loadTutorialData').mockResolvedValue({
+    firstLaunchDone: false,
+    completedStepIds: [],
+    seenIntroKeys: [],
+    seenRuleVariants: [],
+    shopIntroStage: 'none',
+    hasPlayedOnlineMatch: false,
+  });
+}
+
 describe('FirstLaunchSplashScreen', () => {
   beforeEach(() => {
     mockNavigate.mockReset();
+    resetStartupSplashShown();
     vi.useFakeTimers();
-    vi.spyOn(tutorialStorage, 'loadTutorialData').mockResolvedValue({
-      firstLaunchDone: false,
-      completedStepIds: [],
-      seenIntroKeys: [],
-      seenRuleVariants: [],
-      shopIntroStage: 'none',
-      hasPlayedOnlineMatch: false,
-    });
+    mockEmptyTutorial();
   });
 
   afterEach(() => {
+    resetStartupSplashShown();
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -133,16 +140,17 @@ describe('FirstLaunchSplashScreen', () => {
   });
 
   it('never shows PwaInstallModal or PwaInstallDialog when already in standalone mode', async () => {
-    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
-      matches: query === '(display-mode: standalone)',
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: query === '(display-mode: standalone)',
+          media: query,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
     const markDoneSpy = vi.spyOn(tutorialStorage, 'markFirstLaunchDone').mockResolvedValue();
     renderSplash();
     await act(async () => {
@@ -151,5 +159,15 @@ describe('FirstLaunchSplashScreen', () => {
     expect(screen.queryByTestId('pwa-install-modal')).toBeNull();
     expect(screen.queryByTestId('pwa-install-dialog')).toBeNull();
     expect(markDoneSpy).toHaveBeenCalled();
+  });
+
+  it('skips second 2500ms splash when startup splash already ran', async () => {
+    mockPwa(false);
+    markStartupSplashShown();
+    renderSplash();
+    await act(async () => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('/adventure/play/level-1', { replace: true });
   });
 });

@@ -3,7 +3,7 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
-import { BoardCanvas } from '../../board/index.js';
+import { BoardCanvas, type BoardIllumination } from '../../board/index.js';
 import type { useArenaMatch } from '../hooks/useArenaMatch.js';
 import { roomToGameState } from '../model/index.js';
 import { ArenaMatchHeader, FloatingChatLane } from './ArenaMatchHeader.js';
@@ -37,9 +37,11 @@ export function MatchLoadingView({ errorCode }: { readonly errorCode: string | n
 function PlayBoardBody({
   match,
   isOnline,
+  illumination,
 }: {
   readonly match: ReturnType<typeof useArenaMatch>;
   readonly isOnline: boolean;
+  readonly illumination?: BoardIllumination | null;
 }): ReactNode {
   const gameState = useMemo(() => (match.room ? roomToGameState(match.room) : null), [match.room]);
   if (!match.room || !gameState) return null;
@@ -58,6 +60,7 @@ function PlayBoardBody({
         disabled={disabled}
         pendingPoints={match.pendingPoints}
         animations={match.animations}
+        illumination={illumination}
       />
     </Box>
   );
@@ -66,6 +69,7 @@ function PlayBoardBody({
 export function PlayMatchBody(p: {
   readonly match: ReturnType<typeof useArenaMatch>;
   readonly isOnline: boolean;
+  readonly illumination?: BoardIllumination | null;
   readonly onOpenChat: () => void;
   readonly onOpenAbandon: () => void;
 }): ReactNode {
@@ -96,7 +100,7 @@ export function PlayMatchBody(p: {
         disconnectRemainingSeconds={timers.disconnectRemainingSeconds}
       />
       {room.status === 'playing' && <FloatingChatLane onOpenChat={p.onOpenChat} />}
-      <PlayBoardBody match={p.match} isOnline={p.isOnline} />
+      <PlayBoardBody match={p.match} isOnline={p.isOnline} illumination={p.illumination} />
     </>
   );
 }

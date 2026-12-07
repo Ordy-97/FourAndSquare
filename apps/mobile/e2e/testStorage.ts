@@ -6,6 +6,7 @@ export interface SetupUnlockedOptions {
 
 export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): void {
   try {
+    (window as { __FAS_SKIP_STARTUP_SPLASH__?: boolean }).__FAS_SKIP_STARTUP_SPLASH__ = true;
     if (sessionStorage.getItem('__init_storage_done__')) return;
     sessionStorage.setItem('__init_storage_done__', '1');
     localStorage.clear();
@@ -70,6 +71,7 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
 
 export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): void {
   try {
+    (window as { __FAS_SKIP_STARTUP_SPLASH__?: boolean }).__FAS_SKIP_STARTUP_SPLASH__ = true;
     if (sessionStorage.getItem('__init_storage_done__')) return;
     sessionStorage.setItem('__init_storage_done__', '1');
     localStorage.clear();

@@ -41,13 +41,15 @@ test.describe('Tutorial Gamifié E2E', () => {
     // 1. Open app with empty storage
     await page.goto('/#/');
 
-    const splash = page.getByTestId('first-launch-splash');
+    const splash = page.getByTestId('app-startup-splash');
     await splash.waitFor({ state: 'visible', timeout: 5000 });
-    await splash.click();
+    await splash.waitFor({ state: 'hidden', timeout: 6000 });
 
     const pwaDismiss = page.getByTestId('pwa-install-dismiss');
-    await pwaDismiss.waitFor({ state: 'visible', timeout: 5000 });
-    await pwaDismiss.click();
+    await Promise.race([
+      page.waitForURL(/.*#\/adventure\/play\/level-1/, { timeout: 5000 }),
+      pwaDismiss.waitFor({ state: 'visible', timeout: 5000 }).then(() => pwaDismiss.click()),
+    ]);
 
     // Should redirect directly to level-1
     await expect(page).toHaveURL(/.*#\/adventure\/play\/level-1/);

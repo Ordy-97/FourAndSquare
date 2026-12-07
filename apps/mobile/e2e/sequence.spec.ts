@@ -61,8 +61,19 @@ test.describe('End-Game Sequence (P8c) E2E', () => {
       await page.clock.runFor(150);
     }
 
-    // Illumination phase (1800ms) -> auto-opens result dialog
-    await page.clock.runFor(1850);
+    // Illumination phase (2600ms on victory) must NOT be skipped by the synthetic canvas click
+    await page.clock.runFor(500);
+    await expect(page.getByTestId('result-dialog')).not.toBeVisible();
+    await expect(page.getByTestId('end-game-banner')).toBeVisible();
+    await expect(page.getByTestId('board-canvas')).toHaveAttribute(
+      'data-reaction-kind',
+      'victory_objective',
+    );
+
+    await page.clock.runFor(1300);
+    await expect(page.getByTestId('result-dialog')).not.toBeVisible();
+
+    await page.clock.runFor(900);
     await expect(page.getByTestId('result-dialog')).toBeVisible();
     await expect(page.getByText('Victoire !')).toBeVisible();
     const nextBtn = page.getByTestId('result-next-level-button');
