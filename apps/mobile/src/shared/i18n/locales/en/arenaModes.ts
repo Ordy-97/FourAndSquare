@@ -17,4 +17,9 @@ export const enArenaModes = {
   inviteUnavailableSubtitle: 'This invite is no longer active or the match has already started.',
   playAdventureButton: 'Play Adventure',
   discoverAdventureButton: 'Discover Adventure',
+  editProfileAria: 'Edit nickname',
+  editProfileTitle: 'Edit online profile',
+  saveProfileButton: 'Save',
+  cancelProfileButton: 'Cancel',
+  profileUpdatedToast: 'Online profile updated',
 } as const;

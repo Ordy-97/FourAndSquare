@@ -61,7 +61,7 @@ export interface ProfileFormProps {
   readonly onSubmit: (e: React.FormEvent) => void;
 }
 
-function AvatarPickerRow({
+export function AvatarPickerRow({
   avatarSeed,
   onAvatar,
 }: {

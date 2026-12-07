@@ -12,6 +12,7 @@ import type {
 } from '../model/index.js';
 import { tactileCtaSx } from './arenaButtonSx.js';
 import { ArenaCreateRoomForm } from './ArenaCreateRoomForm.js';
+import { ArenaEditProfileOverlays } from './ArenaEditProfileOverlays.js';
 import { ComingSoonSection, HubHeroPassport, ModeSegmentedSwitch } from './ArenaHubHeader.js';
 import { ArenaJoinRoomForm } from './ArenaJoinRoomForm.js';
 import type { OnlineMode } from './OnlineModeTabs.js';
@@ -32,6 +33,7 @@ export interface ArenaHubViewProps {
   readonly onJoinRoom: (code: string) => Promise<void>;
   readonly onClearPreview: () => void;
   readonly onResumeMatch: (code: string) => void;
+  readonly onUpdateProfile?: (pseudo: string, avatarSeed: string) => Promise<void>;
 }
 
 function ResumeBanner({
@@ -110,15 +112,31 @@ export function ArenaHubView(props: ArenaHubViewProps): ReactNode {
   const { t } = useTranslation();
   const mode = props.mode ?? 'arena';
   const [tab, setTab] = useState<'create' | 'join'>(props.initialJoinCode ? 'join' : 'create');
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [showSavedToast, setShowSavedToast] = useState(false);
 
   return (
     <Box data-testid="arena-hub" sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
-      <HubHeroPassport profile={props.profile} mode={mode} />
+      <HubHeroPassport
+        profile={props.profile}
+        mode={mode}
+        onEditProfile={props.onUpdateProfile ? () => setIsEditOpen(true) : undefined}
+      />
       {!props.isOnline && <Alert severity="warning">{t('arena.offlineBanner')}</Alert>}
       <ResumeBanner activeRoom={props.activeRoom} onResume={props.onResumeMatch} />
       <ModeSegmentedSwitch tab={tab} onChange={setTab} />
       <HubTabCard props={props} mode={mode} tab={tab} />
       {mode === 'arena' && <ComingSoonSection />}
+      <ArenaEditProfileOverlays
+        profile={props.profile}
+        isOnline={props.isOnline}
+        isEditOpen={isEditOpen}
+        showToast={showSavedToast}
+        onCloseEdit={() => setIsEditOpen(false)}
+        onCloseToast={() => setShowSavedToast(false)}
+        onSaved={() => setShowSavedToast(true)}
+        onUpdateProfile={props.onUpdateProfile}
+      />
     </Box>
   );
 }
