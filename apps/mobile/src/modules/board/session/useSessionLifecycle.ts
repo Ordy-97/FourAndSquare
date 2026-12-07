@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
 import type { GameState } from '@fourandsquare/game-core';
 import type { GameSessionPorts, SessionStatus } from './types.js';
 import { clearSessionTimers, type TimerRefs } from './sessionTimers.js';
@@ -9,39 +9,49 @@ interface SessionLifecycleParams {
   readonly state: GameState;
   readonly vsAi: boolean;
   readonly isChrono: boolean;
+  readonly isPaused?: boolean;
   readonly turnDurationMs: number;
   readonly timerRefs: TimerRefs;
+  readonly turnStartTimeRef: MutableRefObject<number>;
   readonly ports: GameSessionPorts;
   readonly scheduleAi: () => void;
   readonly handleSkip: () => void;
   readonly setStatus: (fn: (s: SessionStatus) => SessionStatus) => void;
 }
 
+function usePauseResumeReset(
+  isPaused: boolean,
+  turnStartTimeRef: MutableRefObject<number>,
+  ports: GameSessionPorts,
+): void {
+  const wasPausedRef = useRef(isPaused);
+  useEffect(() => {
+    if (wasPausedRef.current && !isPaused) {
+      turnStartTimeRef.current = ports.clock.now();
+    }
+    wasPausedRef.current = isPaused;
+  }, [isPaused, ports.clock, turnStartTimeRef]);
+}
+
 export function useSessionLifecycle(params: SessionLifecycleParams): void {
-  const {
-    status,
-    state,
-    vsAi,
-    isChrono,
-    turnDurationMs,
-    timerRefs,
-    ports,
-    scheduleAi,
-    handleSkip,
-    setStatus,
-  } = params;
+  const { status, state, vsAi, isChrono, isPaused = false, turnDurationMs, timerRefs } = params;
+  const { turnStartTimeRef, ports, scheduleAi, handleSkip, setStatus } = params;
+
+  usePauseResumeReset(isPaused, turnStartTimeRef, ports);
 
   useEffect(() => {
     clearSessionTimers(timerRefs, ports.scheduler);
-    if (status === 'playing' && !state.endResult.isGameOver) {
+    if (status === 'playing' && !isPaused && !state.endResult.isGameOver) {
       if (vsAi && state.activePlayer === 'player2') scheduleAi();
-      if (isChrono)
+      if (isChrono) {
         timerRefs.chronoTimerRef.current = ports.scheduler.setTimeout(handleSkip, turnDurationMs);
+      }
     }
     return () => clearSessionTimers(timerRefs, ports.scheduler);
   }, [
     handleSkip,
     isChrono,
+    isPaused,
     ports.scheduler,
     scheduleAi,
     state,

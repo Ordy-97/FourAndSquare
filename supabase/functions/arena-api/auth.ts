@@ -2,6 +2,9 @@ import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { ArenaApiError } from './http.ts';
 import { CODE_ALPHABET, CODE_LENGTH, type PlayerRow } from './types.ts';
 
+const PLAYER_COLUMNS =
+  'id, auth_user_id, pseudo, avatar_seed, coins, xp, rank_points, welcome_chest_claimed, is_arena_unlocked';
+
 export function getAdminClient(): SupabaseClient {
   const url = Deno.env.get('SUPABASE_URL') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -61,9 +64,7 @@ export async function requirePlayer(
     const tokenHash = await hashToken(rawToken);
     const { data } = await supabase
       .from('arena_players')
-      .select(
-        'id, auth_user_id, pseudo, avatar_seed, coins, xp, rank_points, welcome_chest_claimed',
-      )
+      .select(PLAYER_COLUMNS)
       .eq('session_token_hash', tokenHash)
       .maybeSingle();
     if (data) return data as PlayerRow;
@@ -73,9 +74,7 @@ export async function requirePlayer(
   if (authUserId) {
     const { data } = await supabase
       .from('arena_players')
-      .select(
-        'id, auth_user_id, pseudo, avatar_seed, coins, xp, rank_points, welcome_chest_claimed',
-      )
+      .select(PLAYER_COLUMNS)
       .eq('auth_user_id', authUserId)
       .maybeSingle();
     if (data) return data as PlayerRow;

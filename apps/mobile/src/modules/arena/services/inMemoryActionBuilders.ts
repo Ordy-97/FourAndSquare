@@ -1,4 +1,5 @@
 import {
+  ARENA_ONLINE_UNLOCK_XP,
   ARENA_WELCOME_CHEST_COINS,
   normalizeRoomCode,
   type ClockPort,
@@ -29,15 +30,17 @@ function registerProfileOp(d: InMemoryBridgeDeps, input: ArenaRegisterProfileInp
   d.sync.hydrate();
   const id = `player-${d.world.idSeq++}`;
   const token = `tok-${id}-${Math.floor(d.random.next() * 1e9)}`;
+  const xp = Math.max(0, Math.floor(input.localXp));
   const player: ArenaPlayerProfile = {
     id,
     authUserId: null,
     pseudo: input.pseudo.trim().slice(0, 20),
     avatarSeed: input.avatarSeed,
     coins: Math.max(0, Math.floor(input.localCoins)) + ARENA_WELCOME_CHEST_COINS,
-    xp: Math.max(0, Math.floor(input.localXp)),
+    xp,
     rankPoints: 0,
     welcomeChestClaimed: true,
+    isArenaUnlocked: Boolean(input.arenaUnlocked) || xp >= ARENA_ONLINE_UNLOCK_XP,
   };
   d.world.players.set(id, player);
   d.world.tokenToPlayerId.set(token, id);
@@ -60,9 +63,14 @@ function getProfileOp(d: InMemoryBridgeDeps, token?: string | null) {
 function syncWalletOp(d: InMemoryBridgeDeps, input: ArenaSyncWalletInput) {
   d.sync.hydrate();
   const player = resolveArenaPlayer(d.world, input.sessionToken);
+  const nextXp = Math.max(player.xp, Math.floor(input.localXp));
   const updated: ArenaPlayerProfile = {
     ...player,
-    xp: Math.max(player.xp, Math.floor(input.localXp)),
+    xp: nextXp,
+    isArenaUnlocked:
+      Boolean(player.isArenaUnlocked) ||
+      Boolean(input.arenaUnlocked) ||
+      nextXp >= ARENA_ONLINE_UNLOCK_XP,
     pseudo: input.pseudo?.trim() || player.pseudo,
     avatarSeed: input.avatarSeed || player.avatarSeed,
   };

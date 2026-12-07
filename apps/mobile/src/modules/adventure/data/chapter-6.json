@@ -193,6 +193,7 @@
         "iaLevel": 4,
         "aiStyle": "racer",
         "victoryCondition": "maxSquares",
+        "mode": "chronoTurn",
         "turnTimer": 8,
         "coups": 24,
         "modifiers": [

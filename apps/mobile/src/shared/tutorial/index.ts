@@ -5,10 +5,15 @@ import { createCapacitorStorage, createVersionedStorage } from '../storage/index
 export const TUTORIAL_STORAGE_KEY = 'fas_tutorial_v1';
 export const TUTORIAL_SCHEMA_VERSION = 1;
 
+export type ShopIntroStage = 'none' | 'claim_free' | 'equip_next' | 'done';
+
 export const tutorialDataSchema = z.object({
   completedStepIds: z.array(z.string()),
   seenIntroKeys: z.array(z.string()),
+  seenRuleVariants: z.array(z.string()).default([]),
   firstLaunchDone: z.boolean(),
+  shopIntroStage: z.enum(['none', 'claim_free', 'equip_next', 'done']).default('none'),
+  hasPlayedOnlineMatch: z.boolean().default(false),
 });
 
 export type TutorialData = z.infer<typeof tutorialDataSchema>;
@@ -16,7 +21,10 @@ export type TutorialData = z.infer<typeof tutorialDataSchema>;
 const defaultTutorialData: TutorialData = {
   completedStepIds: [],
   seenIntroKeys: [],
+  seenRuleVariants: [],
   firstLaunchDone: false,
+  shopIntroStage: 'none',
+  hasPlayedOnlineMatch: false,
 };
 
 let activeStoragePort: StoragePort = createCapacitorStorage();
@@ -77,6 +85,20 @@ export async function markIntroSeen(introKey: string): Promise<void> {
   await activeVersionedStorage.save(nextData);
 }
 
+export function isRuleVariantSeen(variantId: string): boolean {
+  return cachedTutorialData.seenRuleVariants.includes(variantId);
+}
+
+export async function markRuleVariantSeen(variantId: string): Promise<void> {
+  if (cachedTutorialData.seenRuleVariants.includes(variantId)) return;
+  const nextData: TutorialData = {
+    ...cachedTutorialData,
+    seenRuleVariants: [...cachedTutorialData.seenRuleVariants, variantId],
+  };
+  cachedTutorialData = nextData;
+  await activeVersionedStorage.save(nextData);
+}
+
 export function isFirstLaunchDone(): boolean {
   return cachedTutorialData.firstLaunchDone;
 }
@@ -87,6 +109,28 @@ export async function markFirstLaunchDone(): Promise<void> {
     ...cachedTutorialData,
     firstLaunchDone: true,
   };
+  cachedTutorialData = nextData;
+  await activeVersionedStorage.save(nextData);
+}
+
+export function getShopIntroStage(): ShopIntroStage {
+  return cachedTutorialData.shopIntroStage ?? 'none';
+}
+
+export async function setShopIntroStage(stage: ShopIntroStage): Promise<void> {
+  if (cachedTutorialData.shopIntroStage === stage) return;
+  const nextData: TutorialData = { ...cachedTutorialData, shopIntroStage: stage };
+  cachedTutorialData = nextData;
+  await activeVersionedStorage.save(nextData);
+}
+
+export function hasPlayedOnlineMatch(): boolean {
+  return Boolean(cachedTutorialData.hasPlayedOnlineMatch);
+}
+
+export async function markOnlineMatchPlayed(): Promise<void> {
+  if (cachedTutorialData.hasPlayedOnlineMatch) return;
+  const nextData: TutorialData = { ...cachedTutorialData, hasPlayedOnlineMatch: true };
   cachedTutorialData = nextData;
   await activeVersionedStorage.save(nextData);
 }

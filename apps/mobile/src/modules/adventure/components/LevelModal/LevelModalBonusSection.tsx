@@ -9,8 +9,10 @@ import { SHOP_UNLOCK_LEVEL, useEconomyStore } from '../../../economy/index.js';
 import type { AdventureLevel } from '../../model/types.js';
 import { useBonusEquipmentStore } from '../../services/bonusEquipmentStore.js';
 import { getBonusNameKey } from '../../services/bonusUi.js';
+import { getShopIntroStage, setShopIntroStage } from '../../../../shared/tutorial/index.js';
 import { BonusPickerModal } from './BonusPickerModal.js';
 import { BonusSlotButton } from './BonusSlotButton.js';
+import { EquipGuideBanner } from './EquipGuideBanner.js';
 
 export interface LevelModalBonusSectionProps {
   readonly level: AdventureLevel;
@@ -92,22 +94,27 @@ function BonusSlotsRow({
 
 export function LevelModalBonusSection({ level }: LevelModalBonusSectionProps): ReactNode {
   const [pickerSlot, setPickerSlot] = useState<0 | 1 | null>(null);
+  const [showEquipGuide, setShowEquipGuide] = useState(() => getShopIntroStage() === 'equip_next');
   const isShopUnlocked = useEconomyStore((s) => s.isShopUnlocked);
   const inventory = useEconomyStore((s) => s.bonusInventory);
   const equippedSlots = useBonusEquipmentStore((s) => s.equippedSlots);
   const pityBonusOffered = useBonusEquipmentStore((s) => s.pityBonusOffered);
   const equipSlot = useBonusEquipmentStore((s) => s.equipSlot);
 
-  if (!isShopUnlocked && level.number < SHOP_UNLOCK_LEVEL) {
-    return null;
-  }
+  if (!isShopUnlocked && level.number < SHOP_UNLOCK_LEVEL) return null;
+  if (level.config.bonusPolicy?.pure) return <PureTrialView />;
 
-  if (level.config.bonusPolicy?.pure) {
-    return <PureTrialView />;
-  }
+  const onSelectBonus = (slot: 0 | 1, bonusId: BonusId | null) => {
+    void equipSlot(slot, bonusId);
+    if (showEquipGuide && bonusId) {
+      setShowEquipGuide(false);
+      void setShopIntroStage('done');
+    }
+  };
 
   return (
     <Box sx={{ my: 1.5 }} data-testid="level-modal-bonus-section">
+      {showEquipGuide && <EquipGuideBanner />}
       <BonusSectionHeader pityBonusOffered={pityBonusOffered} />
       <BonusSlotsRow
         equippedSlots={equippedSlots}
@@ -116,12 +123,12 @@ export function LevelModalBonusSection({ level }: LevelModalBonusSectionProps): 
       />
       {pickerSlot !== null && (
         <BonusPickerModal
-          open={true}
+          open
           onClose={() => setPickerSlot(null)}
           targetSlotIndex={pickerSlot}
           level={level}
           currentEquipped={equippedSlots}
-          onSelectBonus={equipSlot}
+          onSelectBonus={onSelectBonus}
         />
       )}
     </Box>

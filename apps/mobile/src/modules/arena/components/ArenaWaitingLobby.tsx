@@ -43,19 +43,21 @@ const LOBBY_CARD_SX = {
   gap: 1.5,
 } as const;
 
+function LobbyRoomCodeTiles({ code }: { readonly code: string }): ReactNode {
+  return (
+    <Box data-testid="arena-room-code-display" sx={{ display: 'flex', gap: 1 }}>
+      {code.split('').map((ch, idx) => (
+        <Box key={idx} className={styles.codeTile}>
+          {ch}
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
 export function ArenaWaitingLobby({ room, busy, onCancel }: ArenaWaitingLobbyProps): ReactNode {
   const { t } = useTranslation();
   const { copied, onCopy } = useLobbyCodeCopy(room.code);
-  const cancelProps = {
-    variant: 'text' as const,
-    color: 'error' as const,
-    fullWidth: true,
-    disabled: busy,
-    startIcon: <CloseIcon />,
-    'data-testid': 'arena-cancel-room-btn',
-    onClick: () => void onCancel(),
-    sx: { minHeight: 44, fontWeight: 800 },
-  };
   return (
     <Box data-testid="arena-waiting-lobby" className={styles.gameCard} sx={LOBBY_CARD_SX}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -68,16 +70,24 @@ export function ArenaWaitingLobby({ room, busy, onCancel }: ArenaWaitingLobbyPro
       <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
         {t('arena.waitingSubtitle')}
       </Typography>
-      <Box data-testid="arena-room-code-display" sx={{ display: 'flex', gap: 1 }}>
-        {room.code.split('').map((ch, idx) => (
-          <Box key={idx} className={styles.codeTile}>
-            {ch}
-          </Box>
-        ))}
-      </Box>
-      <WaitingActions roomCode={room.code} copied={copied} onCopy={onCopy} />
+      <LobbyRoomCodeTiles code={room.code} />
+      <WaitingActions
+        roomCode={room.code}
+        stakeTier={room.stakeTier}
+        copied={copied}
+        onCopy={onCopy}
+      />
       <WaitingBadges room={room} />
-      <Button {...cancelProps}>
+      <Button
+        variant="text"
+        color="error"
+        fullWidth
+        disabled={busy}
+        startIcon={<CloseIcon />}
+        data-testid="arena-cancel-room-btn"
+        onClick={() => void onCancel()}
+        sx={{ minHeight: 44, fontWeight: 800 }}
+      >
         {room.stakeAmount > 0 ? t('arena.cancelRoom') : t('arena.cancelRoomFree')}
       </Button>
     </Box>

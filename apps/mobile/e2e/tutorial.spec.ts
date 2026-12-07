@@ -21,6 +21,17 @@ test.describe('Tutorial Gamifié E2E', () => {
       const tourJson = JSON.stringify({ version: 1, data: tour });
       localStorage.setItem('fourandsquare:tour:v1', tourJson);
       localStorage.setItem('CapacitorStorage.fourandsquare:tour:v1', tourJson);
+      const tutJson = JSON.stringify({
+        version: 1,
+        data: {
+          completedStepIds: [],
+          seenIntroKeys: ['level1-welcome'],
+          seenRuleVariants: ['golden_dot', 'no_concede', 'move_limit', 'race_target'],
+          firstLaunchDone: false,
+        },
+      });
+      localStorage.setItem('fas_tutorial_v1', tutJson);
+      localStorage.setItem('CapacitorStorage.fas_tutorial_v1', tutJson);
     });
   });
 

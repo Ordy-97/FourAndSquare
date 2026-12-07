@@ -180,6 +180,7 @@
         "only": false,
         "iaLevel": 6,
         "aiStyle": "racer",
+        "mode": "chronoTurn",
         "turnTimer": 8,
         "totalPoint": 3,
         "victoryCondition": "targetScore",

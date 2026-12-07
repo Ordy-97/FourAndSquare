@@ -1,9 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { canAffordArenaTier, computeArenaSettlement } from './index.js';
+import {
+  ARENA_FRIENDLY_DAILY_XP_CAP_MATCHES,
+  canAffordArenaTier,
+  computeArenaSettlement,
+  computeFriendlyDailyXpGain,
+} from './index.js';
 
 describe('arena settlement and affordability', () => {
   it('validates coin balance and elite XP threshold (1000 XP)', () => {
-    expect(canAffordArenaTier('friendly', 0, 0)).toEqual({ allowed: true });
+    expect(canAffordArenaTier('friendly', 0, 0, false)).toEqual({ allowed: true });
+    expect(canAffordArenaTier('discovery', 500, 500, false)).toEqual({
+      allowed: false,
+      reason: 'arena_locked',
+    });
+    expect(canAffordArenaTier('classic', 500, 500, false)).toEqual({
+      allowed: false,
+      reason: 'arena_locked',
+    });
+    expect(canAffordArenaTier('elite', 5000, 5000, false)).toEqual({
+      allowed: false,
+      reason: 'arena_locked',
+    });
     expect(canAffordArenaTier('discovery', 24, 500)).toEqual({
       allowed: false,
       reason: 'insufficient_coins',
@@ -23,6 +40,42 @@ describe('arena settlement and affordability', () => {
       reason: 'insufficient_coins',
     });
     expect(canAffordArenaTier('elite', 1000, 1000)).toEqual({ allowed: true });
+  });
+
+  it('caps friendly XP at 5 matches per day per player without affecting staked tiers', () => {
+    expect(ARENA_FRIENDLY_DAILY_XP_CAP_MATCHES).toBe(5);
+    expect(computeFriendlyDailyXpGain(30, 0)).toBe(30);
+    expect(computeFriendlyDailyXpGain(30, 4)).toBe(30);
+    expect(computeFriendlyDailyXpGain(30, 5)).toBe(0);
+
+    const cappedFriendly = computeArenaSettlement({
+      tierId: 'friendly',
+      winner: 'player1',
+      scores: { player1: 3, player2: 2 },
+      reason: 'gridFull',
+      friendlyMatchesToday: { player1: 5, player2: 2 },
+    });
+    expect(cappedFriendly.player1.xpGain).toBe(0);
+    expect(cappedFriendly.player2.xpGain).toBe(10);
+
+    const drawCapped = computeArenaSettlement({
+      tierId: 'friendly',
+      winner: 'draw',
+      scores: { player1: 2, player2: 2 },
+      reason: 'gridFull',
+      friendlyMatchesToday: { player1: 4, player2: 5 },
+    });
+    expect(drawCapped.player1.xpGain).toBe(10);
+    expect(drawCapped.player2.xpGain).toBe(0);
+
+    const stakedUnaffected = computeArenaSettlement({
+      tierId: 'classic',
+      winner: 'player1',
+      scores: { player1: 3, player2: 1 },
+      reason: 'gridFull',
+      friendlyMatchesToday: { player1: 10, player2: 10 },
+    });
+    expect(stakedUnaffected.player1.xpGain).toBe(150);
   });
 
   it('computes classic tier victory settlement (200 stake, 400 pot, 50x / 10x XP)', () => {

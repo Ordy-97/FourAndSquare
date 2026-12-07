@@ -1,3 +1,5 @@
+export { STAKE_TIERS, type StakeTierSpec } from './tiers.ts';
+
 export type PlayerId = 'player1' | 'player2';
 export type CellState = 'empty' | 'player1' | 'player2' | 'inactive' | 'neutral';
 export type ArenaStakeTierId = 'friendly' | 'discovery' | 'classic' | 'elite';
@@ -37,62 +39,16 @@ export interface ArenaGameState {
   readonly winner: PlayerId | 'draw' | null;
 }
 
-export interface StakeTierSpec {
-  readonly id: ArenaStakeTierId;
-  readonly stake: number;
-  readonly pot: number;
-  readonly winXpFactor: number;
-  readonly lossXpFactor: number;
-  readonly drawXpFactor: number;
-  readonly minXp: number;
-}
-
-export const STAKE_TIERS: Readonly<Record<ArenaStakeTierId, StakeTierSpec>> = {
-  friendly: {
-    id: 'friendly',
-    stake: 0,
-    pot: 0,
-    winXpFactor: 10,
-    lossXpFactor: 5,
-    drawXpFactor: 5,
-    minXp: 0,
-  },
-  discovery: {
-    id: 'discovery',
-    stake: 25,
-    pot: 50,
-    winXpFactor: 50,
-    lossXpFactor: 10,
-    drawXpFactor: 25,
-    minXp: 0,
-  },
-  classic: {
-    id: 'classic',
-    stake: 200,
-    pot: 400,
-    winXpFactor: 50,
-    lossXpFactor: 10,
-    drawXpFactor: 25,
-    minXp: 0,
-  },
-  elite: {
-    id: 'elite',
-    stake: 1000,
-    pot: 2000,
-    winXpFactor: 75,
-    lossXpFactor: 15,
-    drawXpFactor: 25,
-    minXp: 1000,
-  },
-};
-
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE_LENGTH = 4;
 export const WELCOME_CHEST_COINS = 400;
+export const ARENA_UNLOCK_XP = 2530;
 export const MAX_CONSECUTIVE_TIMEOUTS = 3;
 export const RECONNECT_GRACE_SECONDS = 20;
 export const CHAT_COOLDOWN_MS = 3000;
 export const HEARTBEAT_STALE_MS = 12000;
+export const PLAYER_COLUMNS =
+  'id, auth_user_id, pseudo, avatar_seed, coins, xp, rank_points, welcome_chest_claimed, is_arena_unlocked';
 
 export const QUICK_CHAT_IDS = [
   'hello',
@@ -116,6 +72,7 @@ export interface PlayerRow {
   readonly xp: number;
   readonly rank_points: number;
   readonly welcome_chest_claimed: boolean;
+  readonly is_arena_unlocked: boolean;
 }
 
 export interface RoomRow {

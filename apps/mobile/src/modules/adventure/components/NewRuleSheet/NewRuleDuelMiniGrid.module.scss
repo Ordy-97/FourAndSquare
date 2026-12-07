@@ -1,0 +1,141 @@
+.boardCard {
+  width: 160px;
+  height: 160px;
+  border-radius: 16px;
+  background: var(--fas-arena-tray-bg);
+  border: 1.5px solid var(--fas-arena-tray-border);
+  box-shadow: var(--fas-arena-tray-shadow);
+  display: grid;
+  place-items: center;
+}
+
+.svg {
+  width: 160px;
+  height: 160px;
+  display: block;
+}
+
+.gridLine {
+  stroke: var(--fas-mascot-grid-line);
+  stroke-width: 1.3;
+}
+
+.baseDot {
+  fill: var(--fas-mascot-inactive);
+  opacity: 0.45;
+}
+
+.hudPill {
+  fill: var(--fas-mascot-card-bg);
+  stroke: var(--fas-mascot-bubble-border);
+  stroke-width: 1.4;
+}
+
+.blueDot {
+  fill: var(--fas-mascot-body);
+}
+
+.coralDot {
+  fill: var(--fas-mascot-coral);
+}
+
+.blueFill {
+  fill: var(--fas-mascot-body);
+  fill-opacity: 0.16;
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2.1;
+  stroke-linejoin: round;
+}
+
+.coralFill {
+  fill: var(--fas-mascot-danger-soft);
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.threatBox {
+  fill: var(--fas-mascot-danger-soft);
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.blockDot {
+  fill: var(--fas-mascot-body);
+  animation: blockPop 4.5s ease-out infinite;
+}
+
+.blockHalo {
+  fill: none;
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2;
+  animation: haloPulse 4.5s ease-out infinite;
+}
+
+.raceFinishDot {
+  fill: var(--fas-mascot-body);
+  animation: raceClose 4.5s ease-out infinite;
+}
+
+.checkIcon {
+  fill: none;
+  stroke: var(--fas-mascot-success);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes blockPop {
+  0%,
+  35% {
+    opacity: 0;
+  }
+
+  45%,
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes haloPulse {
+  0%,
+  35%,
+  100% {
+    opacity: 0;
+  }
+
+  50%,
+  82% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes raceClose {
+  0%,
+  30% {
+    opacity: 0;
+  }
+
+  42%,
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blockDot,
+  .blockHalo,
+  .raceFinishDot {
+    animation: none;
+    opacity: 1;
+  }
+}

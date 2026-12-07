@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import '../../../shared/i18n/index.js';
 import { FirstLaunchSplashScreen } from './FirstLaunchSplashScreen.js';
 import * as tutorialStorage from '../storage/tutorialStorage.js';
 import * as pwaInstallHook from '../../../hooks/usePwaInstall.js';
@@ -42,6 +43,9 @@ describe('FirstLaunchSplashScreen', () => {
       firstLaunchDone: false,
       completedStepIds: [],
       seenIntroKeys: [],
+      seenRuleVariants: [],
+      shopIntroStage: 'none',
+      hasPlayedOnlineMatch: false,
     });
   });
 
@@ -50,9 +54,11 @@ describe('FirstLaunchSplashScreen', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders splash with logo and application title', async () => {
+  it('renders clean splash screen without mascot or extra play button', async () => {
     renderSplash();
     expect(screen.getByTestId('first-launch-splash')).toBeTruthy();
+    expect(screen.queryByTestId('welcome-mascot')).toBeNull();
+    expect(screen.queryByTestId('welcome-play-button')).toBeNull();
     expect(screen.getByText('FourAndSquare')).toBeTruthy();
   });
 
@@ -115,6 +121,9 @@ describe('FirstLaunchSplashScreen', () => {
       firstLaunchDone: true,
       completedStepIds: [],
       seenIntroKeys: [],
+      seenRuleVariants: [],
+      shopIntroStage: 'none',
+      hasPlayedOnlineMatch: false,
     });
     renderSplash();
     await act(async () => {

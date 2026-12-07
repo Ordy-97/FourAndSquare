@@ -109,7 +109,7 @@ describe('Adventure Level Validation - Star Criteria & Objectives', () => {
         const translated = i18n.t(desc.translationKey, desc.params);
         expect(translated.toLowerCase()).not.toContain('moins de');
         if (level.number === 1) {
-          expect(translated).toBe('Formez 1 carré pour terminer le niveau.');
+          expect(translated).toBe('Ferme 1 carré pour gagner.');
         }
       }
     }

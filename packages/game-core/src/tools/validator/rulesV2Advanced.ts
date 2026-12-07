@@ -97,3 +97,18 @@ export function checkPuzzleGreedy(
   }
   return null;
 }
+
+export function checkTurnTimerMode(
+  config: LevelConfig,
+  meta?: LevelMetadata,
+): LevelValidationIssue | null {
+  if (config.turnTimer === undefined || config.turnTimer <= 0 || config.mode === 'chronoTurn') {
+    return null;
+  }
+  return {
+    rule: 'turnTimerMode',
+    levelId: meta?.id,
+    levelNumber: meta?.number,
+    message: `turnTimer (${config.turnTimer}s) requires mode "chronoTurn"`,
+  };
+}

@@ -11,6 +11,7 @@ export interface ArenaJoinRoomFormProps {
   readonly initialCode?: string;
   readonly coins: number;
   readonly xp: number;
+  readonly isArenaUnlocked?: boolean;
   readonly busy: boolean;
   readonly isOnline: boolean;
   readonly preview: ArenaRoomPreview | null;
@@ -20,8 +21,31 @@ export interface ArenaJoinRoomFormProps {
   readonly onClearPreview: () => void;
 }
 
-export function ArenaJoinRoomForm(props: ArenaJoinRoomFormProps): ReactNode {
+function JoinPreviewSlot(props: ArenaJoinRoomFormProps): ReactNode {
   const { t } = useTranslation();
+  return (
+    <>
+      {props.errorCode && (
+        <Alert severity="error" data-testid="arena-join-error">
+          {t(`arena.errors.${props.errorCode}`, { defaultValue: t('arena.errors.GENERIC') })}
+        </Alert>
+      )}
+      {props.preview && (
+        <ArenaRoomPreviewCard
+          preview={props.preview}
+          coins={props.coins}
+          xp={props.xp}
+          isArenaUnlocked={props.isArenaUnlocked}
+          busy={props.busy}
+          isOnline={props.isOnline}
+          onJoin={props.onJoin}
+        />
+      )}
+    </>
+  );
+}
+
+export function ArenaJoinRoomForm(props: ArenaJoinRoomFormProps): ReactNode {
   const { initialCode, onLookup, preview, onClearPreview } = props;
   const [codeInput, setCodeInput] = useState(() => normalizeRoomCode(initialCode ?? ''));
   useEffect(() => {
@@ -36,13 +60,6 @@ export function ArenaJoinRoomForm(props: ArenaJoinRoomFormProps): ReactNode {
     setCodeInput(c);
     if (preview && preview.code !== c) onClearPreview();
   };
-  const previewProps = {
-    coins: props.coins,
-    xp: props.xp,
-    busy: props.busy,
-    isOnline: props.isOnline,
-    onJoin: props.onJoin,
-  };
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
       <JoinCodeLookupControls
@@ -51,12 +68,7 @@ export function ArenaJoinRoomForm(props: ArenaJoinRoomFormProps): ReactNode {
         onChange={handleCode}
         onLookup={() => void onLookup(codeInput)}
       />
-      {props.errorCode && (
-        <Alert severity="error" data-testid="arena-join-error">
-          {t(`arena.errors.${props.errorCode}`, { defaultValue: t('arena.errors.GENERIC') })}
-        </Alert>
-      )}
-      {preview && <ArenaRoomPreviewCard preview={preview} {...previewProps} />}
+      <JoinPreviewSlot {...props} />
     </Box>
   );
 }

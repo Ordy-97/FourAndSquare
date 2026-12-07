@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { triggerDebugGameOver } from './endGameHelpers.js';
 import { setupLocalStorage, setupUnlockedLevels } from './testStorage.js';
 
 test.describe('Shop unlock level 18 & bonus gating', () => {
@@ -32,10 +33,7 @@ test.describe('Shop unlock level 18 & bonus gating', () => {
     await page.goto('/#/adventure/play/level-17');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      // @ts-expect-error dev debug helper
-      window.__FAS_DEBUG__?.triggerGameOver?.(true);
-    });
+    await triggerDebugGameOver(page, true);
 
     const resultDialog = page.getByTestId('result-dialog');
     await expect(resultDialog).toBeVisible({ timeout: 10000 });

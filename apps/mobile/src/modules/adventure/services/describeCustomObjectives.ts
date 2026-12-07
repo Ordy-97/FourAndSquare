@@ -14,16 +14,33 @@ function describeCapture(config: LevelConfig): ObjectiveDescription | null {
   };
 }
 
-function describeShape(config: LevelConfig): ObjectiveDescription | null {
-  if (config.objective?.type !== 'shape' && !config.shape) return null;
+function resolveShapeObjectiveKey(isTilted: boolean, hasExtraTotal: boolean): string {
+  if (!isTilted) return 'adventure.objectives.shapeSize3';
+  return hasExtraTotal
+    ? 'adventure.objectives.shapeTiltedWithTotal'
+    : 'adventure.objectives.shapeTilted';
+}
+
+function extractShapeInfo(config: LevelConfig) {
   const shapeObj = config.objective?.type === 'shape' ? config.objective : config.shape;
-  const isTilted = shapeObj?.shape === 'tilted';
+  if (!shapeObj) return null;
+  const count = shapeObj.count ?? 1;
+  return {
+    isTilted: shapeObj.shape === 'tilted',
+    count,
+    hasExtraTotal: shapeObj.shape === 'tilted' && config.totalPoint > count,
+  };
+}
+
+function describeShape(config: LevelConfig): ObjectiveDescription | null {
+  const info = extractShapeInfo(config);
+  if (!info) return null;
   return {
     archetype: 'constraints',
-    translationKey: isTilted
-      ? 'adventure.objectives.shapeTilted'
-      : 'adventure.objectives.shapeSize3',
-    params: { count: shapeObj?.count ?? 1 },
+    translationKey: resolveShapeObjectiveKey(info.isTilted, info.hasExtraTotal),
+    params: info.hasExtraTotal
+      ? { count: info.count, totalPoint: config.totalPoint }
+      : { count: info.count },
   };
 }
 

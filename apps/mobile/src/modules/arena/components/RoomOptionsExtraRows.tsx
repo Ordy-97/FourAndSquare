@@ -18,12 +18,12 @@ export function OptionSectionLabel({
   readonly text: string;
 }): ReactNode {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.75 }}>
-      {icon}
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+      <span className={styles.trayIconBadge}>{icon}</span>
       <Typography
         variant="caption"
         color="text.secondary"
-        sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em' }}
+        sx={{ fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.05em' }}
       >
         {text}
       </Typography>
@@ -40,7 +40,7 @@ export function TimerRow({
 }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box>
+    <Box className={styles.optionTray}>
       <OptionSectionLabel
         icon={<TimerOutlinedIcon fontSize="small" color="primary" />}
         text={t('arena.turnTimerLabel')}
@@ -75,7 +75,7 @@ export function TargetRow({
 }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box>
+    <Box className={styles.optionTray}>
       <OptionSectionLabel
         icon={<EmojiEventsOutlinedIcon fontSize="small" color="primary" />}
         text={t('arena.targetScoreLabel')}

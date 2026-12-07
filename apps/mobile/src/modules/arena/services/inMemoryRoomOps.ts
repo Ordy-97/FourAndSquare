@@ -8,6 +8,7 @@ import {
 } from '@fourandsquare/game-core';
 import type { ArenaCreateRoomInput, ArenaPlayerProfile } from '../model/index.js';
 import { ArenaTransportError } from './arenaTransportPort.js';
+import { mapAffordabilityErrorCode } from './inMemoryFriendlyQuota.js';
 import {
   buildInitialSerializedState,
   resolveArenaPlayer,
@@ -70,11 +71,13 @@ export function opCreateRoom(
   deps: { readonly clock: ClockPort; readonly random: RandomPort },
 ) {
   const player = resolveArenaPlayer(world, token);
-  const check = canAffordArenaTier(input.stakeTier, player.coins, player.xp);
-  if (!check.allowed)
-    throw new ArenaTransportError(
-      check.reason === 'insufficient_xp' ? 'INSUFFICIENT_XP' : 'INSUFFICIENT_COINS',
-    );
+  const check = canAffordArenaTier(
+    input.stakeTier,
+    player.coins,
+    player.xp,
+    Boolean(player.isArenaUnlocked),
+  );
+  if (!check.allowed) throw new ArenaTransportError(mapAffordabilityErrorCode(check.reason));
   const tier = ARENA_STAKE_TIERS[input.stakeTier];
   const nextPlayer: ArenaPlayerProfile = { ...player, coins: player.coins - tier.stake };
   world.players.set(player.id, nextPlayer);
@@ -119,11 +122,13 @@ export function opJoinRoom(
   if (!room) throw new ArenaTransportError('ROOM_NOT_FOUND');
   if (room.status !== 'waiting') throw new ArenaTransportError('ROOM_NOT_AVAILABLE');
   if (room.hostId === guest.id) throw new ArenaTransportError('CANNOT_JOIN_OWN_ROOM');
-  const check = canAffordArenaTier(room.stakeTier, guest.coins, guest.xp);
-  if (!check.allowed)
-    throw new ArenaTransportError(
-      check.reason === 'insufficient_xp' ? 'INSUFFICIENT_XP' : 'INSUFFICIENT_COINS',
-    );
+  const check = canAffordArenaTier(
+    room.stakeTier,
+    guest.coins,
+    guest.xp,
+    Boolean(guest.isArenaUnlocked),
+  );
+  if (!check.allowed) throw new ArenaTransportError(mapAffordabilityErrorCode(check.reason));
   const nextGuest: ArenaPlayerProfile = { ...guest, coins: guest.coins - room.stakeAmount };
   world.players.set(guest.id, nextGuest);
   const nowMs = clock.now();

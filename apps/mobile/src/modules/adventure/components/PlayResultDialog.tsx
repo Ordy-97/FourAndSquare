@@ -1,16 +1,17 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { useAdventurePlayLoop } from '../hooks/useAdventurePlayLoop.js';
 import type { useResultSequence } from '../hooks/useResultSequence.js';
 import type { AdventureLevel } from '../model/types.js';
-import { getBoardAudio } from '../../board/index.js';
 import { useEconomy } from '../../economy/index.js';
-import { useSettingsStore } from '../../settings/index.js';
+import { useOnlineReminderSlot } from './OnlineChallengePrompt.js';
+import { usePlayResultFeedback } from './PlayResultFeedback.js';
 import {
-  extractResultStats,
-  resolveBonusesOffered,
-  usePlayResultFeedback,
-} from './PlayResultFeedback.js';
+  NON_DIALOG_PHASES,
+  buildResultDialogProps,
+  useDefeatAudioEffect,
+  usePlayResultDialogHandlers,
+} from './playResultDialogHelpers.js';
 import { ResultDialog } from './ResultDialog.js';
 
 interface PlayResultDialogProps {
@@ -20,128 +21,64 @@ interface PlayResultDialogProps {
   readonly onExit: () => void;
 }
 
-const NON_DIALOG_PHASES = new Set(['illuminate', 'idle', 'flight', 'pawn', 'objective', 'done']);
-
-function usePostResultExitEffect(
-  loop: ReturnType<typeof useAdventurePlayLoop>,
-  phase: string,
-  isSheetOpen: boolean,
-  onExit: () => void,
-): void {
-  useEffect(() => {
-    const isPostResult =
-      phase === 'flight' || phase === 'pawn' || phase === 'objective' || phase === 'done';
-    if (!isSheetOpen && isPostResult && loop.playResult) {
-      if (loop.showArenaUnlock) loop.dismissResultDialog();
-      else if (!loop.isResultDismissed) onExit();
-    }
-  }, [phase, isSheetOpen, loop, onExit]);
-}
-
-function usePlayResultDialogHandlers(
-  loop: ReturnType<typeof useAdventurePlayLoop>,
-  sequence: ReturnType<typeof useResultSequence>,
-  onExit: () => void,
-  feedback: { readonly isSheetOpen: boolean; readonly dismissIfIgnored: () => void },
-) {
-  const handleNext = () => {
-    if (feedback.isSheetOpen) return;
-    feedback.dismissIfIgnored();
-    sequence.handleContinue();
-    if (loop.showArenaUnlock) loop.dismissResultDialog();
-    else onExit();
-  };
-  const handleReplay = () => {
-    if (feedback.isSheetOpen) return;
-    feedback.dismissIfIgnored();
-    sequence.reset();
-    loop.handleReplay();
-  };
-  const handleClose = () => {
-    if (feedback.isSheetOpen) return;
-    feedback.dismissIfIgnored();
-    sequence.reset();
-    if (loop.showArenaUnlock) loop.dismissResultDialog();
-    else onExit();
-  };
-
-  usePostResultExitEffect(loop, sequence.phase, feedback.isSheetOpen, onExit);
-  return {
-    onContinue: handleNext,
-    onReplay: handleReplay,
-    onNextLevel: handleNext,
-    onClose: handleClose,
-    onBackToMap: handleClose,
-  };
-}
-
-function useDefeatAudioEffect(isDialogOpen: boolean, isVictory: boolean): void {
-  useEffect(() => {
-    if (isDialogOpen && !isVictory && useSettingsStore.getState().soundEnabled) {
-      getBoardAudio().play('lose');
-    }
-  }, [isDialogOpen, isVictory]);
-}
-
-function buildResultDialogProps(
+function useDialogSlots(
   props: PlayResultDialogProps,
-  handlers: ReturnType<typeof usePlayResultDialogHandlers>,
-  extra: {
-    readonly onOpenShop: () => void;
-    readonly isShopUnlocked: boolean;
-    readonly feedbackSlot: ReactNode;
-    readonly disableEscapeOrClose: boolean;
-  },
+  isDialogOpen: boolean,
+  isArenaUnlocked: boolean,
+  navigate: ReturnType<typeof useNavigate>,
 ) {
-  const { loop, level, sequence } = props;
-  return {
-    levelId: level.id,
-    onboardingMetrics: loop.onboardingMetrics,
-    ...extractResultStats(loop.playResult),
-    bonusesOffered: resolveBonusesOffered(level),
-    animatedStars: sequence.displayedStars,
-    animatedXp: sequence.displayedXp,
-    animatedCoins: sequence.displayedCoins,
-    winStreak: sequence.displayedWinStreak,
-    onSkip: sequence.skip,
-    consumesLife: level.consumesLife,
-    isTutorial: !level.consumesLife,
-    hasNextLevel: Boolean(loop.nextLevel ?? level.number < 72),
-    isLastLevel: Boolean(level.number >= 72 || !loop.nextLevel),
-    nextLevelId: loop.nextLevel?.id ?? (level.number < 72 ? `level-${level.number + 1}` : null),
-    ...extra,
-    ...handlers,
-  };
-}
-
-export function PlayResultDialog(props: PlayResultDialogProps): ReactNode {
-  const navigate = useNavigate();
-  const { isShopUnlocked } = useEconomy();
-  const isDialogOpen =
-    Boolean(props.loop.playResult) &&
-    !props.loop.isResultDismissed &&
-    !NON_DIALOG_PHASES.has(props.sequence.phase);
-  const isVictory = Boolean(props.loop.playResult?.isVictory);
+  const res = props.loop.playResult;
+  const isVictory = Boolean(res?.isVictory);
+  const starsEarned = res?.starsEarned ?? 0;
   const feedback = usePlayResultFeedback({
     level: props.level,
     isDialogOpen,
     isVictory,
     isCelebrateDone: props.sequence.phase === 'ready',
-    starsEarned: props.loop.playResult?.starsEarned ?? 0,
+    starsEarned,
   });
+  const onlineSlot = useOnlineReminderSlot({
+    isDialogOpen,
+    phase: props.sequence.phase,
+    isVictory,
+    starsEarned,
+    levelNumber: props.level.number,
+    isArenaUnlocked,
+    suppress: props.level.pacing === 'boss',
+    onGoOnline: (tab) => {
+      props.sequence.reset();
+      void navigate(tab === 'arena' ? '/online?tab=arena' : '/online?tab=friendly');
+    },
+  });
+  return { feedback, onlineSlot, isVictory };
+}
+
+export function PlayResultDialog(props: PlayResultDialogProps): ReactNode {
+  const navigate = useNavigate();
+  const { isShopUnlocked, isArenaUnlocked } = useEconomy();
+  const isDialogOpen =
+    Boolean(props.loop.playResult) &&
+    !props.loop.isResultDismissed &&
+    !NON_DIALOG_PHASES.has(props.sequence.phase);
+  const { feedback, onlineSlot, isVictory } = useDialogSlots(
+    props,
+    isDialogOpen,
+    isArenaUnlocked,
+    navigate,
+  );
   const handlers = usePlayResultDialogHandlers(props.loop, props.sequence, props.onExit, feedback);
   useDefeatAudioEffect(isDialogOpen, isVictory);
+  const onOpenShop = () => {
+    feedback.dismissIfIgnored();
+    props.sequence.reset();
+    void navigate('/shop');
+  };
   const dialogProps = buildResultDialogProps(props, handlers, {
-    onOpenShop: () => {
-      feedback.dismissIfIgnored();
-      props.sequence.reset();
-      void navigate('/shop');
-    },
+    onOpenShop,
     isShopUnlocked,
-    feedbackSlot: feedback.feedbackSlot,
+    feedbackSlot: feedback.feedbackSlot ?? onlineSlot,
     disableEscapeOrClose: feedback.isSheetOpen,
   });
-
   return (
     <>
       <ResultDialog open={isDialogOpen} {...dialogProps} />

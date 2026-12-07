@@ -120,7 +120,8 @@ export function describeObjective(config: LevelConfig): ObjectiveDescription {
     describeSoloObjective(config) ??
     describeConstraintObjective(config) ?? {
       archetype: 'duel',
-      translationKey: 'adventure.objectives.duel',
+      translationKey:
+        config.totalPoint === 1 ? 'adventure.objectives.duelOne' : 'adventure.objectives.duel',
       params: { totalPoint: config.totalPoint },
     }
   );

@@ -21,8 +21,8 @@ export const AIMLESS_DETECTION_CONFIG = {
 } as const;
 
 export const TACTICAL_FEEDBACK_CONFIG = {
-  blockMinLevel: 4,
-  forkMinLevel: 14,
+  blockMinLevel: 2,
+  forkMinLevel: 2,
   blockIntroKey: 'tactical-intro-block',
   forkIntroKey: 'tactical-intro-fork',
 } as const;

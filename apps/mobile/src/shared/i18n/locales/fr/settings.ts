@@ -29,6 +29,8 @@ export const frSettings = {
   },
   walkthrough: {
     title: 'Visites guidées et didacticiel',
+    coachMascot: 'Mascotte coach',
+    coachMascotDesc: 'Affiche la mascotte et ses indices discrets en partie',
     resetBtn: 'Revoir les explications',
     resetDesc: 'Réinitialise les bulles d’aide et visites guidées du jeu',
     resetSuccess: 'Guides réinitialisés avec succès !',
@@ -83,7 +85,7 @@ export const frSettings = {
   about: {
     title: 'À propos',
     version: 'Version',
-    versionValue: 'Release 1 (v1.0.0)',
+    versionValue: 'v1.0.0',
     offlineMode: '100% Hors-ligne',
     license: 'FourAndSquare · Tous droits réservés',
   },

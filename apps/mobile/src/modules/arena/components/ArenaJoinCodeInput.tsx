@@ -62,11 +62,11 @@ export function JoinCodeLookupControls(p: {
 }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+    <Box className={styles.vaultCodeBox}>
       <Typography
         variant="body2"
         color="text.secondary"
-        sx={{ textAlign: 'center', fontWeight: 600 }}
+        sx={{ textAlign: 'center', fontWeight: 700 }}
       >
         {t('arena.joinCodePrompt')}
       </Typography>

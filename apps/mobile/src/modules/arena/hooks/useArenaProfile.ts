@@ -32,10 +32,13 @@ function useRefreshAction(isOnline: boolean, s: ProfileSetters) {
   }, [isOnline, s]);
 }
 
-function useRegisterAction(s: Omit<ProfileSetters, 'setRoom'>) {
+function useRegisterAction(
+  setRegistering: (b: boolean) => void,
+  s: Omit<ProfileSetters, 'setRoom' | 'setLoading'>,
+) {
   return useCallback(
     async (pseudo: string, avatarSeed: string) => {
-      s.setLoading(true);
+      setRegistering(true);
       s.setErr(null);
       try {
         const { player, token } = await performRegister(pseudo, avatarSeed);
@@ -46,10 +49,10 @@ function useRegisterAction(s: Omit<ProfileSetters, 'setRoom'>) {
         s.setErr(err instanceof Error ? err.message : 'REGISTER_FAILED');
         throw err;
       } finally {
-        s.setLoading(false);
+        setRegistering(false);
       }
     },
-    [s],
+    [s, setRegistering],
   );
 }
 
@@ -58,6 +61,7 @@ export function useArenaProfile(isOnline: boolean) {
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [activeRoom, setActiveRoom] = useState<ArenaRoom | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRegistering, setIsRegistering] = useState(false);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const syncWalletToStore = useCallback(async (p: ArenaPlayerProfile) => {
     setProfile(p);
@@ -74,7 +78,7 @@ export function useArenaProfile(isOnline: boolean) {
     [],
   );
   const refreshProfile = useRefreshAction(isOnline, setters);
-  const registerProfile = useRegisterAction(setters);
+  const registerProfile = useRegisterAction(setIsRegistering, setters);
 
   useEffect(() => {
     void refreshProfile();
@@ -85,6 +89,7 @@ export function useArenaProfile(isOnline: boolean) {
     activeRoom,
     setActiveRoom,
     isLoading,
+    isRegistering,
     errorCode,
     refreshProfile,
     registerProfile,

@@ -27,7 +27,8 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     await expect(host.getByTestId('arena-profile-coins')).toContainText('600');
     await expect(guest.getByTestId('arena-profile-coins')).toContainText('600');
 
-    // Host step 1: configure 5x5 grid & 3 squares target, then step 2: Classic tier (200 stake, 400 pot)
+    // Host step 1: switch to Arène tab, configure 5x5 grid & 3 squares target, then step 2: Classic tier
+    await host.getByTestId('online-tab-arena').click();
     await host.getByTestId('arena-grid-5').click();
     await host.getByTestId('arena-target-3').click();
     await host.getByTestId('arena-step-next-btn').click();
@@ -156,6 +157,7 @@ test.describe('Arena Friend Duel (2-player E2E)', () => {
     await expect(host.getByTestId('arena-profile-coins')).toContainText('600');
 
     // Create & cancel -> balance returns to 600
+    await host.getByTestId('online-tab-arena').click();
     await host.getByTestId('arena-step-next-btn').click();
     await host.getByTestId('arena-tier-classic').click();
     await host.getByTestId('arena-create-room-btn').click();

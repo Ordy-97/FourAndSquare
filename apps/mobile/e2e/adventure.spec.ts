@@ -8,7 +8,7 @@ test.describe('Mode Aventure E2E', () => {
         'CapacitorStorage.fas_tutorial_v1',
         JSON.stringify({
           version: 1,
-          data: { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true },
+          data: { completedStepIds: [], seenIntroKeys: ['level1-welcome'], firstLaunchDone: true },
         }),
       );
 
@@ -35,7 +35,7 @@ test.describe('Mode Aventure E2E', () => {
         'fas_tutorial_v1',
         JSON.stringify({
           version: 1,
-          data: { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true },
+          data: { completedStepIds: [], seenIntroKeys: ['level1-welcome'], firstLaunchDone: true },
         }),
       );
     });
@@ -76,7 +76,7 @@ test.describe('Mode Aventure E2E', () => {
 
     await page.waitForSelector('canvas');
     await expect(page.locator('canvas')).toBeVisible();
-    await expect(page.getByText('Solo')).toBeVisible();
+    await expect(page.getByTestId('guided-stage-indicator')).toBeVisible();
     await expect(page.getByText('Niveau 1')).toBeVisible();
 
     // Return to Map (shows abandon confirmation modal even on free levels)

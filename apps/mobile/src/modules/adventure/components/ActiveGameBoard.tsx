@@ -1,17 +1,19 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import type { AdaptiveTuning, GameState } from '@fourandsquare/game-core';
-import type { BoardIllumination, BoardEntranceAnimation } from '../../board/index.js';
+import type { BoardEntranceAnimation, BoardIllumination } from '../../board/index.js';
 import { BoardCanvas } from '../../board/index.js';
-import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
 import { useAdventureTour } from '../hooks/useAdventureTour.js';
+import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
+import type { SequencePhase } from '../model/sequenceTypes.js';
 import type { AdventureLevel } from '../model/types.js';
-import { AbandonDialog } from './AbandonDialog.js';
-import { InGameBonusBar } from './InGameBonusBar.js';
-import { OpponentIntroCard } from './OpponentIntroCard.js';
+import type { ApplyLevelResultOutput } from '../services/applyLevelResult.js';
+import { ActiveBoardOverlays, ActiveBonusBar } from './ActiveBoardOverlays.js';
+import { EndGameBanner } from './EndGameBanner.js';
 import { PlayHeaderArea } from './PlayHeaderArea.js';
 import { useActiveGameBoard } from './useActiveGameBoard.js';
 import { useBoardEntrance } from './useBoardEntrance.js';
+import { resolveCanvasDisplayState } from './useBoardInteractiveGuides.js';
 
 export interface ActiveGameBoardProps {
   readonly level: AdventureLevel;
@@ -25,6 +27,8 @@ export interface ActiveGameBoardProps {
   readonly showAbandonDialog: boolean;
   readonly onCancelAbandon: () => void;
   readonly illumination?: BoardIllumination | null;
+  readonly sequencePhase?: SequencePhase;
+  readonly playResult?: ApplyLevelResultOutput | null;
   readonly onTap?: () => void;
 }
 
@@ -43,109 +47,102 @@ function CanvasArea({
   entranceAnimation,
   illumination,
 }: CanvasAreaProps): ReactNode {
-  const { session, coach, animations, handlePlay, opponentIntro, isGuidedTransitioning } = game;
-  const disabled =
-    session.aiThinking ||
-    session.status !== 'playing' ||
-    isEntranceAnimating ||
-    opponentIntro.isPending ||
-    isGuidedTransitioning;
+  const view = resolveCanvasDisplayState({
+    session: game.session,
+    coach: game.coach,
+    guides: game.guides,
+    handlePlay: game.handlePlay,
+    lockThreatPoints: game.bonuses.lockThreatPoints,
+    isEntranceAnimating,
+    isOpponentIntroPending: game.opponentIntro.isPending,
+    isCoachWelcomePending: game.coachWelcome.isPending,
+    isGuidedTransitioning: game.isGuidedTransitioning,
+  });
 
   return (
     <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
       <BoardCanvas
-        state={session.state}
-        onPlay={handlePlay}
+        {...view}
         showAids={level.showAids}
-        disabled={disabled}
-        isBonusTurn={session.isBonusTurn}
-        lastAiMove={session.lastAiMove}
-        hintPoint={coach.hintPoint}
-        pulsingCells={coach.pulsingCells}
-        animations={animations}
+        animations={game.animations}
         illumination={illumination}
         entranceAnimation={entranceAnimation}
         stageFading={game.isGuidedStageFading}
+        suppressCanvasTacticalLabel
       />
     </Box>
   );
 }
 
-function ActiveBonusBar({
-  game,
-}: {
-  readonly game: ReturnType<typeof useActiveGameBoard>;
-}): ReactNode {
-  return (
-    <InGameBonusBar
-      session={game.session}
-      isLockSelecting={game.bonuses.isLockSelecting}
-      pendingLockPoint={game.bonuses.pendingLockPoint}
-      onStartLock={game.bonuses.startLock}
-      onConfirmLock={game.bonuses.confirmLock}
-      onCancelLock={game.bonuses.cancelLock}
-      onHintTriggered={game.bonuses.setBonusHintPoint}
-      onHourglassTriggered={game.bonuses.triggerHourglass}
-    />
-  );
+function renderFooterAction(
+  props: ActiveGameBoardProps,
+  game: ReturnType<typeof useActiveGameBoard>,
+): ReactNode {
+  const showBanner = Boolean(props.playResult) && props.sequencePhase === 'illuminate';
+  if (showBanner && props.playResult) {
+    return (
+      <EndGameBanner
+        isVictory={props.playResult.isVictory}
+        defeatReason={props.playResult.defeatReason}
+        gameState={game.session.state}
+        level={props.level}
+      />
+    );
+  }
+  return game.areBonusesEnabled ? <ActiveBonusBar game={game} /> : null;
 }
 
-function ActiveAbandonDialog({
-  props,
-  session,
-}: {
-  readonly props: ActiveGameBoardProps;
-  readonly session: ReturnType<typeof useActiveGameBoard>['session'];
-}): ReactNode {
+function renderPlayHeader(
+  props: ActiveGameBoardProps,
+  game: ReturnType<typeof useActiveGameBoard>,
+  entrance: boolean,
+  modal: { readonly open: boolean; readonly setOpen: (v: boolean) => void },
+): ReactNode {
   return (
-    <AbandonDialog
-      open={props.showAbandonDialog}
-      consumesLife={props.level.consumesLife}
-      onCancel={props.onCancelAbandon}
-      onConfirm={() => props.onAbandonConfirm(session.state)}
+    <PlayHeaderArea
+      props={props}
+      session={game.session}
+      coach={game.coach}
+      guides={game.guides}
+      guidedProgress={game.guidedProgress}
+      isEntranceAnimating={entrance}
+      isOpponentIntroPending={game.opponentIntro.isPending}
+      isCoachWelcomePending={game.coachWelcome.isPending}
+      showHourglassBonus={game.bonuses.showHourglassBonus}
+      isObjectiveModalOpen={modal.open}
+      onObjectiveModalOpenChange={modal.setOpen}
     />
   );
 }
 
 export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
-  const { level, attemptId } = props;
-  const { entranceAnimation, isEntranceAnimating } = useBoardEntrance(level.id, attemptId);
-  const game = useActiveGameBoard({ ...props, isEntranceAnimating });
-
+  const [open, setOpen] = useState(false);
+  const { entranceAnimation, isEntranceAnimating } = useBoardEntrance(
+    props.level.id,
+    props.attemptId,
+  );
+  const game = useActiveGameBoard({ ...props, isEntranceAnimating, isObjectiveModalOpen: open });
   useAdventureTour({
-    level,
+    level: props.level,
     gameState: game.session.state,
     hintPoint: game.coach.hintPoint,
     isEntranceAnimating,
   });
-
   return (
     <Box
       onClick={props.onTap}
       sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, width: '100%' }}
     >
-      <PlayHeaderArea
-        props={props}
-        session={game.session}
-        coach={game.coach}
-        guidedProgress={game.guidedProgress}
-        isEntranceAnimating={isEntranceAnimating}
-        isOpponentIntroPending={game.opponentIntro.isPending}
-        showHourglassBonus={game.bonuses.showHourglassBonus}
-      />
+      {renderPlayHeader(props, game, isEntranceAnimating, { open, setOpen })}
       <CanvasArea
         game={game}
-        level={level}
+        level={props.level}
         isEntranceAnimating={isEntranceAnimating}
         entranceAnimation={entranceAnimation}
         illumination={props.illumination}
       />
-      {game.areBonusesEnabled && <ActiveBonusBar game={game} />}
-      <OpponentIntroCard
-        open={game.opponentIntro.isVisible}
-        onDismiss={game.opponentIntro.dismiss}
-      />
-      <ActiveAbandonDialog props={props} session={game.session} />
+      {renderFooterAction(props, game)}
+      <ActiveBoardOverlays props={props} game={game} />
     </Box>
   );
 }

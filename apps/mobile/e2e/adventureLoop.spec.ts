@@ -1,10 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { triggerDebugGameOver } from './endGameHelpers.js';
 import { completeGuidedLevel1 } from './onboardingHelpers.js';
 import { setupLocalStorage } from './testStorage.js';
-
-interface FasDebugWindow {
-  triggerGameOver(isVictory: boolean, reason?: string): void;
-}
 
 test.describe('Adventure Loop E2E', () => {
   test('1. Winning level 1 updates XP, coins, and stars in top bar', async ({ page }) => {
@@ -15,7 +12,7 @@ test.describe('Adventure Loop E2E', () => {
 
     await completeGuidedLevel1(page);
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Victoire !')).toBeVisible();
     await expect(page.getByText('+10 XP')).toBeVisible();
     await expect(page.getByText('+100 pièces')).toBeVisible();
@@ -33,14 +30,9 @@ test.describe('Adventure Loop E2E', () => {
     await page.goto('/#/adventure/play/level-6');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(
-        false,
-        'opponentWon',
-      );
-    });
+    await triggerDebugGameOver(page, false, 'opponentWon');
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Défaite')).toBeVisible();
     await expect(page.getByText('-1 vie')).toBeVisible();
 
@@ -54,14 +46,9 @@ test.describe('Adventure Loop E2E', () => {
     await page.goto('/#/adventure/play/level-3');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(
-        false,
-        'opponentWon',
-      );
-    });
+    await triggerDebugGameOver(page, false, 'opponentWon');
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText('Défaite')).toBeVisible();
     await expect(page.getByText('-1 vie')).not.toBeVisible();
     await expect(page.getByTestId('result-retry-button')).toBeVisible();
@@ -78,11 +65,9 @@ test.describe('Adventure Loop E2E', () => {
     await page.goto('/#/adventure/play/level-22');
     await page.waitForSelector('canvas');
 
-    await page.evaluate(() => {
-      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.triggerGameOver(true);
-    });
+    await triggerDebugGameOver(page, true);
 
-    await expect(page.getByTestId('result-dialog')).toBeVisible();
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await page.getByTestId('result-next-level-button').click();
 
     await expect(page.getByTestId('arena-unlock-dialog')).toBeVisible();
@@ -90,7 +75,7 @@ test.describe('Adventure Loop E2E', () => {
 
     await page.getByTestId('arena-unlock-confirm-button').click();
     await expect(page.getByTestId('arena-unlock-dialog')).not.toBeVisible();
-    await expect(page).toHaveURL(/.*#\/arena/);
+    await expect(page).toHaveURL(/.*#\/online/);
 
     const arenaTab = page.getByTestId('bottom-nav-arena');
     await expect(arenaTab.locator('svg[data-testid="LockOutlinedIcon"]')).not.toBeVisible();

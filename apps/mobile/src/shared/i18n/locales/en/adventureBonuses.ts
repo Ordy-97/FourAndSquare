@@ -1,5 +1,6 @@
 export const adventureBonusesEn = {
   sectionTitle: 'Bonuses',
+  equipGuide: 'Tap a slot to equip your Magnifier!',
   pureTrial: 'Pure Trial',
   slotEmpty: 'Empty Slot',
   pityOffered: 'Boost: Free {{name}}!',
@@ -11,7 +12,8 @@ export const adventureBonusesEn = {
   undoFeedback: 'Move undone',
   replayFeedback: '2 moves',
   hourglassFeedback: '+10 s',
-  lockPrompt: 'Select an empty dot to lock',
+  lockPrompt: 'Tap an empty dot to lock',
+  lockApplied: 'Dot locked',
   lockConfirmPrompt: 'Lock this dot?',
   lockConfirmBtn: 'Confirm',
   lockCancelBtn: 'Cancel',

@@ -65,6 +65,7 @@ export const arenaPlayerRowSchema = z.object({
   xp: z.number().int().nonnegative(),
   rank_points: z.number().int().nonnegative().default(0),
   welcome_chest_claimed: z.boolean().default(false),
+  is_arena_unlocked: z.boolean().optional().default(false),
 });
 
 export const arenaRoomStatusSchema = z.enum([

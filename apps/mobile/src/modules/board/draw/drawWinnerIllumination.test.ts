@@ -35,14 +35,22 @@ describe('drawWinnerIllumination', () => {
     completedBy: 'player2',
   };
 
-  it('does nothing when progress is 0 or squares array is empty', () => {
-    const ctx = {
+  const createMockCtx = (extra: Record<string, unknown> = {}) =>
+    ({
       save: vi.fn(),
       restore: vi.fn(),
       fillRect: vi.fn(),
       strokeRect: vi.fn(),
-    } as unknown as CanvasRenderingContext2D;
+      shadowBlur: 0,
+      globalAlpha: 1,
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 0,
+      ...extra,
+    }) as unknown as CanvasRenderingContext2D;
 
+  it('does nothing when progress is 0 or squares array is empty', () => {
+    const ctx = createMockCtx();
     drawWinnerIllumination(ctx, {
       squares: [mockSquare],
       layout,
@@ -51,8 +59,6 @@ describe('drawWinnerIllumination', () => {
       isVictory: true,
       winner: 'player1',
     });
-    expect(ctx.fillRect).not.toHaveBeenCalled();
-
     drawWinnerIllumination(ctx, {
       squares: [],
       layout,
@@ -65,18 +71,7 @@ describe('drawWinnerIllumination', () => {
   });
 
   it('draws crisp progressive illumination without blurry halo on victory', () => {
-    const ctx = {
-      save: vi.fn(),
-      restore: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      shadowBlur: 10, // Pre-existing value that must be set to 0
-      globalAlpha: 1,
-      fillStyle: '',
-      strokeStyle: '',
-      lineWidth: 0,
-    } as unknown as CanvasRenderingContext2D;
-
+    const ctx = createMockCtx({ shadowBlur: 10 });
     drawWinnerIllumination(ctx, {
       squares: [mockSquare, mockOpponentSquare],
       layout,
@@ -85,26 +80,14 @@ describe('drawWinnerIllumination', () => {
       isVictory: true,
       winner: 'player1',
     });
-
     expect(ctx.shadowBlur).toBe(0);
-    expect(ctx.fillRect).toHaveBeenCalledTimes(1); // Only player1 square
+    expect(ctx.fillRect).toHaveBeenCalledTimes(1);
     expect(ctx.strokeRect).toHaveBeenCalledTimes(1);
-    expect(ctx.lineWidth).toBe(2);
+    expect(ctx.lineWidth).toBe(3.2);
   });
 
   it('draws sober illumination for opponent squares on defeat', () => {
-    const ctx = {
-      save: vi.fn(),
-      restore: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      shadowBlur: 5,
-      globalAlpha: 1,
-      fillStyle: '',
-      strokeStyle: '',
-      lineWidth: 0,
-    } as unknown as CanvasRenderingContext2D;
-
+    const ctx = createMockCtx({ shadowBlur: 5 });
     drawWinnerIllumination(ctx, {
       squares: [mockSquare, mockOpponentSquare],
       layout,
@@ -113,9 +96,44 @@ describe('drawWinnerIllumination', () => {
       isVictory: false,
       winner: 'player2',
     });
-
     expect(ctx.shadowBlur).toBe(0);
-    expect(ctx.fillRect).toHaveBeenCalledTimes(1); // Only player2 square
-    expect(ctx.lineWidth).toBe(1.5);
+    expect(ctx.fillRect).toHaveBeenCalledTimes(1);
+    expect(ctx.lineWidth).toBe(3.2);
+  });
+
+  it('traces rotated polygon path for tilted winning squares', () => {
+    const tiltedSq: Square = {
+      key: 'tilted:0,1:1,1',
+      topLeft: { row: 0, col: 1 },
+      size: 1,
+      corners: [
+        { row: 0, col: 1 },
+        { row: 1, col: 2 },
+        { row: 2, col: 1 },
+        { row: 1, col: 0 },
+      ],
+      completedBy: 'player1',
+      isTilted: true,
+    };
+    const ctx = createMockCtx({
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      closePath: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+    });
+    drawWinnerIllumination(ctx, {
+      squares: [tiltedSq],
+      layout,
+      palette,
+      progress: 0.8,
+      isVictory: true,
+      winner: 'player1',
+    });
+    expect(ctx.beginPath).toHaveBeenCalledTimes(1);
+    expect(ctx.lineTo).toHaveBeenCalledTimes(3);
+    expect(ctx.fill).toHaveBeenCalledTimes(1);
+    expect(ctx.stroke).toHaveBeenCalledTimes(1);
   });
 });

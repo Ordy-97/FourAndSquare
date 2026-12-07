@@ -1,7 +1,8 @@
 export const enNav = {
   map: 'Map',
+  online: 'Online',
   arena: 'Arena',
-  lounge: 'Lounge',
+  lounge: 'Free Play',
   season: 'Season',
   shop: 'Shop',
   ariaNavLabel: 'FourAndSquare main navigation',

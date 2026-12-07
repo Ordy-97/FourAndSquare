@@ -1,108 +1,50 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Container from '@mui/material/Container';
-import { useNavigate, useParams } from 'react-router';
-import { BoardCanvas } from '../../board/index.js';
-import { roomToGameState } from '../model/index.js';
+import { useLocation, useNavigate, useParams } from 'react-router';
+import { clearPendingInviteRoom } from '../../../shared/invite/index.js';
+import { markOnlineMatchPlayed } from '../../../shared/tutorial/index.js';
+import { useEconomy } from '../../economy/index.js';
+import type { MatchReadyHandoff } from '../hooks/useArenaLobby.js';
 import { useArenaMatch } from '../hooks/useArenaMatch.js';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
 import { updateArenaSession } from '../storage/arenaStorage.js';
-import { ArenaMatchHeader, FloatingChatLane } from './ArenaMatchHeader.js';
+import { MatchLoadingView, PLAY_CONTAINER_SX, PlayMatchBody } from './ArenaPlayBody.js';
 import { ArenaPlayOverlays } from './ArenaPlayOverlays.js';
-import { ArenaReadyDuelView } from './ArenaReadyDuelView.js';
-import { ArenaReconnectBanner } from './ArenaReconnectBanner.js';
-import { ArenaScoreHud } from './ArenaScoreHud.js';
 
-const PLAY_CONTAINER_SX = {
-  flex: 1,
-  minHeight: 0,
-  width: '100%',
-  maxWidth: { xs: '100%', sm: 440 },
-  minWidth: 360,
-  mx: 'auto',
-  display: 'flex',
-  flexDirection: 'column',
-  p: 0.5,
-  overflow: 'hidden',
-} as const;
-
-function MatchLoadingView({ errorCode }: { readonly errorCode: string | null }): ReactNode {
-  return (
-    <Container maxWidth="xs" disableGutters sx={PLAY_CONTAINER_SX}>
-      <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {errorCode ? <Alert severity="error">{errorCode}</Alert> : <CircularProgress />}
-      </Box>
-    </Container>
-  );
-}
-
-function PlayBoardBody({
-  match,
-  isOnline,
-}: {
-  readonly match: ReturnType<typeof useArenaMatch>;
-  readonly isOnline: boolean;
-}): ReactNode {
-  const gameState = useMemo(() => (match.room ? roomToGameState(match.room) : null), [match.room]);
-  if (!match.room || !gameState) return null;
-  const disabled =
-    match.room.status !== 'playing' || !isOnline || match.room.activePlayer !== match.myRole;
-  return (
-    <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
-      <BoardCanvas
-        key={match.room.code}
-        state={gameState}
-        onPlay={(pt) => void match.playMove(pt)}
-        showAids={true}
-        disabled={disabled}
-        animations={match.animations}
-      />
-    </Box>
-  );
-}
-
-function PlayMatchBody(p: {
-  readonly match: ReturnType<typeof useArenaMatch>;
-  readonly isOnline: boolean;
-  readonly onOpenChat: () => void;
-  readonly onOpenAbandon: () => void;
-}): ReactNode {
-  const { room, myRole, timers, chat, connectionStatus, setReady } = p.match;
-  if (!room) return null;
-  if (room.status === 'ready') {
-    return (
-      <>
-        <ArenaMatchHeader room={room} onRequestAbandon={p.onOpenAbandon} />
-        <ArenaReadyDuelView room={room} myRole={myRole} isOnline={p.isOnline} onReady={setReady} />
-      </>
+function usePlayBackActions(match: ReturnType<typeof useArenaMatch>, isNewPlayer: boolean) {
+  const navigate = useNavigate();
+  const onBack = () => {
+    const target = match.room?.stakeTier === 'friendly' ? '/online' : '/online?tab=arena';
+    void updateArenaSession({ activeRoomCode: null }).then(() =>
+      navigate(target, { replace: true }),
     );
-  }
-  return (
-    <>
-      <ArenaMatchHeader room={room} onRequestAbandon={p.onOpenAbandon} />
-      <ArenaScoreHud
-        room={room}
-        myRole={myRole}
-        turnRemainingMs={timers.turnRemainingMs}
-        bubbles={chat.bubbles}
-        isMuted={chat.isMuted}
-        onToggleMute={() => void chat.toggleMute()}
-      />
-      <ArenaReconnectBanner
-        isOnline={p.isOnline}
-        connectionStatus={connectionStatus}
-        disconnectRemainingSeconds={timers.disconnectRemainingSeconds}
-      />
-      {room.status === 'playing' && <FloatingChatLane onOpenChat={p.onOpenChat} />}
-      <PlayBoardBody match={p.match} isOnline={p.isOnline} />
-    </>
-  );
+  };
+  const onDiscoverAdventure = isNewPlayer
+    ? () => {
+        clearPendingInviteRoom();
+        void updateArenaSession({ activeRoomCode: null }).then(() =>
+          navigate('/adventure/play/level-1', { replace: true }),
+        );
+      }
+    : undefined;
+  return { onBack, onDiscoverAdventure };
+}
+
+function extractHandoff(state: unknown, code: string): MatchReadyHandoff | undefined {
+  if (!state || typeof state !== 'object' || !('initialRoom' in state)) return undefined;
+  const candidate = state as Partial<MatchReadyHandoff>;
+  return candidate.initialRoom?.code === code ? (candidate as MatchReadyHandoff) : undefined;
+}
+
+function useMarkOnlinePlayed(hasRoom: boolean): void {
+  useEffect(() => {
+    if (hasRoom) void markOnlineMatchPlayed();
+  }, [hasRoom]);
 }
 
 export function ArenaPlayScreen(): ReactNode {
   const { code = '' } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const isOnline = useOnlineStatus();
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -111,12 +53,14 @@ export function ArenaPlayScreen(): ReactNode {
     (c: string) => void navigate(`/arena/play/${c}`, { replace: true }),
     [navigate],
   );
-  const match = useArenaMatch(code, handleNav);
+  const { completedLevels } = useEconomy();
+  const match = useArenaMatch(code, handleNav, extractHandoff(location.state, code));
+  useMarkOnlinePlayed(Boolean(match.room));
+  const { onBack, onDiscoverAdventure } = usePlayBackActions(
+    match,
+    Object.keys(completedLevels).length === 0,
+  );
   if (!match.room) return <MatchLoadingView errorCode={match.errorCode} />;
-  const onBack = () =>
-    void updateArenaSession({ activeRoomCode: null }).then(() =>
-      navigate('/arena', { replace: true }),
-    );
   return (
     <Container maxWidth="xs" disableGutters sx={PLAY_CONTAINER_SX} data-testid="arena-play-screen">
       <PlayMatchBody
@@ -132,6 +76,7 @@ export function ArenaPlayScreen(): ReactNode {
         onCloseChat={() => setIsChatOpen(false)}
         onCloseAbandon={() => setIsAbandonOpen(false)}
         onBack={onBack}
+        onDiscoverAdventure={onDiscoverAdventure}
       />
     </Container>
   );

@@ -37,7 +37,11 @@ import {
   settingsSchema,
   useSettingsStore,
 } from '../../settings/index.js';
-import { SAVE_TRANSFER_CONFIG, type TransferableStorageKey } from '../config/saveTransferConfig.js';
+import {
+  SAVE_TRANSFER_CONFIG,
+  TRANSFERABLE_STORAGE_KEYS,
+  type TransferableStorageKey,
+} from '../config/saveTransferConfig.js';
 
 export interface StorageDescriptor {
   readonly key: TransferableStorageKey;
@@ -110,17 +114,24 @@ function buildAppDescriptors(): Partial<Record<TransferableStorageKey, StorageDe
   };
 }
 
-let cachedDescriptors: Readonly<Record<TransferableStorageKey, StorageDescriptor>> | null = null;
+let cachedStatic: Partial<Record<TransferableStorageKey, StorageDescriptor>> | null = null;
+let cachedAdventure: Partial<Record<TransferableStorageKey, StorageDescriptor>> | null = null;
+
+function isTransferableKey(key: string): key is TransferableStorageKey {
+  return (TRANSFERABLE_STORAGE_KEYS as readonly string[]).includes(key);
+}
 
 export async function getStorageDescriptor(key: string): Promise<StorageDescriptor | null> {
-  if (!cachedDescriptors) {
-    cachedDescriptors = {
-      ...buildCoreDescriptors(),
-      ...(await buildAdventureDescriptors()),
-      ...buildAppDescriptors(),
-    } as Record<TransferableStorageKey, StorageDescriptor>;
+  if (!isTransferableKey(key)) return null;
+  if (!cachedStatic) {
+    cachedStatic = { ...buildCoreDescriptors(), ...buildAppDescriptors() };
   }
-  return key in cachedDescriptors ? cachedDescriptors[key as TransferableStorageKey] : null;
+  const staticDesc = cachedStatic[key];
+  if (staticDesc) return staticDesc;
+  if (!cachedAdventure) {
+    cachedAdventure = await buildAdventureDescriptors();
+  }
+  return cachedAdventure[key] ?? null;
 }
 
 export async function reloadAllStoresAfterRestore(): Promise<void> {

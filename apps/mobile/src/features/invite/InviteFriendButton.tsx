@@ -56,9 +56,19 @@ function useInviteHandler(
   const [snackbarOpen, setSnackbarOpen] = useState(false);
 
   const handleInvite = async () => {
-    const url = buildInviteUrl(roomCode);
+    const devBaseUrl =
+      import.meta.env.DEV &&
+      !import.meta.env.VITEST &&
+      typeof window !== 'undefined' &&
+      context === 'friendly_lobby'
+        ? `${window.location.origin}/`
+        : undefined;
+    const url = buildInviteUrl(roomCode, context, devBaseUrl);
     const text = roomCode
-      ? t('invite.messageArenaLobby', { code: roomCode })
+      ? t(
+          context === 'friendly_lobby' ? 'invite.messageFriendlyLobby' : 'invite.messageArenaLobby',
+          { code: roomCode },
+        )
       : t('invite.messageSettings');
     const result = await triggerFriendInvite(
       { title: t('invite.shareTitle'), text, url },

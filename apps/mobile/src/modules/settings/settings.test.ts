@@ -17,6 +17,10 @@ describe('Settings Module Store & Persistence', () => {
     expect(useSettingsStore.getState().colorBlindMode).toBe(false);
     expect(useSettingsStore.getState().reduceMotion).toBe(false);
     expect(useSettingsStore.getState().themeMode).toBe('system');
+    expect(useSettingsStore.getState().coachEnabled).toBe(true);
+
+    await useSettingsStore.getState().toggleCoachEnabled();
+    expect(useSettingsStore.getState().coachEnabled).toBe(false);
 
     await useSettingsStore.getState().toggleSound();
     expect(useSettingsStore.getState().soundEnabled).toBe(false);
@@ -49,6 +53,7 @@ describe('Settings Module Store & Persistence', () => {
         colorBlindMode: true,
         reduceMotion: true,
         themeMode: 'dark',
+        coachEnabled: false,
       },
     });
 

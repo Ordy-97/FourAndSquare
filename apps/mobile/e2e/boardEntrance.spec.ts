@@ -35,11 +35,24 @@ test.describe('Board Entrance Animations E2E', () => {
     );
     expect(placedDuring.some((s) => s.key === 'place')).toBe(false);
 
-    // Wait for entrance animation to finish (> 450ms)
-    await page.waitForTimeout(500);
+    // Wait for entrance animation to finish (> 450ms) and state to settle
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () =>
+              (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__
+                .isEntranceAnimating,
+          ),
+        { timeout: 2000 },
+      )
+      .toBe(false);
 
     // Tap again after entrance animation has ended
-    if (pt) await page.mouse.click(pt.x, pt.y);
+    const postPt = await page.evaluate(() =>
+      (window as unknown as { __FAS_DEBUG__: FasDebugWindow }).__FAS_DEBUG__.pointToClient(2, 2),
+    );
+    if (postPt) await page.mouse.click(postPt.x, postPt.y);
 
     // Stone is now placed and place sound is registered
     await expect

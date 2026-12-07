@@ -9,18 +9,24 @@ import type {
 import { resolveArenaTransport } from '../services/resolveTransport.js';
 import { updateArenaSession } from '../storage/arenaStorage.js';
 
+export interface MatchReadyHandoff {
+  readonly initialRoom: ArenaRoom;
+  readonly initialPlayerId?: string | null;
+  readonly initialSessionToken?: string | null;
+}
+
 interface UseArenaLobbyOptions {
   readonly sessionToken: string | null;
   readonly activeRoom: ArenaRoom | null;
   readonly setActiveRoom: (room: ArenaRoom | null) => void;
   readonly onPlayerUpdate: (player: ArenaPlayerProfile) => Promise<void>;
-  readonly onMatchReady: (code: string) => void;
+  readonly onMatchReady: (code: string, handoff?: MatchReadyHandoff) => void;
 }
 
 function useWaitingRoomSub(
   activeRoom: ArenaRoom | null,
   setActiveRoom: (r: ArenaRoom | null) => void,
-  onMatchReady: (c: string) => void,
+  onMatchReady: (c: string, handoff?: MatchReadyHandoff) => void,
 ) {
   useEffect(() => {
     if (!activeRoom || activeRoom.status !== 'waiting') return;
@@ -28,7 +34,7 @@ function useWaitingRoomSub(
       onRoomUpdate: (nextRoom) => {
         setActiveRoom(nextRoom);
         if (nextRoom.status === 'ready' || nextRoom.status === 'playing') {
-          onMatchReady(nextRoom.code);
+          onMatchReady(nextRoom.code, { initialRoom: nextRoom });
         }
       },
       onChatMessage: () => undefined,
@@ -111,7 +117,11 @@ export function useArenaLobby(options: UseArenaLobbyOptions) {
         if (res.player) await onPlayerUpdate(res.player);
         await updateArenaSession({ activeRoomCode: res.room.code });
         setActiveRoom(res.room);
-        onMatchReady(res.room.code);
+        onMatchReady(res.room.code, {
+          initialRoom: res.room,
+          initialPlayerId: res.player?.id ?? null,
+          initialSessionToken: sessionToken,
+        });
         return res.room;
       }, 'JOIN_FAILED'),
     [onMatchReady, onPlayerUpdate, runAction, sessionToken, setActiveRoom],

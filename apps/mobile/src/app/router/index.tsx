@@ -1,5 +1,5 @@
 import { lazy, type ReactNode } from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router';
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router';
 import { useEconomy } from '../../modules/economy/index.js';
 import { AppLayout } from './AppLayout.js';
 
@@ -52,6 +52,11 @@ function ShopRoute(): ReactNode {
   return <ShopLockedView />;
 }
 
+function ArenaLegacyRedirect(): ReactNode {
+  const { search } = useLocation();
+  return <Navigate to={`/online${search}`} replace />;
+}
+
 export function AppRouter(): ReactNode {
   return (
     <HashRouter>
@@ -62,7 +67,8 @@ export function AppRouter(): ReactNode {
           <Route path="/map" element={<Navigate to="/" replace />} />
           <Route path="/adventure" element={<Navigate to="/" replace />} />
           <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
-          <Route path="/arena" element={<ArenaScreen />} />
+          <Route path="/online" element={<ArenaScreen />} />
+          <Route path="/arena" element={<ArenaLegacyRedirect />} />
           <Route path="/arena/play/:code" element={<ArenaPlayScreen />} />
           <Route path="/lounge" element={<LoungeScreen />} />
           <Route path="/salon" element={<Navigate to="/lounge" replace />} />

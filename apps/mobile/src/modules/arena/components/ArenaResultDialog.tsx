@@ -16,6 +16,7 @@ export interface ArenaResultDialogProps {
   readonly onRequestRematch: () => Promise<void>;
   readonly onSendRelanceChat: () => Promise<void>;
   readonly onBackToArena: () => void;
+  readonly onDiscoverAdventure?: () => void;
 }
 
 export function ArenaResultDialog(props: ArenaResultDialogProps): ReactNode {
@@ -43,6 +44,7 @@ export function ArenaResultDialog(props: ArenaResultDialogProps): ReactNode {
           onRematch={() => void props.onRequestRematch()}
           onRelance={() => void props.onSendRelanceChat()}
           onBack={props.onBackToArena}
+          onDiscoverAdventure={props.onDiscoverAdventure}
         />
       </Box>
     </GameModal>

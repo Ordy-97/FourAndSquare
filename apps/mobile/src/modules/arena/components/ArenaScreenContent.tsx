@@ -7,19 +7,29 @@ import type { useArenaProfile } from '../hooks/useArenaProfile.js';
 import { ArenaHubView } from './ArenaHubView.js';
 import { ArenaProfileGate } from './ArenaProfileGate.js';
 import { ArenaWaitingLobby } from './ArenaWaitingLobby.js';
+import { InviteRoomUnavailableCard } from './InviteRoomUnavailableCard.js';
+import type { OnlineMode } from './OnlineModeTabs.js';
 
 export interface ArenaScreenContentProps {
+  readonly mode: OnlineMode;
+  readonly isArenaUnlocked: boolean;
   readonly isOnline: boolean;
+  readonly isInviteFlow?: boolean;
+  readonly inviteError?: string | null;
+  readonly invitePending?: boolean;
   readonly initialJoinCode?: string;
   readonly profileState: ReturnType<typeof useArenaProfile>;
   readonly lobby: ReturnType<typeof useArenaLobby>;
   readonly onResume: (code: string) => void;
+  readonly onPlayAdventure: () => void;
 }
 
 function HubBody(p: ArenaScreenContentProps & { readonly profile: ArenaPlayerProfile }): ReactNode {
   const { lobby, profileState, isOnline, initialJoinCode, onResume, profile } = p;
   return (
     <ArenaHubView
+      mode={p.mode}
+      isArenaUnlocked={p.isArenaUnlocked}
       profile={profile}
       activeRoom={profileState.activeRoom}
       initialJoinCode={initialJoinCode}
@@ -40,24 +50,37 @@ function HubBody(p: ArenaScreenContentProps & { readonly profile: ArenaPlayerPro
   );
 }
 
+function isInviteTransitioning(p: ArenaScreenContentProps): boolean {
+  if (p.profileState.isLoading || p.invitePending) return true;
+  return Boolean(
+    p.isInviteFlow && p.profileState.activeRoom && p.profileState.activeRoom.status !== 'waiting',
+  );
+}
+
 export function ArenaScreenContent(p: ArenaScreenContentProps): ReactNode {
   const { profileState, lobby, isOnline } = p;
-  if (profileState.isLoading)
+  if (isInviteTransitioning(p)) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
         <CircularProgress />
       </Box>
     );
+  }
+  if (p.inviteError) {
+    return (
+      <InviteRoomUnavailableCard errorCode={p.inviteError} onPlayAdventure={p.onPlayAdventure} />
+    );
+  }
   if (!profileState.profile) {
-    const submit = async (pseudo: string, avatarSeed: string) => {
-      await profileState.registerProfile(pseudo, avatarSeed);
-    };
     return (
       <ArenaProfileGate
-        busy={profileState.isLoading}
+        busy={profileState.isRegistering}
         isOnline={isOnline}
         errorCode={profileState.errorCode}
-        onSubmit={submit}
+        minimal={p.isInviteFlow}
+        onSubmit={async (pseudo, avatarSeed) => {
+          await profileState.registerProfile(pseudo, avatarSeed);
+        }}
       />
     );
   }

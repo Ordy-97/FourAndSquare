@@ -62,7 +62,7 @@ function PlayScreenWithLevel({
   const loop = useAdventurePlayLoop(level);
   const sequence = useResultSequence();
   const illumination = getBoardIllumination(
-    sequence.isIlluminating,
+    sequence.phase,
     loop.playResult,
     sequence.illuminateProgress,
   );
@@ -111,7 +111,7 @@ export function AdventurePlayScreen(): ReactNode {
       key={level.id}
       level={level}
       onExit={() => void navigate('/')}
-      onNavigateToArena={() => void navigate('/arena')}
+      onNavigateToArena={() => void navigate('/online?tab=arena')}
     />
   );
 }

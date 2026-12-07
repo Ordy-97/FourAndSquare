@@ -12,23 +12,47 @@ export interface LevelModalFooterProps {
   readonly countdown?: string | null;
   readonly readOnly?: boolean;
   readonly onClose: () => void;
+  readonly onReviewRule?: () => void;
   readonly onStart?: (level: AdventureLevel) => void;
   readonly onOpenLounge?: () => void;
 }
 
-function ReadOnlyButton({ onClose }: { readonly onClose: () => void }): ReactNode {
+function ReadOnlyButton({
+  onClose,
+  onReviewRule,
+}: {
+  readonly onClose: () => void;
+  readonly onReviewRule?: () => void;
+}): ReactNode {
   const { t } = useTranslation();
   return (
-    <Button
-      variant="outlined"
-      color="primary"
-      fullWidth
-      onClick={onClose}
-      data-testid="close-readonly-dialog-button"
-      sx={{ borderRadius: '50px', height: '48px', mt: 2, fontWeight: 700 }}
-    >
-      {t('common.close', 'Fermer')}
-    </Button>
+    <>
+      {onReviewRule && (
+        <Button
+          variant="text"
+          color="primary"
+          fullWidth
+          onClick={() => {
+            onClose();
+            onReviewRule();
+          }}
+          data-testid="review-rule-button"
+          sx={{ mt: 1.5, fontWeight: 800, textTransform: 'none' }}
+        >
+          {t('adventure.newRule.reviewBtn')}
+        </Button>
+      )}
+      <Button
+        variant="outlined"
+        color="primary"
+        fullWidth
+        onClick={onClose}
+        data-testid="close-readonly-dialog-button"
+        sx={{ borderRadius: '50px', height: '48px', mt: onReviewRule ? 0.75 : 2, fontWeight: 700 }}
+      >
+        {t('common.close', 'Fermer')}
+      </Button>
+    </>
   );
 }
 
@@ -79,7 +103,7 @@ export function LevelModalFooter(props: LevelModalFooterProps): ReactNode {
   const economyLives = useLives();
 
   if (readOnly) {
-    return <ReadOnlyButton onClose={onClose} />;
+    return <ReadOnlyButton onClose={onClose} onReviewRule={props.onReviewRule} />;
   }
 
   const effectiveLives = propLives ?? economyLives.lives;

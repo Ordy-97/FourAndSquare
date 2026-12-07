@@ -9,6 +9,7 @@ export interface SettingsData {
   readonly colorBlindMode: boolean;
   readonly reduceMotion: boolean;
   readonly themeMode: ThemeMode;
+  readonly coachEnabled: boolean;
 }
 
 export interface SettingsState extends SettingsData {
@@ -19,9 +20,11 @@ export interface SettingsState extends SettingsData {
   readonly setColorBlindMode: (enabled: boolean) => Promise<void>;
   readonly setReduceMotion: (enabled: boolean) => Promise<void>;
   readonly setThemeMode: (mode: ThemeMode) => Promise<void>;
+  readonly setCoachEnabled: (enabled: boolean) => Promise<void>;
   readonly toggleSound: () => Promise<void>;
   readonly toggleHaptics: () => Promise<void>;
   readonly toggleColorBlindMode: () => Promise<void>;
   readonly toggleReduceMotion: () => Promise<void>;
+  readonly toggleCoachEnabled: () => Promise<void>;
   readonly load: () => Promise<void>;
 }

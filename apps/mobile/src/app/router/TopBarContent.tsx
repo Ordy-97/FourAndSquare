@@ -4,7 +4,6 @@ import IconButton from '@mui/material/IconButton';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { EconomyBar } from '../../modules/economy/index.js';
 import { Logo } from '../../shared/ui/index.js';
-import { OfflineChip } from '../../shared/ui/OfflineChip.js';
 
 export interface TopBarActionsProps {
   readonly isSettings: boolean;
@@ -26,7 +25,6 @@ export function TopBarActions({
         flexShrink: 0,
       }}
     >
-      <OfflineChip compact />
       {!isSettings && (
         <IconButton
           size="small"

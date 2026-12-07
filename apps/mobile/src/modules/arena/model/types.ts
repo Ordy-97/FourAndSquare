@@ -18,6 +18,7 @@ export interface ArenaPlayerProfile {
   readonly xp: number;
   readonly rankPoints: number;
   readonly welcomeChestClaimed: boolean;
+  readonly isArenaUnlocked?: boolean;
 }
 
 export type ArenaRoomStatus = 'waiting' | 'ready' | 'playing' | 'finished' | 'cancelled';
@@ -112,4 +113,17 @@ export interface ArenaSubmitMoveInput {
   readonly roomId: string;
   readonly clientMoveId: string;
   readonly move: Point;
+}
+
+export interface ArenaBroadcastMove {
+  readonly roomId: string;
+  readonly clientMoveId: string;
+  readonly playerRole: PlayerId;
+  readonly move: Point;
+  readonly baseStateVersion: number;
+}
+
+export interface ArenaPendingMove extends ArenaBroadcastMove {
+  readonly origin: 'local' | 'broadcast';
+  readonly createdAtMs: number;
 }

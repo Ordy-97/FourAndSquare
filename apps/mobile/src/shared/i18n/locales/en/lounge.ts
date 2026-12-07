@@ -15,7 +15,7 @@ export const enLounge = {
   mode: 'Game Mode',
   modeNormal: 'Normal',
   modeChrono: 'Chrono (10 s)',
-  modeFat: 'FAT (3 squares)',
+  modeFat: 'Race (3 squares)',
   turnTime: 'Turn Timer',
   turnTimeSeconds: '{{count}} s',
   turnTimeOff: 'Unlimited',

@@ -1,7 +1,9 @@
+import { buildFriendlyInviteUrl } from './pendingInviteRoom.js';
+
 export const INVITE_BASE_URL = 'https://four-and-square.vercel.app/?src=invite';
 
 export type InviteChannel = 'native_share' | 'whatsapp' | 'copy';
-export type InviteContext = 'arena_lobby' | 'settings';
+export type InviteContext = 'arena_lobby' | 'friendly_lobby' | 'settings';
 
 export interface InvitePayload {
   readonly title: string;
@@ -19,7 +21,14 @@ export type InviteShareResult =
   | { readonly shared: true; readonly channel: InviteChannel }
   | { readonly shared: false; readonly channel: null };
 
-export function buildInviteUrl(roomCode?: string): string {
+export function buildInviteUrl(
+  roomCode?: string,
+  context?: InviteContext,
+  baseUrl?: string,
+): string {
+  if (roomCode && context === 'friendly_lobby') {
+    return buildFriendlyInviteUrl(roomCode, baseUrl);
+  }
   return roomCode ? `${INVITE_BASE_URL}#/arena?join=${roomCode}` : INVITE_BASE_URL;
 }
 

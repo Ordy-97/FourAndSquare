@@ -1,7 +1,7 @@
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-arena-token',
+    'authorization, x-client-info, apikey, content-type, x-arena-token, x-region',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -38,6 +38,7 @@ export function errorResponse(err: unknown): Response {
 const PG_ERROR_MAP: Readonly<Record<string, { code: string; status: number }>> = {
   PLAYER_NOT_FOUND: { code: 'PLAYER_NOT_FOUND', status: 404 },
   ROOM_NOT_FOUND: { code: 'ROOM_NOT_FOUND', status: 404 },
+  ARENA_LOCKED: { code: 'ARENA_LOCKED', status: 403 },
   INSUFFICIENT_COINS: { code: 'INSUFFICIENT_COINS', status: 400 },
   INSUFFICIENT_XP: { code: 'INSUFFICIENT_XP', status: 403 },
   ROOM_NOT_WAITING: { code: 'ROOM_NOT_WAITING', status: 409 },

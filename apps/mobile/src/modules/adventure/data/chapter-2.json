@@ -56,6 +56,10 @@
         "iaLevel": 4,
         "aiStyle": "blocker",
         "totalPoint": 3,
+        "inactiveDots": [
+          { "row": 2, "col": 2 },
+          { "row": 4, "col": 4 }
+        ],
         "victoryCondition": "targetScore",
         "stars": {
           "metric": "moves",

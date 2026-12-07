@@ -25,6 +25,7 @@ export interface LevelModalProps {
   readonly lives?: number;
   readonly countdown?: string | null;
   readonly readOnly?: boolean;
+  readonly onReviewRule?: () => void;
 }
 
 const PAPER_SX = {
@@ -113,7 +114,8 @@ function useLevelModalEffects(
 }
 
 export function LevelModal(props: LevelModalProps): ReactNode {
-  const { level, open, onClose, onStart, onOpenLounge, lives, countdown, readOnly } = props;
+  const { level, open, onClose, onStart, onOpenLounge, lives, countdown, readOnly, onReviewRule } =
+    props;
   const isShopUnlocked = useEconomyStore((s) => s.isShopUnlocked);
   useLevelModalEffects(open, level, isShopUnlocked);
 
@@ -138,6 +140,7 @@ export function LevelModal(props: LevelModalProps): ReactNode {
         lives={lives}
         countdown={countdown}
         readOnly={readOnly}
+        onReviewRule={onReviewRule}
         onClose={onClose}
         onStart={onStart}
         onOpenLounge={onOpenLounge}

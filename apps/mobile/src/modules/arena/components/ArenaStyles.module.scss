@@ -1,4 +1,5 @@
 .arenaRoot {
+  flex: 1 0 auto;
   min-height: 100%;
   background-image: radial-gradient(var(--fas-arena-dot-grid) 1.6px, transparent 1.6px);
   background-size: 20px 20px;
@@ -144,11 +145,11 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
-  min-height: 92px;
-  padding: 10px 12px;
+  gap: 8px;
+  min-height: 142px;
+  padding: 14px 16px;
   text-align: left;
-  border-radius: 16px;
+  border-radius: 18px;
   border: 2px solid var(--mui-palette-divider);
   background-color: var(--mui-palette-background-paper);
   box-shadow: var(--fas-arena-tile-shadow);
@@ -162,6 +163,25 @@
   &:active {
     transform: translateY(2px);
   }
+}
+
+.tierCarousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 10% 10px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tierCarouselCard {
+  flex: 0 0 82%;
+  max-width: 268px;
+  scroll-snap-align: center;
 }
 
 .tierFriendly {
@@ -447,4 +467,177 @@
   .chatBubbleDynamic {
     animation: none;
   }
+}
+
+.modeSwitchTrack {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 5px;
+  border: 1.5px solid var(--fas-arena-tray-border);
+  border-radius: 20px;
+  background: var(--fas-arena-switch-track);
+  box-shadow: var(--fas-arena-tray-shadow);
+}
+
+.modePill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 15px;
+  background: transparent;
+  color: var(--mui-palette-text-secondary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    transform 0.1s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease,
+    color 0.18s ease;
+
+  &:active {
+    transform: translateY(2px);
+  }
+}
+
+.modePillFriendlyActive {
+  border-color: var(--fas-arena-btn-emerald-shadow);
+  background: linear-gradient(
+    180deg,
+    var(--fas-arena-btn-emerald-top) 0%,
+    var(--fas-arena-btn-emerald-bottom) 100%
+  );
+  color: var(--fas-arena-badge-text);
+  box-shadow: 0 3px 0 var(--fas-arena-btn-emerald-shadow);
+}
+
+.modePillArenaActive {
+  border-color: var(--fas-arena-btn-primary-shadow);
+  background: linear-gradient(
+    180deg,
+    var(--fas-arena-btn-primary-top) 0%,
+    var(--fas-arena-btn-primary-bottom) 100%
+  );
+  color: var(--fas-arena-badge-text);
+  box-shadow: 0 3px 0 var(--fas-arena-btn-primary-shadow);
+}
+
+.optionTray {
+  padding: 10px 12px;
+  border: 1.5px solid var(--fas-arena-tray-border);
+  border-radius: 16px;
+  background: var(--fas-arena-tray-bg);
+  box-shadow: var(--fas-arena-tray-shadow);
+}
+
+.trayIconBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--fas-arena-icon-badge-border);
+  border-radius: 10px;
+  background: var(--fas-arena-icon-badge-bg);
+  box-shadow: var(--fas-arena-icon-badge-shadow);
+  flex-shrink: 0;
+}
+
+.miniGridPreview {
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--fas-arena-tray-bg);
+}
+
+.miniGridDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--fas-arena-dot-inactive);
+}
+
+.miniGridDotActive {
+  background: var(--fas-arena-dot-active);
+  box-shadow: var(--fas-arena-dot-active-glow);
+}
+
+.friendlyPerkStrip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1.5px solid var(--fas-arena-friendly-ribbon-border);
+  border-radius: 14px;
+  background: var(--fas-arena-friendly-ribbon-bg);
+  color: var(--fas-arena-friendly-ribbon-text);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.tierCrestBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -14px -16px 10px;
+  padding: 10px 14px;
+  border-bottom: 1.5px solid var(--fas-arena-tray-border);
+  border-radius: 16px 16px 0 0;
+  background: var(--fas-arena-crest-header-bg);
+}
+
+.tierPotHero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--fas-arena-tray-border);
+  border-radius: 12px;
+  background: var(--fas-arena-tray-bg);
+}
+
+.tierStakePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--fas-arena-stake-pill-bg);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.vaultCodeBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1.5px solid var(--fas-arena-vault-border);
+  border-radius: 18px;
+  background: var(--fas-arena-vault-bg);
+  box-shadow: var(--fas-arena-tray-shadow);
+}
+
+.comingSoonTile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px dashed var(--fas-arena-card-border);
+  border-radius: 16px;
+  background: var(--fas-arena-coming-soon-bg);
 }

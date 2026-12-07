@@ -12,3 +12,8 @@ export {
   type PlayerReplayBadgeProps,
   type ScoreBurstEffectProps,
 } from './player-pill/index.js';
+export {
+  MascotAvatar,
+  type MascotAvatarProps,
+  type MascotExpression,
+} from './MascotAvatar/index.js';

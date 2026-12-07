@@ -23,6 +23,7 @@ export function mapPlayerRow(raw: unknown): ArenaPlayerProfile {
     xp: row.xp,
     rankPoints: row.rank_points,
     welcomeChestClaimed: row.welcome_chest_claimed,
+    isArenaUnlocked: row.is_arena_unlocked,
   };
 }
 

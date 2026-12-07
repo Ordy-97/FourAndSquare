@@ -12,18 +12,25 @@ test.describe('Bottom Navigation and i18n Verification', () => {
     // 1. Check Map screen has no {{...}}
     await expect(page.locator('body')).not.toContainText('{{');
 
-    // 2. Click Arena tab
-    const arenaTab = page.getByTestId('bottom-nav-arena');
-    await expect(arenaTab).toBeVisible();
-    await arenaTab.click();
-    await expect(page).toHaveURL(/.*#\/arena/);
-    await expect(page.getByText(/Arène|Bienvenue/i)).toBeVisible();
+    // 2. Click En ligne tab
+    const onlineTab = page.getByTestId('bottom-nav-arena');
+    await expect(onlineTab).toBeVisible();
+    await expect(onlineTab).toContainText('En ligne');
+    await onlineTab.click();
+    await expect(page).toHaveURL(/.*#\/online/);
+    await expect(onlineTab).toHaveClass(/Mui-selected/);
+    await expect(page.getByTestId('online-tab-friendly')).toBeVisible();
+    await expect(page.getByTestId('online-tab-arena')).toContainText('Chapitre 4');
+    await page.getByTestId('online-tab-arena').click();
+    await expect(page.getByText(/Arène verrouillée/i)).toBeVisible();
     await expect(page.locator('body')).not.toContainText('{{');
 
-    // 3. Click Lounge tab
+    // 3. Click Partie libre tab
     const loungeTab = page.getByTestId('bottom-nav-lounge');
+    await expect(loungeTab).toContainText('Partie libre');
     await loungeTab.click();
     await expect(page).toHaveURL(/.*#\/lounge/);
+    await expect(loungeTab).toHaveClass(/Mui-selected/);
     await expect(page.getByRole('heading', { name: /Local|Salon/i })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('{{');
 
@@ -32,6 +39,7 @@ test.describe('Bottom Navigation and i18n Verification', () => {
     await expect(shopTab).toBeVisible();
     await shopTab.click();
     await expect(page).toHaveURL(/.*#\/shop/);
+    await expect(shopTab).toHaveClass(/Mui-selected/);
     await expect(page.getByTestId('shop-screen-locked')).toBeVisible();
     await expect(page.getByTestId('bottom-nav-season')).not.toBeVisible();
 
@@ -39,7 +47,16 @@ test.describe('Bottom Navigation and i18n Verification', () => {
     const mapTab = page.getByTestId('bottom-nav-map');
     await mapTab.click();
     await expect(page).toHaveURL(/.*#\/?$/);
+    await expect(mapTab).toHaveClass(/Mui-selected/);
     await expect(page.getByTestId('adventure-map')).toBeVisible();
+
+    // 6. Verify legacy route redirects keep working and activate correct tab
+    await page.goto('/#/arena');
+    await expect(page).toHaveURL(/.*#\/online/);
+    await expect(onlineTab).toHaveClass(/Mui-selected/);
+    await page.goto('/#/salon');
+    await expect(page).toHaveURL(/.*#\/lounge/);
+    await expect(loungeTab).toHaveClass(/Mui-selected/);
   });
 
   test('Objective dialogs display real values and never raw {{...}} or puzzle on duels', async ({

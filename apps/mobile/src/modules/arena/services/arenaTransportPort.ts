@@ -1,5 +1,6 @@
 import type { ArenaQuickChatId } from '@fourandsquare/game-core';
 import type {
+  ArenaBroadcastMove,
   ArenaChatMessage,
   ArenaCreateRoomInput,
   ArenaPlayerProfile,
@@ -24,6 +25,7 @@ export interface ArenaRoomResponse {
 
 export interface ArenaRoomSubscriptionCallbacks {
   readonly onRoomUpdate: (room: ArenaRoom, serverNowMs?: number) => void;
+  readonly onBroadcastMove?: (move: ArenaBroadcastMove) => void;
   readonly onChatMessage: (message: ArenaChatMessage) => void;
   readonly onStatusChange?: (status: 'connected' | 'reconnecting' | 'disconnected') => void;
 }
@@ -34,11 +36,13 @@ export interface ArenaTransportPort {
     readonly avatarSeed: string;
     readonly localCoins: number;
     readonly localXp: number;
+    readonly arenaUnlocked?: boolean;
   }): Promise<ArenaProfileResponse>;
   getProfile(sessionToken?: string | null): Promise<ArenaProfileResponse>;
   syncWallet(input: {
     readonly sessionToken?: string | null;
     readonly localXp: number;
+    readonly arenaUnlocked?: boolean;
     readonly pseudo?: string;
     readonly avatarSeed?: string;
   }): Promise<ArenaProfileResponse>;
@@ -51,6 +55,7 @@ export interface ArenaTransportPort {
   setReady(roomId: string, sessionToken?: string | null): Promise<ArenaRoomResponse>;
   getRoom(code: string, sessionToken?: string | null): Promise<ArenaRoomResponse>;
   submitMove(input: ArenaSubmitMoveInput, sessionToken?: string | null): Promise<ArenaRoomResponse>;
+  broadcastMove(roomId: string, code: string, move: ArenaBroadcastMove): void;
   claimTimeout(roomId: string, sessionToken?: string | null): Promise<ArenaRoomResponse>;
   heartbeat(roomId: string, sessionToken?: string | null): Promise<ArenaRoomResponse>;
   abandonMatch(roomId: string, sessionToken?: string | null): Promise<ArenaRoomResponse>;

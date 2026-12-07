@@ -12,7 +12,7 @@ import type {
   GameState,
   Point,
 } from '@fourandsquare/game-core';
-import { executeBonus } from '@fourandsquare/game-core';
+import { executeBonus, revertLockBonus } from '@fourandsquare/game-core';
 import type { GameSessionPorts, SessionStatus } from './types.js';
 import { clearSessionTimers, type TimerRefs } from './sessionTimers.js';
 
@@ -70,7 +70,7 @@ export function useSessionBonusAction(params: BonusActionParams) {
   const paramsRef = useRef(params);
   paramsRef.current = params;
 
-  return useCallback((bonusId: BonusId, targetPoint?: Point): BonusCommandResult => {
+  const useBonus = useCallback((bonusId: BonusId, targetPoint?: Point): BonusCommandResult => {
     const p = paramsRef.current;
     const cur = p.stateRef.current;
     const bonus = p.bonusStateRef.current;
@@ -81,4 +81,16 @@ export function useSessionBonusAction(params: BonusActionParams) {
     applyBonusSuccess(p, res);
     return res;
   }, []);
+
+  const revertLock = useCallback((lockedPoint: Point): void => {
+    const p = paramsRef.current;
+    const reverted = revertLockBonus(p.stateRef.current, p.bonusStateRef.current, lockedPoint);
+    p.setState(reverted.gameState);
+    p.setBonusState(reverted.bonusState);
+    if (!reverted.gameState.endResult.isGameOver) {
+      p.setStatus('playing');
+    }
+  }, []);
+
+  return { useBonus, revertLock };
 }

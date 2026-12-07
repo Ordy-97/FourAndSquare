@@ -4,6 +4,7 @@ import { adventureBonusesFr } from './adventureBonuses.js';
 import { frAdventureTutorial } from './adventureTutorial.js';
 import { frAdventureChapters } from './adventureChapters.js';
 import { frAdventurePlay } from './adventurePlay.js';
+import { frAdventureRules } from './adventureRules.js';
 
 export const frAdventure = {
   chapterBadge: 'Chapitre {{number}}',
@@ -128,6 +129,8 @@ export const frAdventure = {
     laterButton: 'Plus tard',
   },
   tutorial: frAdventureTutorial,
+  welcome: frAdventureRules.welcome,
+  newRule: frAdventureRules.newRule,
   bonuses: adventureBonusesFr,
   comingSoon: {
     title: 'Tu es allé au bout !',

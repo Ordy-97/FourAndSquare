@@ -1,5 +1,6 @@
 export const adventureBonusesFr = {
   sectionTitle: 'Bonus',
+  equipGuide: 'Touche un emplacement pour équiper ta Loupe !',
   pureTrial: 'Épreuve pure',
   slotEmpty: 'Emplacement vide',
   pityOffered: 'Coup de pouce : {{name}} offert !',
@@ -11,7 +12,8 @@ export const adventureBonusesFr = {
   undoFeedback: 'Coup annulé',
   replayFeedback: '2 coups',
   hourglassFeedback: '+10 s',
-  lockPrompt: 'Choisis un point libre à verrouiller',
+  lockPrompt: 'Touche un point libre à verrouiller',
+  lockApplied: 'Point verrouillé',
   lockConfirmPrompt: 'Verrouiller ce point ?',
   lockConfirmBtn: 'Confirmer',
   lockCancelBtn: 'Annuler',

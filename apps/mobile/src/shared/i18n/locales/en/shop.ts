@@ -40,7 +40,7 @@ export const enShop = {
     undo: 'Precision',
     hourglass: 'Timer',
     lock: 'Defense',
-    replay: 'Race / FAT',
+    replay: 'Race',
   },
   items: {
     hint: {
@@ -91,5 +91,11 @@ export const enShop = {
       title: 'Full Refill',
       description: 'Refills gauge to 5/5 lives.',
     },
+  },
+  giftGuide: {
+    claimTitle: 'Welcome to the Shop! Claim your free Magnifier.',
+    claimBtn: 'Claim (0 coins)',
+    equipTitle: 'Nice! Equip it on your next level.',
+    equipBtn: 'Equip on next level',
   },
 } as const;

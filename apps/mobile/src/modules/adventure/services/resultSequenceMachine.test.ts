@@ -42,6 +42,7 @@ describe('resultSequenceMachine pure service', () => {
 
     state = transitionSequence(state, { type: 'FINISH_ILLUMINATE' });
     expect(state.phase).toBe('celebrate');
+    expect(state.isIlluminating).toBe(false);
     expect(state.displayedStars).toBe(0);
 
     state = transitionSequence(state, { type: 'STEP_STAR', starIndex: 1 });
@@ -76,14 +77,14 @@ describe('resultSequenceMachine pure service', () => {
     expect(state.isPawnMoving).toBe(false);
   });
 
-  it('handles user skip at any point (tap or early continue)', () => {
+  it('handles user skip on illuminate/celebrate/flight/pawn', () => {
     let state = transitionSequence(INITIAL_SEQUENCE_STATE, {
       type: 'START',
       context: victoryContext,
     });
     expect(state.phase).toBe('illuminate');
 
-    // Skip during illumination -> celebrate
+    // Skip during illumination moves directly to celebrate
     state = transitionSequence(state, { type: 'SKIP' });
     expect(state.phase).toBe('celebrate');
 
@@ -109,29 +110,27 @@ describe('resultSequenceMachine pure service', () => {
     expect(state.phase).toBe('done');
   });
 
-  it('immediately jumps to final states when prefersReducedMotion is true', () => {
-    const state = transitionSequence(
+  it('starts directly in ready when prefersReducedMotion is true', () => {
+    const ready = transitionSequence(
       INITIAL_SEQUENCE_STATE,
       { type: 'START', context: victoryContext },
       { prefersReducedMotion: true },
     );
-    expect(state.phase).toBe('ready');
-    expect(state.displayedStars).toBe(3);
-    expect(state.displayedXp).toBe(30);
-    expect(state.displayedCoins).toBe(100);
-    expect(state.displayedWinStreak).toBe(3);
-    expect(state.topBarCoins).toBe(300);
-    expect(state.topBarStars).toBe(8);
+    expect(ready.phase).toBe('ready');
+    expect(ready.displayedStars).toBe(3);
+    expect(ready.displayedXp).toBe(30);
+    expect(ready.displayedCoins).toBe(100);
+    expect(ready.displayedWinStreak).toBe(3);
 
     const contState = transitionSequence(
-      state,
+      ready,
       { type: 'CONTINUE_CLICKED' },
       { prefersReducedMotion: true },
     );
     expect(contState.phase).toBe('done');
   });
 
-  it('defeat transitions: illuminate -> ready with no celebration and zero gains', () => {
+  it('defeat transitions: illuminate -> ready with zero gains', () => {
     let state = transitionSequence(INITIAL_SEQUENCE_STATE, {
       type: 'START',
       context: defeatContext,

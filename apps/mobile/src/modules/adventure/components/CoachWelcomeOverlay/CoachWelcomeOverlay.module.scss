@@ -1,0 +1,146 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--fas-mascot-scrim);
+  animation: backdropIn 260ms ease-out both;
+}
+
+.backdropLeaving {
+  animation: backdropOut 420ms ease-in forwards;
+}
+
+.card {
+  width: min(340px, 100%);
+  border-radius: 24px;
+  padding: 24px 20px 20px;
+  background: var(--fas-mascot-card-bg);
+  border: 2px solid var(--fas-mascot-bubble-border);
+  box-shadow: var(--fas-arena-card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.cardLeaving {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.mascotStage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mascotSwirl {
+  animation: mascotSwirlIn 620ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+.mascotDocking {
+  animation: mascotDockUp 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.textLeaving {
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.revealTitle {
+  animation: textReveal 340ms ease-out 360ms both;
+}
+
+.revealSubtitle {
+  animation: textReveal 340ms ease-out 520ms both;
+}
+
+.revealCta {
+  width: 100%;
+  animation: textReveal 340ms ease-out 680ms both;
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes backdropOut {
+  0% {
+    opacity: 1;
+  }
+
+  65% {
+    opacity: 0.7;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mascotSwirlIn {
+  0% {
+    opacity: 0;
+    transform: translateY(40vh) scale(0.15) rotate(-540deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.14) rotate(10deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes mascotDockUp {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0.2;
+    transform: translateY(-30vh) scale(0.55);
+  }
+}
+
+@keyframes textReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .mascotSwirl,
+  .revealTitle,
+  .revealSubtitle,
+  .revealCta {
+    animation: backdropIn 160ms ease-out both;
+  }
+
+  .mascotDocking {
+    animation: backdropOut 160ms ease-out forwards;
+  }
+}

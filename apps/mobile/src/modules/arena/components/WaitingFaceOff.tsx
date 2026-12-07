@@ -9,6 +9,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import { useTranslation } from 'react-i18next';
 import { InviteFriendButton } from '../../../features/invite/index.js';
+import type { ArenaStakeTierId } from '@fourandsquare/game-core';
 import type { ArenaRoom } from '../model/index.js';
 import { getArenaAvatarDataUri } from '../services/avatarService.js';
 import { tactileCtaSx } from './arenaButtonSx.js';
@@ -81,30 +82,37 @@ export function WaitingFaceOffStrip({ room }: { readonly room: ArenaRoom }): Rea
 
 export function WaitingActions({
   roomCode,
+  stakeTier = 'classic',
   copied,
   onCopy,
 }: {
   readonly roomCode: string;
+  readonly stakeTier?: ArenaStakeTierId;
   readonly copied: boolean;
   readonly onCopy: () => void;
 }): ReactNode {
   const { t } = useTranslation();
+  const isFriendly = stakeTier === 'friendly';
   return (
     <Box sx={{ display: 'flex', gap: 1, width: '100%' }}>
       <Button
-        variant="contained"
+        variant={isFriendly ? 'outlined' : 'contained'}
         fullWidth
         startIcon={copied ? <CheckIcon /> : <ContentCopyIcon />}
         data-testid="arena-copy-code-btn"
         onClick={onCopy}
-        sx={tactileCtaSx('primary', 46)}
+        sx={
+          isFriendly
+            ? { minHeight: 46, borderRadius: '14px', fontWeight: 800 }
+            : tactileCtaSx('primary', 46)
+        }
       >
         {copied ? t('arena.codeCopied') : t('arena.copyCode')}
       </Button>
       <InviteFriendButton
-        context="arena_lobby"
+        context={isFriendly ? 'friendly_lobby' : 'arena_lobby'}
         roomCode={roomCode}
-        variant="outlined"
+        variant={isFriendly ? 'contained' : 'outlined'}
         fullWidth
         testId="arena-invite-friend-btn"
         sx={{ minHeight: 46, borderRadius: '14px', fontWeight: 800, px: 1.25 }}

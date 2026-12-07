@@ -4,7 +4,7 @@ import { ArenaApiError } from './http.ts';
 import type { ArenaEndReason, ArenaGameState, PlayerId, RoomRow } from './types.ts';
 
 const PLAYER_COLUMNS =
-  'id, auth_user_id, pseudo, avatar_seed, coins, xp, rank_points, welcome_chest_claimed';
+  'id, auth_user_id, pseudo, avatar_seed, coins, xp, rank_points, welcome_chest_claimed, is_arena_unlocked';
 
 export function resolveRole(room: RoomRow, playerId: string): PlayerId {
   if (room.host_id === playerId) return 'player1';

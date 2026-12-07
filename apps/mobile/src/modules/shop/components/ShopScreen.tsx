@@ -11,6 +11,7 @@ import { ShopHeader } from './ShopHeader.js';
 import { ShopHeroBanner } from './ShopHeroBanner.js';
 import { ShopInventoryStrip } from './ShopInventoryStrip.js';
 import { ShopLivesSection } from './ShopLivesSection.js';
+import { ShopMascotGiftBanner } from './ShopMascotGiftBanner.js';
 import { ShopPurchaseEffects } from './ShopPurchaseEffects.js';
 import styles from './ShopStyles.module.scss';
 
@@ -52,6 +53,11 @@ function ShopSuccessSnackbar({
 function ShopMainBody({ state }: { readonly state: ShopState }): ReactNode {
   return (
     <Container maxWidth="sm" sx={{ py: 2 }}>
+      <ShopMascotGiftBanner
+        stage={state.shopGiftStage}
+        onClaimFreeGift={state.claimFreeGift}
+        onGoToEquip={state.goToEquipNextLevel}
+      />
       <ShopInventoryStrip
         bonuses={state.bonuses}
         inventory={state.economy.bonusInventory}

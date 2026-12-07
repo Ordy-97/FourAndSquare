@@ -30,7 +30,7 @@ describe('Board Tactical Move Effects', () => {
     expect(haptics.impact).not.toHaveBeenCalled();
     expect(animations).toHaveLength(1);
     expect(animations[0]?.type).toBe('tactical_label');
-    expect(onTacticalMove).toHaveBeenCalledWith('block');
+    expect(onTacticalMove).toHaveBeenCalledWith('block', { row: 1, col: 1 });
 
     handler({
       type: 'tacticalMove',

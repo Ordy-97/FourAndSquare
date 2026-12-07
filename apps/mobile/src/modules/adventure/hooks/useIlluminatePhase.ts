@@ -4,6 +4,7 @@ import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 
 export function useIlluminatePhase() {
   const phase = useResultSequenceStore((s) => s.phase);
+  const isVictory = useResultSequenceStore((s) => Boolean(s.context?.isVictory));
   const dispatch = useResultSequenceStore((s) => s.dispatch);
   const [progress, setProgress] = useState(0);
 
@@ -12,12 +13,15 @@ export function useIlluminatePhase() {
       setProgress(0);
       return;
     }
+    const durationMs = isVictory
+      ? SEQUENCE_DURATIONS.victoryIlluminateMs
+      : SEQUENCE_DURATIONS.illuminateMs;
     const startMs = Date.now();
     let frameId: number | null = null;
 
     const tick = () => {
       const elapsed = Date.now() - startMs;
-      const frac = Math.min(1, elapsed / SEQUENCE_DURATIONS.illuminateMs);
+      const frac = Math.min(1, elapsed / durationMs);
       setProgress(frac);
       if (frac >= 1) {
         dispatch({ type: 'FINISH_ILLUMINATE' });
@@ -30,7 +34,7 @@ export function useIlluminatePhase() {
     return () => {
       if (frameId !== null) cancelAnimationFrame(frameId);
     };
-  }, [phase, dispatch]);
+  }, [phase, isVictory, dispatch]);
 
   return { isIlluminating: phase === 'illuminate', progress };
 }

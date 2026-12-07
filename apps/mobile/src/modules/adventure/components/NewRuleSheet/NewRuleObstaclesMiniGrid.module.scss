@@ -1,0 +1,267 @@
+.boardCard {
+  width: 144px;
+  height: 144px;
+  border-radius: 16px;
+  background: var(--fas-arena-tray-bg);
+  border: 1.5px solid var(--fas-arena-tray-border);
+  box-shadow: var(--fas-arena-tray-shadow);
+  display: grid;
+  place-items: center;
+}
+
+.svg {
+  width: 144px;
+  height: 144px;
+  display: block;
+}
+
+.gridLine {
+  stroke: var(--fas-mascot-grid-line);
+  stroke-width: 1.4;
+}
+
+.baseDot {
+  fill: var(--fas-mascot-inactive);
+  opacity: 0.45;
+}
+
+.blockedGroup {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blockedShake 6.4s ease-in-out infinite;
+}
+
+.blockedDot {
+  fill: var(--fas-mascot-inactive);
+}
+
+.blockedArm {
+  stroke: var(--fas-mascot-inactive);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.blockedRing {
+  fill: none;
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 2;
+  opacity: 0;
+  animation: tryRingPulse 6.4s ease-in-out infinite;
+}
+
+.impossibleRect {
+  fill: var(--fas-mascot-danger-soft);
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 4;
+  opacity: 0;
+  animation: impossibleFlash 6.4s ease-in-out infinite;
+}
+
+.impossibleBadge {
+  opacity: 0;
+  animation: impossibleFlash 6.4s ease-in-out infinite;
+}
+
+.impossibleX {
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.blueFixed {
+  fill: var(--fas-mascot-body);
+}
+
+.blueStepOne,
+.blueStepTwo {
+  fill: var(--fas-mascot-body);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.blueStepOne {
+  animation: dotStepOne 6.4s ease-out infinite;
+}
+
+.blueStepTwo {
+  animation: dotStepTwo 6.4s ease-out infinite;
+}
+
+.blueTapRing {
+  fill: none;
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2;
+  opacity: 0;
+  animation: validTapRing 6.4s ease-out infinite;
+}
+
+.validFill {
+  fill: var(--fas-mascot-primary-soft);
+  opacity: 0;
+  animation: validFillAnim 6.4s ease-out infinite;
+}
+
+.validStroke {
+  fill: none;
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 176;
+  stroke-dashoffset: 176;
+  animation: validDraw 6.4s ease-in-out infinite;
+}
+
+@keyframes blockedShake {
+  0%,
+  12%,
+  32%,
+  100% {
+    transform: translateX(0);
+  }
+
+  16%,
+  24% {
+    transform: translateX(-2px);
+  }
+
+  20%,
+  28% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes tryRingPulse {
+  0%,
+  5%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+
+  12%,
+  22% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes impossibleFlash {
+  0%,
+  8%,
+  34%,
+  100% {
+    opacity: 0;
+  }
+
+  14%,
+  26% {
+    opacity: 1;
+  }
+}
+
+@keyframes dotStepOne {
+  0%,
+  34%,
+  96%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  42%,
+  90% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dotStepTwo {
+  0%,
+  46%,
+  96%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  54%,
+  90% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes validTapRing {
+  0%,
+  48%,
+  64%,
+  100% {
+    opacity: 0;
+  }
+
+  54% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes validDraw {
+  0%,
+  54% {
+    stroke-dashoffset: 176;
+    opacity: 0;
+  }
+
+  56% {
+    stroke-dashoffset: 176;
+    opacity: 1;
+  }
+
+  72%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes validFillAnim {
+  0%,
+  66%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+
+  74%,
+  90% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blockedGroup,
+  .blockedRing,
+  .impossibleRect,
+  .impossibleBadge,
+  .blueStepOne,
+  .blueStepTwo,
+  .blueTapRing,
+  .validFill,
+  .validStroke {
+    animation: none;
+  }
+
+  .blueStepOne,
+  .blueStepTwo,
+  .validFill,
+  .validStroke {
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+}

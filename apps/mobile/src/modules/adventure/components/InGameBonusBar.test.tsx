@@ -61,9 +61,7 @@ describe('InGameBonusBar', () => {
       <InGameBonusBar
         session={session as unknown as InGameBonusBarProps['session']}
         isLockSelecting={false}
-        pendingLockPoint={null}
         onStartLock={vi.fn()}
-        onConfirmLock={vi.fn()}
         onCancelLock={vi.fn()}
       />,
     );
@@ -77,10 +75,8 @@ describe('InGameBonusBar', () => {
       <InGameBonusBar
         session={session as unknown as InGameBonusBarProps['session']}
         isLockSelecting={false}
-        pendingLockPoint={null}
         onHintTriggered={onHint}
         onStartLock={vi.fn()}
-        onConfirmLock={vi.fn()}
         onCancelLock={vi.fn()}
       />,
     );
@@ -102,9 +98,7 @@ describe('InGameBonusBar', () => {
       <InGameBonusBar
         session={session as unknown as InGameBonusBarProps['session']}
         isLockSelecting={false}
-        pendingLockPoint={null}
         onStartLock={vi.fn()}
-        onConfirmLock={vi.fn()}
         onCancelLock={vi.fn()}
       />,
     );
@@ -113,25 +107,21 @@ describe('InGameBonusBar', () => {
     expect(hintBtn.getAttribute('disabled')).toBeDefined();
   });
 
-  it('renders lock confirmation bar when isLockSelecting is true', () => {
+  it('renders lock selection prompt without extra confirm button when isLockSelecting is true', () => {
     const session = createMockSession();
-    const onConfirm = vi.fn();
     const onCancel = vi.fn();
 
     render(
       <InGameBonusBar
         session={session as unknown as InGameBonusBarProps['session']}
         isLockSelecting={true}
-        pendingLockPoint={{ row: 2, col: 2 }}
         onStartLock={vi.fn()}
-        onConfirmLock={onConfirm}
         onCancelLock={onCancel}
       />,
     );
 
     expect(screen.getByTestId('lock-confirmation-bar')).toBeDefined();
-    fireEvent.click(screen.getByTestId('lock-confirm-btn'));
-    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('lock-confirm-btn')).toBeNull();
 
     fireEvent.click(screen.getByTestId('lock-cancel-btn'));
     expect(onCancel).toHaveBeenCalledTimes(1);

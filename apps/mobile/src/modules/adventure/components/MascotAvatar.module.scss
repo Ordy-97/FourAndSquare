@@ -1,0 +1,13 @@
+.mascotBubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  padding: 5px 12px;
+  border: 1.5px solid var(--fas-mascot-bubble-border);
+  border-radius: 14px;
+  background: var(--fas-mascot-bubble-bg);
+  box-shadow: 0 2px 0 var(--fas-mascot-bubble-border);
+  max-width: calc(100% - 46px);
+  min-width: 0;
+}

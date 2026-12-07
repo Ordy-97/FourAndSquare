@@ -34,7 +34,8 @@ describe('SettingsScreen Component', () => {
     expect(screen.getByTestId('settings-reset-tour-button')).toBeDefined();
     expect(screen.getByTestId('settings-invite-friend-btn')).toBeDefined();
     expect(screen.getByText(/Application & Installation/i)).toBeDefined();
-    expect(screen.getByText('Release 1 (v1.0.0)')).toBeDefined();
+    expect(screen.getByText('v1.0.0')).toBeDefined();
+    expect(screen.queryByText('100% Hors-ligne')).toBeNull();
   });
 
   it('triggers walkthrough reset when clicking reset button', async () => {

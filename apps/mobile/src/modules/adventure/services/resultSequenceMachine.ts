@@ -3,6 +3,7 @@ import {
   createDefeatStartState,
   createReducedStartState,
   createVictoryStartState,
+  finishIlluminate,
   handleCelebrateEvents,
   handleContinue,
   handleSkip,
@@ -85,9 +86,7 @@ function handlePhaseEvent(
   event: SequenceEvent,
   ctx: SequenceContext,
 ): SequenceState {
-  if (event.type === 'FINISH_ILLUMINATE' && state.phase === 'illuminate') {
-    return { ...state, phase: ctx.isVictory ? 'celebrate' : 'ready', isIlluminating: false };
-  }
+  if (event.type === 'FINISH_ILLUMINATE') return finishIlluminate(state);
   if (state.phase === 'celebrate') return handleCelebrateEvents(state, event, ctx);
   if (state.phase === 'flight') return handleFlightEvents(state, event, ctx);
   return handlePawnAndObjectiveEvents(state, event, ctx);

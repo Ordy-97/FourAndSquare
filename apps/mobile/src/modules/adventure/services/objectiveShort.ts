@@ -75,7 +75,7 @@ function describeShortConstraint(config: LevelConfig): ObjectiveShortDescription
       'constraints',
       'adventure.objectivesShort.fat',
       p,
-      `Mode FAT · ${config.totalPoint} carrés`,
+      `Ferme ${config.totalPoint} carrés avant l'IA`,
     );
   }
   if (config.inactiveDots && config.inactiveDots.length > 0) {

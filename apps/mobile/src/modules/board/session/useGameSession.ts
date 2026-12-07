@@ -53,6 +53,7 @@ function useSessionContext(config: LevelConfig | LevelConfigInput, options: Game
     ports,
     turnDurationMs,
     equippedBonuses: options.equippedBonuses,
+    isPaused: Boolean(options.isPaused),
     s,
     refs,
   };
@@ -62,20 +63,28 @@ function useSessionHandlers(
   ctx: ReturnType<typeof useSessionContext>,
   config: LevelConfig | LevelConfigInput,
 ) {
-  const { s, refs, ports, turnDurationMs, vsAi, controllers, tacticalFeedback, onEvent } = ctx;
+  const { s, refs, ports, turnDurationMs, vsAi, controllers, tacticalFeedback, onEvent, isPaused } =
+    ctx;
   const moveCtx = { ...refs, ...s, turnDurationMs, ports, controllers, tacticalFeedback, onEvent };
   const { handleMove, handleSkip } = useSessionMoveHandler(moveCtx);
   const scheduleAi = useSessionAi({ ...ctx, ...refs, handleMove, setAiThinking: s.setAiThinking });
   useSessionLifecycle({
     ...s,
     vsAi,
+    isPaused,
     turnDurationMs,
     timerRefs: refs.timerRefs,
+    turnStartTimeRef: refs.turnStartTimeRef,
     ports,
     scheduleAi,
     handleSkip,
   });
-  const useBonus = useSessionBonusAction({ ...refs, ...s, ports, isChrono: s.isChrono });
+  const { useBonus, revertLock } = useSessionBonusAction({
+    ...refs,
+    ...s,
+    ports,
+    isChrono: s.isChrono,
+  });
   const actions = useSessionActions({
     config,
     vsAi,
@@ -86,7 +95,7 @@ function useSessionHandlers(
     handleMove,
     equippedBonuses: ctx.equippedBonuses,
   });
-  return { ...actions, useBonus };
+  return { ...actions, useBonus, revertLock };
 }
 
 export function useGameSession(
@@ -94,7 +103,7 @@ export function useGameSession(
   options: GameSessionOptions = {},
 ): GameSessionReturn {
   const ctx = useSessionContext(config, options);
-  const { play, restart, useBonus } = useSessionHandlers(ctx, config);
+  const { play, restart, useBonus, revertLock } = useSessionHandlers(ctx, config);
   const { s, controllers } = ctx;
 
   return {
@@ -110,5 +119,6 @@ export function useGameSession(
     lastAiMove: s.lastAiMove,
     bonusState: s.bonusState,
     useBonus,
+    revertLock,
   };
 }

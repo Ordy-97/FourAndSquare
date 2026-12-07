@@ -1,0 +1,302 @@
+.boardCard {
+  width: 160px;
+  height: 160px;
+  border-radius: 16px;
+  background: var(--fas-arena-tray-bg);
+  border: 1.5px solid var(--fas-arena-tray-border);
+  box-shadow: var(--fas-arena-tray-shadow);
+  display: grid;
+  place-items: center;
+}
+
+.svg {
+  width: 160px;
+  height: 160px;
+  display: block;
+}
+
+.gridLine {
+  stroke: var(--fas-mascot-grid-line);
+  stroke-width: 1.3;
+}
+
+.baseDot {
+  fill: var(--fas-mascot-inactive);
+  opacity: 0.45;
+}
+
+.hudPill {
+  fill: var(--fas-mascot-card-bg);
+  stroke: var(--fas-mascot-bubble-border);
+  stroke-width: 1.4;
+}
+
+.pipOne,
+.pipTwo,
+.pipThree {
+  fill: var(--fas-mascot-body);
+}
+
+.pipOne {
+  animation: pipSpendOne 6.4s ease-out infinite;
+}
+
+.pipTwo {
+  animation: pipSpendTwo 6.4s ease-out infinite;
+}
+
+.pipThree {
+  animation: pipSpendThree 6.4s ease-out infinite;
+}
+
+.hudCheck {
+  fill: none;
+  stroke: var(--fas-mascot-success);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: checkShow 6.4s ease-out infinite;
+}
+
+.blueFixed {
+  fill: var(--fas-mascot-body);
+}
+
+.moveOneDot,
+.moveTwoDot,
+.moveThreeDot {
+  fill: var(--fas-mascot-body);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.moveOneDot {
+  animation: dotAppearOne 6.4s ease-out infinite;
+}
+
+.moveTwoDot {
+  animation: dotAppearTwo 6.4s ease-out infinite;
+}
+
+.moveThreeDot {
+  animation: dotAppearThree 6.4s ease-out infinite;
+}
+
+.finalTapRing {
+  fill: none;
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2;
+  opacity: 0;
+  animation: tapRingShow 6.4s ease-out infinite;
+}
+
+.squareFill {
+  fill: var(--fas-mascot-primary-soft);
+  opacity: 0;
+  animation: squareFillShow 6.4s ease-out infinite;
+}
+
+.squareStroke {
+  fill: none;
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: squareStrokeDraw 6.4s ease-in-out infinite;
+}
+
+@keyframes dotAppearOne {
+  0%,
+  10%,
+  95%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  18%,
+  90% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dotAppearTwo {
+  0%,
+  26%,
+  95%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  34%,
+  90% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dotAppearThree {
+  0%,
+  44%,
+  95%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  52%,
+  90% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pipSpendOne {
+  0%,
+  14%,
+  95%,
+  100% {
+    opacity: 1;
+  }
+
+  20%,
+  90% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes pipSpendTwo {
+  0%,
+  30%,
+  95%,
+  100% {
+    opacity: 1;
+  }
+
+  36%,
+  90% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes pipSpendThree {
+  0%,
+  35% {
+    opacity: 1;
+    fill: var(--fas-mascot-body);
+  }
+
+  40%,
+  47% {
+    opacity: 1;
+    fill: var(--fas-mascot-gold);
+  }
+
+  52%,
+  90% {
+    opacity: 0.2;
+    fill: var(--fas-mascot-body);
+  }
+
+  95%,
+  100% {
+    opacity: 1;
+    fill: var(--fas-mascot-body);
+  }
+}
+
+@keyframes tapRingShow {
+  0%,
+  45%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+
+  52% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes squareStrokeDraw {
+  0%,
+  52% {
+    stroke-dashoffset: 160;
+    opacity: 0;
+  }
+
+  54% {
+    stroke-dashoffset: 160;
+    opacity: 1;
+  }
+
+  68%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  95%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes squareFillShow {
+  0%,
+  62%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+
+  70%,
+  90% {
+    opacity: 1;
+  }
+}
+
+@keyframes checkShow {
+  0%,
+  66%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+
+  74%,
+  90% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipOne,
+  .pipTwo,
+  .pipThree,
+  .hudCheck,
+  .moveOneDot,
+  .moveTwoDot,
+  .moveThreeDot,
+  .finalTapRing,
+  .squareFill,
+  .squareStroke {
+    animation: none;
+  }
+
+  .moveOneDot,
+  .moveTwoDot,
+  .moveThreeDot,
+  .squareFill,
+  .squareStroke,
+  .hudCheck {
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+}

@@ -58,6 +58,15 @@ export function CreateStepBar({
   );
 }
 
+const BACK_BTN_SX = {
+  minHeight: 34,
+  px: 1.25,
+  borderRadius: 2,
+  fontWeight: 800,
+  flexShrink: 0,
+  whiteSpace: 'nowrap',
+} as const;
+
 export function RulesSummaryStrip(p: {
   readonly gridSize: 5 | 6 | 8;
   readonly turnSeconds: 10 | 15 | 20;
@@ -71,17 +80,21 @@ export function RulesSummaryStrip(p: {
       : t('arena.targetPoints', { count: p.targetScore });
   const summaryText = `${p.gridSize}×${p.gridSize} · ${p.turnSeconds} s · ${target}`;
   return (
-    <Box sx={SUMMARY_ROW_SX} data-testid="arena-rules-summary">
-      <Typography variant="caption" noWrap sx={{ fontWeight: 800, minWidth: 0, flex: 1 }}>
+    <Box
+      className={styles.optionTray}
+      sx={{ ...SUMMARY_ROW_SX, bgcolor: 'transparent' }}
+      data-testid="arena-rules-summary"
+    >
+      <Typography variant="caption" noWrap sx={{ fontWeight: 900, minWidth: 0, flex: 1 }}>
         {summaryText}
       </Typography>
       <Button
         size="small"
-        variant="text"
+        variant="outlined"
         startIcon={<EditOutlinedIcon fontSize="small" />}
         data-testid="arena-step-back-btn"
         onClick={p.onBack}
-        sx={{ minHeight: 36, px: 1, fontWeight: 800, flexShrink: 0, whiteSpace: 'nowrap' }}
+        sx={BACK_BTN_SX}
       >
         {t('arena.editRulesButton')}
       </Button>
@@ -91,7 +104,10 @@ export function RulesSummaryStrip(p: {
 
 export function StepHeading({ title }: { readonly title: string }): ReactNode {
   return (
-    <Typography variant="subtitle1" sx={{ fontWeight: 900, lineHeight: 1.2 }}>
+    <Typography
+      variant="subtitle1"
+      sx={{ fontWeight: 900, lineHeight: 1.2, letterSpacing: '-0.01em' }}
+    >
       {title}
     </Typography>
   );
