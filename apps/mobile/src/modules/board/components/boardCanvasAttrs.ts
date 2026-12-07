@@ -38,10 +38,11 @@ function getActiveSquareSizeText(animations?: readonly BoardAnimation[]): string
 function getActiveReaction(animations?: readonly BoardAnimation[]) {
   if (!animations) return undefined;
   const now = Date.now();
-  return animations.find(
-    (a): a is Extract<BoardAnimation, { type: 'reaction_label' }> =>
-      a.type === 'reaction_label' && now < a.startMs + a.durationMs,
-  );
+  for (let i = animations.length - 1; i >= 0; i -= 1) {
+    const a = animations[i];
+    if (a && a.type === 'reaction_label' && now < a.startMs + a.durationMs) return a;
+  }
+  return undefined;
 }
 
 function formatPointListAttr(points?: readonly Point[] | null): string | undefined {

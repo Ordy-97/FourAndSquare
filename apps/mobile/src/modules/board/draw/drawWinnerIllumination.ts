@@ -12,38 +12,68 @@ export interface DrawIlluminationOptions {
   readonly winner: 'player1' | 'player2';
 }
 
+function drawTiltedSquareOutline(
+  ctx: CanvasRenderingContext2D,
+  sq: Square,
+  layout: BoardLayout,
+  borderAlpha: number,
+): void {
+  const pts = sq.corners.map((corner) => pointToPixel(corner, layout));
+  const [p0, p1, p2, p3] = pts;
+  if (!p0 || !p1 || !p2 || !p3) return;
+  ctx.beginPath();
+  ctx.moveTo(p0.x, p0.y);
+  ctx.lineTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.lineTo(p3.x, p3.y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = borderAlpha;
+  ctx.stroke();
+}
+
+function resolveFillAlpha(progress: number, isVictory: boolean, isDecisiveDefeat: boolean): number {
+  if (isDecisiveDefeat) return 0.25 + 0.22 * progress;
+  if (isVictory) return 0.2 + 0.35 * progress;
+  return 0.1 + 0.18 * progress;
+}
+
+function resolveLineWidth(isVictory: boolean, isDecisiveDefeat: boolean): number {
+  if (isDecisiveDefeat) return 3.2;
+  return isVictory ? 2 : 1.5;
+}
+
 function renderIlluminatedSquare(
   ctx: CanvasRenderingContext2D,
   sq: Square,
   opts: DrawIlluminationOptions,
   isDecisiveDefeat = false,
 ): void {
-  const topLeft = pointToPixel(sq.topLeft, opts.layout);
-  const sizePx = sq.size * opts.layout.cellSize;
   const clampedProgress = Math.max(0, Math.min(1, opts.progress));
-
   const fillColor = opts.isVictory ? opts.palette.squareFill1 : opts.palette.squareFill2;
   const borderColor = opts.isVictory ? opts.palette.squareBorder1 : opts.palette.squareBorder2;
-  const fillAlpha = isDecisiveDefeat
-    ? 0.25 + 0.22 * clampedProgress
-    : opts.isVictory
-      ? 0.2 + 0.35 * clampedProgress
-      : 0.1 + 0.18 * clampedProgress;
+  const fillAlpha = resolveFillAlpha(clampedProgress, opts.isVictory, isDecisiveDefeat);
+  const borderAlpha = opts.isVictory || isDecisiveDefeat ? 0.95 : 0.6;
 
   ctx.save();
   ctx.shadowBlur = 0; // Strictly no blurry halo per ui-design rules
   ctx.globalAlpha = fillAlpha;
   ctx.fillStyle = fillColor;
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth = resolveLineWidth(opts.isVictory, isDecisiveDefeat);
 
-  // Progressive fill from bottom to top
+  if (sq.isTilted) {
+    drawTiltedSquareOutline(ctx, sq, opts.layout, borderAlpha);
+    ctx.restore();
+    return;
+  }
+
+  const topLeft = pointToPixel(sq.topLeft, opts.layout);
+  const sizePx = sq.size * opts.layout.cellSize;
   const fillHeight = sizePx * clampedProgress;
   const fillY = topLeft.y + (sizePx - fillHeight);
   ctx.fillRect(topLeft.x, fillY, sizePx, fillHeight);
-
-  // Crisp outline border (highlight last formed square on victory & defeat)
-  ctx.globalAlpha = opts.isVictory || isDecisiveDefeat ? 0.95 : 0.6;
-  ctx.strokeStyle = borderColor;
-  ctx.lineWidth = isDecisiveDefeat ? 3.2 : opts.isVictory ? 2 : 1.5;
+  ctx.globalAlpha = borderAlpha;
   ctx.strokeRect(topLeft.x, topLeft.y, sizePx, sizePx);
   ctx.restore();
 }

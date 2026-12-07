@@ -14,7 +14,9 @@ import { useSettingsStore } from '../../settings/index.js';
 import { REACTION_DISPLAY_MS } from '../config/reactionConfig.js';
 import { useInGameReactions } from '../hooks/useInGameReactions.js';
 import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
+import type { SequencePhase } from '../model/sequenceTypes.js';
 import type { AdventureLevel } from '../model/types.js';
+import type { ApplyLevelResultOutput } from '../services/applyLevelResult.js';
 import { useBonusEquipmentStore } from '../services/bonusEquipmentStore.js';
 import type { ActiveReaction } from '../services/reactionQueue.js';
 import type { usePreSessionOnboarding } from './useActiveBoardOnboarding.js';
@@ -29,6 +31,8 @@ export interface UseActiveGameBoardProps {
   readonly isEntranceAnimating?: boolean;
   readonly showAbandonDialog?: boolean;
   readonly isObjectiveModalOpen?: boolean;
+  readonly sequencePhase?: SequencePhase;
+  readonly playResult?: ApplyLevelResultOutput | null;
 }
 
 export function useAdventureBoardReactions(

@@ -3,6 +3,20 @@ import { clickCell } from './onboardingHelpers.js';
 import { clearSeenRuleVariants } from './prompt3Helpers.js';
 import { setupUnlockedLevels } from './testStorage.js';
 
+function seedRandom(): void {
+  const orig = crypto.getRandomValues.bind(crypto);
+  Object.defineProperty(crypto, 'getRandomValues', {
+    configurable: true,
+    value: <T extends ArrayBufferView | null>(arr: T): T => {
+      if (arr instanceof Uint32Array && arr.length === 1) {
+        arr[0] = 0;
+        return arr;
+      }
+      return orig(arr);
+    },
+  });
+}
+
 test.describe('Prompt 4 Timers, Rule Visuals & Early Tactical Feedback E2E', () => {
   test('1. Sprint timer (level 9) shows sprint minigrid and stays frozen until NewRuleSheet dismissed', async ({
     page,
@@ -51,6 +65,7 @@ test.describe('Prompt 4 Timers, Rule Visuals & Early Tactical Feedback E2E', () 
   });
 
   test('3. Early level fork feedback ("Double menace") triggers on Level 2', async ({ page }) => {
+    await page.addInitScript(seedRandom);
     await page.addInitScript(setupUnlockedLevels, { upToLevel: 3, stars: 3 });
     await page.goto('/#/adventure/play/level-2');
 

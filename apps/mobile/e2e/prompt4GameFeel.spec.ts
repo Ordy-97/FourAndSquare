@@ -17,12 +17,18 @@ test.describe('Prompt 4 (RET1-P4) Game Feel E2E', () => {
     await page.waitForSelector('canvas');
     await triggerDebugGameOver(page, true);
 
+    const canvas = page.getByTestId('board-canvas');
+    await expect(canvas).toHaveAttribute('data-reaction-kind', 'victory_objective', {
+      timeout: 3000,
+    });
+    await expect(canvas).toHaveAttribute('data-reaction-label', /.+/);
+
     const banner = page.getByTestId('end-game-banner');
     await expect(banner).toBeVisible({ timeout: 3000 });
     await expect(page.getByTestId('end-game-continue-btn')).toHaveCount(0);
     await expect(page.getByTestId('end-game-banner-reason')).toContainText('Objectif atteint');
     await expect(page.getByTestId('objective-complete-badge')).toBeVisible();
-    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5500 });
 
     await page.getByTestId('result-replay-button').click();
     await page.waitForSelector('canvas');

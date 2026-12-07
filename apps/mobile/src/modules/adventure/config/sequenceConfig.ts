@@ -1,5 +1,6 @@
 export const SEQUENCE_DURATIONS = {
   illuminateMs: 1800,
+  victoryIlluminateMs: 2600,
   starInitialDelayMs: 1500,
   starIntervalMs: 400,
   xpCoinCountMs: 900,

@@ -3,6 +3,7 @@ import type { GameState, Point } from '@fourandsquare/game-core';
 import { applyMove } from '@fourandsquare/game-core';
 import { useAnimationEngine, useGameSession } from '../../board/index.js';
 import { useNewRulePrompt } from '../hooks/useNewRulePrompt.js';
+import { useVictoryGridReaction } from '../hooks/useVictoryGridReaction.js';
 import type { useInGameReactions } from '../hooks/useInGameReactions.js';
 import {
   clearInteractiveCoach,
@@ -43,7 +44,9 @@ function executeValidatedPlay(point: Point, deps: BoardPlayDeps): void {
     isHuman: true,
   });
   evaluateAndTrackMove({ pre, post, stateBefore, newSquaresCount: res.newSquares.length, point });
-  onMoveReaction(stateBefore, res.state, point, res.newSquares);
+  if (!(res.state.endResult.isGameOver && res.state.endResult.isVictory)) {
+    onMoveReaction(stateBefore, res.state, point, res.newSquares);
+  }
   guides.mascot.evaluateHumanMove(stateBefore, point, res.newSquares);
   session.play(point);
 }
@@ -117,6 +120,7 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
   const { animations, addAnimation } = useAnimationEngine(() => setFrameTick((t) => t + 1));
   const { areBonusesEnabled, pre, newRule, session, bonuses, post, onHumanMoveReaction } =
     useActiveBoardPipeline(props, addAnimation);
+  useVictoryGridReaction({ ...props, gameState: session.state, addAnimation });
   const guides = useBoardInteractiveGuides({
     level: props.level,
     session,

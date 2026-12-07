@@ -57,4 +57,18 @@ export const enAdventurePlay = {
     arenaPrompt: 'Ready for the Online Arena?',
     arenaCta: 'Go to Arena',
   },
+  victoryGrid: {
+    shapeTilted: 'Tilted square!',
+    shapeSize3: 'Large 3×3 square!',
+    doubleSquare: 'Double square!',
+    capture: '{{count}} gold captured!',
+    survive: 'Survived {{turns}} turns!',
+    noConcedeBlock: 'AI blocked!',
+    noConcede: 'Shutout win!',
+    maxSquares: 'Majority {{p1}}–{{p2}}!',
+    fat: '{{p1}}/{{target}} first!',
+    sprint: 'Clock beaten!',
+    singleSquare: 'Square closed!',
+    targetSquares: '{{p1}}/{{target}} squares!',
+  },
 } as const;

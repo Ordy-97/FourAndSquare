@@ -57,4 +57,18 @@ export const frAdventurePlay = {
     arenaPrompt: "Prêt pour l'Arène en ligne ?",
     arenaCta: 'Aller en Arène',
   },
+  victoryGrid: {
+    shapeTilted: 'Carré incliné !',
+    shapeSize3: 'Grand carré 3×3 !',
+    doubleSquare: 'Double carré !',
+    capture: '{{count}} dorés capturés !',
+    survive: '{{turns}} tours tenus !',
+    noConcedeBlock: 'IA bloquée !',
+    noConcede: 'Zéro concédé !',
+    maxSquares: 'Majorité {{p1}}–{{p2}} !',
+    fat: "{{p1}}/{{target}} avant l'IA !",
+    sprint: 'Chrono battu !',
+    singleSquare: 'Carré formé !',
+    targetSquares: '{{p1}}/{{target}} carrés !',
+  },
 } as const;

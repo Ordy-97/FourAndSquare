@@ -71,10 +71,12 @@ function findActiveAnim<T extends BoardAnimation['type']>(
   type: T,
   now: number,
 ): Extract<BoardAnimation, { type: T }> | undefined {
-  return animations.find(
-    (a): a is Extract<BoardAnimation, { type: T }> =>
-      a.type === type && now < a.startMs + a.durationMs,
-  );
+  return [...animations]
+    .reverse()
+    .find(
+      (a): a is Extract<BoardAnimation, { type: T }> =>
+        a.type === type && now < a.startMs + a.durationMs,
+    );
 }
 
 function drawFloatingOverlay(
@@ -114,9 +116,7 @@ function drawIlluminationIfActive(ctx: CanvasRenderingContext2D, params: RenderB
     squares: params.state.completedSquares,
     layout: params.layout,
     palette: params.palette,
-    progress: params.illumination.progress,
-    isVictory: params.illumination.isVictory,
-    winner: params.illumination.winner,
+    ...params.illumination,
   });
 }
 
