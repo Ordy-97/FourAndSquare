@@ -98,9 +98,9 @@ test.describe('Chapter 3, Objectives & Star Calibration E2E', () => {
     // Advance clock by 10 seconds (well under 30s threshold)
     await page.clock.runFor(10000);
 
-    // Trigger victory -> advance past 1800ms illumination timer under fake clock
+    // Trigger victory -> advance past 2600ms victory illumination timer under fake clock
     await triggerDebugGameOver(page, true);
-    await page.clock.runFor(1850);
+    await page.clock.runFor(2650);
 
     await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 5000 });
     await expect(page.getByTestId('star-filled')).toHaveCount(3);

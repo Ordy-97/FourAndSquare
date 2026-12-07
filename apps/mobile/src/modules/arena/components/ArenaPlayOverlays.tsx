@@ -6,6 +6,7 @@ import { ArenaResultDialog } from './ArenaResultDialog.js';
 
 export interface ArenaPlayOverlaysProps {
   readonly match: ReturnType<typeof useArenaMatch>;
+  readonly isResultReady?: boolean;
   readonly isChatOpen: boolean;
   readonly isAbandonOpen: boolean;
   readonly onCloseChat: () => void;
@@ -38,6 +39,7 @@ export function ArenaPlayOverlays(p: ArenaPlayOverlaysProps): ReactNode {
       <ArenaResultDialog
         room={room}
         myRole={myRole}
+        isResultReady={p.isResultReady}
         bubbles={chat.bubbles}
         onRequestRematch={requestRematch}
         onSendRelanceChat={() => chat.sendMessage('play_again')}

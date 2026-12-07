@@ -46,11 +46,11 @@ export function clearSeenRuleVariants(): void {
 
 export async function passCleanSplashToLevel1(page: Page): Promise<void> {
   await page.goto('/#/');
-  const splash = page.getByTestId('first-launch-splash');
+  const splash = page.getByTestId('app-startup-splash');
   await splash.waitFor({ state: 'visible', timeout: 5000 });
   await expect(page.getByTestId('welcome-mascot')).not.toBeVisible();
   await expect(page.getByTestId('welcome-play-button')).not.toBeVisible();
-  await splash.click();
+  await splash.waitFor({ state: 'hidden', timeout: 6000 });
   const pwaDismiss = page.getByTestId('pwa-install-dismiss');
   await Promise.race([
     page.waitForURL(/.*#\/adventure\/play\/level-1/, { timeout: 5000 }),

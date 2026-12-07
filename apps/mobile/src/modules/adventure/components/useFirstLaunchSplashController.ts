@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { getPendingInviteRoom } from '../../../shared/invite/index.js';
+import { hasStartupSplashShown } from '../../../shared/startup/index.js';
 import { usePwaInstall } from '../../../hooks/usePwaInstall.js';
 import { generateSaveTransferCode } from '../../save-transfer/index.js';
 import { loadTutorialData, markFirstLaunchDone } from '../storage/tutorialStorage.js';
@@ -27,20 +28,22 @@ function useInitialCheck(): void {
 }
 
 function useSplashTimers(isInstallable: boolean, onTimeout: () => void) {
-  const [splashDone, setSplashDone] = useState(false);
+  const [splashDone, setSplashDone] = useState(hasStartupSplashShown);
   const [showInstall, setShowInstall] = useState(false);
 
   useEffect(() => {
+    const duration = hasStartupSplashShown() ? 0 : SPLASH_DURATION_MS;
     const timer = setTimeout(() => {
       if (isInstallable) setSplashDone(true);
       else onTimeout();
-    }, SPLASH_DURATION_MS);
+    }, duration);
     return () => clearTimeout(timer);
   }, [isInstallable, onTimeout]);
 
   useEffect(() => {
     if (!splashDone || !isInstallable) return;
-    const timer = setTimeout(() => setShowInstall(true), MODAL_APPEAR_DELAY_MS);
+    const delay = hasStartupSplashShown() ? 0 : MODAL_APPEAR_DELAY_MS;
+    const timer = setTimeout(() => setShowInstall(true), delay);
     return () => clearTimeout(timer);
   }, [splashDone, isInstallable]);
 

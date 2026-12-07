@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import { AppScreen } from '../../../shared/ui/index.js';
-import { BoardCanvas } from '../../board/index.js';
+import { BoardCanvas, useEndGameIllumination, type BoardIllumination } from '../../board/index.js';
 import { useSalonGame } from '../hooks/index.js';
 import { SalonConfigDrawer } from './SalonConfigDrawer.js';
 import { SalonGameOverDialog } from './SalonGameOverDialog.js';
@@ -52,9 +52,47 @@ function SalonOverlays({
   );
 }
 
+function resolveSalonIlluminationParams(game: ReturnType<typeof useSalonGame>, isOver: boolean) {
+  const { player1, player2 } = game.session.state.scores;
+  const winner =
+    player1 > player2 ? ('player1' as const) : player2 > player1 ? ('player2' as const) : null;
+  const isVictory = game.config.matchType === 'ai' ? winner === 'player1' : winner !== null;
+  return { isGameOver: isOver, winner, isVictory, resetKey: game.gameKey };
+}
+
+function SalonCanvasArea({
+  game,
+  disabled,
+  illumination,
+}: {
+  readonly game: ReturnType<typeof useSalonGame>;
+  readonly disabled: boolean;
+  readonly illumination: BoardIllumination | null;
+}): ReactNode {
+  const { session, animations } = game;
+  return (
+    <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
+      <BoardCanvas
+        key={game.gameKey}
+        state={session.state}
+        onPlay={session.play}
+        showAids={true}
+        disabled={disabled}
+        isBonusTurn={session.isBonusTurn}
+        lastAiMove={session.lastAiMove}
+        animations={animations}
+        illumination={illumination}
+      />
+    </Box>
+  );
+}
+
 function SalonPlayView({ game }: { readonly game: ReturnType<typeof useSalonGame> }): ReactNode {
-  const { session, config, animations } = game;
+  const { session, config } = game;
   const isOver = session.state.endResult.isGameOver;
+  const { illumination, isModalReady } = useEndGameIllumination(
+    resolveSalonIlluminationParams(game, isOver),
+  );
   const disabled = session.aiThinking || session.status !== 'playing' || isOver;
   const turnMs = game.levelConfig.turnTimer ? game.levelConfig.turnTimer * 1000 : 10000;
 
@@ -74,19 +112,8 @@ function SalonPlayView({ game }: { readonly game: ReturnType<typeof useSalonGame
         turnDurationMs={turnMs}
         aiThinking={session.aiThinking}
       />
-      <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
-        <BoardCanvas
-          key={game.gameKey}
-          state={session.state}
-          onPlay={session.play}
-          showAids={true}
-          disabled={disabled}
-          isBonusTurn={session.isBonusTurn}
-          lastAiMove={session.lastAiMove}
-          animations={animations}
-        />
-      </Box>
-      <SalonOverlays game={game} isOver={isOver} />
+      <SalonCanvasArea game={game} disabled={disabled} illumination={illumination} />
+      <SalonOverlays game={game} isOver={isOver && isModalReady} />
     </Box>
   );
 }
