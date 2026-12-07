@@ -8,7 +8,7 @@ test.describe('Mode Aventure E2E', () => {
         'CapacitorStorage.fas_tutorial_v1',
         JSON.stringify({
           version: 1,
-          data: { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true },
+          data: { completedStepIds: [], seenIntroKeys: ['level1-welcome'], firstLaunchDone: true },
         }),
       );
 
@@ -35,7 +35,7 @@ test.describe('Mode Aventure E2E', () => {
         'fas_tutorial_v1',
         JSON.stringify({
           version: 1,
-          data: { completedStepIds: [], seenIntroKeys: [], firstLaunchDone: true },
+          data: { completedStepIds: [], seenIntroKeys: ['level1-welcome'], firstLaunchDone: true },
         }),
       );
     });

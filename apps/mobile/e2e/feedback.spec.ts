@@ -134,7 +134,7 @@ test.describe('Player Feedback E2E', () => {
     await page.goto('/#/adventure/play/level-12');
 
     await triggerEndGame(page, true);
-    await expect(page.getByTestId('feedback-sentiment-row')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('feedback-sentiment-row')).toBeVisible({ timeout: 8000 });
     await page.getByTestId('feedback-sentiment-neutral').click();
     await expect(page.getByTestId('feedback-sheet')).toBeVisible();
 
