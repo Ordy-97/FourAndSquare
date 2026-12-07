@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/tester-feedback-v1`
-- Dernier commit : `4b4cbc4` (Pause victoire `2,6 s` & réaction objectif atteint sur grille ; `shape_tilted` niv. 54 : `e3962e3`..`13ec64d` ; audit 35–72 : `b08a0dd`..`8044e8d`)
+- Dernier commit : `e5b5a40` (stabilisation E2E suite pause victoire `2,6 s` ; pause victoire & badge grille : `4b4cbc4`..`feba07f` ; `shape_tilted` niv. 54 : `e3962e3`..`13ec64d` ; audit 35–72 : `b08a0dd`..`8044e8d`)
 - Dernier `pnpm check` : vert (`exit 0` — `eslint .`, `stylelint`, `typecheck`, Vitest complet sur 3 packages + `resolveVictoryGridLabel.test.ts` + `drawWinnerIllumination.test.ts`, build PWA, 7 décembre 2026)
-- Dernier E2E Playwright : vert (`17/17` ciblés `prompt3Comprehension`, `prompt4GameFeel`, `onboardingStrategy`, `prompt4TimerAndRules`, 7 décembre 2026 ; `pnpm e2e` complet à lancer)
+- Dernier `pnpm e2e` : vert (`116/116` passés en `14,7 m`, 7 décembre 2026)
 - Mis à jour le : 7 décembre 2026
 
 ## Reprise rapide
@@ -121,7 +121,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | RET1-P1                                                          | Latence mode en ligne (optimiste + broadcast)                              | Validé      | [r2-plus.md](history/r2-plus.md) |
 | RET1-P2                                                          | En ligne : Amical ouvert, nav, paliers, invitation & UI gaming             | Validé      | [r2-plus.md](history/r2-plus.md) |
 | RET1-P3                                                          | Compréhension du jeu : mascotte coach, niv. 1/5, NewRuleSheet & libellés   | Validé      | [r2-plus.md](history/r2-plus.md) |
-| RET1-P4                                                          | Game feel, visuels 17 règles, pause timers, seuil niv. 2 & cohérence 35–72 | En revue    | [r2-plus.md](history/r2-plus.md) |
+| RET1-P4                                                          | Game feel, visuels 17 règles, pause timers, seuil niv. 2 & cohérence 35–72 | Validé      | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
