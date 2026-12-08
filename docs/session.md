@@ -5,7 +5,7 @@
 ## État actuel
 
 - Branche en cours : `feat/android-capacitor`
-- Dernier commit : `en cours` (Capacitor 8 Android, FCM, App Links, conformité Store)
+- Dernier commit : `58fdbae` (Capacitor 8 Android, FCM, App Links, conformité Store)
 - Dernier `pnpm check` : vert (`exit 0`, `10m14s` — `eslint .`, `stylelint`, `typecheck`, Vitest 959 tests, build PWA, 8 décembre 2026)
 - Dernier `pnpm e2e` : vert (`23/23` ciblés PWA/web : `adventure`, `analyticsAndInvite`, `friendlyInviteFlow`, `navigationAndI18n`, `pushNotifications`, `saveTransfer`, `settings`, `startupSplash`, 8 décembre 2026)
 - Mis à jour le : 8 décembre 2026
