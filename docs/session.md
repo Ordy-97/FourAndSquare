@@ -5,7 +5,7 @@
 ## État actuel
 
 - Branche en cours : `feat/daily-challenge`
-- Dernier commit : à renseigner (à suivre après commit Play Store & optimisations ; base `01bbcb0`)
+- Dernier commit : `04955ee` (Play Store & optimisations sur `feat/daily-challenge` ; base `01bbcb0`)
 - Dernier `pnpm check` : vert (`exit 0`, `09m15s` — `eslint . --cache` 5s, `stylelint`, `typecheck`, Vitest 973 tests en `pool: 'threads'` [339,6s mobile / 48,1s core], build PWA, 8 décembre 2026) ; AAB signé (`pnpm android:bundle`, `BUILD SUCCESSFUL` + `jarsigner`)
 - Dernier `pnpm e2e` : vert (`12/12` ciblés le 8 déc. avant centralisation URL/version)
 - Mis à jour le : 8 décembre 2026
