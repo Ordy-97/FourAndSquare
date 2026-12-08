@@ -16,6 +16,7 @@ import { frFeedback } from './locales/fr/feedback.js';
 import { frSaveTransfer } from './locales/fr/saveTransfer.js';
 import { frInvite } from './locales/fr/invite.js';
 import { frPrivacy } from './locales/fr/privacy.js';
+import { frDaily } from './locales/fr/daily.js';
 
 import { enCommon } from './locales/en/common.js';
 import { enNav } from './locales/en/nav.js';
@@ -35,6 +36,7 @@ import { enFeedback } from './locales/en/feedback.js';
 import { enSaveTransfer } from './locales/en/saveTransfer.js';
 import { enInvite } from './locales/en/invite.js';
 import { enPrivacy } from './locales/en/privacy.js';
+import { enDaily } from './locales/en/daily.js';
 
 export const resources = {
   fr: {
@@ -57,6 +59,7 @@ export const resources = {
       saveTransfer: frSaveTransfer,
       invite: frInvite,
       privacy: frPrivacy,
+      daily: frDaily,
     },
   },
   en: {
@@ -79,6 +82,7 @@ export const resources = {
       saveTransfer: enSaveTransfer,
       invite: enInvite,
       privacy: enPrivacy,
+      daily: enDaily,
     },
   },
 } as const;

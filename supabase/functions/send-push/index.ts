@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { CORS_HEADERS, handleTestPush, jsonRes, sendOne, type RequestPayload } from './handlers.ts';
 import { pickContextualMessage } from './messages.ts';
 import { computeDaysInactive, isSubscriptionEligible } from './schedule.ts';
-import type { PushSubscriptionRow } from './types.ts';
+import type { PushScenario, PushSubscriptionRow } from './types.ts';
 
 function initVapid(): void {
   let subject = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:contact@fourandsquare.app';
@@ -26,16 +26,26 @@ async function parseBody(req: Request): Promise<RequestPayload> {
   }
 }
 
-async function dispatchScheduledSub(sub: PushSubscriptionRow, now: Date, supabase: SupabaseClient) {
-  const payload = pickContextualMessage({
-    locale: sub.locale === 'en' ? 'en' : 'fr',
-    currentLevel: sub.current_level,
-    winStreak: sub.win_streak,
-    lives: sub.lives,
-    isArenaUnlocked: sub.is_arena_unlocked,
-    daysInactive: computeDaysInactive(sub.last_played_at, now.getTime()),
-    lastMessageKey: sub.last_message_key,
-  });
+async function dispatchScheduledSub(
+  sub: PushSubscriptionRow,
+  now: Date,
+  supabase: SupabaseClient,
+  requestedScenario: PushScenario = 'auto',
+) {
+  const effectiveScenario =
+    requestedScenario === 'daily_challenge' && sub.current_level < 4 ? 'auto' : requestedScenario;
+  const payload = pickContextualMessage(
+    {
+      locale: sub.locale === 'en' ? 'en' : 'fr',
+      currentLevel: sub.current_level,
+      winStreak: sub.win_streak,
+      lives: sub.lives,
+      isArenaUnlocked: sub.is_arena_unlocked,
+      daysInactive: computeDaysInactive(sub.last_played_at, now.getTime()),
+      lastMessageKey: sub.last_message_key,
+    },
+    { scenario: effectiveScenario },
+  );
   const res = await sendOne(sub, payload, supabase);
   if (res.ok) {
     await supabase
@@ -46,7 +56,10 @@ async function dispatchScheduledSub(sub: PushSubscriptionRow, now: Date, supabas
   return res;
 }
 
-async function handleScheduledPush(supabase: SupabaseClient): Promise<Response> {
+async function handleScheduledPush(
+  supabase: SupabaseClient,
+  requestedScenario: PushScenario = 'auto',
+): Promise<Response> {
   const { data, error } = await supabase
     .from('push_subscriptions')
     .select('*')
@@ -59,7 +72,7 @@ async function handleScheduledPush(supabase: SupabaseClient): Promise<Response> 
   let failed = 0;
   let pruned = 0;
   for (const sub of eligible) {
-    const res = await dispatchScheduledSub(sub, now, supabase);
+    const res = await dispatchScheduledSub(sub, now, supabase, requestedScenario);
     if (res.ok) sent += 1;
     else {
       failed += 1;
@@ -76,7 +89,13 @@ async function handleScheduledPush(supabase: SupabaseClient): Promise<Response> 
   });
 }
 
-Deno.serve(async (req: Request) => {
+async function dispatchByMode(body: RequestPayload, supabase: SupabaseClient): Promise<Response> {
+  const isTest = body.mode === 'test' || Boolean(body.endpoint || body.deviceId || body.title);
+  if (isTest) return handleTestPush(body, supabase);
+  return handleScheduledPush(supabase, body.scenario ?? 'auto');
+}
+
+async function routePushRequest(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
   try {
     initVapid();
@@ -84,9 +103,10 @@ Deno.serve(async (req: Request) => {
     const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
     const supabase = createClient(url, key);
     const body = await parseBody(req);
-    const isTest = body.mode === 'test' || Boolean(body.endpoint || body.deviceId || body.title);
-    return isTest ? await handleTestPush(body, supabase) : await handleScheduledPush(supabase);
+    return await dispatchByMode(body, supabase);
   } catch (err: unknown) {
     return jsonRes({ error: err instanceof Error ? err.message : String(err) }, 500);
   }
-});
+}
+
+Deno.serve(routePushRequest);

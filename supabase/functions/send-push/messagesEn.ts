@@ -121,6 +121,26 @@ export const EN_CATALOG: Readonly<Record<ConcreteScenario, readonly MessageTempl
       url: '/#/',
     },
   ],
+  daily_challenge: [
+    {
+      key: 'daily_chal_1',
+      title: 'Today’s Daily Challenge is ready',
+      body: 'A fresh solo puzzle is waiting for you!',
+      url: '/#/daily',
+    },
+    {
+      key: 'daily_chal_2',
+      title: 'New Daily Challenge',
+      body: 'Find the optimal line before midnight UTC.',
+      url: '/#/daily',
+    },
+    {
+      key: 'daily_chal_3',
+      title: 'Your daily grid is live',
+      body: 'Solve today’s puzzle to extend your streak!',
+      url: '/#/daily',
+    },
+  ],
   daily_general: [
     {
       key: 'daily_1',

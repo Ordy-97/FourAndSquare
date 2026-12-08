@@ -78,6 +78,7 @@ export const frSettings = {
         level_progress: 'Progression niveau suivant',
         comeback_3d: 'Inactif 3 jours',
         comeback_7d: 'Inactif 7+ jours',
+        daily_challenge: 'Défi du jour disponible',
         daily_general: 'Rappel quotidien général',
       },
     },

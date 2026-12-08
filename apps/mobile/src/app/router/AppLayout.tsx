@@ -38,7 +38,6 @@ const STICKY_TOP_BOX_SX = {
   bgcolor: 'background.default',
   pt: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 6px)',
 };
-
 const TOP_BAR_INNER_SX = {
   display: 'flex',
   alignItems: 'center',
@@ -114,18 +113,25 @@ function AppOverlays({
   );
 }
 
+function isPwaSuppressedPath(pathname: string): boolean {
+  return (
+    isNativePlatform() ||
+    hasValidPendingInviteRoom() ||
+    pathname.startsWith('/online') ||
+    pathname.startsWith('/arena')
+  );
+}
+
 export function AppLayout(): ReactNode {
   useFeedbackQueueBootstrap();
   useSaveTransferBootstrap();
   usePendingInviteRedirect();
-  const location = useLocation();
-  const suppressPwa =
-    isNativePlatform() ||
-    hasValidPendingInviteRoom() ||
-    location.pathname.startsWith('/online') ||
-    location.pathname.startsWith('/arena');
+  const { pathname } = useLocation();
+  const suppressPwa = isPwaSuppressedPath(pathname);
   const isPlayScreen =
-    location.pathname.startsWith('/adventure/play') || location.pathname.startsWith('/arena/play');
+    pathname.startsWith('/adventure/play') ||
+    pathname.startsWith('/arena/play') ||
+    pathname.startsWith('/daily');
   const pwa = usePwaInstall({
     onInstallAccepted: async () => {
       await generateSaveTransferCode('install', true);

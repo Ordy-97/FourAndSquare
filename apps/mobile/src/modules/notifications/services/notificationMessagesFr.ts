@@ -66,6 +66,26 @@ export const FR_PUSH_CATALOG: Readonly<
     ],
     ['back7_3', 'Un coup de stratégie', 'Juste 2 minutes pour ne pas perdre la main !', '/#/'],
   ]),
+  daily_challenge: list([
+    [
+      'daily_chal_1',
+      'Le défi du jour est disponible',
+      'Un nouveau puzzle solo t’attend sur la grille !',
+      '/#/daily',
+    ],
+    [
+      'daily_chal_2',
+      'Nouveau défi du jour',
+      'Trouve la solution optimale avant minuit UTC.',
+      '/#/daily',
+    ],
+    [
+      'daily_chal_3',
+      'Ta grille quotidienne t’attend',
+      'Relève le puzzle du jour et garde ta série !',
+      '/#/daily',
+    ],
+  ]),
   daily_general: list([
     ['daily_1', 'Pause stratégie', '2 minutes pour former quelques carrés ?', '/#/'],
     ['daily_2', 'C’est l’heure du duel', 'Une petite grille pour décompresser ?', '/#/'],

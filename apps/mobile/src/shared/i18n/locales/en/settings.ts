@@ -77,6 +77,7 @@ export const enSettings = {
         level_progress: 'Next level nudge',
         comeback_3d: 'Inactive 3 days',
         comeback_7d: 'Inactive 7+ days',
+        daily_challenge: 'Daily Challenge ready',
         daily_general: 'Daily general reminder',
       },
     },

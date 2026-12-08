@@ -124,6 +124,10 @@
   --fas-mascot-grid-line: rgb(100 116 139 / 26%);
   --fas-mascot-success: #16a34a;
   --fas-mascot-blush: rgb(242 89 75 / 42%);
+  --fas-daily-card-bg: #fdfbf4;
+  --fas-daily-card-shadow: 0 4px 0 #d6d3c8, 0 8px 18px rgb(15 23 42 / 12%);
+  --fas-daily-card-shadow-active: 0 1px 0 #d6d3c8, 0 4px 10px rgb(15 23 42 / 10%);
+  --fas-daily-card-dot: #94a3b8;
 }
 
 [data-theme='dark'] {
@@ -243,4 +247,8 @@
   --fas-mascot-grid-line: rgb(148 163 184 / 24%);
   --fas-mascot-success: #4ade80;
   --fas-mascot-blush: rgb(242 89 75 / 48%);
+  --fas-daily-card-bg: #1b2234;
+  --fas-daily-card-shadow: 0 4px 0 #090c14, 0 8px 18px rgb(0 0 0 / 42%);
+  --fas-daily-card-shadow-active: 0 1px 0 #090c14, 0 4px 10px rgb(0 0 0 / 32%);
+  --fas-daily-card-dot: #64748b;
 }

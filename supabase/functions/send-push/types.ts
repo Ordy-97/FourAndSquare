@@ -8,6 +8,7 @@ export type PushScenario =
   | 'level_progress'
   | 'comeback_3d'
   | 'comeback_7d'
+  | 'daily_challenge'
   | 'daily_general';
 
 export interface PushPayload {

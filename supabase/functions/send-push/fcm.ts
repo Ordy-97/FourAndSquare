@@ -125,9 +125,7 @@ function buildFcmRequestBody(fcmToken: string, payload: PushPayload): string {
         messageKey: payload.messageKey,
         scenario: payload.scenario,
       },
-      android: {
-        notification: { tag: payload.tag, channel_id: 'default' },
-      },
+      android: { notification: { tag: payload.tag, channel_id: 'default' } },
     },
   });
 }

@@ -25,7 +25,8 @@ function isPlayRoute(pathname: string): boolean {
   return (
     pathname.startsWith('/adventure/play') ||
     pathname.startsWith('/arena/play') ||
-    pathname.startsWith('/lounge/play')
+    pathname.startsWith('/lounge/play') ||
+    pathname.startsWith('/daily')
   );
 }
 

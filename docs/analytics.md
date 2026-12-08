@@ -232,3 +232,35 @@ where device_id is not null
 group by 1
 order by unique_devices desc;
 ```
+
+### 8. Défi du jour (`daily_*`) et stats communautaires (`daily_results`)
+
+Événements client :
+
+- `daily_viewed` (`date`)
+- `daily_started` (`date`, `puzzle_id`)
+- `daily_completed` (`date`, `moves`, `stars`, `attempts`)
+- `daily_shared` (`date`, `stars`, `moves`, `attempts`, `channel`)
+- `daily_streak` (`length`)
+
+```sql
+-- Taux de complétion quotidien et moyenne d'étoiles / coups / essais
+select
+  properties->>'date' as daily_date,
+  count(*) filter (where event_name = 'daily_started') as starts,
+  count(*) filter (where event_name = 'daily_completed') as completions,
+  count(*) filter (where event_name = 'daily_shared') as shares,
+  round(
+    100.0 * count(*) filter (where event_name = 'daily_completed')
+    / nullif(count(*) filter (where event_name = 'daily_started'), 0),
+    1
+  ) as completion_pct,
+  round(avg((properties->>'stars')::numeric) filter (where event_name = 'daily_completed'), 2) as avg_stars
+from analytics_events
+where event_name like 'daily_%'
+group by 1
+order by 1 desc;
+
+-- Taux de réussite communautaire anonyme (table daily_results + RPC)
+select * from public.get_daily_solve_rate((now() at time zone 'UTC')::date);
+```

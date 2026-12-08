@@ -130,6 +130,26 @@ export const FR_CATALOG: Readonly<Record<ConcreteScenario, readonly MessageTempl
       url: '/#/',
     },
   ],
+  daily_challenge: [
+    {
+      key: 'daily_chal_1',
+      title: 'Le défi du jour est disponible',
+      body: 'Un nouveau puzzle solo t’attend sur la grille !',
+      url: '/#/daily',
+    },
+    {
+      key: 'daily_chal_2',
+      title: 'Nouveau défi du jour',
+      body: 'Trouve la solution optimale avant minuit UTC.',
+      url: '/#/daily',
+    },
+    {
+      key: 'daily_chal_3',
+      title: 'Ta grille quotidienne t’attend',
+      body: 'Relève le puzzle du jour et garde ta série !',
+      url: '/#/daily',
+    },
+  ],
   daily_general: [
     {
       key: 'daily_1',

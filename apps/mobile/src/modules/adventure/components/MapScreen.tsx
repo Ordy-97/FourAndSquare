@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
+import { DailyChallengeMapCard } from '../../daily/index.js';
 import { useMapScreenState } from '../hooks/useMapScreenState.js';
 import { ComingSoonBanner } from './ComingSoonBanner/index.js';
 import { MapActionOverlays } from './MapActionOverlays.js';
@@ -72,6 +73,7 @@ export function MapScreen(): ReactNode {
       <StandaloneRecoveryCard boughtChapters={state.adventure.boughtChapters} />
       <PlayStoreMigrationBanner />
       <MapSidebar />
+      <DailyChallengeMapCard hidden={state.adventure.isObjectiveOpen} />
       <MapChaptersList
         adventure={state.adventure}
         visibleChapters={state.chapterVisibility.visibleChapters}

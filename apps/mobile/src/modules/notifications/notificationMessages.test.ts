@@ -20,7 +20,7 @@ describe('Contextual Push Notification Messages & Server Parity', () => {
     const frSource = loadEdgeSource('messagesFr.ts');
     const enSource = loadEdgeSource('messagesEn.ts');
     const scenarios = Object.keys(FR_PUSH_CATALOG) as (keyof typeof FR_PUSH_CATALOG)[];
-    expect(scenarios.length).toBe(7);
+    expect(scenarios.length).toBe(8);
 
     for (const scenario of scenarios) {
       expect(FR_PUSH_CATALOG[scenario].length).toBeGreaterThanOrEqual(3);
@@ -56,6 +56,7 @@ describe('Contextual Push Notification Messages & Server Parity', () => {
     expect(resolvePushScenario({ ...base, currentLevel: 24, isArenaUnlocked: true })).toBe(
       'arena_unlocked',
     );
+    expect(resolvePushScenario({ ...base, daysInactive: 2 })).toBe('daily_challenge');
     expect(resolvePushScenario({ ...base })).toBe('level_progress');
     expect(resolvePushScenario({ ...base, currentLevel: 1 })).toBe('daily_general');
   });

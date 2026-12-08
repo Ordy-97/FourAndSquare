@@ -71,10 +71,13 @@ function buildCoreDescriptors(): Partial<Record<TransferableStorageKey, StorageD
   };
 }
 
-async function buildAdventureDescriptors(): Promise<
+async function buildDynamicDescriptors(): Promise<
   Partial<Record<TransferableStorageKey, StorageDescriptor>>
 > {
-  const adventure = await import('../../adventure/index.js');
+  const [adventure, daily] = await Promise.all([
+    import('../../adventure/index.js'),
+    import('../../daily/index.js'),
+  ]);
   return {
     [adventure.ADVENTURE_STORAGE_KEY]: {
       key: adventure.ADVENTURE_STORAGE_KEY,
@@ -85,6 +88,11 @@ async function buildAdventureDescriptors(): Promise<
       key: adventure.STATS_STORAGE_KEY,
       currentVersion: adventure.STATS_SCHEMA_VERSION,
       schema: adventure.adventureStatsSchema,
+    },
+    [daily.DAILY_STORAGE_KEY]: {
+      key: daily.DAILY_STORAGE_KEY,
+      currentVersion: daily.DAILY_SCHEMA_VERSION,
+      schema: daily.dailyStorageDataSchema,
     },
   };
 }
@@ -129,13 +137,16 @@ export async function getStorageDescriptor(key: string): Promise<StorageDescript
   const staticDesc = cachedStatic[key];
   if (staticDesc) return staticDesc;
   if (!cachedAdventure) {
-    cachedAdventure = await buildAdventureDescriptors();
+    cachedAdventure = await buildDynamicDescriptors();
   }
   return cachedAdventure[key] ?? null;
 }
 
 export async function reloadAllStoresAfterRestore(): Promise<void> {
-  const { loadAdventureStats } = await import('../../adventure/index.js');
+  const [{ loadAdventureStats }, { getDailyStorage }] = await Promise.all([
+    import('../../adventure/index.js'),
+    import('../../daily/index.js'),
+  ]);
   await Promise.all([
     useEconomyStore.getState().load(),
     useSettingsStore.getState().load(),
@@ -143,6 +154,7 @@ export async function reloadAllStoresAfterRestore(): Promise<void> {
     loadTourData(),
     loadAdventureStats(),
     loadFeedbackState(),
+    getDailyStorage().load(),
   ]);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(SAVE_TRANSFER_CONFIG.restoredEventName));

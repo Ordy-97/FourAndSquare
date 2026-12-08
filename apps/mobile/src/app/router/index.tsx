@@ -6,6 +6,9 @@ import { AppLayout } from './AppLayout.js';
 const MapScreen = lazy(() =>
   import('../../modules/adventure/index.js').then((m) => ({ default: m.MapScreen })),
 );
+const DailyChallengeScreen = lazy(() =>
+  import('../../modules/daily/index.js').then((m) => ({ default: m.DailyChallengeScreen })),
+);
 const AdventurePlayScreen = lazy(() =>
   import('../../modules/adventure/index.js').then((m) => ({ default: m.AdventurePlayScreen })),
 );
@@ -70,6 +73,7 @@ export function AppRouter(): ReactNode {
           <Route path="/map" element={<Navigate to="/" replace />} />
           <Route path="/adventure" element={<Navigate to="/" replace />} />
           <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
+          <Route path="/daily" element={<DailyChallengeScreen />} />
           <Route path="/online" element={<ArenaScreen />} />
           <Route path="/arena" element={<ArenaLegacyRedirect />} />
           <Route path="/arena/play/:code" element={<ArenaPlayScreen />} />

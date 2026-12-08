@@ -17,6 +17,7 @@
     "sim": "tsx scripts/sim.ts",
     "sim:adaptive": "tsx scripts/simulateAdaptive.ts",
     "levels:report": "tsx scripts/levelsReport.ts",
+    "daily:generate": "tsx scripts/generateDailyPuzzles.ts",
     "build": "tsc"
   },
   "devDependencies": {

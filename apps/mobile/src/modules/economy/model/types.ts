@@ -48,6 +48,7 @@ export interface EconomyState {
     readonly stars: number;
     readonly isFirstClear: boolean;
   }): Promise<{ rewardCoins: number; alreadyClaimed: boolean }>;
+  creditDailyReward(coins: number, bonusId?: BonusId, bonusCount?: number): Promise<void>;
   reset(): Promise<void>;
 }
 
