@@ -33,9 +33,11 @@ export interface PushSubscriptionRow {
   readonly id: string;
   readonly device_id?: string | null;
   readonly user_id?: string | null;
+  readonly kind?: 'webpush' | 'fcm' | null;
+  readonly fcm_token?: string | null;
   readonly endpoint: string;
-  readonly p256dh: string;
-  readonly auth: string;
+  readonly p256dh: string | null;
+  readonly auth: string | null;
   readonly locale: string;
   readonly timezone: string;
   readonly utc_offset_minutes: number;

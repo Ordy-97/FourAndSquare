@@ -7,7 +7,8 @@
    - Ajoute l'index `idx_analytics_events_device_time (device_id, created_at)`.
    - Vérifié : la policy RLS `"insert_only"` (`FOR INSERT WITH CHECK (true)`) accepte la nouvelle colonne sans modification.
 2. Appliquer [`20261202020000_onboarding_funnel_view.sql`](../supabase/migrations/20261202020000_onboarding_funnel_view.sql) créant la vue `public.onboarding_funnel` (lecture restreinte à `service_role` uniquement).
-3. Déployer ensuite le build frontend. Les événements antérieurs à la migration restent avec `device_id = null`.
+3. Appliquer [`20261208000000_analytics_platform.sql`](../supabase/migrations/20261208000000_analytics_platform.sql) ajoutant la colonne `platform text` (nullable) et l'index `idx_analytics_events_platform_time` **avant** de déployer le build frontend qui envoie `platform`.
+4. Déployer ensuite le build frontend. Les événements antérieurs à la migration restent avec `device_id = null` / `platform = null`.
 
 ## Identifiants, contexte et vie privée
 
@@ -25,6 +26,7 @@
 Chaque ligne insérée dans `analytics_events` contient :
 
 - `device_id` : identifiant d'appareil persistant (`fas_push_device_id`)
+- `platform` : `'android_app' | 'pwa_ios' | 'pwa_android' | 'web'` (colonne dédiée sur `analytics_events`)
 - `properties.display_mode` : `'standalone'` (`matchMedia('(display-mode: standalone)')` ou `navigator.standalone`) ou `'browser'`
 - `properties.acq_src` : présent uniquement si `fas_acq_src` est défini
 
@@ -217,3 +219,16 @@ select * from public.onboarding_funnel;
 - `opponent_intro_seen` (`levelId`)
 - `tactical_feedback_shown` (`type`)
 - `level_completed` / `level_failed` enrichis de `aimlessMoves` et `refusedTaps` sur les niveaux 1 à 6.
+
+### 7. Répartition par plateforme (`platform`)
+
+```sql
+select
+  coalesce(platform, 'unknown') as platform,
+  count(*) as events_count,
+  count(distinct device_id) as unique_devices
+from analytics_events
+where device_id is not null
+group by 1
+order by unique_devices desc;
+```

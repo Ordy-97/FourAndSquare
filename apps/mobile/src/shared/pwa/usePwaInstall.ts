@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { detectOsPlatform, isNativePlatform } from '../platform/index.js';
 import { checkIsStandalone } from './displayMode.js';
 
 export { checkIsStandalone };
@@ -13,21 +14,14 @@ export type PwaPlatform = 'ios' | 'android' | 'desktop';
 const BANNER_SESSION_KEY = 'fas_pwa_banner_dismissed';
 
 export function detectPwaPlatform(): PwaPlatform {
-  if (typeof window === 'undefined') return 'desktop';
-  const ua = window.navigator.userAgent.toLowerCase();
-  const isIos =
-    /iphone|ipad|ipod/.test(ua) ||
-    (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
-  if (isIos) return 'ios';
-  if (/android/.test(ua)) return 'android';
-  return 'desktop';
+  return detectOsPlatform();
 }
 
 let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
 const guideSubscribers = new Set<(open: boolean) => void>();
 let globalGuideOpen = false;
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !isNativePlatform()) {
   window.addEventListener('beforeinstallprompt', (e: Event) => {
     e.preventDefault();
     globalDeferredPrompt = e as BeforeInstallPromptEvent;
@@ -80,12 +74,13 @@ function useBannerDismissal() {
   return { isBannerDismissed, dismissBanner };
 }
 
-function useBeforeInstallPromptListener(onInstalled: () => void) {
+function useBeforeInstallPromptListener(native: boolean, onInstalled: () => void) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
-    globalDeferredPrompt,
+    native ? null : globalDeferredPrompt,
   );
 
   useEffect(() => {
+    if (native) return;
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
       const promptEvent = e as BeforeInstallPromptEvent;
@@ -106,13 +101,33 @@ function useBeforeInstallPromptListener(onInstalled: () => void) {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
-  }, [onInstalled]);
+  }, [native, onInstalled]);
 
   return { deferredPrompt, setDeferredPrompt };
 }
 
+async function triggerNativePrompt(
+  prompt: BeforeInstallPromptEvent | null,
+  clearPrompt: () => void,
+  onAccepted?: () => void | Promise<void>,
+  openGuide?: () => void,
+): Promise<boolean> {
+  if (!prompt) {
+    openGuide?.();
+    return false;
+  }
+  await prompt.prompt();
+  const choice = await prompt.userChoice;
+  if (choice.outcome !== 'accepted') return false;
+  globalDeferredPrompt = null;
+  clearPrompt();
+  await onAccepted?.();
+  return true;
+}
+
 export function usePwaInstall(options?: UsePwaInstallOptions) {
-  const [isStandalone, setIsStandalone] = useState<boolean>(checkIsStandalone);
+  const native = isNativePlatform();
+  const [isStandalone, setIsStandalone] = useState<boolean>(() => native || checkIsStandalone());
   const { isGuideOpen, openGuide, closeGuide } = useGuideState();
   const { isBannerDismissed, dismissBanner } = useBannerDismissal();
 
@@ -121,32 +136,28 @@ export function usePwaInstall(options?: UsePwaInstallOptions) {
     closeGuide();
   }, [closeGuide]);
 
-  const { deferredPrompt, setDeferredPrompt } = useBeforeInstallPromptListener(handleInstalled);
+  const { deferredPrompt, setDeferredPrompt } = useBeforeInstallPromptListener(
+    native,
+    handleInstalled,
+  );
 
   const promptInstall = useCallback(async (): Promise<boolean> => {
-    const prompt = deferredPrompt ?? globalDeferredPrompt;
-    if (prompt) {
-      await prompt.prompt();
-      const choice = await prompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        globalDeferredPrompt = null;
-        setDeferredPrompt(null);
-        await options?.onInstallAccepted?.();
-        return true;
-      }
-      return false;
-    }
-    openGuide();
-    return false;
-  }, [deferredPrompt, openGuide, setDeferredPrompt, options]);
+    if (native) return false;
+    return await triggerNativePrompt(
+      deferredPrompt ?? globalDeferredPrompt,
+      () => setDeferredPrompt(null),
+      options?.onInstallAccepted,
+      openGuide,
+    );
+  }, [native, deferredPrompt, openGuide, setDeferredPrompt, options]);
 
   return {
-    isStandalone,
-    canPromptNative: (deferredPrompt ?? globalDeferredPrompt) !== null,
+    isStandalone: native || isStandalone,
+    canPromptNative: !native && (deferredPrompt ?? globalDeferredPrompt) !== null,
     platform: detectPwaPlatform(),
-    isGuideOpen,
-    isBannerDismissed,
-    openGuide,
+    isGuideOpen: !native && isGuideOpen,
+    isBannerDismissed: native || isBannerDismissed,
+    openGuide: native ? () => undefined : openGuide,
     closeGuide,
     dismissBanner,
     promptInstall,

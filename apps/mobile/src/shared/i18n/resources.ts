@@ -15,6 +15,7 @@ import { frPwa } from './locales/fr/pwa.js';
 import { frFeedback } from './locales/fr/feedback.js';
 import { frSaveTransfer } from './locales/fr/saveTransfer.js';
 import { frInvite } from './locales/fr/invite.js';
+import { frPrivacy } from './locales/fr/privacy.js';
 
 import { enCommon } from './locales/en/common.js';
 import { enNav } from './locales/en/nav.js';
@@ -33,6 +34,7 @@ import { enPwa } from './locales/en/pwa.js';
 import { enFeedback } from './locales/en/feedback.js';
 import { enSaveTransfer } from './locales/en/saveTransfer.js';
 import { enInvite } from './locales/en/invite.js';
+import { enPrivacy } from './locales/en/privacy.js';
 
 export const resources = {
   fr: {
@@ -54,6 +56,7 @@ export const resources = {
       feedback: frFeedback,
       saveTransfer: frSaveTransfer,
       invite: frInvite,
+      privacy: frPrivacy,
     },
   },
   en: {
@@ -75,6 +78,7 @@ export const resources = {
       feedback: enFeedback,
       saveTransfer: enSaveTransfer,
       invite: enInvite,
+      privacy: enPrivacy,
     },
   },
 } as const;

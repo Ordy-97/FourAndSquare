@@ -5,9 +5,7 @@ import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import GroupAddOutlinedIcon from '@mui/icons-material/GroupAddOutlined';
 import MonetizationOnOutlinedIcon from '@mui/icons-material/MonetizationOnOutlined';
-import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined';
 import { useTranslation } from 'react-i18next';
 import type { ArenaPlayerProfile } from '../model/index.js';
 import { getArenaAvatarDataUri } from '../services/avatarService.js';
@@ -15,6 +13,7 @@ import type { OnlineMode } from './OnlineModeTabs.js';
 import styles from './ArenaStyles.module.scss';
 
 export { ComingSoonSection } from './ArenaComingSoonSection.js';
+export { ModeSegmentedSwitch } from './ArenaModeSegmentedSwitch.js';
 
 const HERO_ROW_SX = {
   px: 1.75,
@@ -137,46 +136,6 @@ export function HubHeroPassport({
         data-testid="arena-profile-coins"
         sx={GOLD_CHIP_SX}
       />
-    </Box>
-  );
-}
-
-export function ModeSegmentedSwitch({
-  tab,
-  onChange,
-}: {
-  readonly tab: 'create' | 'join';
-  readonly onChange: (t: 'create' | 'join') => void;
-}): ReactNode {
-  const { t } = useTranslation();
-  const cls = (a: boolean) =>
-    a ? `${styles.segmentedOption} ${styles.segmentedOptionActive}` : styles.segmentedOption;
-  return (
-    <Box role="tablist" className={styles.segmentedTrack}>
-      <Box
-        component="button"
-        type="button"
-        role="tab"
-        aria-selected={tab === 'create'}
-        data-testid="arena-tab-create"
-        onClick={() => onChange('create')}
-        className={cls(tab === 'create')}
-      >
-        <SportsEsportsOutlinedIcon fontSize="small" />
-        {t('arena.tabsCreate')}
-      </Box>
-      <Box
-        component="button"
-        type="button"
-        role="tab"
-        aria-selected={tab === 'join'}
-        data-testid="arena-tab-join"
-        onClick={() => onChange('join')}
-        className={cls(tab === 'join')}
-      >
-        <GroupAddOutlinedIcon fontSize="small" />
-        {t('arena.tabsJoin')}
-      </Box>
     </Box>
   );
 }

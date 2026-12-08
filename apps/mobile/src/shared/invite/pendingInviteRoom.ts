@@ -1,6 +1,7 @@
 import { isValidRoomCode, normalizeRoomCode } from '@fourandsquare/game-core';
+import { APP_BASE_URL } from '../config/index.js';
 
-export const FRIENDLY_INVITE_BASE_URL = 'https://four-and-square.vercel.app/';
+export const FRIENDLY_INVITE_BASE_URL = `${APP_BASE_URL}/`;
 export const PENDING_INVITE_STORAGE_KEY = 'fas_pending_invite_room';
 
 let memoryPendingRoom: string | null = null;

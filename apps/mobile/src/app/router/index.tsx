@@ -33,6 +33,9 @@ const ShopLockedView = lazy(() =>
 const SettingsScreen = lazy(() =>
   import('../../modules/settings/index.js').then((m) => ({ default: m.SettingsScreen })),
 );
+const PrivacyPolicyScreen = lazy(() =>
+  import('../../modules/settings/index.js').then((m) => ({ default: m.PrivacyPolicyScreen })),
+);
 const ThemeDevScreen = lazy(() =>
   import('../../modules/theme-dev/index.js').then((m) => ({ default: m.ThemeDevScreen })),
 );
@@ -77,6 +80,8 @@ export function AppRouter(): ReactNode {
           <Route path="/shop" element={<ShopRoute />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/parametres" element={<Navigate to="/settings" replace />} />
+          <Route path="/privacy" element={<PrivacyPolicyScreen />} />
+          <Route path="/confidentialite" element={<Navigate to="/privacy" replace />} />
           <Route path="/theme" element={<ThemeDevScreen />} />
           {import.meta.env.DEV ? (
             <>

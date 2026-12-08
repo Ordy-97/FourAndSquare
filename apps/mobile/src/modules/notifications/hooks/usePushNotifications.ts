@@ -1,15 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
-import { type PushErrorReason, type PushGameSnapshot } from '../model/index.js';
+import { isNativePlatform } from '../../../shared/platform/index.js';
+import { type PushErrorReason } from '../model/index.js';
 import {
   detectPushCapabilities,
   ensurePushServiceWorker,
+  getStoredFcmToken,
   loadPushPromptState,
   PUSH_PREFS_EVENT,
-  removePushSubscription,
+  refreshFcmPermissionState,
   savePushPromptState,
-  subscribeAndSyncPush,
   syncPushGameState,
 } from '../services/index.js';
+import {
+  EMPTY_PUSH_ERROR,
+  performSubscribe,
+  performUnsubscribe,
+  type PushActionParams,
+  type PushErrorState,
+} from './pushHookActions.js';
 import { useGamePushSnapshot } from './useGamePushSnapshot.js';
 
 export interface UsePushNotificationsResult {
@@ -27,13 +35,18 @@ export interface UsePushNotificationsResult {
   readonly updatePreferredHour: (hour: number) => Promise<void>;
 }
 
-type PushErrorState = { readonly reason: PushErrorReason | null; readonly detail: string | null };
-const EMPTY_ERROR: PushErrorState = { reason: null, detail: null };
-
-function useSubscribedState(isSupported: boolean) {
+function useSubscribedState(
+  isSupported: boolean,
+  onPermissionSync: (perm: NotificationPermission | 'default') => void,
+) {
   const [isSubscribed, setIsSubscribed] = useState(false);
   useEffect(() => {
     if (!isSupported) return;
+    if (isNativePlatform()) {
+      setIsSubscribed(Boolean(getStoredFcmToken()));
+      void refreshFcmPermissionState().then(onPermissionSync);
+      return;
+    }
     let active = true;
     void ensurePushServiceWorker()
       .then((reg) => reg?.pushManager.getSubscription() ?? null)
@@ -44,60 +57,8 @@ function useSubscribedState(isSupported: boolean) {
     return () => {
       active = false;
     };
-  }, [isSupported]);
+  }, [isSupported, onPermissionSync]);
   return [isSubscribed, setIsSubscribed] as const;
-}
-
-interface PushActionParams {
-  readonly isSupported: boolean;
-  readonly isSubscribed: boolean;
-  readonly snapshot: PushGameSnapshot;
-  readonly preferredHour: number;
-  readonly setIsSubscribed: (v: boolean) => void;
-  readonly setPreferredHour: (h: number) => void;
-  readonly setPermission: (perm: NotificationPermission | 'default') => void;
-  readonly setLoading: (v: boolean) => void;
-  readonly setErrorState: (err: PushErrorState) => void;
-}
-
-async function performSubscribe(p: PushActionParams): Promise<boolean> {
-  p.setLoading(true);
-  p.setErrorState(EMPTY_ERROR);
-  try {
-    const res = await subscribeAndSyncPush(p.snapshot, p.preferredHour);
-    p.setPermission(detectPushCapabilities().permission);
-    if (!res.ok) {
-      p.setErrorState({
-        reason: res.errorReason ?? 'subscribe_failed',
-        detail: res.errorDetail ?? null,
-      });
-      return false;
-    }
-    savePushPromptState({
-      ...loadPushPromptState(),
-      accepted: true,
-      preferredHour: p.preferredHour,
-    });
-    p.setIsSubscribed(true);
-    return true;
-  } finally {
-    p.setLoading(false);
-  }
-}
-
-async function performUnsubscribe(p: PushActionParams): Promise<boolean> {
-  if (!p.isSupported) return false;
-  p.setLoading(true);
-  try {
-    await removePushSubscription();
-    savePushPromptState({ ...loadPushPromptState(), accepted: false });
-    p.setIsSubscribed(false);
-    return true;
-  } catch {
-    return false;
-  } finally {
-    p.setLoading(false);
-  }
 }
 
 function usePushActionHandlers(p: PushActionParams) {
@@ -127,11 +88,11 @@ function usePreferredHourState() {
 export function usePushNotifications(): UsePushNotificationsResult {
   const caps = detectPushCapabilities();
   const snapshot = useGamePushSnapshot();
-  const [isSubscribed, setIsSubscribed] = useSubscribedState(caps.isSupported);
-  const [preferredHour, setPreferredHour] = usePreferredHourState();
   const [permission, setPermission] = useState(caps.permission);
+  const [isSubscribed, setIsSubscribed] = useSubscribedState(caps.isSupported, setPermission);
+  const [preferredHour, setPreferredHour] = usePreferredHourState();
   const [loading, setLoading] = useState(false);
-  const [errorState, setErrorState] = useState<PushErrorState>(EMPTY_ERROR);
+  const [errorState, setErrorState] = useState<PushErrorState>(EMPTY_PUSH_ERROR);
   const actions = usePushActionHandlers({
     isSupported: caps.isSupported,
     isSubscribed,

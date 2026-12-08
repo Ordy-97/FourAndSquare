@@ -1,4 +1,5 @@
 export { SettingsScreen } from './SettingsScreen.js';
+export { PrivacyPolicyScreen } from './PrivacyPolicyScreen.js';
 export { SettingsHeader } from './SettingsHeader.js';
 export { SettingsAudioSection } from './SettingsAudioSection.js';
 export { SettingsAppearanceSection } from './SettingsAppearanceSection.js';

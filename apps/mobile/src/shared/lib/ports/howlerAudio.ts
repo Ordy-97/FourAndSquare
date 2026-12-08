@@ -2,7 +2,9 @@ import { Howl, Howler, type HowlOptions } from 'howler';
 import {
   isHowlerMutedGlobally,
   preventHowlerUnload,
+  resumeHowlerAudioContext,
   setupGlobalGestureUnlock,
+  suspendHowlerAudioContext,
   syncHowlerState,
   unlockWebAudioHardware,
 } from './howlerContextSync.js';
@@ -62,6 +64,15 @@ export class HowlerAudioAdapter implements AudioPort {
     const queued = [...this.pendingPlays];
     this.pendingPlays.length = 0;
     for (const item of queued) this.play(item.key, item.options);
+  }
+
+  suspendForBackground(): void {
+    this.stop();
+    suspendHowlerAudioContext();
+  }
+
+  resumeFromBackground(): void {
+    if (!this.isMuted()) resumeHowlerAudioContext();
   }
 
   setMuted(muted: boolean): void {
@@ -141,19 +152,14 @@ export class HowlerAudioAdapter implements AudioPort {
   getSoundState(key: AudioSoundKey): AudioSoundState {
     return this.states.get(key) ?? 'unloaded';
   }
-
   getSoundStates(): Record<AudioSoundKey, AudioSoundState> {
     const res = {} as Record<AudioSoundKey, AudioSoundState>;
-    for (const k of Object.keys(this.manifest) as AudioSoundKey[]) {
-      res[k] = this.states.get(k) ?? 'unloaded';
-    }
+    for (const k of Object.keys(this.manifest) as AudioSoundKey[]) res[k] = this.getSoundState(k);
     return res;
   }
-
   getPlayedSounds(): readonly PlayedSoundRecord[] {
     return this.playedHistory;
   }
-
   clearPlayedSounds(): void {
     this.playedHistory.length = 0;
   }

@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+import PrivacyTipOutlinedIcon from '@mui/icons-material/PrivacyTipOutlined';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { SettingsFeedbackEntry } from '../../feedback/index.js';
 
 export function SettingsAboutSection(): ReactNode {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   return (
     <Box
@@ -19,6 +23,16 @@ export function SettingsAboutSection(): ReactNode {
       }}
     >
       <SettingsFeedbackEntry />
+      <Button
+        variant="text"
+        size="small"
+        startIcon={<PrivacyTipOutlinedIcon fontSize="small" />}
+        onClick={() => void navigate('/privacy')}
+        data-testid="settings-privacy-link"
+        sx={{ minHeight: 44 }}
+      >
+        {t('settings.about.privacyLink')}
+      </Button>
       <Typography variant="body2" color="text.secondary">
         {t('settings.about.versionValue')}
       </Typography>

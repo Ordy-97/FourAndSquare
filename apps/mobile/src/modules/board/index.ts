@@ -34,7 +34,7 @@ export type { EndGameIlluminationState, UseEndGameIlluminationOptions } from './
 export { BoardCanvas, TurnTimer, ActivePlayerTimerSeconds } from './components/index.js';
 export type { BoardCanvasProps, TurnTimerProps } from './components/index.js';
 
-export { useGameSession, computeComboChain } from './session/index.js';
+export { useAppVisibility, useGameSession, computeComboChain } from './session/index.js';
 export type {
   GameSessionEvent,
   GameSessionOptions,

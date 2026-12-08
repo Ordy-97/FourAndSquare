@@ -86,6 +86,7 @@ export const enSettings = {
     version: 'Version',
     versionValue: 'v1.0.0',
     offlineMode: '100% Offline',
+    privacyLink: 'Privacy Policy',
     license: 'FourAndSquare · All rights reserved',
   },
 } as const;

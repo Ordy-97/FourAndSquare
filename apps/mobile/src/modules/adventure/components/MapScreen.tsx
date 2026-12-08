@@ -7,8 +7,9 @@ import { MapActionOverlays } from './MapActionOverlays.js';
 import { MapChaptersList } from './MapChaptersList.js';
 import { MapCloudHorizon } from './MapCloudHorizon.js';
 import { MapSidebar } from './MapSidebar.js';
+import { isNativePlatform } from '../../../shared/platform/index.js';
 import { PwaInstallBanner } from '../../../shared/pwa/index.js';
-import { StandaloneRecoveryCard } from '../../save-transfer/index.js';
+import { PlayStoreMigrationBanner, StandaloneRecoveryCard } from '../../save-transfer/index.js';
 import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
 function MapLoading(): ReactNode {
@@ -53,7 +54,7 @@ function MapScreenOverlays({
 export function MapScreen(): ReactNode {
   useTrackScreen('map');
   const state = useMapScreenState();
-  const showBanner = !state.pwa.isStandalone && !state.pwa.isBannerDismissed;
+  const showBanner = !isNativePlatform() && !state.pwa.isStandalone && !state.pwa.isBannerDismissed;
   if (!state.isReady) return <MapLoading />;
 
   return (
@@ -69,6 +70,7 @@ export function MapScreen(): ReactNode {
         />
       )}
       <StandaloneRecoveryCard boughtChapters={state.adventure.boughtChapters} />
+      <PlayStoreMigrationBanner />
       <MapSidebar />
       <MapChaptersList
         adventure={state.adventure}

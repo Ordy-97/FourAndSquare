@@ -5,6 +5,7 @@ import Container from '@mui/material/Container';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { hasValidPendingInviteRoom } from '../../shared/invite/index.js';
+import { isNativePlatform } from '../../shared/platform/index.js';
 import { PwaInstallDialog, usePwaInstall } from '../../shared/pwa/index.js';
 import { PushNotificationPromptOverlay } from '../../modules/notifications/index.js';
 import { useFeedbackQueueBootstrap } from '../../modules/feedback/index.js';
@@ -15,6 +16,7 @@ import {
   useSaveTransferBootstrap,
 } from '../../modules/save-transfer/index.js';
 import { TopStatusBar } from '../../shared/ui/TopStatusBar.js';
+import { AppNativeBridge } from '../native/AppNativeBridge.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { TopBarActions, TopBarBrand } from './TopBarContent.js';
 import { usePendingInviteRedirect } from './usePendingInviteRedirect.js';
@@ -107,6 +109,7 @@ function AppOverlays({
       />
       <SaveTransferOverlays />
       <PushNotificationPromptOverlay />
+      <AppNativeBridge />
     </>
   );
 }
@@ -117,6 +120,7 @@ export function AppLayout(): ReactNode {
   usePendingInviteRedirect();
   const location = useLocation();
   const suppressPwa =
+    isNativePlatform() ||
     hasValidPendingInviteRoom() ||
     location.pathname.startsWith('/online') ||
     location.pathname.startsWith('/arena');

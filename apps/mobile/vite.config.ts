@@ -23,7 +23,7 @@ function woff2OnlyPlugin(): Plugin {
 
 const pwaPlugin = VitePWA({
   registerType: 'autoUpdate',
-  injectRegister: 'auto',
+  injectRegister: false,
   includeAssets: ['favicon.svg', 'logo.svg', 'logo.png'],
   manifest: {
     id: './',

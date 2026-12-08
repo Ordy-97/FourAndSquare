@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FourAndSquare</string>
+    <string name="title_activity_main">FourAndSquare</string>
+    <string name="package_name">com.fourandsquare.game</string>
+    <string name="custom_url_scheme">com.fourandsquare.game</string>
+</resources>

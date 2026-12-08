@@ -1,6 +1,12 @@
 export default {
   extends: ['stylelint-config-standard-scss'],
-  ignoreFiles: ['**/dist/**', '**/build/**', '**/node_modules/**', '**/coverage/**'],
+  ignoreFiles: [
+    '**/dist/**',
+    '**/build/**',
+    '**/android/**',
+    '**/node_modules/**',
+    '**/coverage/**',
+  ],
   rules: {
     'color-no-hex': true,
     'color-named': 'never',

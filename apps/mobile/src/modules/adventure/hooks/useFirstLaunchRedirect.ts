@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { getPendingInviteRoom } from '../../../shared/invite/index.js';
+import { isNativePlatform } from '../../../shared/platform/index.js';
 import { checkIsStandalone } from '../../../shared/pwa/index.js';
 import { readRestoreCodeFromUrl, useSaveTransferStore } from '../../save-transfer/index.js';
 import { loadTutorialData } from '../storage/tutorialStorage.js';
@@ -20,7 +21,7 @@ export function useFirstLaunchRedirect(
       return;
     }
     if (!isLoaded || isRestoringUrl || readRestoreCodeFromUrl()) return;
-    if (checkIsStandalone()) {
+    if (isNativePlatform() || checkIsStandalone()) {
       setChecked(true);
       return;
     }

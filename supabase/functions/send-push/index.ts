@@ -12,10 +12,9 @@ function initVapid(): void {
   }
   const publicKey = Deno.env.get('VAPID_PUBLIC_KEY') ?? '';
   const privateKey = Deno.env.get('VAPID_PRIVATE_KEY') ?? '';
-  if (!publicKey || !privateKey) {
-    throw new Error('VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be set');
+  if (publicKey && privateKey) {
+    webpush.setVapidDetails(subject, publicKey, privateKey);
   }
-  webpush.setVapidDetails(subject, publicKey, privateKey);
 }
 
 async function parseBody(req: Request): Promise<RequestPayload> {

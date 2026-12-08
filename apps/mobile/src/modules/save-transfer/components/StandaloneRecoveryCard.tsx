@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import RestoreIcon from '@mui/icons-material/Restore';
 import { useTranslation } from 'react-i18next';
+import { isNativePlatform } from '../../../shared/platform/index.js';
 import { checkIsStandalone } from '../../../shared/pwa/index.js';
 import { toEconomyData, useEconomy } from '../../economy/index.js';
 import { isFreshLocalSave } from '../model/index.js';
@@ -84,7 +85,7 @@ export function StandaloneRecoveryCard({
   const planBDismissed = useSaveTransferStore((s) => s.planBDismissed);
   const dismissPlanB = useSaveTransferStore((s) => s.dismissPlanB);
   const setRedeemSheetOpen = useSaveTransferStore((s) => s.setRedeemSheetOpen);
-  const isStandalone = forceStandalone ?? checkIsStandalone();
+  const isStandalone = forceStandalone ?? (checkIsStandalone() || isNativePlatform());
 
   if (!isStandalone || planBDismissed || !economy.isLoaded) return null;
   if (!isFreshLocalSave(toEconomyData(economy), boughtChapters)) return null;

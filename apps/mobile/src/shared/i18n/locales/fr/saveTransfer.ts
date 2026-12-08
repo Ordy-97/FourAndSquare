@@ -58,4 +58,11 @@ export const frSaveTransfer = {
     keptLocal: 'Progression locale conservée.',
     urlFailed: 'Lien expiré ou déjà utilisé. Saisis un nouveau code si besoin.',
   },
+  playStoreBanner: {
+    title: 'FourAndSquare est sur Google Play',
+    subtitle: 'Passe à l’application Android sans perdre ta progression.',
+    generateBtn: 'Créer un code de transfert',
+    openStoreBtn: 'Google Play',
+    dismiss: 'Fermer la bannière Google Play',
+  },
 } as const;

@@ -26,6 +26,13 @@ export {
   type PushCapabilities,
 } from './pushSwClient.js';
 export {
+  attachFcmTapListener,
+  getCachedFcmPermission,
+  getStoredFcmToken,
+  normalizeNotificationRoute,
+  refreshFcmPermissionState,
+} from './fcmPushAdapter.js';
+export {
   invokeTargetedTestPush,
   obtainPushSubscription,
   removePushSubscription,

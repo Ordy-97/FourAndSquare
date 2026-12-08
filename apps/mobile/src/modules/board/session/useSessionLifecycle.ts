@@ -37,7 +37,7 @@ export function useSessionLifecycle(params: SessionLifecycleParams): void {
   const { status, state, vsAi, isChrono, isPaused = false, turnDurationMs, timerRefs } = params;
   const { turnStartTimeRef, ports, scheduleAi, handleSkip, setStatus } = params;
 
-  usePauseResumeReset(isPaused, turnStartTimeRef, ports);
+  usePauseResumeReset(isPaused || status === 'paused', turnStartTimeRef, ports);
 
   useEffect(() => {
     clearSessionTimers(timerRefs, ports.scheduler);

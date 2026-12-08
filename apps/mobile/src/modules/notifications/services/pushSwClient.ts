@@ -1,4 +1,6 @@
+import { isNativePlatform } from '../../../shared/platform/index.js';
 import { checkIsStandalone, detectPwaPlatform } from '../../../shared/pwa/index.js';
+import { getCachedFcmPermission } from './fcmPushAdapter.js';
 
 export interface PushCapabilities {
   readonly isSupported: boolean;
@@ -24,6 +26,15 @@ export function detectPushCapabilities(): PushCapabilities {
       isStandalone: false,
       needsIosInstall: false,
       permission: 'default',
+    };
+  }
+  if (isNativePlatform()) {
+    // Native prompts only after level 1, so isStandalone stays false.
+    return {
+      isSupported: true,
+      isStandalone: false,
+      needsIosInstall: false,
+      permission: getCachedFcmPermission(),
     };
   }
   const isStandalone = checkIsStandalone();

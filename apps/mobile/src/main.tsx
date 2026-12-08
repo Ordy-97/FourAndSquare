@@ -17,6 +17,7 @@ import { useSettingsStore } from './modules/settings/index.js';
 import { captureAcquisitionSource } from './services/acquisitionSource.js';
 import { isOptedOut } from './services/analyticsService.js';
 import { capturePendingInviteRoom } from './shared/invite/index.js';
+import { isNativePlatform } from './shared/platform/index.js';
 import { App } from './App.js';
 
 if (typeof window !== 'undefined') {
@@ -26,7 +27,7 @@ if (typeof window !== 'undefined') {
   capturePendingInviteRoom();
   getBoardAudio();
   void useSettingsStore.getState().load();
-  if ('serviceWorker' in navigator) {
+  if (!isNativePlatform() && 'serviceWorker' in navigator) {
     void navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   }
 }

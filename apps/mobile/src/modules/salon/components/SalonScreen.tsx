@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import { useRegisterBackHandler } from '../../../shared/navigation/index.js';
 import { AppScreen } from '../../../shared/ui/index.js';
 import { BoardCanvas, useEndGameIllumination, type BoardIllumination } from '../../board/index.js';
 import { useSalonGame } from '../hooks/index.js';
@@ -87,6 +88,21 @@ function SalonCanvasArea({
   );
 }
 
+function useSalonBackHandler(game: ReturnType<typeof useSalonGame>): void {
+  useRegisterBackHandler('salon-play', () => {
+    if (game.isDrawerOpen) {
+      game.closeDrawer();
+      return true;
+    }
+    if (game.isResetConfirmOpen) {
+      game.cancelRestart();
+      return true;
+    }
+    game.handleBackToSetup();
+    return true;
+  });
+}
+
 function SalonPlayView({ game }: { readonly game: ReturnType<typeof useSalonGame> }): ReactNode {
   const { session, config } = game;
   const isOver = session.state.endResult.isGameOver;
@@ -95,6 +111,7 @@ function SalonPlayView({ game }: { readonly game: ReturnType<typeof useSalonGame
   );
   const disabled = session.aiThinking || session.status !== 'playing' || isOver;
   const turnMs = game.levelConfig.turnTimer ? game.levelConfig.turnTimer * 1000 : 10000;
+  useSalonBackHandler(game);
 
   return (
     <Box sx={screenBoxSx}>

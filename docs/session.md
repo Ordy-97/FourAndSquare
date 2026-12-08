@@ -4,11 +4,11 @@
 
 ## État actuel
 
-- Branche en cours : `feat/tester-feedback-v1`
-- Dernier commit : `e5e2234` (modification pseudo/avatar en ligne ; délais fin de partie & splash `3 s` : `2ce4a61`..`af21504`)
-- Dernier `pnpm check` : vert (`exit 0`, `12m49s` — `eslint .`, `stylelint`, `typecheck`, Vitest 3 packages + `arenaEditProfile.test.tsx`, build PWA, 7 décembre 2026)
-- Dernier `pnpm e2e` : vert (`6/6` ciblés Arène `arenaEditProfile`, `arenaFriendDuel`, `friendlyInviteFlow` en `1,9 m` ; `38/38` avant `e5e2234` ; `116/116` complet avant `2ce4a61`, 7 décembre 2026)
-- Mis à jour le : 7 décembre 2026
+- Branche en cours : `feat/android-capacitor`
+- Dernier commit : `en cours` (Capacitor 8 Android, FCM, App Links, conformité Store)
+- Dernier `pnpm check` : vert (`exit 0`, `10m14s` — `eslint .`, `stylelint`, `typecheck`, Vitest 959 tests, build PWA, 8 décembre 2026)
+- Dernier `pnpm e2e` : vert (`23/23` ciblés PWA/web : `adventure`, `analyticsAndInvite`, `friendlyInviteFlow`, `navigationAndI18n`, `pushNotifications`, `saveTransfer`, `settings`, `startupSplash`, 8 décembre 2026)
+- Mis à jour le : 8 décembre 2026
 
 ## Reprise rapide
 
@@ -16,9 +16,9 @@
 
 ## Prochaines étapes
 
-1. P10 Capacitor Android
+1. Défi du jour (`#/daily`)
 2. P10 iOS
-3. Validation sur téléphone
+3. Validation finale sur téléphone Android 10+ (avec `google-services.json` & Play App Signing)
 
 ## Historique condensé
 
@@ -124,6 +124,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | RET1-P4                                                          | Game feel, visuels 17 règles, pause timers, seuil niv. 2 & cohérence 35–72 | Validé      | [r2-plus.md](history/r2-plus.md) |
 | ENDGAME-SPLASH-3S                                                | Délais/illumination fin de partie (Aventure, Salon, Arène) & splash 3 s    | Validé      | [r2-plus.md](history/r2-plus.md) |
 | ARENA-EDIT-PSEUDO                                                | Modification & mise à jour du pseudo/avatar en ligne                       | Validé      | [r2-plus.md](history/r2-plus.md) |
+| ANDROID-CAP8                                                     | Version Android Capacitor 8, FCM HTTP v1, App Links & Store (ADR 0012)     | Validé      | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
