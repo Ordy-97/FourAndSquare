@@ -5,7 +5,7 @@
 ## État actuel
 
 - Branche en cours : `feat/daily-challenge`
-- Dernier commit : à renseigner (à suivre après commit Phase 2 ; base `4fc5f97` sur `feat/android-capacitor`)
+- Dernier commit : `01bbcb0` (Défi du jour `#/daily`, 120 puzzles, carte, push & E2E ; base `4fc5f97` sur `feat/android-capacitor`)
 - Dernier `pnpm check` : vert (`exit 0`, `14m54s` incl. `android:sync` & `assembleDebug` — `eslint .`, `stylelint`, `typecheck`, Vitest 973 tests dont 120 puzzles quotidiens, build PWA, 8 décembre 2026)
 - Dernier `pnpm e2e` : vert (`12/12` ciblés en `1.8m` : `dailyChallenge`, `adventure`, `navigationAndI18n`, `pushNotifications`, `settings`, 8 décembre 2026)
 - Mis à jour le : 8 décembre 2026
