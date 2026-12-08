@@ -21,12 +21,12 @@ describe('InviteFriendButton & inviteShare', () => {
   });
 
   it('builds invite URLs with ?src=invite and friendly params before #', () => {
-    expect(buildInviteUrl()).toBe('https://four-and-square.vercel.app/?src=invite');
+    expect(buildInviteUrl()).toBe('https://www.fourandsquare.fr/?src=invite');
     expect(buildInviteUrl('ABCD')).toBe(
-      'https://four-and-square.vercel.app/?src=invite#/arena?join=ABCD',
+      'https://www.fourandsquare.fr/?src=invite#/arena?join=ABCD',
     );
     expect(buildInviteUrl('abcd', 'friendly_lobby')).toBe(
-      'https://four-and-square.vercel.app/?src=invite_friendly&room=ABCD',
+      'https://www.fourandsquare.fr/?src=invite_friendly&room=ABCD',
     );
   });
 
@@ -146,7 +146,7 @@ describe('InviteFriendButton & inviteShare', () => {
       expect(share).toHaveBeenCalledWith({
         title: 'FourAndSquare',
         text: 'Viens faire une partie amicale sur FourAndSquare ! Rejoins ma salle (M4K9) :',
-        url: 'https://four-and-square.vercel.app/?src=invite_friendly&room=M4K9',
+        url: 'https://www.fourandsquare.fr/?src=invite_friendly&room=M4K9',
       });
     });
     expect(trackSpy).toHaveBeenCalledWith({

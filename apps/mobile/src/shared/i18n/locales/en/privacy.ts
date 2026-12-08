@@ -1,4 +1,3 @@
-// TODO(spec): Replace contact@fourandsquare.app with the final data controller email before Play Store submission
 export const enPrivacy = {
   title: 'Privacy Policy',
   backLabel: 'Back to settings',
@@ -25,7 +24,7 @@ export const enPrivacy = {
     },
     rightsAndDeletion: {
       title: '4. Your Rights and Deletion',
-      body: 'You can disable notifications or opt out of analytics at any time in Settings. To request full deletion of data tied to your device_id, contact contact@fourandsquare.app.',
+      body: 'You can disable notifications or opt out of analytics at any time in Settings. To request full deletion of data tied to your device_id, contact {{email}}.',
     },
   },
 } as const;

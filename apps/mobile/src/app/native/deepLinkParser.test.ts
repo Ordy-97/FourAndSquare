@@ -12,7 +12,7 @@ describe('deepLinkParser', () => {
 
   it('parses friendly invite link with ?src= and ?room= and stores invite state', () => {
     const parsed = applyIncomingAppUrl(
-      'https://four-and-square.vercel.app/?src=invite_friendly&room=ab2c',
+      'https://www.fourandsquare.fr/?src=invite_friendly&room=ab2c',
     );
     expect(parsed).toEqual({
       roomCode: 'AB2C',
@@ -26,18 +26,17 @@ describe('deepLinkParser', () => {
   });
 
   it('parses save-transfer restore links', () => {
-    const parsed = parseIncomingAppUrl('https://four-and-square.vercel.app/?restore=K7M2-QX9P');
+    const parsed = parseIncomingAppUrl('https://www.fourandsquare.fr/?restore=K7M2-QX9P');
     expect(parsed?.restoreCode).toBe('K7M2-QX9P');
     expect(parsed?.targetRoute).toBeNull();
   });
 
   it('parses hash routes and daily challenge links', () => {
     expect(
-      parseIncomingAppUrl('https://four-and-square.vercel.app/?src=invite#/arena?join=WXYZ')
-        ?.targetRoute,
+      parseIncomingAppUrl('https://www.fourandsquare.fr/?src=invite#/arena?join=WXYZ')?.targetRoute,
     ).toBe('/arena?join=WXYZ');
 
-    expect(parseIncomingAppUrl('https://four-and-square.vercel.app/?src=daily')?.targetRoute).toBe(
+    expect(parseIncomingAppUrl('https://www.fourandsquare.fr/?src=daily')?.targetRoute).toBe(
       '/daily',
     );
   });

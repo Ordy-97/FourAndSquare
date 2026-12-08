@@ -6,7 +6,7 @@ import { computeDaysInactive, isSubscriptionEligible } from './schedule.ts';
 import type { PushScenario, PushSubscriptionRow } from './types.ts';
 
 function initVapid(): void {
-  let subject = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:contact@fourandsquare.app';
+  let subject = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:don6ordy@gmail.com';
   if (!subject.startsWith('mailto:') && !subject.startsWith('https://')) {
     subject = `mailto:${subject}`;
   }

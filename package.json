@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "prepare": "husky",
-    "lint": "eslint .",
+    "lint": "eslint . --cache",
     "lint:fix": "eslint . --fix",
     "stylelint": "stylelint \"apps/**/*.{css,scss}\" \"packages/**/*.{css,scss}\"",
     "stylelint:fix": "stylelint \"apps/**/*.{css,scss}\" \"packages/**/*.{css,scss}\" --fix",

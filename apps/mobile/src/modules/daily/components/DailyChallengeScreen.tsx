@@ -33,25 +33,16 @@ const CONTAINER_SX = {
   overflow: 'hidden',
 } as const;
 
-function DailyBoardSession({ data }: { readonly data: LoadedDailyState }): ReactNode {
-  const vm = useDailyChallengeSession(data);
+function DailyBoardCanvasArea({
+  vm,
+  defeatReason,
+}: {
+  readonly vm: ReturnType<typeof useDailyChallengeSession>;
+  readonly defeatReason: 'movesExceeded' | undefined;
+}): ReactNode {
   const { state } = vm.session;
-  const maxMoves = vm.level.config.coups ?? data.puzzle.coups;
-  const defeatReason = !vm.isVictory && state.movesCount >= maxMoves ? 'movesExceeded' : undefined;
-
   return (
-    <Container maxWidth="xs" disableGutters sx={CONTAINER_SX} data-testid="daily-challenge-screen">
-      <DailyPlayHeader
-        dateKey={data.dateKey}
-        targetSquares={vm.level.config.totalPoint}
-        maxMoves={maxMoves}
-        movesCount={state.movesCount}
-        onBack={vm.goBack}
-        onRestart={vm.handleRestart}
-      />
-      {vm.showCoachIntro && (
-        <CoachStrip messageKey="daily.screen.coachIntro" expression="encouraging" showMascot />
-      )}
+    <>
       <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
         <BoardCanvas
           state={state}
@@ -71,6 +62,30 @@ function DailyBoardSession({ data }: { readonly data: LoadedDailyState }): React
           level={vm.level}
         />
       )}
+    </>
+  );
+}
+
+function DailyBoardSession({ data }: { readonly data: LoadedDailyState }): ReactNode {
+  const vm = useDailyChallengeSession(data);
+  const { state } = vm.session;
+  const maxMoves = vm.level.config.coups ?? data.puzzle.coups;
+  const defeatReason = !vm.isVictory && state.movesCount >= maxMoves ? 'movesExceeded' : undefined;
+
+  return (
+    <Container maxWidth="xs" disableGutters sx={CONTAINER_SX} data-testid="daily-challenge-screen">
+      <DailyPlayHeader
+        dateKey={data.dateKey}
+        targetSquares={vm.level.config.totalPoint}
+        maxMoves={maxMoves}
+        movesCount={state.movesCount}
+        onBack={vm.goBack}
+        onRestart={vm.handleRestart}
+      />
+      {vm.showCoachIntro && (
+        <CoachStrip messageKey="daily.screen.coachIntro" expression="encouraging" showMascot />
+      )}
+      <DailyBoardCanvasArea vm={vm} defeatReason={defeatReason} />
       <DailyResultModal
         open={vm.phase === 'modal'}
         dateKey={data.dateKey}

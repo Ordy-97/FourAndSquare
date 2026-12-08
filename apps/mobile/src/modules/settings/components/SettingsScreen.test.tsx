@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { I18nextProvider } from 'react-i18next';
 import { Capacitor } from '@capacitor/core';
+import { APP_VERSION } from '../../../shared/config/index.js';
 import { i18n } from '../../../shared/i18n/index.js';
 import { useSettingsStore } from '../store/settingsStore.js';
 import { SettingsScreen } from './SettingsScreen.js';
@@ -39,7 +40,7 @@ describe('SettingsScreen Component', () => {
     expect(screen.getByTestId('settings-reset-tour-button')).toBeDefined();
     expect(screen.getByTestId('settings-invite-friend-btn')).toBeDefined();
     expect(screen.getByText(/Application & Installation/i)).toBeDefined();
-    expect(screen.getByText('v1.0.0')).toBeDefined();
+    expect(screen.getByText(`v${APP_VERSION}`)).toBeDefined();
     expect(screen.queryByText('100% Hors-ligne')).toBeNull();
   });
 

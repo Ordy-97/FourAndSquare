@@ -1,4 +1,3 @@
-// TODO(spec): Remplacer contact@fourandsquare.app par l'adresse e-mail définitive du responsable de traitement avant soumission Play Store
 export const frPrivacy = {
   title: 'Politique de confidentialité',
   backLabel: 'Retour aux paramètres',
@@ -25,7 +24,7 @@ export const frPrivacy = {
     },
     rightsAndDeletion: {
       title: '4. Tes droits et suppression',
-      body: 'Tu peux désactiver les notifications ou révoquer la mesure d’audience à tout moment depuis les Paramètres. Pour demander la suppression complète des données liées à ton device_id, écris à contact@fourandsquare.app.',
+      body: 'Tu peux désactiver les notifications ou révoquer la mesure d’audience à tout moment depuis les Paramètres. Pour demander la suppression complète des données liées à ton device_id, écris à {{email}}.',
     },
   },
 } as const;

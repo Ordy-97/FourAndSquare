@@ -5,6 +5,26 @@ export interface DailySeedOptions {
   readonly nowMs: number;
 }
 
+const STATIC_SEED_ENTRIES: Record<string, unknown> = {
+  fas_tutorial_v1: {
+    version: 1,
+    data: { completedStepIds: [], seenIntroKeys: ['level1'], firstLaunchDone: true },
+  },
+  'fourandsquare:tour:v1': {
+    version: 1,
+    data: {
+      completedTourIds: [
+        'level1-onboarding-v1',
+        'level1-reminder-v1',
+        'level1-aids-v1',
+        'level1-hint-v1',
+      ],
+      skippedTourIds: [],
+      completedStepIds: [],
+    },
+  },
+};
+
 function buildSeedEntries(unlockLevel3: boolean, nowMs: number): Record<string, unknown> {
   const completedLevels = unlockLevel3
     ? {
@@ -15,6 +35,7 @@ function buildSeedEntries(unlockLevel3: boolean, nowMs: number): Record<string, 
     : { '1': { stars: 3, firstWinBonusAwarded: true } };
 
   return {
+    ...STATIC_SEED_ENTRIES,
     fourandsquare_economy_v1: {
       version: 2,
       data: {
@@ -25,23 +46,6 @@ function buildSeedEntries(unlockLevel3: boolean, nowMs: number): Record<string, 
         completedLevels,
         winStreak: 1,
         arenaUnlockSeen: false,
-      },
-    },
-    fas_tutorial_v1: {
-      version: 1,
-      data: { completedStepIds: [], seenIntroKeys: ['level1'], firstLaunchDone: true },
-    },
-    'fourandsquare:tour:v1': {
-      version: 1,
-      data: {
-        completedTourIds: [
-          'level1-onboarding-v1',
-          'level1-reminder-v1',
-          'level1-aids-v1',
-          'level1-hint-v1',
-        ],
-        skippedTourIds: [],
-        completedStepIds: [],
       },
     },
     fas_push_prompt_v1: {

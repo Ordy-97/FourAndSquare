@@ -1,6 +1,12 @@
 import { isNativePlatform } from '../../../shared/platform/index.js';
 import { checkIsStandalone, detectPwaPlatform } from '../../../shared/pwa/index.js';
 import { getCachedFcmPermission } from './fcmPushAdapter.js';
+export {
+  arrayBufferToBase64,
+  hasMatchingApplicationServerKey,
+  sanitizeVapidKey,
+  urlBase64ToUint8Array,
+} from './pushVapidEncoding.js';
 
 export interface PushCapabilities {
   readonly isSupported: boolean;
@@ -12,13 +18,6 @@ export interface PushCapabilities {
 const SW_READY_INITIAL_TIMEOUT_MS = 1500;
 const SW_ACTIVATION_TIMEOUT_MS = 15_000;
 
-export function sanitizeVapidKey(raw: string): string {
-  return raw
-    .trim()
-    .replace(/^['"]|['"]$/g, '')
-    .replace(/\s+/g, '');
-}
-
 export function detectPushCapabilities(): PushCapabilities {
   if (typeof window === 'undefined') {
     return {
@@ -29,7 +28,6 @@ export function detectPushCapabilities(): PushCapabilities {
     };
   }
   if (isNativePlatform()) {
-    // Native prompts only after level 1, so isStandalone stays false.
     return {
       isSupported: true,
       isStandalone: false,
@@ -51,14 +49,13 @@ function waitSwReadyWithTimeout(timeoutMs: number): Promise<ServiceWorkerRegistr
     return Promise.resolve(null);
   }
   const sw = navigator.serviceWorker;
-  if (!sw.ready || typeof sw.ready.then !== 'function') {
-    return Promise.resolve(null);
-  }
-  const readyPromise = sw.ready.catch(() => null);
-  const timeoutPromise = new Promise<null>((resolve) => {
-    setTimeout(() => resolve(null), timeoutMs);
-  });
-  return Promise.race([readyPromise, timeoutPromise]);
+  if (!sw.ready || typeof sw.ready.then !== 'function') return Promise.resolve(null);
+  return Promise.race([
+    sw.ready.catch(() => null),
+    new Promise<null>((resolve) => {
+      setTimeout(() => resolve(null), timeoutMs);
+    }),
+  ]);
 }
 
 function waitForWorkerActivation(
@@ -73,12 +70,9 @@ function waitForWorkerActivation(
       worker.removeEventListener('statechange', onStateChange);
     };
     const onStateChange = () => {
-      if (worker.state === 'activated') {
+      if (worker.state === 'activated' || worker.state === 'redundant') {
         cleanup(timer);
-        resolve(true);
-      } else if (worker.state === 'redundant') {
-        cleanup(timer);
-        resolve(false);
+        resolve(worker.state === 'activated');
       }
     };
     const timer = setTimeout(() => {
@@ -101,7 +95,6 @@ async function resolveActiveRegistration(
       waitSwReadyWithTimeout(SW_ACTIVATION_TIMEOUT_MS),
     ]);
     if (reg.active) return reg;
-    return await waitSwReadyWithTimeout(SW_READY_INITIAL_TIMEOUT_MS);
   }
   return await waitSwReadyWithTimeout(SW_READY_INITIAL_TIMEOUT_MS);
 }
@@ -119,46 +112,10 @@ export async function ensurePushServiceWorker(): Promise<ServiceWorkerRegistrati
     if (typeof sw.register === 'function') {
       const registered = await sw.register('./sw.js', { scope: './' });
       const resolvedRegistered = await resolveActiveRegistration(registered);
-      if (resolvedRegistered) return resolvedRegistered;
-      return await waitSwReadyWithTimeout(SW_ACTIVATION_TIMEOUT_MS);
+      return resolvedRegistered ?? (await waitSwReadyWithTimeout(SW_ACTIVATION_TIMEOUT_MS));
     }
   } catch {
     return await waitSwReadyWithTimeout(SW_READY_INITIAL_TIMEOUT_MS);
   }
   return null;
-}
-
-export function hasMatchingApplicationServerKey(
-  sub: PushSubscription,
-  expectedKey: Uint8Array,
-): boolean {
-  const rawKey = sub.options?.applicationServerKey;
-  if (!rawKey) return true;
-  const actual = new Uint8Array(rawKey);
-  if (actual.byteLength !== expectedKey.byteLength) return false;
-  for (let i = 0; i < actual.byteLength; i += 1) {
-    if (actual[i] !== expectedKey[i]) return false;
-  }
-  return true;
-}
-
-export function arrayBufferToBase64(buffer: ArrayBuffer | null): string {
-  if (!buffer) return '';
-  const bytes = new Uint8Array(buffer);
-  let binary = '';
-  for (let i = 0; i < bytes.byteLength; i++) {
-    const byte = bytes[i];
-    if (byte !== undefined) binary += String.fromCharCode(byte);
-  }
-  return typeof window !== 'undefined' ? window.btoa(binary) : '';
-}
-
-export function urlBase64ToUint8Array(base64String: string): Uint8Array {
-  const cleaned = sanitizeVapidKey(base64String);
-  const padding = '='.repeat((4 - (cleaned.length % 4)) % 4);
-  const base64 = (cleaned + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = typeof window !== 'undefined' ? window.atob(base64) : '';
-  const output = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) output[i] = rawData.charCodeAt(i);
-  return output;
 }

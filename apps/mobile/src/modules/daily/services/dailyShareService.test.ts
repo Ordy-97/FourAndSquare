@@ -12,7 +12,7 @@ describe('dailyShareService', () => {
   });
 
   it('formats FR and EN daily share messages and URL', () => {
-    expect(buildDailyShareUrl()).toBe('https://four-and-square.vercel.app/?src=daily');
+    expect(buildDailyShareUrl()).toBe('https://www.fourandsquare.fr/?src=daily');
     expect(
       buildDailyShareText({
         dateKey: '2026-12-08',
@@ -47,7 +47,7 @@ describe('dailyShareService', () => {
     expect(shareMock).toHaveBeenCalledWith({
       title: 'FourAndSquare',
       text: 'FourAndSquare · Défi du 08/12 · 3 étoiles en 4 coups (2 essais)',
-      url: 'https://four-and-square.vercel.app/?src=daily',
+      url: 'https://www.fourandsquare.fr/?src=daily',
     });
     expect(trackSpy).toHaveBeenCalledWith({
       eventName: 'daily_shared',

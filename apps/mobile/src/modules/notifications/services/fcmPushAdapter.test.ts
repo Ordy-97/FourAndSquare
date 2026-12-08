@@ -43,7 +43,7 @@ describe('fcmPushAdapter', () => {
     expect(normalizeNotificationRoute(undefined)).toBe('/');
     expect(normalizeNotificationRoute('/#/online')).toBe('/online');
     expect(normalizeNotificationRoute('/#/daily')).toBe('/daily');
-    expect(normalizeNotificationRoute('https://four-and-square.vercel.app/#/daily')).toBe('/daily');
+    expect(normalizeNotificationRoute('https://www.fourandsquare.fr/#/daily')).toBe('/daily');
     expect(normalizeNotificationRoute('/settings')).toBe('/settings');
   });
 

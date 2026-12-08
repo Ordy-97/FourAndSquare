@@ -5,7 +5,13 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     testTimeout: 120000,
-    pool: 'forks',
+    pool: 'threads',
+    poolOptions: {
+      threads: {
+        minThreads: 1,
+        maxThreads: 4,
+      },
+    },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

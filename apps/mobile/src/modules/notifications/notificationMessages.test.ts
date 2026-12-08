@@ -17,8 +17,8 @@ function loadEdgeSource(fileName: string): string {
 
 describe('Contextual Push Notification Messages & Server Parity', () => {
   it('keeps 100% catalog parity between client preview and Supabase send-push function', () => {
-    const frSource = loadEdgeSource('messagesFr.ts');
-    const enSource = loadEdgeSource('messagesEn.ts');
+    const frSource = `${loadEdgeSource('messagesFr.ts')}\n${loadEdgeSource('messagesComebackFr.ts')}`;
+    const enSource = `${loadEdgeSource('messagesEn.ts')}\n${loadEdgeSource('messagesComebackEn.ts')}`;
     const scenarios = Object.keys(FR_PUSH_CATALOG) as (keyof typeof FR_PUSH_CATALOG)[];
     expect(scenarios.length).toBe(8);
 

@@ -12,6 +12,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useTrackScreen } from '../../../hooks/useAnalytics.js';
+import { SUPPORT_EMAIL } from '../../../shared/config/index.js';
 import { SETTINGS_CARD_SX, SETTINGS_CONTAINER_SX, SETTINGS_TITLE_SX } from './settingsLayoutSx.js';
 
 function PrivacyHeader(): ReactNode {
@@ -127,7 +128,7 @@ export function PrivacyPolicyScreen(): ReactNode {
         />
         <PrivacyTextSection
           title={t('privacy.sections.rightsAndDeletion.title')}
-          body={t('privacy.sections.rightsAndDeletion.body')}
+          body={t('privacy.sections.rightsAndDeletion.body', { email: SUPPORT_EMAIL })}
         />
       </Container>
     </Box>

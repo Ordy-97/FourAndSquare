@@ -86,7 +86,7 @@ export const frSettings = {
   about: {
     title: 'À propos',
     version: 'Version',
-    versionValue: 'v1.0.0',
+    versionValue: 'v{{version}}',
     offlineMode: '100% Hors-ligne',
     privacyLink: 'Politique de confidentialité',
     license: 'FourAndSquare · Tous droits réservés',

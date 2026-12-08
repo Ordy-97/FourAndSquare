@@ -5,7 +5,7 @@
 - **Package / Application ID :** `com.fourandsquare.game`
 - **Titre :** FourAndSquare
 - **Catégorie :** Jeux > Stratégie / Réflexion (Puzzle)
-- **Politique de confidentialité (URL publique sans compte) :** `https://four-and-square.vercel.app/#/privacy` (également accessible en français à `#/confidentialite` et depuis _Paramètres > Politique de confidentialité_).
+- **Politique de confidentialité (URL publique sans compte) :** `https://www.fourandsquare.fr/#/privacy` (également accessible en français à `#/confidentialite` et depuis _Paramètres > Politique de confidentialité_).
 
 ## Formulaire « Sécurité des données » (Data Safety)
 
@@ -13,7 +13,7 @@
 
 - **L'application collecte-t-elle ou partage-t-elle des données utilisateur requises ?** **Oui** (données techniques / pseudonymes uniquement si l'utilisateur joue en ligne ou active les notifications).
 - **Toutes les données collectées par votre application sont-elles chiffrées en transit ?** **Oui** (HTTPS / TLS vers Supabase et Firebase Cloud Messaging).
-- **Proposez-vous un moyen permettant aux utilisateurs de demander la suppression de leurs données ?** **Oui**, via l'e-mail indiqué dans la politique de confidentialité (`contact@fourandsquare.app`, `TODO(spec)` à confirmer avant soumission) et la désactivation locale (notifications & opt-out analytics) dans les Paramètres.
+- **Proposez-vous un moyen permettant aux utilisateurs de demander la suppression de leurs données ?** **Oui**, via l'e-mail indiqué dans la politique de confidentialité (`don6ordy@gmail.com`, centralisé via `SUPPORT_EMAIL` dans `appConfig.ts` / `VITE_SUPPORT_EMAIL`) et la désactivation locale (notifications & opt-out analytics) dans les Paramètres.
 - **Aucune création de compte obligatoire.**
 
 ### Types de données à déclarer
@@ -41,8 +41,8 @@
 
 1. Créer un groupe de test fermé sur Google Play Console (minimum **12 testeurs inscrits et actifs pendant 14 jours consécutifs**).
 2. Vérifier avant upload du premier AAB :
-   - `google-services.json` présent lors du build si les notifs FCM sont testées.
-   - Secret Supabase `FIREBASE_SERVICE_ACCOUNT_JSON` configuré.
-   - Empreinte SHA-256 Play App Signing collée dans `public/.well-known/assetlinks.json` et déployée sur `LINK_DOMAIN`.
-   - Adresse e-mail définitive renseignée à la place du `TODO(spec)` dans `locales/{fr,en}/privacy.ts`.
+   - [x] `google-services.json` présent lors du build (`apps/mobile/android/app/google-services.json`).
+   - [x] Secret Supabase `FIREBASE_SERVICE_ACCOUNT_JSON` et `VAPID_SUBJECT` configurés.
+   - [x] Keystore d’upload configuré (`keystore.properties`) et empreinte SHA-256 d’upload ajoutée à `public/.well-known/assetlinks.json` (ajouter ensuite celle de Play App Signing après 1er upload sur Play Console et déployer sur `www.fourandsquare.fr`).
+   - [x] Adresse e-mail provisoire `don6ordy@gmail.com` renseignée et centralisée dans `appConfig.ts` (`VITE_SUPPORT_EMAIL`).
 3. Tester la migration PWA → App avec au moins un testeur utilisant le bandeau sur `pwa_android` et la carte de récupération au premier lancement natif.

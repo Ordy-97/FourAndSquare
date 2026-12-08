@@ -6,6 +6,7 @@ import PrivacyTipOutlinedIcon from '@mui/icons-material/PrivacyTipOutlined';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { SettingsFeedbackEntry } from '../../feedback/index.js';
+import { APP_VERSION } from '../../../shared/config/index.js';
 
 export function SettingsAboutSection(): ReactNode {
   const { t } = useTranslation();
@@ -34,7 +35,7 @@ export function SettingsAboutSection(): ReactNode {
         {t('settings.about.privacyLink')}
       </Button>
       <Typography variant="body2" color="text.secondary">
-        {t('settings.about.versionValue')}
+        {t('settings.about.versionValue', { version: APP_VERSION })}
       </Typography>
       <Typography variant="caption" color="text.disabled">
         {t('settings.about.license')}
