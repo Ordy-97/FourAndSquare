@@ -16,6 +16,10 @@ import {
 } from './fcmPushService.js';
 import { buildPushMetadataRow, getOrCreatePushDeviceId } from './pushStorage.js';
 import {
+  deletePushSubscriptionViaEdge,
+  upsertPushSubscriptionViaEdge,
+} from './pushSubscriptionApi.js';
+import {
   arrayBufferToBase64,
   detectPushCapabilities,
   ensurePushServiceWorker,
@@ -54,13 +58,15 @@ export async function saveSubscription(
   const p256dh = arrayBufferToBase64(sub.getKey('p256dh'));
   const auth = arrayBufferToBase64(sub.getKey('auth'));
   const meta = buildPushMetadataRow(snapshot, getLocale(), preferredHour);
-  const { error } = await supabase
-    .from('push_subscriptions')
-    .upsert(
-      { endpoint: sub.endpoint, p256dh, auth, user_id: userId, ...meta },
-      { onConflict: 'endpoint' },
-    );
-  if (error) throw error;
+  await upsertPushSubscriptionViaEdge({
+    endpoint: sub.endpoint,
+    kind: 'webpush',
+    fcm_token: null,
+    p256dh,
+    auth,
+    user_id: userId,
+    ...meta,
+  });
 }
 
 export async function obtainPushSubscription(): Promise<PushSubscription | null> {
@@ -97,7 +103,7 @@ export async function removePushSubscription(): Promise<void> {
   const sub = await reg.pushManager.getSubscription();
   if (sub) {
     await sub.unsubscribe();
-    await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+    await deletePushSubscriptionViaEdge(sub.endpoint, getOrCreatePushDeviceId());
   }
 }
 

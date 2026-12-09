@@ -5,7 +5,11 @@ import {
   requestFcmPermissionAndRegister,
   unregisterFcm,
 } from './fcmPushAdapter.js';
-import { buildPushMetadataRow } from './pushStorage.js';
+import { buildPushMetadataRow, getOrCreatePushDeviceId } from './pushStorage.js';
+import {
+  deletePushSubscriptionViaEdge,
+  upsertPushSubscriptionViaEdge,
+} from './pushSubscriptionApi.js';
 import type { SubscribePushResult } from './pushSubscriptionService.js';
 
 export function buildFcmEndpoint(token: string): string {
@@ -21,19 +25,15 @@ export async function saveFcmSubscription(
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user.id ?? null;
   const meta = buildPushMetadataRow(snapshot, locale, preferredHour);
-  const { error } = await supabase.from('push_subscriptions').upsert(
-    {
-      endpoint: buildFcmEndpoint(token),
-      kind: 'fcm',
-      fcm_token: token,
-      p256dh: null,
-      auth: null,
-      user_id: userId,
-      ...meta,
-    },
-    { onConflict: 'endpoint' },
-  );
-  if (error) throw error;
+  await upsertPushSubscriptionViaEdge({
+    endpoint: buildFcmEndpoint(token),
+    kind: 'fcm',
+    fcm_token: token,
+    p256dh: null,
+    auth: null,
+    user_id: userId,
+    ...meta,
+  });
 }
 
 export async function subscribeFcmAndSync(
@@ -57,7 +57,7 @@ export async function removeFcmSubscription(): Promise<void> {
   const token = getStoredFcmToken();
   await unregisterFcm();
   if (token) {
-    await supabase.from('push_subscriptions').delete().eq('endpoint', buildFcmEndpoint(token));
+    await deletePushSubscriptionViaEdge(buildFcmEndpoint(token), getOrCreatePushDeviceId());
   }
 }
 

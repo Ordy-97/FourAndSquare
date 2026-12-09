@@ -2,19 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ensurePushServiceWorker, urlBase64ToUint8Array } from './pushSwClient.js';
 import { subscribeAndSyncPush } from './pushSubscriptionService.js';
 
-vi.mock('../../../services/supabaseClient.js', () => {
-  const upsertMock = vi.fn().mockResolvedValue({ error: null });
-  return {
-    supabase: {
-      from: vi.fn().mockReturnValue({ upsert: upsertMock }),
-      auth: {
-        getSession: vi.fn().mockResolvedValue({
-          data: { session: { user: { id: 'test-user' } } },
-        }),
-      },
+vi.mock('../../../services/supabaseClient.js', () => ({
+  supabase: {
+    functions: {
+      invoke: vi.fn().mockResolvedValue({ data: { ok: true }, error: null }),
     },
-  };
-});
+    auth: {
+      getSession: vi.fn().mockResolvedValue({
+        data: { session: { user: { id: 'test-user' } } },
+      }),
+    },
+  },
+}));
 
 const SNAPSHOT = {
   currentLevel: 2,
