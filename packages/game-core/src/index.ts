@@ -124,5 +124,6 @@ export type {
 } from './tools/validator/index.js';
 export { searchPerceptionPuzzle } from './tools/puzzleSearch/index.js';
 export type { PerceptionPuzzleResult } from './tools/puzzleSearch/index.js';
+export * from './tools/daily/index.js';
 export * from './arena/index.js';
 export type { RandomPort, ClockPort } from './types.js';

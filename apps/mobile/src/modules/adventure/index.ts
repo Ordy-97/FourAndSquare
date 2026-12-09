@@ -109,6 +109,7 @@ export {
   MapScreen,
   AdventurePlayScreen,
   CoachStrip,
+  EndGameBanner,
   ChapterSection,
   LevelNode,
   ChapterPortal,
@@ -144,4 +145,5 @@ export type {
   VisualObjectiveType,
   TurnPillsBarProps,
   OpponentIntroCardProps,
+  EndGameBannerProps,
 } from './components/index.js';

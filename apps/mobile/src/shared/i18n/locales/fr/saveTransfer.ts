@@ -58,4 +58,19 @@ export const frSaveTransfer = {
     keptLocal: 'Progression locale conservée.',
     urlFailed: 'Lien expiré ou déjà utilisé. Saisis un nouveau code si besoin.',
   },
+  playStoreBanner: {
+    title: 'FourAndSquare est sur Google Play',
+    subtitle: 'Passe à l’application Android sans perdre ta progression.',
+    generateBtn: 'Créer un code de transfert',
+    openStoreBtn: 'Google Play',
+    dismiss: 'Fermer la bannière Google Play',
+  },
+  domainMigrationBanner: {
+    title: 'FourAndSquare déménage sur fourandsquare.fr',
+    subtitle:
+      'La sauvegarde dépend du domaine. Transfère ta progression avant de continuer sur le nouveau site.',
+    generateBtn: 'Transférer vers fourandsquare.fr',
+    openNewDomainBtn: 'Ouvrir fourandsquare.fr',
+    dismiss: 'Fermer la bannière de migration de domaine',
+  },
 } as const;

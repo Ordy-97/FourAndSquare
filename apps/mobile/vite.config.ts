@@ -1,7 +1,12 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
+
+const pkg = JSON.parse(
+  readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'),
+) as { readonly version: string };
 
 function woff2OnlyPlugin(): Plugin {
   return {
@@ -23,7 +28,7 @@ function woff2OnlyPlugin(): Plugin {
 
 const pwaPlugin = VitePWA({
   registerType: 'autoUpdate',
-  injectRegister: 'auto',
+  injectRegister: false,
   includeAssets: ['favicon.svg', 'logo.svg', 'logo.png'],
   manifest: {
     id: './',
@@ -62,11 +67,16 @@ const pwaPlugin = VitePWA({
   workbox: {
     importScripts: ['sw-push.js'],
     globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2,mp3}'],
+    globIgnores: ['**/privacy.html'],
+    navigateFallbackDenylist: [/^\/privacy\.html$/],
   },
 });
 
 export default defineConfig({
   base: './',
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
   build: {
     assetsInlineLimit: 0,
   },

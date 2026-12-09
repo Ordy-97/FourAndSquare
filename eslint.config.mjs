@@ -8,6 +8,7 @@ export default [
       '**/node_modules/**',
       '**/dist/**',
       '**/build/**',
+      '**/android/**',
       '**/.husky/**',
       '**/coverage/**',
       '**/*.d.ts',

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { isNativePlatform } from '../../../shared/platform/index.js';
 import { useEconomy } from '../../economy/index.js';
 import type { PushGameSnapshot } from '../model/index.js';
 
@@ -12,6 +13,7 @@ function computeCurrentLevel(completedLevels: Readonly<Record<string, unknown>>)
 }
 
 export function readFirstLaunchDone(): boolean {
+  if (isNativePlatform()) return true;
   if (typeof window === 'undefined') return false;
   try {
     const raw =

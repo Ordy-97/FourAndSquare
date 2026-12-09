@@ -17,6 +17,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+.eslintcache
+*.eslintcache
 
 # Editor / OS
 .DS_Store
@@ -31,9 +33,18 @@ coverage/
 test-results/
 playwright-report/
 
-# Capacitor / Mobile native builds (future)
-android/
+# Capacitor / Mobile native builds (Android source tracked, build outputs & secrets ignored)
 ios/
+apps/mobile/android/.gradle/
+apps/mobile/android/build/
+apps/mobile/android/app/build/
+apps/mobile/android/local.properties
+apps/mobile/android/keystore.properties
+apps/mobile/android/app/google-services.json
+apps/mobile/android/app/src/main/assets/public/
+apps/mobile/android/capacitor-cordova-android-plugins/
+*.keystore
+*.jks
 
 # Supabase CLI cache
 supabase/.temp/

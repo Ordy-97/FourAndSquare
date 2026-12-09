@@ -56,4 +56,19 @@ export const enSaveTransfer = {
     keptLocal: 'Local progress kept.',
     urlFailed: 'Link expired or already used. Enter a new code if needed.',
   },
+  playStoreBanner: {
+    title: 'FourAndSquare is on Google Play',
+    subtitle: 'Switch to the Android app without losing your progress.',
+    generateBtn: 'Create transfer code',
+    openStoreBtn: 'Google Play',
+    dismiss: 'Dismiss Google Play banner',
+  },
+  domainMigrationBanner: {
+    title: 'FourAndSquare moved to fourandsquare.fr',
+    subtitle:
+      'Your save is tied to this domain. Transfer your progress before continuing on the new site.',
+    generateBtn: 'Transfer to fourandsquare.fr',
+    openNewDomainBtn: 'Open fourandsquare.fr',
+    dismiss: 'Dismiss domain migration banner',
+  },
 } as const;

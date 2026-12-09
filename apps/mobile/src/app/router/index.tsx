@@ -6,6 +6,9 @@ import { AppLayout } from './AppLayout.js';
 const MapScreen = lazy(() =>
   import('../../modules/adventure/index.js').then((m) => ({ default: m.MapScreen })),
 );
+const DailyChallengeScreen = lazy(() =>
+  import('../../modules/daily/index.js').then((m) => ({ default: m.DailyChallengeScreen })),
+);
 const AdventurePlayScreen = lazy(() =>
   import('../../modules/adventure/index.js').then((m) => ({ default: m.AdventurePlayScreen })),
 );
@@ -32,6 +35,9 @@ const ShopLockedView = lazy(() =>
 );
 const SettingsScreen = lazy(() =>
   import('../../modules/settings/index.js').then((m) => ({ default: m.SettingsScreen })),
+);
+const PrivacyPolicyScreen = lazy(() =>
+  import('../../modules/settings/index.js').then((m) => ({ default: m.PrivacyPolicyScreen })),
 );
 const ThemeDevScreen = lazy(() =>
   import('../../modules/theme-dev/index.js').then((m) => ({ default: m.ThemeDevScreen })),
@@ -67,6 +73,7 @@ export function AppRouter(): ReactNode {
           <Route path="/map" element={<Navigate to="/" replace />} />
           <Route path="/adventure" element={<Navigate to="/" replace />} />
           <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
+          <Route path="/daily" element={<DailyChallengeScreen />} />
           <Route path="/online" element={<ArenaScreen />} />
           <Route path="/arena" element={<ArenaLegacyRedirect />} />
           <Route path="/arena/play/:code" element={<ArenaPlayScreen />} />
@@ -77,6 +84,8 @@ export function AppRouter(): ReactNode {
           <Route path="/shop" element={<ShopRoute />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/parametres" element={<Navigate to="/settings" replace />} />
+          <Route path="/privacy" element={<PrivacyPolicyScreen />} />
+          <Route path="/confidentialite" element={<Navigate to="/privacy" replace />} />
           <Route path="/theme" element={<ThemeDevScreen />} />
           {import.meta.env.DEV ? (
             <>

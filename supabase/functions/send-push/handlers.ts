@@ -1,5 +1,6 @@
 import webpush from 'npm:web-push@3.6.7';
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
+import { sendFcmNotification } from './fcm.ts';
 import { pickContextualMessage } from './messages.ts';
 import type { PushLocale, PushPayload, PushScenario, PushSubscriptionRow } from './types.ts';
 
@@ -32,26 +33,38 @@ export function jsonRes(body: unknown, status = 200): Response {
   });
 }
 
-export async function sendOne(
-  sub: PushSubscriptionRow,
-  payload: PushPayload,
-  supabase: SupabaseClient,
-) {
+async function sendWebPush(sub: PushSubscriptionRow, payload: PushPayload) {
+  if (!sub.p256dh || !sub.auth) {
+    return { ok: false, pruned: false, detail: 'MISSING_WEBPUSH_KEYS' };
+  }
   const target = { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } };
   try {
     await webpush.sendNotification(target, JSON.stringify(payload));
     return { ok: true, pruned: false };
   } catch (err: unknown) {
     const statusCode = (err as { statusCode?: number })?.statusCode;
-    const pruned = statusCode === 404 || statusCode === 410;
-    if (pruned) await supabase.from('push_subscriptions').delete().eq('id', sub.id);
     return {
       ok: false,
-      pruned,
+      pruned: statusCode === 404 || statusCode === 410,
       statusCode,
       detail: err instanceof Error ? err.message : String(err),
     };
   }
+}
+
+export async function sendOne(
+  sub: PushSubscriptionRow,
+  payload: PushPayload,
+  supabase: SupabaseClient,
+) {
+  const res =
+    sub.kind === 'fcm' && sub.fcm_token
+      ? await sendFcmNotification(sub.fcm_token, payload)
+      : await sendWebPush(sub, payload);
+  if (res.pruned) {
+    await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+  }
+  return res;
 }
 
 function resolveLocale(reqLocale: PushLocale | undefined, subLocale: string): PushLocale {

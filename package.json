@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "prepare": "husky",
-    "lint": "eslint .",
+    "lint": "eslint . --cache",
     "lint:fix": "eslint . --fix",
     "stylelint": "stylelint \"apps/**/*.{css,scss}\" \"packages/**/*.{css,scss}\"",
     "stylelint:fix": "stylelint \"apps/**/*.{css,scss}\" \"packages/**/*.{css,scss}\" --fix",
@@ -16,6 +16,9 @@
     "build": "pnpm -r run build",
     "check": "pnpm lint && pnpm stylelint && pnpm typecheck && pnpm test && pnpm build",
     "e2e": "pnpm --filter @fourandsquare/mobile run e2e",
+    "android:sync": "pnpm --filter @fourandsquare/mobile run android:sync",
+    "android:bump": "pnpm --filter @fourandsquare/mobile run android:bump",
+    "android:bundle": "pnpm --filter @fourandsquare/mobile run android:bundle",
     "generate:vapid": "node -e \"const wp=require('web-push');const k=wp.generateVAPIDKeys();console.log(JSON.stringify(k,null,2))\""
   },
   "devDependencies": {

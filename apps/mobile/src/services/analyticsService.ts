@@ -1,4 +1,5 @@
 import { getOrCreateDeviceId } from '../shared/device/index.js';
+import { getPlatform, isNativePlatform, type AppPlatform } from '../shared/platform/index.js';
 import { checkIsStandalone } from '../shared/pwa/index.js';
 import { captureAcquisitionSource } from './acquisitionSource.js';
 import {
@@ -27,6 +28,7 @@ interface AnalyticsRow {
   readonly session_id: string;
   readonly device_id: string;
   readonly user_id: string | null;
+  readonly platform: AppPlatform;
   readonly event_name: EventName;
   readonly properties: Record<string, unknown>;
 }
@@ -93,6 +95,7 @@ export function track(options: TrackOptions): void {
     if (isDuplicate(dedupKey, Date.now())) return;
     const sessionId = initSession();
     const deviceId = getOrCreateDeviceId();
+    const platform = getPlatform();
     const enrichedProperties = buildEnrichedProperties(options.properties);
     void (async () => {
       const userId = await getAuthUserId();
@@ -100,6 +103,7 @@ export function track(options: TrackOptions): void {
         session_id: sessionId,
         device_id: deviceId,
         user_id: userId,
+        platform,
         event_name: options.eventName,
         properties: enrichedProperties,
       });
@@ -111,7 +115,7 @@ export function track(options: TrackOptions): void {
 }
 
 export function detectAndTrackStandaloneInstall(): boolean {
-  if (isOptedOut()) return false;
+  if (isOptedOut() || isNativePlatform()) return false;
   if (!checkIsStandalone() || hasTrackedStandaloneInstall()) return false;
   markStandaloneInstallTracked();
   track({ eventName: 'pwa_installed', properties: { source: 'detected' } });

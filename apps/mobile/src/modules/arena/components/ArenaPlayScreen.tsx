@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, type ReactNode } from 'react';
 import Container from '@mui/material/Container';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { clearPendingInviteRoom } from '../../../shared/invite/index.js';
@@ -7,6 +7,7 @@ import { useEndGameIllumination } from '../../board/index.js';
 import { useEconomy } from '../../economy/index.js';
 import type { MatchReadyHandoff } from '../hooks/useArenaLobby.js';
 import { useArenaMatch } from '../hooks/useArenaMatch.js';
+import { useArenaPlayToggles } from '../hooks/useArenaPlayToggles.js';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
 import { updateArenaSession } from '../storage/arenaStorage.js';
 import { MatchLoadingView, PLAY_CONTAINER_SX, PlayMatchBody } from './ArenaPlayBody.js';
@@ -60,19 +61,6 @@ function resolveArenaIlluminationConfig(
   };
 }
 
-function useArenaOverlayToggles() {
-  const [isChatOpen, setIsChatOpen] = useState(false);
-  const [isAbandonOpen, setIsAbandonOpen] = useState(false);
-  return {
-    isChatOpen,
-    isAbandonOpen,
-    openChat: () => setIsChatOpen(true),
-    closeChat: () => setIsChatOpen(false),
-    openAbandon: () => setIsAbandonOpen(true),
-    closeAbandon: () => setIsAbandonOpen(false),
-  };
-}
-
 function ArenaPlayView({
   match,
   isOnline,
@@ -88,7 +76,7 @@ function ArenaPlayView({
   readonly onBack: () => void;
   readonly onDiscoverAdventure?: () => void;
 }): ReactNode {
-  const toggles = useArenaOverlayToggles();
+  const toggles = useArenaPlayToggles(match.room?.status);
   return (
     <Container maxWidth="xs" disableGutters sx={PLAY_CONTAINER_SX} data-testid="arena-play-screen">
       <PlayMatchBody

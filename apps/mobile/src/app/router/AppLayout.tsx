@@ -1,10 +1,9 @@
 import { Suspense, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
-import Container from '@mui/material/Container';
-import { Outlet, useLocation, useNavigate } from 'react-router';
-import { useTranslation } from 'react-i18next';
+import { Outlet, useLocation } from 'react-router';
 import { hasValidPendingInviteRoom } from '../../shared/invite/index.js';
+import { isNativePlatform } from '../../shared/platform/index.js';
 import { PwaInstallDialog, usePwaInstall } from '../../shared/pwa/index.js';
 import { PushNotificationPromptOverlay } from '../../modules/notifications/index.js';
 import { useFeedbackQueueBootstrap } from '../../modules/feedback/index.js';
@@ -14,9 +13,9 @@ import {
   generateSaveTransferCode,
   useSaveTransferBootstrap,
 } from '../../modules/save-transfer/index.js';
-import { TopStatusBar } from '../../shared/ui/TopStatusBar.js';
+import { AppNativeBridge } from '../native/AppNativeBridge.js';
 import { BottomNavBar } from './BottomNavBar.js';
-import { TopBarActions, TopBarBrand } from './TopBarContent.js';
+import { StickyTopBar } from './StickyTopBar.js';
 import { usePendingInviteRedirect } from './usePendingInviteRedirect.js';
 
 function ScreenFallback(): ReactNode {
@@ -25,47 +24,6 @@ function ScreenFallback(): ReactNode {
       sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}
     >
       <CircularProgress size={32} />
-    </Box>
-  );
-}
-
-const STICKY_TOP_BOX_SX = {
-  position: 'sticky' as const,
-  top: 0,
-  zIndex: 1100,
-  bgcolor: 'background.default',
-  pt: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 6px)',
-};
-
-const TOP_BAR_INNER_SX = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  width: '100%',
-  gap: { xs: 0.25, sm: 0.5 },
-  flexWrap: 'nowrap' as const,
-};
-
-function StickyTopBar(): ReactNode {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { t } = useTranslation();
-  const isSettings = location.pathname === '/settings';
-
-  return (
-    <Box sx={STICKY_TOP_BOX_SX}>
-      <Container maxWidth="md" disableGutters sx={{ px: { xs: 0.5, sm: 2 } }}>
-        <TopStatusBar>
-          <Box sx={TOP_BAR_INNER_SX}>
-            <TopBarBrand onNavigateHome={() => void navigate('/')} />
-            <TopBarActions
-              isSettings={isSettings}
-              onOpenSettings={() => void navigate('/settings')}
-              label={t('settings.title')}
-            />
-          </Box>
-        </TopStatusBar>
-      </Container>
     </Box>
   );
 }
@@ -107,7 +65,17 @@ function AppOverlays({
       />
       <SaveTransferOverlays />
       <PushNotificationPromptOverlay />
+      <AppNativeBridge />
     </>
+  );
+}
+
+function isPwaSuppressedPath(pathname: string): boolean {
+  return (
+    isNativePlatform() ||
+    hasValidPendingInviteRoom() ||
+    pathname.startsWith('/online') ||
+    pathname.startsWith('/arena')
   );
 }
 
@@ -115,13 +83,12 @@ export function AppLayout(): ReactNode {
   useFeedbackQueueBootstrap();
   useSaveTransferBootstrap();
   usePendingInviteRedirect();
-  const location = useLocation();
-  const suppressPwa =
-    hasValidPendingInviteRoom() ||
-    location.pathname.startsWith('/online') ||
-    location.pathname.startsWith('/arena');
+  const { pathname } = useLocation();
+  const suppressPwa = isPwaSuppressedPath(pathname);
   const isPlayScreen =
-    location.pathname.startsWith('/adventure/play') || location.pathname.startsWith('/arena/play');
+    pathname.startsWith('/adventure/play') ||
+    pathname.startsWith('/arena/play') ||
+    pathname.startsWith('/daily');
   const pwa = usePwaInstall({
     onInstallAccepted: async () => {
       await generateSaveTransferCode('install', true);
@@ -141,7 +108,7 @@ export function AppLayout(): ReactNode {
       }}
     >
       <StickyTopBar />
-      <Box key={location.pathname} sx={getOutletSx(isPlayScreen)}>
+      <Box key={pathname} sx={getOutletSx(isPlayScreen)}>
         <Suspense fallback={<ScreenFallback />}>
           <Outlet />
         </Suspense>

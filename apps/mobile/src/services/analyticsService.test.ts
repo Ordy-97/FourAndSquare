@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { Capacitor } from '@capacitor/core';
 import { DEVICE_ID_STORAGE_KEY } from '../shared/device/index.js';
 import { supabase } from './supabaseClient.js';
 import {
@@ -8,6 +9,7 @@ import {
   optIn,
   track,
   flush,
+  detectAndTrackStandaloneInstall,
   resetAnalyticsQueueForTest,
   SESSION_STORAGE_KEY,
   OPT_OUT_KEY,
@@ -59,8 +61,29 @@ describe('analyticsService', () => {
       expect.objectContaining({
         event_name: 'level_started',
         device_id: storedDeviceId,
+        platform: 'web',
         session_id: expect.any(String),
         properties: { levelId: 'level-1', chapterId: 'chapter-1', display_mode: 'browser' },
+      }),
+    );
+  });
+
+  it('tracks android_app platform and skips pwa_installed in native Capacitor', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    const mockInsert = vi.fn().mockResolvedValue({ error: null });
+    vi.spyOn(supabase, 'from').mockReturnValue({
+      insert: mockInsert,
+    } as unknown as ReturnType<typeof supabase.from>);
+
+    expect(detectAndTrackStandaloneInstall()).toBe(false);
+    track({ eventName: 'screen_viewed', properties: { screen: 'map' } });
+    await new Promise((r) => setTimeout(r, 40));
+
+    expect(mockInsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event_name: 'screen_viewed',
+        platform: 'android_app',
       }),
     );
   });

@@ -1,8 +1,10 @@
 import { useEffect, type ReactNode } from 'react';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { ThemeProvider, useColorScheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { useSettingsStore } from '../../modules/settings/index.js';
 import { analyticsService } from '../../services/analyticsService.js';
+import { isNativePlatform } from '../../shared/platform/index.js';
 import { THEME_META_COLORS, theme } from '../theme/index.js';
 
 interface AppProvidersProps {
@@ -26,6 +28,14 @@ function ThemeModeSync(): null {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       meta.setAttribute('content', THEME_META_COLORS[resolved]);
+    }
+    if (isNativePlatform()) {
+      void StatusBar.setStyle({
+        style: resolved === 'dark' ? Style.Dark : Style.Light,
+      }).catch(() => undefined);
+      void StatusBar.setBackgroundColor({ color: THEME_META_COLORS[resolved] }).catch(
+        () => undefined,
+      );
     }
   }, [mode, systemMode, themeMode]);
 

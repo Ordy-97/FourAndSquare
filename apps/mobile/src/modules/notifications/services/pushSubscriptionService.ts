@@ -1,19 +1,34 @@
 import { supabase } from '../../../services/supabaseClient.js';
 import { i18n } from '../../../shared/i18n/index.js';
+import { isNativePlatform } from '../../../shared/platform/index.js';
 import {
   type PushErrorReason,
   type PushGameSnapshot,
   type PushLocale,
   type PushScenario,
 } from '../model/index.js';
+import { getStoredFcmToken } from './fcmPushAdapter.js';
+import {
+  buildFcmEndpoint,
+  removeFcmSubscription,
+  subscribeFcmAndSync,
+  syncFcmGameState,
+} from './fcmPushService.js';
 import { buildPushMetadataRow, getOrCreatePushDeviceId } from './pushStorage.js';
-import { classifySubscribeError, subscribeWithKeyRecovery } from './pushSubscribeRecovery.js';
+import {
+  deletePushSubscriptionViaEdge,
+  upsertPushSubscriptionViaEdge,
+} from './pushSubscriptionApi.js';
 import {
   arrayBufferToBase64,
   detectPushCapabilities,
   ensurePushServiceWorker,
-  sanitizeVapidKey,
 } from './pushSwClient.js';
+import {
+  getVapidPublicKey,
+  obtainWebPushSubscription,
+  subscribeWebPushAndSave,
+} from './webPushSubscribeHelper.js';
 
 export interface SubscribePushResult {
   readonly ok: boolean;
@@ -29,13 +44,6 @@ const DEFAULT_SNAPSHOT: PushGameSnapshot = {
   completedLevelsCount: 0,
 };
 
-function getVapidPublicKey(): string | null {
-  const raw = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-  if (!raw) return null;
-  const cleaned = sanitizeVapidKey(raw);
-  return cleaned || null;
-}
-
 function getLocale(): PushLocale {
   return i18n.language.startsWith('en') ? 'en' : 'fr';
 }
@@ -50,63 +58,52 @@ export async function saveSubscription(
   const p256dh = arrayBufferToBase64(sub.getKey('p256dh'));
   const auth = arrayBufferToBase64(sub.getKey('auth'));
   const meta = buildPushMetadataRow(snapshot, getLocale(), preferredHour);
-  const { error } = await supabase
-    .from('push_subscriptions')
-    .upsert(
-      { endpoint: sub.endpoint, p256dh, auth, user_id: userId, ...meta },
-      { onConflict: 'endpoint' },
-    );
-  if (error) throw error;
+  await upsertPushSubscriptionViaEdge({
+    endpoint: sub.endpoint,
+    kind: 'webpush',
+    fcm_token: null,
+    p256dh,
+    auth,
+    user_id: userId,
+    ...meta,
+  });
 }
 
 export async function obtainPushSubscription(): Promise<PushSubscription | null> {
-  const reg = await ensurePushServiceWorker();
-  if (!reg?.pushManager) return null;
-  const vapidKey = getVapidPublicKey();
-  if (!vapidKey) {
-    return await reg.pushManager.getSubscription();
-  }
-  return await subscribeWithKeyRecovery(reg, vapidKey);
+  return await obtainWebPushSubscription();
 }
 
 export async function subscribeAndSyncPush(
   snapshot: PushGameSnapshot,
   preferredHour?: number,
 ): Promise<SubscribePushResult> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { ok: false, errorReason: 'offline' };
+  }
+  if (isNativePlatform()) {
+    return await subscribeFcmAndSync(snapshot, getLocale(), preferredHour);
+  }
   const caps = detectPushCapabilities();
   if (caps.needsIosInstall) return { ok: false, errorReason: 'ios_install_required' };
   if (!caps.isSupported) return { ok: false, errorReason: 'sw_unavailable' };
   if (!getVapidPublicKey()) return { ok: false, errorReason: 'missing_vapid' };
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return { ok: false, errorReason: 'offline' };
-  }
   if ((await Notification.requestPermission()) !== 'granted') {
     return { ok: false, errorReason: 'permission_denied' };
   }
-  let sub: PushSubscription | null = null;
-  try {
-    sub = await obtainPushSubscription();
-  } catch (err: unknown) {
-    console.warn('[push] subscribe failed:', err);
-    return { ok: false, ...classifySubscribeError(err) };
-  }
-  if (!sub) return { ok: false, errorReason: 'sw_unavailable' };
-  try {
-    await saveSubscription(sub, snapshot, preferredHour);
-    return { ok: true };
-  } catch (err: unknown) {
-    console.warn('[push] saveSubscription failed:', err);
-    return { ok: false, errorReason: 'save_failed' };
-  }
+  return await subscribeWebPushAndSave(snapshot, saveSubscription, preferredHour);
 }
 
 export async function removePushSubscription(): Promise<void> {
+  if (isNativePlatform()) {
+    await removeFcmSubscription();
+    return;
+  }
   const reg = await ensurePushServiceWorker();
   if (!reg) return;
   const sub = await reg.pushManager.getSubscription();
   if (sub) {
     await sub.unsubscribe();
-    await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+    await deletePushSubscriptionViaEdge(sub.endpoint, getOrCreatePushDeviceId());
   }
 }
 
@@ -114,20 +111,33 @@ export async function syncPushGameState(
   snapshot: PushGameSnapshot,
   preferredHour?: number,
 ): Promise<void> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  if (isNativePlatform()) {
+    await syncFcmGameState(snapshot, getLocale(), preferredHour);
+    return;
+  }
   const caps = detectPushCapabilities();
   if (!caps.isSupported || caps.permission !== 'granted') return;
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
   const reg = await ensurePushServiceWorker();
   const sub = reg ? await reg.pushManager.getSubscription() : null;
   if (sub) await saveSubscription(sub, snapshot, preferredHour);
+}
+
+async function resolveCurrentPushEndpoint(): Promise<string | undefined> {
+  if (isNativePlatform()) {
+    const token = getStoredFcmToken();
+    return token ? buildFcmEndpoint(token) : undefined;
+  }
+  const reg = await ensurePushServiceWorker();
+  const sub = reg ? await reg.pushManager.getSubscription() : null;
+  return sub?.endpoint;
 }
 
 export async function invokeTargetedTestPush(
   scenario: PushScenario,
   snapshot: PushGameSnapshot,
 ): Promise<{ readonly sent: number; readonly errorDetail?: string }> {
-  const reg = await ensurePushServiceWorker();
-  const sub = reg ? await reg.pushManager.getSubscription() : null;
+  const endpoint = await resolveCurrentPushEndpoint();
   const { data, error } = await supabase.functions.invoke<{
     readonly sent?: number;
     readonly errorDetail?: string;
@@ -135,7 +145,7 @@ export async function invokeTargetedTestPush(
     body: {
       mode: 'test',
       scenario,
-      endpoint: sub?.endpoint,
+      endpoint,
       deviceId: getOrCreatePushDeviceId(),
       locale: getLocale(),
       gameState: snapshot,

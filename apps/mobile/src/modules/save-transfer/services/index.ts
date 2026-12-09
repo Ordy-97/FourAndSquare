@@ -6,3 +6,4 @@ export * from './supabaseSaveTransferAdapter.js';
 export * from './inMemorySaveTransferAdapter.js';
 export * from './transferUrlService.js';
 export * from './transferAnalytics.js';
+export * from './domainMigrationBannerPolicy.js';

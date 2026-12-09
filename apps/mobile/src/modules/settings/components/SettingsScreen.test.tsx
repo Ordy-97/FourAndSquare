@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { I18nextProvider } from 'react-i18next';
+import { Capacitor } from '@capacitor/core';
+import { APP_VERSION } from '../../../shared/config/index.js';
 import { i18n } from '../../../shared/i18n/index.js';
 import { useSettingsStore } from '../store/settingsStore.js';
 import { SettingsScreen } from './SettingsScreen.js';
@@ -17,6 +19,10 @@ function renderSettings() {
 }
 
 describe('SettingsScreen Component', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('renders all settings sections and version info', () => {
     renderSettings();
 
@@ -34,7 +40,7 @@ describe('SettingsScreen Component', () => {
     expect(screen.getByTestId('settings-reset-tour-button')).toBeDefined();
     expect(screen.getByTestId('settings-invite-friend-btn')).toBeDefined();
     expect(screen.getByText(/Application & Installation/i)).toBeDefined();
-    expect(screen.getByText('v1.0.0')).toBeDefined();
+    expect(screen.getByText(`v${APP_VERSION}`)).toBeDefined();
     expect(screen.queryByText('100% Hors-ligne')).toBeNull();
   });
 
@@ -59,5 +65,11 @@ describe('SettingsScreen Component', () => {
 
     fireEvent.click(screen.getByTestId('settings-theme-system'));
     expect(useSettingsStore.getState().themeMode).toBe('system');
+  });
+
+  it('hides PWA install section when running natively in Capacitor', () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    renderSettings();
+    expect(screen.queryByText(/Application & Installation/i)).toBeNull();
   });
 });

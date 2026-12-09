@@ -1,14 +1,20 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
+import { DailyChallengeMapCard } from '../../daily/index.js';
 import { useMapScreenState } from '../hooks/useMapScreenState.js';
 import { ComingSoonBanner } from './ComingSoonBanner/index.js';
 import { MapActionOverlays } from './MapActionOverlays.js';
 import { MapChaptersList } from './MapChaptersList.js';
 import { MapCloudHorizon } from './MapCloudHorizon.js';
 import { MapSidebar } from './MapSidebar.js';
+import { isNativePlatform } from '../../../shared/platform/index.js';
 import { PwaInstallBanner } from '../../../shared/pwa/index.js';
-import { StandaloneRecoveryCard } from '../../save-transfer/index.js';
+import {
+  DomainMigrationBanner,
+  PlayStoreMigrationBanner,
+  StandaloneRecoveryCard,
+} from '../../save-transfer/index.js';
 import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
 function MapLoading(): ReactNode {
@@ -53,7 +59,7 @@ function MapScreenOverlays({
 export function MapScreen(): ReactNode {
   useTrackScreen('map');
   const state = useMapScreenState();
-  const showBanner = !state.pwa.isStandalone && !state.pwa.isBannerDismissed;
+  const showBanner = !isNativePlatform() && !state.pwa.isStandalone && !state.pwa.isBannerDismissed;
   if (!state.isReady) return <MapLoading />;
 
   return (
@@ -69,7 +75,10 @@ export function MapScreen(): ReactNode {
         />
       )}
       <StandaloneRecoveryCard boughtChapters={state.adventure.boughtChapters} />
+      <DomainMigrationBanner />
+      <PlayStoreMigrationBanner />
       <MapSidebar />
+      <DailyChallengeMapCard hidden={state.adventure.isObjectiveOpen} />
       <MapChaptersList
         adventure={state.adventure}
         visibleChapters={state.chapterVisibility.visibleChapters}

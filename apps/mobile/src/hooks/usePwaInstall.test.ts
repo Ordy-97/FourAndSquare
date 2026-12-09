@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
+import { Capacitor } from '@capacitor/core';
 import {
   usePwaInstall,
   PWA_DISMISSED_KEY,
@@ -115,5 +116,23 @@ describe('usePwaInstall hook', () => {
     const { result } = renderHook(() => usePwaInstall());
     expect(result.current.isInstallable).toBe(false);
     expect(window.localStorage.getItem(PWA_DISMISSED_KEY)).toBeNull();
+  });
+
+  it('is never installable in Capacitor native platform even when beforeinstallprompt fired', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    const event = createMockEvent();
+    const { result } = renderHook(() => usePwaInstall());
+
+    act(() => {
+      window.dispatchEvent(event);
+    });
+
+    expect(result.current.isInstallable).toBe(false);
+    expect(result.current.canPromptNative).toBe(false);
+
+    await act(async () => {
+      await result.current.triggerInstall();
+    });
+    expect(event.prompt).not.toHaveBeenCalled();
   });
 });

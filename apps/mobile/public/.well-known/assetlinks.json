@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.fourandsquare.game",
+      "sha256_cert_fingerprints": [
+        "60:6C:12:F3:4C:55:0B:40:DA:D4:96:DB:D4:9B:8D:B7:C8:AE:7A:21:A3:0A:ED:70:C8:4A:FA:CD:07:14:A2:77"
+      ]
+    }
+  }
+]

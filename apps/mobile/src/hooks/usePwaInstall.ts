@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { detectOsPlatform, isNativePlatform } from '../shared/platform/index.js';
 import { checkIsStandalone } from '../shared/pwa/displayMode.js';
 
 export { checkIsStandalone };
@@ -25,14 +26,7 @@ export interface UsePwaInstallReturn {
 }
 
 export function detectPwaPlatform(): PwaPlatform {
-  if (typeof window === 'undefined') return 'desktop';
-  const ua = window.navigator.userAgent.toLowerCase();
-  const isIos =
-    /iphone|ipad|ipod/.test(ua) ||
-    (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
-  if (isIos) return 'ios';
-  if (/android/.test(ua)) return 'android';
-  return 'desktop';
+  return detectOsPlatform();
 }
 
 function getIsDismissed(): boolean {
@@ -54,7 +48,7 @@ function setDismissedFlag(): void {
 
 let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !isNativePlatform()) {
   window.addEventListener('beforeinstallprompt', (e: Event) => {
     e.preventDefault();
     globalDeferredPrompt = e as BeforeInstallPromptEvent;
@@ -87,10 +81,12 @@ export interface UsePwaInstallOptions {
 }
 
 export function usePwaInstall(options?: UsePwaInstallOptions): UsePwaInstallReturn {
+  const native = isNativePlatform();
   const [deferredPrompt, setDeferredPrompt] = useDeferredPrompt();
   const [dismissed, setDismissed] = useState<boolean>(getIsDismissed);
 
   const triggerInstall = useCallback(async () => {
+    if (native) return;
     const prompt = deferredPrompt ?? globalDeferredPrompt;
     if (prompt) {
       try {
@@ -106,18 +102,18 @@ export function usePwaInstall(options?: UsePwaInstallOptions): UsePwaInstallRetu
     }
     setDismissedFlag();
     setDismissed(true);
-  }, [deferredPrompt, setDeferredPrompt, options]);
+  }, [native, deferredPrompt, setDeferredPrompt, options]);
 
   const dismissInstall = useCallback(() => {
     setDismissedFlag();
     setDismissed(true);
   }, []);
 
-  const isStandalone = checkIsStandalone();
+  const isStandalone = native || checkIsStandalone();
 
   return {
-    isInstallable: !isStandalone && !dismissed,
-    canPromptNative: (deferredPrompt ?? globalDeferredPrompt) !== null,
+    isInstallable: !native && !isStandalone && !dismissed,
+    canPromptNative: !native && (deferredPrompt ?? globalDeferredPrompt) !== null,
     platform: detectPwaPlatform(),
     triggerInstall,
     dismissInstall,

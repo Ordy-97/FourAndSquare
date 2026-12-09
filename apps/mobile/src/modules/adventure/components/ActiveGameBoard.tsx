@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import type { AdaptiveTuning, GameState } from '@fourandsquare/game-core';
+import { useRegisterBackHandler } from '../../../shared/navigation/index.js';
 import type { BoardEntranceAnimation, BoardIllumination } from '../../board/index.js';
 import { BoardCanvas } from '../../board/index.js';
 import { useAdventureTour } from '../hooks/useAdventureTour.js';
@@ -126,6 +127,14 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
     gameState: game.session.state,
     hintPoint: game.coach.hintPoint,
     isEntranceAnimating,
+  });
+  useRegisterBackHandler('adventure-play', () => {
+    if (props.showAbandonDialog) {
+      props.onCancelAbandon();
+      return true;
+    }
+    props.onBack(Boolean(props.playResult) || game.session.state.endResult.isGameOver);
+    return true;
   });
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, width: '100%' }}>

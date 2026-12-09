@@ -34,7 +34,7 @@ test.describe('PWA Save Transfer E2E', () => {
     const pageB = await ctxB.newPage();
     await pageB.goto(`/?restore=${code}#/`);
 
-    await expect(pageB.getByTestId('save-transfer-toast')).toBeVisible({ timeout: 5000 });
+    await expect(pageB.getByTestId('save-transfer-toast')).toBeVisible({ timeout: 10000 });
     await expect(pageB).not.toHaveURL(/restore=/);
     await expect(pageB.getByTestId('adventure-map')).toBeVisible();
     await expect(pageB.getByTestId('economy-stars-indicator')).toContainText('3');

@@ -59,6 +59,8 @@ export interface AudioPort {
   play(key: AudioSoundKey, options?: AudioPlayOptions): void;
   stop?(key?: AudioSoundKey): void;
   unlock?(): void;
+  suspendForBackground?(): void;
+  resumeFromBackground?(): void;
   setMuted?(muted: boolean): void;
   isMuted?(): boolean;
   getSoundState?(key: AudioSoundKey): AudioSoundState;

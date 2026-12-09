@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
+import { Capacitor } from '@capacitor/core';
 import { checkIsStandalone, detectPwaPlatform, usePwaInstall } from './usePwaInstall.js';
 
 describe('usePwaInstall & helpers', () => {
@@ -65,5 +66,27 @@ describe('usePwaInstall & helpers', () => {
     });
     expect(promptResult).toBe(false);
     expect(result.current.isGuideOpen).toBe(true);
+  });
+
+  it('disables PWA install guide, banner and prompt when running natively in Capacitor', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    const { result } = renderHook(() => usePwaInstall());
+
+    expect(result.current.isStandalone).toBe(true);
+    expect(result.current.canPromptNative).toBe(false);
+    expect(result.current.isBannerDismissed).toBe(true);
+    expect(result.current.isGuideOpen).toBe(false);
+
+    act(() => {
+      result.current.openGuide();
+    });
+    expect(result.current.isGuideOpen).toBe(false);
+
+    let prompted = true;
+    await act(async () => {
+      prompted = await result.current.promptInstall();
+    });
+    expect(prompted).toBe(false);
+    expect(result.current.isGuideOpen).toBe(false);
   });
 });

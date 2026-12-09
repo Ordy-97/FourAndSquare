@@ -1,10 +1,11 @@
 import { SAVE_TRANSFER_CONFIG } from '../config/saveTransferConfig.js';
 import { isValidTransferCode, normalizeTransferCode } from '../model/index.js';
 
-export function readRestoreCodeFromUrl(): string | null {
-  if (typeof window === 'undefined') return null;
+export function readRestoreCodeFromUrl(searchOverride?: string): string | null {
+  if (typeof window === 'undefined' && searchOverride === undefined) return null;
   try {
-    const params = new URLSearchParams(window.location.search);
+    const search = searchOverride ?? window.location.search;
+    const params = new URLSearchParams(search);
     const raw = params.get(SAVE_TRANSFER_CONFIG.restoreQueryParam);
     if (!raw) return null;
     const normalized = normalizeTransferCode(raw);

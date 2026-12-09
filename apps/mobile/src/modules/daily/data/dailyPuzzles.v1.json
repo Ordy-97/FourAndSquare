@@ -1,0 +1,7098 @@
+{
+  "version": 1,
+  "epochUtc": "2026-12-07",
+  "puzzles": [
+    {
+      "id": "daily-001",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-002",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-003",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-004",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 5,
+      "preList": [
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-005",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-006",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 6,
+      "optimalCount": 4,
+      "preList": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-007",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 5,
+      "optimum": 4,
+      "greedyMoves": 6,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-008",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-009",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-010",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-011",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 2,
+      "preList": [
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-012",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 3,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-013",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 6,
+      "optimalCount": 3,
+      "preList": [
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-014",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 5
+        }
+      ]
+    },
+    {
+      "id": "daily-015",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-016",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-017",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-018",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-019",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-020",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 5,
+      "preList": [
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-021",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 3,
+      "preList": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-022",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-023",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-024",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-025",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 9,
+      "preList": [
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-026",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-027",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 6,
+      "preList": [
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-028",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-029",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-030",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-031",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-032",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-033",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-034",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 7,
+      "preList": [
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-035",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-036",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-037",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-038",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-039",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-040",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-041",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 5,
+      "preList": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-042",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-043",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-044",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-045",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 3,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-046",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-047",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-048",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 4,
+      "preList": [
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-049",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 5,
+      "optimum": 4,
+      "greedyMoves": 5,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-050",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-051",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-052",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-053",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 5
+        }
+      ]
+    },
+    {
+      "id": "daily-054",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-055",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 3,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 2,
+      "preList": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-056",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-057",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-058",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-059",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 3,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-060",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 2,
+      "preList": [
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-061",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 5,
+      "optimalCount": 5,
+      "preList": [
+        {
+          "row": 3,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-062",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 3,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 2,
+      "preList": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-063",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 6,
+      "preList": [
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 5
+        }
+      ]
+    },
+    {
+      "id": "daily-064",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-065",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-066",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-067",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 5
+        }
+      ]
+    },
+    {
+      "id": "daily-068",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-069",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 3,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 2,
+      "preList": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 5
+        }
+      ]
+    },
+    {
+      "id": "daily-070",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-071",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-072",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-073",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-074",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 4,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-075",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-076",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 6,
+      "optimalCount": 7,
+      "preList": [
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-077",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 3,
+      "preList": [
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-078",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-079",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-080",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-081",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 6,
+      "preList": [
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 5
+        }
+      ]
+    },
+    {
+      "id": "daily-082",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-083",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 3,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 2,
+      "preList": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-084",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 5,
+      "optimum": 4,
+      "greedyMoves": 5,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-085",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-086",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-087",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 5,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-088",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 4,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-089",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 5,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-090",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 4,
+      "preList": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-091",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 5,
+      "optimum": 4,
+      "greedyMoves": 6,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-092",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-093",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-094",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 5,
+      "preList": [
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-095",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-096",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-097",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 3,
+      "preList": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-098",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 5,
+      "optimum": 4,
+      "greedyMoves": 5,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-099",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-100",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-101",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-102",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 10,
+      "preList": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-103",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-104",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 3,
+      "optimum": 2,
+      "greedyMoves": 3,
+      "optimalCount": 2,
+      "preList": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-105",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 9,
+      "preList": [
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 0,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-106",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 0
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "id": "daily-107",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-108",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 5,
+      "optimalCount": 6,
+      "preList": [
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-109",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 9,
+      "preList": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-110",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 5
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 1,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 4,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-111",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 6,
+      "optimalCount": 5,
+      "preList": [
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 1
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-112",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 5,
+      "optimum": 4,
+      "greedyMoves": 5,
+      "optimalCount": 5,
+      "preList": [
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 5,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 4,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-113",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-114",
+      "tier": 1,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 4,
+          "col": 2
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-115",
+      "tier": 2,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 3,
+      "coups": 3,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 1
+        }
+      ]
+    },
+    {
+      "id": "daily-116",
+      "tier": 3,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 5,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 5
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-117",
+      "tier": 4,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 5,
+      "optimum": 3,
+      "greedyMoves": 3,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 5
+        },
+        {
+          "row": 4,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 3
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 3,
+          "col": 0
+        }
+      ]
+    },
+    {
+      "id": "daily-118",
+      "tier": 5,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 3,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 5,
+      "optimalCount": 5,
+      "preList": [
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 4
+        },
+        {
+          "row": 2,
+          "col": 4
+        },
+        {
+          "row": 3,
+          "col": 3
+        },
+        {
+          "row": 5,
+          "col": 2
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 5
+        },
+        {
+          "row": 5,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 3
+        },
+        {
+          "row": 1,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": "daily-119",
+      "tier": 6,
+      "nbRow": 6,
+      "nbCol": 6,
+      "totalPoint": 4,
+      "coups": 4,
+      "optimum": 3,
+      "greedyMoves": 4,
+      "optimalCount": 3,
+      "preList": [
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 5,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 1
+        },
+        {
+          "row": 3,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 5
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 3,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": "daily-120",
+      "tier": 0,
+      "nbRow": 5,
+      "nbCol": 5,
+      "totalPoint": 2,
+      "coups": 4,
+      "optimum": 2,
+      "greedyMoves": 2,
+      "optimalCount": 1,
+      "preList": [
+        {
+          "row": 4,
+          "col": 3
+        },
+        {
+          "row": 3,
+          "col": 4
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 4,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 4
+        }
+      ],
+      "sampleSolution": [
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 3,
+          "col": 1
+        }
+      ]
+    }
+  ]
+}

@@ -65,3 +65,20 @@ export function setupGlobalGestureUnlock(onGesture: () => void): void {
 export function isHowlerMutedGlobally(): boolean {
   return typeof Howler !== 'undefined' && Boolean((Howler as unknown as HowlerInternal)._muted);
 }
+
+export function suspendHowlerAudioContext(): void {
+  if (typeof Howler === 'undefined' || !Howler.ctx) return;
+  if (Howler.ctx.state === 'running') {
+    void Howler.ctx.suspend().catch(() => undefined);
+  }
+}
+
+export function resumeHowlerAudioContext(): void {
+  if (typeof Howler === 'undefined' || !Howler.ctx) return;
+  if (Howler.ctx.state === 'suspended') {
+    void Howler.ctx
+      .resume()
+      .then(() => syncHowlerState())
+      .catch(() => undefined);
+  }
+}

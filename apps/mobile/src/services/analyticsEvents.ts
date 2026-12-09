@@ -21,4 +21,9 @@ export type EventName =
   | 'first_square'
   | 'aimless_detected'
   | 'opponent_intro_seen'
-  | 'tactical_feedback_shown';
+  | 'tactical_feedback_shown'
+  | 'daily_viewed'
+  | 'daily_started'
+  | 'daily_completed'
+  | 'daily_shared'
+  | 'daily_streak';

@@ -10,6 +10,7 @@ import {
   executeMarkShopUnlocked,
   executePurchaseItem,
 } from './bonusActions.js';
+import { executeCreditDailyReward } from './dailyRewardAction.js';
 import {
   buildDevToggleEconomy,
   INITIAL_LIVES,
@@ -64,6 +65,8 @@ function createActions(ctx: StoreContext) {
       readonly stars: number;
       readonly isFirstClear: boolean;
     }) => executeClaimAttempt(ctx, input),
+    creditDailyReward: (coins: number, bonusId?: BonusId, bonusCount?: number) =>
+      executeCreditDailyReward(ctx, coins, bonusId, bonusCount),
     reset: () => executeReset(ctx.set),
   };
 }

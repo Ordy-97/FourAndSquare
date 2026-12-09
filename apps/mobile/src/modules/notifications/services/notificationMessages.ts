@@ -34,6 +34,10 @@ const SCENARIO_RULES: readonly {
     scenario: 'arena_unlocked',
     match: (c) => c.isArenaUnlocked && c.currentLevel >= 22 && c.daysInactive >= 1,
   },
+  {
+    scenario: 'daily_challenge',
+    match: (c) => c.currentLevel >= 4 && c.daysInactive >= 2,
+  },
   { scenario: 'level_progress', match: (c) => c.currentLevel > 1 },
 ];
 

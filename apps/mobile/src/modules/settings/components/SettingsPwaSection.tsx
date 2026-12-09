@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import InstallMobileIcon from '@mui/icons-material/InstallMobile';
 import { useTranslation } from 'react-i18next';
+import { isNativePlatform } from '../../../shared/platform/index.js';
 import { usePwaInstall } from '../../../shared/pwa/index.js';
 import {
   SETTINGS_ACTION_BTN_SX,
@@ -20,6 +21,8 @@ import {
 export function SettingsPwaSection(): ReactNode {
   const { t } = useTranslation();
   const { isStandalone, promptInstall } = usePwaInstall();
+
+  if (isNativePlatform()) return null;
 
   return (
     <Card variant="outlined" sx={SETTINGS_CARD_SX}>

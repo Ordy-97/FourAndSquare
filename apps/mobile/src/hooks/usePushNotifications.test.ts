@@ -7,21 +7,18 @@ import {
 } from './usePushNotifications.js';
 import { supabase } from '../services/supabaseClient.js';
 
-vi.mock('../services/supabaseClient.js', () => {
-  const upsertMock = vi.fn().mockResolvedValue({ error: null });
-  const deleteEqMock = vi.fn().mockResolvedValue({ error: null });
-  const deleteMock = vi.fn().mockReturnValue({ eq: deleteEqMock });
-  return {
-    supabase: {
-      from: vi.fn().mockReturnValue({ upsert: upsertMock, delete: deleteMock }),
-      auth: {
-        getSession: vi.fn().mockResolvedValue({
-          data: { session: { user: { id: 'test-user-123' } } },
-        }),
-      },
+vi.mock('../services/supabaseClient.js', () => ({
+  supabase: {
+    functions: {
+      invoke: vi.fn().mockResolvedValue({ data: { ok: true }, error: null }),
     },
-  };
-});
+    auth: {
+      getSession: vi.fn().mockResolvedValue({
+        data: { session: { user: { id: 'test-user-123' } } },
+      }),
+    },
+  },
+}));
 
 function mockPushEnv(opts: {
   permission?: NotificationPermission;
@@ -127,7 +124,12 @@ describe('usePushNotifications', () => {
     });
     expect(success).toBe(true);
     expect(result.current.isSubscribed).toBe(true);
-    expect(supabase.from).toHaveBeenCalledWith('push_subscriptions');
+    expect(supabase.functions.invoke).toHaveBeenCalledWith('push-subscribe', {
+      body: expect.objectContaining({
+        action: 'upsert',
+        subscription: expect.objectContaining({ endpoint: 'https://push.example.com/sub/abc' }),
+      }),
+    });
 
     await act(async () => {
       await result.current.updatePreferredHour(19);
@@ -145,5 +147,11 @@ describe('usePushNotifications', () => {
     });
     expect(unsubscribeMock).toHaveBeenCalled();
     expect(result.current.isSubscribed).toBe(false);
+    expect(supabase.functions.invoke).toHaveBeenCalledWith('push-subscribe', {
+      body: expect.objectContaining({
+        action: 'delete',
+        endpoint: 'https://push.example.com/sub/xyz',
+      }),
+    });
   });
 });

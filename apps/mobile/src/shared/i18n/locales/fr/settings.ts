@@ -78,6 +78,7 @@ export const frSettings = {
         level_progress: 'Progression niveau suivant',
         comeback_3d: 'Inactif 3 jours',
         comeback_7d: 'Inactif 7+ jours',
+        daily_challenge: 'Défi du jour disponible',
         daily_general: 'Rappel quotidien général',
       },
     },
@@ -85,8 +86,14 @@ export const frSettings = {
   about: {
     title: 'À propos',
     version: 'Version',
-    versionValue: 'v1.0.0',
+    versionValue: 'v{{version}}',
     offlineMode: '100% Hors-ligne',
+    privacyLink: 'Politique de confidentialité',
+    deleteDataLink: 'Supprimer mes données',
+    deleteDataSubject: 'FourAndSquare - suppression de mes données',
+    deleteDataBody:
+      'Bonjour,\n\nJe souhaite demander la suppression de mes données personnelles associées à FourAndSquare.\n\ndevice_id : {{deviceId}}\nID profil Arène : {{playerId}}\nPseudo Arène : {{pseudo}}',
+    notAvailable: 'aucun',
     license: 'FourAndSquare · Tous droits réservés',
   },
 } as const;
