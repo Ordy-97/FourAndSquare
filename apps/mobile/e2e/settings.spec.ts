@@ -70,4 +70,43 @@ test.describe('Settings Screen E2E', () => {
     await expect(page.getByTestId('settings-sound-switch').locator('input')).not.toBeChecked();
     await expect(page.getByTestId('settings-colorblind-switch').locator('input')).toBeChecked();
   });
+
+  test('exposes /privacy.html outside SW and prefilled delete-data mailto link', async ({
+    page,
+  }) => {
+    await page.addInitScript(setupLocalStorage, {});
+    await page.addInitScript(() => {
+      localStorage.setItem('fas_push_device_id', 'e2e-device-123');
+      const arenaPayload = JSON.stringify({
+        version: 1,
+        data: {
+          sessionToken: 'e2e-tok',
+          playerId: 'e2e-player-456',
+          pseudo: 'TestPlayer',
+          avatarSeed: 'astra',
+          activeRoomCode: null,
+          mutedOpponent: false,
+        },
+      });
+      localStorage.setItem('fourandsquare_arena_v1', arenaPayload);
+      localStorage.setItem('CapacitorStorage.fourandsquare_arena_v1', arenaPayload);
+    });
+
+    await page.goto('/#/settings');
+    const privacyLink = page.getByTestId('settings-privacy-link');
+    await expect(privacyLink).toHaveAttribute('href', '/privacy.html');
+
+    const deleteLink = page.getByTestId('settings-delete-data-link');
+    await expect(deleteLink).toHaveAttribute('href', /mailto:don6ordy@gmail\.com\?subject=/);
+    const mailtoHref = (await deleteLink.getAttribute('href')) ?? '';
+    const decoded = decodeURIComponent(mailtoHref);
+    expect(decoded).toContain('e2e-device-123');
+    expect(decoded).toContain('e2e-player-456');
+    expect(decoded).toContain('TestPlayer');
+
+    const res = await page.request.get('/privacy.html');
+    expect(res.ok()).toBe(true);
+    const html = await res.text();
+    expect(html).toContain('Politique de confidentialité de FourAndSquare');
+  });
 });

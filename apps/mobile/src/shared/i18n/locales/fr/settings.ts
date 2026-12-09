@@ -89,6 +89,11 @@ export const frSettings = {
     versionValue: 'v{{version}}',
     offlineMode: '100% Hors-ligne',
     privacyLink: 'Politique de confidentialité',
+    deleteDataLink: 'Supprimer mes données',
+    deleteDataSubject: 'FourAndSquare - suppression de mes données',
+    deleteDataBody:
+      'Bonjour,\n\nJe souhaite demander la suppression de mes données personnelles associées à FourAndSquare.\n\ndevice_id : {{deviceId}}\nID profil Arène : {{playerId}}\nPseudo Arène : {{pseudo}}',
+    notAvailable: 'aucun',
     license: 'FourAndSquare · Tous droits réservés',
   },
 } as const;

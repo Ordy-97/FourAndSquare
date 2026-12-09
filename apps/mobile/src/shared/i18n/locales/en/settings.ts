@@ -88,6 +88,11 @@ export const enSettings = {
     versionValue: 'v{{version}}',
     offlineMode: '100% Offline',
     privacyLink: 'Privacy Policy',
+    deleteDataLink: 'Delete my data',
+    deleteDataSubject: 'FourAndSquare - data deletion request',
+    deleteDataBody:
+      'Hello,\n\nI would like to request deletion of my personal data associated with FourAndSquare.\n\ndevice_id: {{deviceId}}\nArena profile ID: {{playerId}}\nArena username: {{pseudo}}',
+    notAvailable: 'none',
     license: 'FourAndSquare · All rights reserved',
   },
 } as const;

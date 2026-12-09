@@ -67,6 +67,8 @@ const pwaPlugin = VitePWA({
   workbox: {
     importScripts: ['sw-push.js'],
     globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2,mp3}'],
+    globIgnores: ['**/privacy.html'],
+    navigateFallbackDenylist: [/^\/privacy\.html$/],
   },
 });
 
