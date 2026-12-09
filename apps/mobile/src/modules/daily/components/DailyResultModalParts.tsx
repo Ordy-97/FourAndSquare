@@ -84,7 +84,22 @@ function PrimaryActionButton({
   );
 }
 
-export function DailyResultBody(props: {
+const BODY_SX = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: 1.5,
+  textAlign: 'center',
+} as const;
+const ACTIONS_SX = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 1,
+  width: '100%',
+  mt: 0.5,
+} as const;
+
+export interface DailyResultBodyProps {
   readonly outcome: DailyOutcomeSummary;
   readonly countdownMs: number;
   readonly solveRatePct: number | null;
@@ -92,19 +107,35 @@ export function DailyResultBody(props: {
   readonly onShare: () => void;
   readonly onRetry: () => void;
   readonly onBackToMap: () => void;
-}): ReactNode {
+}
+
+function DailyResultActions(p: DailyResultBodyProps): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box sx={ACTIONS_SX}>
+      <PrimaryActionButton
+        isVictory={p.outcome.isVictory}
+        copied={p.copied}
+        onShare={p.onShare}
+        onRetry={p.onRetry}
+      />
+      <Button
+        variant="outlined"
+        onClick={p.onBackToMap}
+        data-testid="daily-back-to-map-btn"
+        sx={{ minHeight: 44 }}
+      >
+        {t('daily.result.backToMapBtn')}
+      </Button>
+    </Box>
+  );
+}
+
+export function DailyResultBody(props: DailyResultBodyProps): ReactNode {
   const { t } = useTranslation();
   const { outcome } = props;
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 1.5,
-        textAlign: 'center',
-      }}
-    >
+    <Box sx={BODY_SX}>
       <Typography variant="h5" sx={{ fontWeight: 800 }}>
         {outcome.isVictory ? t('daily.result.victoryTitle') : t('daily.result.defeatTitle')}
       </Typography>
@@ -119,22 +150,7 @@ export function DailyResultBody(props: {
       <Typography variant="caption" color="text.secondary" data-testid="daily-utc-countdown">
         {t('daily.result.nextIn', { countdown: formatUtcHmsCountdown(props.countdownMs) })}
       </Typography>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, width: '100%', mt: 0.5 }}>
-        <PrimaryActionButton
-          isVictory={outcome.isVictory}
-          copied={props.copied}
-          onShare={props.onShare}
-          onRetry={props.onRetry}
-        />
-        <Button
-          variant="outlined"
-          onClick={props.onBackToMap}
-          data-testid="daily-back-to-map-btn"
-          sx={{ minHeight: 44 }}
-        >
-          {t('daily.result.backToMapBtn')}
-        </Button>
-      </Box>
+      <DailyResultActions {...props} />
     </Box>
   );
 }
