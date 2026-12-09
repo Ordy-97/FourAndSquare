@@ -4,7 +4,7 @@
 
 - **Application ID (`appId`) :** `com.fourandsquare.game`
 - **Nom (`appName`) :** `FourAndSquare`
-- **Domaine des liens (`LINK_DOMAIN`) :** `www.fourandsquare.fr` (centralisé et surchargeable par `VITE_LINK_DOMAIN` dans [`apps/mobile/src/shared/config/appConfig.ts`](../apps/mobile/src/shared/config/appConfig.ts) ; version et e-mail de support `don6ordy@gmail.com` centralisés au même endroit)
+- **Domaine des liens (`LINK_DOMAIN`) :** `fourandsquare.fr` (centralisé et surchargeable par `VITE_LINK_DOMAIN` dans [`apps/mobile/src/shared/config/appConfig.ts`](../apps/mobile/src/shared/config/appConfig.ts) ; version et e-mail de support `don6ordy@gmail.com` centralisés au même endroit)
 - **Schéma WebView :** `https` (`server.androidScheme: 'https'`, origine `https://localhost`)
 - **SDK Android :** `minSdkVersion = 24` (Android 7.0+), `compileSdkVersion = 36`, `targetSdkVersion = 36` (exigence Google Play 2026)
 
@@ -55,8 +55,8 @@ La WebView Android ne supporte pas Web Push (`PushManager` / Service Worker) : l
 
 ## Android App Links (`assetlinks.json`)
 
-- Le fichier [`apps/mobile/public/.well-known/assetlinks.json`](../apps/mobile/public/.well-known/assetlinks.json) doit être servi à `https://www.fourandsquare.fr/.well-known/assetlinks.json`.
-- L’empreinte SHA-256 du certificat d’upload (`fourandsquare-upload.jks`) est déjà renseignée ; une fois **Play App Signing** activé dans Google Play Console (_Configuration > Signature de l’application_), ajouter également l’empreinte **SHA-256 de signature d’application** dans `sha256_cert_fingerprints` (et redéployer `www.fourandsquare.fr`).
+- Le fichier [`apps/mobile/public/.well-known/assetlinks.json`](../apps/mobile/public/.well-known/assetlinks.json) doit être servi à `https://fourandsquare.fr/.well-known/assetlinks.json`.
+- L’empreinte SHA-256 du certificat d’upload (`fourandsquare-upload.jks`) est déjà renseignée ; une fois **Play App Signing** activé dans Google Play Console (_Configuration > Signature de l’application_), ajouter également l’empreinte **SHA-256 de signature d’application** dans `sha256_cert_fingerprints` (et redéployer `fourandsquare.fr`).
 
 ## Liste de contrôle de recette (appareil Android 10+)
 

@@ -24,14 +24,14 @@ describe('inviteShare native Capacitor Share', () => {
     const res = await triggerFriendInvite({
       title: 'FourAndSquare',
       text: 'Rejoins-moi !',
-      url: 'https://www.fourandsquare.fr/?src=invite',
+      url: 'https://fourandsquare.fr/?src=invite',
     });
 
     expect(res).toEqual({ shared: true, channel: 'native_share' });
     expect(shareMock).toHaveBeenCalledWith({
       title: 'FourAndSquare',
       text: 'Rejoins-moi !',
-      url: 'https://www.fourandsquare.fr/?src=invite',
+      url: 'https://fourandsquare.fr/?src=invite',
     });
   });
 
@@ -42,7 +42,7 @@ describe('inviteShare native Capacitor Share', () => {
     const res = await triggerFriendInvite({
       title: 'FourAndSquare',
       text: 'Rejoins-moi !',
-      url: 'https://www.fourandsquare.fr/?src=invite',
+      url: 'https://fourandsquare.fr/?src=invite',
     });
 
     expect(res).toEqual({ shared: false, channel: null });

@@ -26,7 +26,7 @@ FourAndSquare tourne en production comme PWA (web et iOS). Pour distribuer l'app
    - L'Edge Function `send-push` dispatche vers `fcm.ts` (JWT RS256 + OAuth2 + FCM HTTP v1 via secret `FIREBASE_SERVICE_ACCOUNT_JSON`) tout en conservant la même planification et limite d'1 notification par jour.
 
 4. **Liens profonds, partage et cycle de vie natif :**
-   - App Links via `public/.well-known/assetlinks.json` et `<intent-filter android:autoVerify="true">` sur `LINK_DOMAIN` (`four-and-square.vercel.app`, centralisé dans `shared/config/appConfig.ts`).
+   - App Links via `public/.well-known/assetlinks.json` et `<intent-filter android:autoVerify="true">` sur `LINK_DOMAIN` (`fourandsquare.fr`, centralisé dans `shared/config/appConfig.ts`).
    - `appUrlOpen` / `getLaunchUrl` réutilisent directement `parseInviteQueryParams`, `capturePendingInviteRoom`, `captureAcquisitionSource` et `readRestoreCodeFromUrl`.
    - Partage natif via `@capacitor/share` (`inviteShare.ts`), bouton retour Android LIFO via `backHandlerRegistry.ts` (modale/dialogue -> confirmation d'abandon en partie -> routeur -> `App.exitApp()`), pause audio Howler & chrono via `useAppVisibility`, session Supabase persistée via `@capacitor/preferences`.
 

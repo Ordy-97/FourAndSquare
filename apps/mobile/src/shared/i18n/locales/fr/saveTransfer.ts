@@ -65,4 +65,12 @@ export const frSaveTransfer = {
     openStoreBtn: 'Google Play',
     dismiss: 'Fermer la bannière Google Play',
   },
+  domainMigrationBanner: {
+    title: 'FourAndSquare déménage sur fourandsquare.fr',
+    subtitle:
+      'La sauvegarde dépend du domaine. Transfère ta progression avant de continuer sur le nouveau site.',
+    generateBtn: 'Transférer vers fourandsquare.fr',
+    openNewDomainBtn: 'Ouvrir fourandsquare.fr',
+    dismiss: 'Fermer la bannière de migration de domaine',
+  },
 } as const;

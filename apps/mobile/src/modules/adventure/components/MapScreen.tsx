@@ -10,7 +10,11 @@ import { MapCloudHorizon } from './MapCloudHorizon.js';
 import { MapSidebar } from './MapSidebar.js';
 import { isNativePlatform } from '../../../shared/platform/index.js';
 import { PwaInstallBanner } from '../../../shared/pwa/index.js';
-import { PlayStoreMigrationBanner, StandaloneRecoveryCard } from '../../save-transfer/index.js';
+import {
+  DomainMigrationBanner,
+  PlayStoreMigrationBanner,
+  StandaloneRecoveryCard,
+} from '../../save-transfer/index.js';
 import { useTrackScreen } from '../../../hooks/useAnalytics.js';
 
 function MapLoading(): ReactNode {
@@ -71,6 +75,7 @@ export function MapScreen(): ReactNode {
         />
       )}
       <StandaloneRecoveryCard boughtChapters={state.adventure.boughtChapters} />
+      <DomainMigrationBanner />
       <PlayStoreMigrationBanner />
       <MapSidebar />
       <DailyChallengeMapCard hidden={state.adventure.isObjectiveOpen} />

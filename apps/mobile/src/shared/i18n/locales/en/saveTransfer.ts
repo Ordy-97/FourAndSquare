@@ -63,4 +63,12 @@ export const enSaveTransfer = {
     openStoreBtn: 'Google Play',
     dismiss: 'Dismiss Google Play banner',
   },
+  domainMigrationBanner: {
+    title: 'FourAndSquare moved to fourandsquare.fr',
+    subtitle:
+      'Your save is tied to this domain. Transfer your progress before continuing on the new site.',
+    generateBtn: 'Transfer to fourandsquare.fr',
+    openNewDomainBtn: 'Open fourandsquare.fr',
+    dismiss: 'Dismiss domain migration banner',
+  },
 } as const;

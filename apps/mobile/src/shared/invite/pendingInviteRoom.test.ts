@@ -16,7 +16,7 @@ describe('pendingInviteRoom parsing and storage', () => {
 
   it('builds friendly invite URL with params strictly before #', () => {
     const url = buildFriendlyInviteUrl('ab2c');
-    expect(url).toBe('https://www.fourandsquare.fr/?src=invite_friendly&room=AB2C');
+    expect(url).toBe('https://fourandsquare.fr/?src=invite_friendly&room=AB2C');
     expect(url).not.toContain('#');
 
     expect(buildFriendlyInviteUrl('ab2c', 'http://localhost:5173')).toBe(

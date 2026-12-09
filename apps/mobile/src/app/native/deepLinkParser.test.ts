@@ -11,9 +11,7 @@ describe('deepLinkParser', () => {
   });
 
   it('parses friendly invite link with ?src= and ?room= and stores invite state', () => {
-    const parsed = applyIncomingAppUrl(
-      'https://www.fourandsquare.fr/?src=invite_friendly&room=ab2c',
-    );
+    const parsed = applyIncomingAppUrl('https://fourandsquare.fr/?src=invite_friendly&room=ab2c');
     expect(parsed).toEqual({
       roomCode: 'AB2C',
       src: 'invite_friendly',
@@ -26,19 +24,17 @@ describe('deepLinkParser', () => {
   });
 
   it('parses save-transfer restore links', () => {
-    const parsed = parseIncomingAppUrl('https://www.fourandsquare.fr/?restore=K7M2-QX9P');
+    const parsed = parseIncomingAppUrl('https://fourandsquare.fr/?restore=K7M2-QX9P');
     expect(parsed?.restoreCode).toBe('K7M2-QX9P');
     expect(parsed?.targetRoute).toBeNull();
   });
 
   it('parses hash routes and daily challenge links', () => {
     expect(
-      parseIncomingAppUrl('https://www.fourandsquare.fr/?src=invite#/arena?join=WXYZ')?.targetRoute,
+      parseIncomingAppUrl('https://fourandsquare.fr/?src=invite#/arena?join=WXYZ')?.targetRoute,
     ).toBe('/arena?join=WXYZ');
 
-    expect(parseIncomingAppUrl('https://www.fourandsquare.fr/?src=daily')?.targetRoute).toBe(
-      '/daily',
-    );
+    expect(parseIncomingAppUrl('https://fourandsquare.fr/?src=daily')?.targetRoute).toBe('/daily');
   });
 
   it('returns null for invalid URLs', () => {

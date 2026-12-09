@@ -5,7 +5,7 @@
 - **Package / Application ID :** `com.fourandsquare.game`
 - **Titre :** FourAndSquare
 - **Catégorie :** Jeux > Stratégie / Réflexion (Puzzle)
-- **Politique de confidentialité (URL publique sans compte) :** `https://www.fourandsquare.fr/#/privacy` (également accessible en français à `#/confidentialite` et depuis _Paramètres > Politique de confidentialité_).
+- **Politique de confidentialité (URL publique sans compte) :** `https://fourandsquare.fr/privacy.html` (accessible directement hors Service Worker et depuis _Paramètres > Politique de confidentialité_ ; route interne `#/privacy` conservée).
 
 ## Formulaire « Sécurité des données » (Data Safety)
 
@@ -43,6 +43,6 @@
 2. Vérifier avant upload du premier AAB :
    - [x] `google-services.json` présent lors du build (`apps/mobile/android/app/google-services.json`).
    - [x] Secret Supabase `FIREBASE_SERVICE_ACCOUNT_JSON` et `VAPID_SUBJECT` configurés.
-   - [x] Keystore d’upload configuré (`keystore.properties`) et empreinte SHA-256 d’upload ajoutée à `public/.well-known/assetlinks.json` (ajouter ensuite celle de Play App Signing après 1er upload sur Play Console et déployer sur `www.fourandsquare.fr`).
+   - [x] Keystore d’upload configuré (`keystore.properties`) et empreinte SHA-256 d’upload ajoutée à `public/.well-known/assetlinks.json` (ajouter ensuite celle de Play App Signing après 1er upload sur Play Console et déployer sur `fourandsquare.fr`).
    - [x] Adresse e-mail provisoire `don6ordy@gmail.com` renseignée et centralisée dans `appConfig.ts` (`VITE_SUPPORT_EMAIL`).
 3. Tester la migration PWA → App avec au moins un testeur utilisant le bandeau sur `pwa_android` et la carte de récupération au premier lancement natif.
