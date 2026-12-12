@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getBoardAudio } from '../../board/index.js';
 import { SHOP_UNLOCK_LEVEL, useEconomy } from '../../economy/index.js';
 import { useSettingsStore } from '../../settings/index.js';
+import { holdOverlaySlotIfFree, releaseOverlaySlot } from '../../../shared/lib/overlaySlot.js';
 import type { AdventureLevel } from '../model/types.js';
 import { useAdventureData } from './useAdventureData.js';
 import { useAdventureProgression } from './useAdventureProgression.js';
@@ -9,6 +10,12 @@ import { useAdventureProgression } from './useAdventureProgression.js';
 function useObjectiveOpener(markShopUnlocked: () => Promise<void>) {
   const [selectedLevel, setSelectedLevel] = useState<AdventureLevel | null>(null);
   const [isObjectiveOpen, setIsObjectiveOpen] = useState(false);
+
+  useEffect(() => {
+    if (isObjectiveOpen) return holdOverlaySlotIfFree('levelModal');
+    releaseOverlaySlot('levelModal');
+    return undefined;
+  }, [isObjectiveOpen]);
 
   const openObjective = useCallback(
     (level: AdventureLevel) => {

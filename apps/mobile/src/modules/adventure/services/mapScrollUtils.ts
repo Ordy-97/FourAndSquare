@@ -50,6 +50,18 @@ export function scrollTargetIntoViewIfNeeded(
   return true;
 }
 
+/**
+ * The map remounts at scrollY = 0 after a match. Jump (instantly) next to the level the player
+ * just finished so the following smooth scroll only covers the short hop to the next level.
+ */
+export function anchorToPreviousLevel(fromLevel: number | undefined): boolean {
+  if (!fromLevel) return false;
+  const node = document.querySelector(`[data-testid="level-node-${fromLevel}"]`);
+  if (!node || isElementInViewport(node)) return false;
+  scrollToTarget(node, false);
+  return true;
+}
+
 export function highlightPortal(portal: Element | null): void {
   if (!portal || isReducedMotionPreferred()) return;
   portal.animate(
@@ -126,6 +138,10 @@ export function executeObjectivePhase(
     return null;
   }
   const targetLevel = params.allLevels.find((l) => l.number === toLevel);
+  if (!targetLevel) {
+    onOpened();
+    return null;
+  }
   const levelNode = document.querySelector(
     `[data-testid="level-node-${toLevel}"], [data-level-id="level-${toLevel}"]`,
   );

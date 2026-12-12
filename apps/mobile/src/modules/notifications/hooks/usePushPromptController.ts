@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { recordSessionPrompt } from '../../../shared/lib/sessionPromptArbiter.js';
+import { releaseOverlaySlot, requestOverlaySlot } from '../../../shared/lib/overlaySlot.js';
 import { PUSH_PROMPT_MAX_DISMISSALS } from '../model/index.js';
 import {
   detectPushCapabilities,
@@ -56,8 +57,20 @@ function usePromptAutoOpen(
       nowMs: Date.now(),
     });
     if (!eligible) return;
-    const timer = setTimeout(() => setOpen(true), PROMPT_APPEAR_DELAY_MS);
-    return () => clearTimeout(timer);
+    // Wait for any modal/tour already on screen (e.g. the next-level modal) instead of stacking.
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let opened = false;
+    const cancelSlot = requestOverlaySlot('push', () => {
+      timer = setTimeout(() => {
+        opened = true;
+        setOpen(true);
+      }, PROMPT_APPEAR_DELAY_MS);
+    });
+    return () => {
+      if (timer) clearTimeout(timer);
+      // Once shown, the slot is released when the modal closes (see usePushPromptController).
+      if (!opened) cancelSlot();
+    };
   }, [completedLevelsCount, pathname, push, setOpen]);
 }
 
@@ -70,6 +83,7 @@ export function usePushPromptController() {
 
   useEffect(() => {
     if (open) recordSessionPrompt('push');
+    else releaseOverlaySlot('push');
   }, [open]);
 
   const handleDismiss = useCallback(() => {

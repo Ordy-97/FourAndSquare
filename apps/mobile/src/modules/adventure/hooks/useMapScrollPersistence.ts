@@ -25,7 +25,10 @@ function useRestoreScroll(
 
   useEffect(() => {
     if (!isLoaded || isRestoredRef.current) return;
-    if (isSequenceActive) return;
+    if (isSequenceActive) {
+      isRestoredRef.current = true;
+      return;
+    }
     isRestoredRef.current = true;
     const saved = localStorage.getItem(MAP_SCROLL_STORAGE_KEY);
     if (saved !== null) {
