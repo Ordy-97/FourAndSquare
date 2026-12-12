@@ -44,11 +44,13 @@ export function InGameBonusButtonsRow({
   slots,
   isHumanTurn,
   canUndo,
+  emphasizeLock = false,
   onBonusClick,
 }: {
   readonly slots: ReturnType<typeof useGameSession>['bonusState']['slots'];
   readonly isHumanTurn: boolean;
   readonly canUndo: boolean;
+  readonly emphasizeLock?: boolean;
   readonly onBonusClick: (id: BonusId) => void;
 }): ReactNode {
   const slot0 = slots[0];
@@ -60,6 +62,7 @@ export function InGameBonusButtonsRow({
           slot={slot0}
           isHumanTurn={isHumanTurn}
           canUndo={canUndo}
+          emphasize={emphasizeLock && slot0.id === 'lock'}
           onClick={() => onBonusClick(slot0.id)}
         />
       )}
@@ -68,6 +71,7 @@ export function InGameBonusButtonsRow({
           slot={slot1}
           isHumanTurn={isHumanTurn}
           canUndo={canUndo}
+          emphasize={emphasizeLock && slot1.id === 'lock'}
           onClick={() => onBonusClick(slot1.id)}
         />
       )}

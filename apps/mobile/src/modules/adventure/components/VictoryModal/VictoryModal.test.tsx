@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { theme } from '../../../../app/theme/index.js';
-import '../../../../shared/i18n/index.js';
+import { i18n } from '../../../../shared/i18n/index.js';
 import { analyticsService } from '../../../../services/analyticsService.js';
 import { VictoryModal, type VictoryModalProps } from './VictoryModal.js';
 
@@ -26,6 +26,10 @@ function renderVictoryModal(props?: Partial<VictoryModalProps>) {
 }
 
 describe('VictoryModal Component', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage('fr');
+  });
+
   it('renders correctly matching snapshot with trophy, title, and stars', () => {
     const { asFragment } = renderVictoryModal();
     expect(asFragment()).toMatchSnapshot();
@@ -58,9 +62,30 @@ describe('VictoryModal Component', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('renders streak badge when streak is positive', () => {
-    renderVictoryModal({ streak: 5 });
-    expect(screen.getByTestId('streak-badge')).toBeTruthy();
+  it('renders localized streak badge in French and English (singular & plural)', async () => {
+    const { rerender } = renderVictoryModal({ streak: 1 });
+    expect(screen.getByText(/1 victoire$/i)).toBeTruthy();
+
+    rerender(
+      <ThemeProvider theme={theme}>
+        <VictoryModal open={true} stars={3} streak={5} onClose={vi.fn()} onReplay={vi.fn()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText(/5 victoires/i)).toBeTruthy();
+
+    await i18n.changeLanguage('en');
+    rerender(
+      <ThemeProvider theme={theme}>
+        <VictoryModal open={true} stars={3} streak={1} onClose={vi.fn()} onReplay={vi.fn()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText(/1 win$/i)).toBeTruthy();
+
+    rerender(
+      <ThemeProvider theme={theme}>
+        <VictoryModal open={true} stars={3} streak={5} onClose={vi.fn()} onReplay={vi.fn()} />
+      </ThemeProvider>,
+    );
     expect(screen.getByText(/5 wins/i)).toBeTruthy();
   });
 

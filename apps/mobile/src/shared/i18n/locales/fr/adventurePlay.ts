@@ -32,6 +32,7 @@ export const frAdventurePlay = {
     defeatMoves: 'Plus de coups',
     defeatTime: 'Temps écoulé',
     defeatConceded: "L'IA a fermé un carré",
+    defeatLockPuzzle: 'Deux menaces : il fallait utiliser le Verrou !',
     defeatMajority: "L'IA mène ({{p2}} à {{p1}})",
     defeatFirstSquare: "L'IA a fermé un carré",
     defeatOpponentSquares: "L'IA a fermé son {{count}}e carré",
@@ -70,5 +71,6 @@ export const frAdventurePlay = {
     sprint: 'Chrono battu !',
     singleSquare: 'Carré formé !',
     targetSquares: '{{p1}}/{{target}} carrés !',
+    targetPoints: '{{p1}}/{{target}} pts !',
   },
 } as const;

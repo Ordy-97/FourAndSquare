@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { findOpponentThreats, type Point } from '@fourandsquare/game-core';
 import type { useGameSession } from '../../board/index.js';
 import { useEconomyStore } from '../../economy/index.js';
+import { isLockPuzzleConfig } from '../services/lockPuzzle.js';
 
 const LOCK_UNDO_WINDOW_MS = 3000;
 
@@ -19,10 +20,34 @@ function useUndoTimer() {
   return { clear, schedule };
 }
 
+function resolveLockPuzzleUiState(session: ReturnType<typeof useGameSession>) {
+  const isLockPuzzle =
+    isLockPuzzleConfig(session.state.config) && !session.state.endResult.isGameOver;
+  const lockUsed = session.bonusState?.bonusUsed?.includes('lock') ?? false;
+  return {
+    isLockPuzzle,
+    emphasizeLock: isLockPuzzle && !lockUsed,
+    lockPuzzleStep: isLockPuzzle ? ((lockUsed ? 'block' : 'lock') as 'lock' | 'block') : null,
+  };
+}
+
+function useThreatPoints(
+  isLockSelecting: boolean,
+  isLockPuzzle: boolean,
+  state: ReturnType<typeof useGameSession>['state'],
+) {
+  return useMemo(
+    () => (isLockSelecting || isLockPuzzle ? findOpponentThreats(state, 'player2') : []),
+    [isLockSelecting, isLockPuzzle, state],
+  );
+}
+
 function useLockBonusAction(session: ReturnType<typeof useGameSession>) {
   const [isLockSelecting, setIsLockSelecting] = useState(false);
   const [undoableLockPoint, setUndoableLockPoint] = useState<Point | null>(null);
   const timer = useUndoTimer();
+  const { isLockPuzzle, emphasizeLock, lockPuzzleStep } = resolveLockPuzzleUiState(session);
+  const lockThreatPoints = useThreatPoints(isLockSelecting, isLockPuzzle, session.state);
 
   const applyLockAt = useCallback(
     (point: Point) => {
@@ -46,10 +71,9 @@ function useLockBonusAction(session: ReturnType<typeof useGameSession>) {
 
   return {
     isLockSelecting,
-    lockThreatPoints: useMemo(
-      () => (isLockSelecting ? findOpponentThreats(session.state, 'player2') : []),
-      [isLockSelecting, session.state],
-    ),
+    emphasizeLock,
+    lockPuzzleStep,
+    lockThreatPoints,
     undoableLockPoint,
     startLock: useCallback(() => setIsLockSelecting(true), []),
     cancelLock: useCallback(() => setIsLockSelecting(false), []),

@@ -3,7 +3,7 @@ import type { Grid, Point } from '../../grid/index.js';
 import { createGrid, createPoint, isCellFree } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
 import { detectNewSquares, isTiltedAllowed } from '../../squares/index.js';
-import { getIceDots } from '../../modifiers/index.js';
+import { getGoldDots, getIceDots } from '../../modifiers/index.js';
 import type { PuzzleSolverResult } from './types.js';
 import { solveGreedy } from './greedySolver.js';
 import { findOptimalSolutions } from './optimalSolver.js';
@@ -88,6 +88,7 @@ function solveEfficiencyPuzzle(
     initialSquares,
     pointToHit: config.pointToHit,
     iceDots,
+    goldDots: getGoldDots(config),
     shape,
     shapeCount,
     doubleSquare,

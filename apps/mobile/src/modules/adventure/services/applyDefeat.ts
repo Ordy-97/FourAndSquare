@@ -3,6 +3,7 @@ import { applyDefeatLifeLoss } from '../../economy/index.js';
 import { applyEconomyRegen } from './applyLevelRegen.js';
 import type { ApplyLevelResultInput, ApplyLevelResultOutput } from './applyLevelResultTypes.js';
 import { resolveDefeatReason } from './resolveDefeatReason.js';
+import { isLockPuzzleConfig } from './lockPuzzle.js';
 
 function computeDefeatLives(
   regened: EconomyData,
@@ -29,19 +30,18 @@ function computeDefeatLives(
   };
 }
 
+function resolveFinalDefeatReason(input: ApplyLevelResultInput) {
+  const baseReason = resolveDefeatReason(input.surrender, input.endResult, input.defeatReason);
+  return baseReason === 'opponentWon' && isLockPuzzleConfig(input.levelConfig)
+    ? 'lockRequired'
+    : baseReason;
+}
+
 export function handleDefeat(input: ApplyLevelResultInput): ApplyLevelResultOutput {
-  const {
-    attemptId,
-    levelNumber,
-    consumesLife,
-    surrender,
-    endResult,
-    defeatReason,
-    previousEconomy,
-  } = input;
+  const { attemptId, levelNumber, consumesLife, previousEconomy } = input;
   const nowMs = input.nowMs ?? Date.now();
   const levelKey = String(levelNumber);
-  const reason = resolveDefeatReason(surrender, endResult, defeatReason);
+  const reason = resolveFinalDefeatReason(input);
   const bestStars = previousEconomy.completedLevels[levelKey]?.stars ?? 0;
   const regened = applyEconomyRegen(previousEconomy, nowMs);
 

@@ -12,6 +12,8 @@ export const adventureBonusesFr = {
   undoFeedback: 'Coup annulé',
   replayFeedback: '2 coups',
   hourglassFeedback: '+10 s',
+  lockPuzzleHint: 'Deux menaces ! Verrouille un point, puis bloque l\u2019autre.',
+  lockPuzzleBlockHint: 'Bien verrouillé ! Pose ton point sur la dernière menace.',
   lockPrompt: 'Touche un point libre à verrouiller',
   lockApplied: 'Point verrouillé',
   lockConfirmPrompt: 'Verrouiller ce point ?',

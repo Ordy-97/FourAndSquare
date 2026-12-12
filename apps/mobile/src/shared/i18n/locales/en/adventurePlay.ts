@@ -32,6 +32,7 @@ export const enAdventurePlay = {
     defeatMoves: 'Out of moves',
     defeatTime: 'Time expired',
     defeatConceded: 'AI closed a square',
+    defeatLockPuzzle: 'Two threats: you needed the Lock!',
     defeatMajority: 'AI leads ({{p2}}–{{p1}})',
     defeatFirstSquare: 'AI closed its first square',
     defeatOpponentSquares: 'AI closed square #{{count}}',
@@ -70,5 +71,6 @@ export const enAdventurePlay = {
     sprint: 'Clock beaten!',
     singleSquare: 'Square closed!',
     targetSquares: '{{p1}}/{{target}} squares!',
+    targetPoints: '{{p1}}/{{target}} pts!',
   },
 } as const;

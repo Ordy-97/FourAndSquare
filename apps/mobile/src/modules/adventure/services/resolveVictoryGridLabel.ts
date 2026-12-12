@@ -69,6 +69,11 @@ function resolveModeVictoryLabel(
   return null;
 }
 
+function hasGoldScoring(config: AdventureLevel['config']): boolean {
+  const isCapture = config.objective?.type === 'capture' || config.capture !== undefined;
+  return !isCapture && (config.modifiers ?? []).some((m) => m.type === 'gold');
+}
+
 export function resolveVictoryGridLabel(
   level: AdventureLevel,
   gameState: GameState,
@@ -79,10 +84,13 @@ export function resolveVictoryGridLabel(
   const p2 = gameState.scores.player2;
   const byMode = resolveModeVictoryLabel(level.config, p1, p2);
   if (byMode) return byMode;
+  const hasGold = hasGoldScoring(level.config);
   const target = level.config.totalPoint > 0 ? level.config.totalPoint : 1;
-  if (target === 1) return { key: 'adventure.play.victoryGrid.singleSquare' };
+  if (target === 1 && !hasGold) return { key: 'adventure.play.victoryGrid.singleSquare' };
   return {
-    key: 'adventure.play.victoryGrid.targetSquares',
+    key: hasGold
+      ? 'adventure.play.victoryGrid.targetPoints'
+      : 'adventure.play.victoryGrid.targetSquares',
     params: { p1: Math.max(p1, target), target },
   };
 }

@@ -126,4 +126,40 @@ describe('InGameBonusBar', () => {
     fireEvent.click(screen.getByTestId('lock-cancel-btn'));
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
+
+  it('highlights Lock button and switches guidance from lock step to block step', () => {
+    const session = createMockSession({
+      slots: [
+        { id: 'lock', used: false },
+        { id: 'hint', used: false },
+      ],
+    });
+    const { rerender } = render(
+      <InGameBonusBar
+        session={session as unknown as InGameBonusBarProps['session']}
+        isLockSelecting={false}
+        emphasizeLock={true}
+        lockPuzzleStep="lock"
+        onStartLock={vi.fn()}
+        onCancelLock={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('lock-puzzle-hint').getAttribute('data-step')).toBe('lock');
+    expect(screen.getByTestId('in-game-bonus-lock').getAttribute('data-emphasized')).toBe('true');
+
+    rerender(
+      <InGameBonusBar
+        session={session as unknown as InGameBonusBarProps['session']}
+        isLockSelecting={false}
+        emphasizeLock={false}
+        lockPuzzleStep="block"
+        onStartLock={vi.fn()}
+        onCancelLock={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('lock-puzzle-hint').getAttribute('data-step')).toBe('block');
+    expect(screen.getByTestId('in-game-bonus-lock').getAttribute('data-emphasized')).toBeNull();
+  });
 });

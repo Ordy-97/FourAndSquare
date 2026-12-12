@@ -1,7 +1,8 @@
 import type { GameEndResult, LevelConfig } from '@fourandsquare/game-core';
 import type { EconomyData } from '../../economy/index.js';
 
-export type AdventureDefeatReason = 'opponentWon' | 'movesExceeded' | 'timeExceeded' | 'surrender';
+export type AdventureDefeatReason =
+  'opponentWon' | 'lockRequired' | 'movesExceeded' | 'timeExceeded' | 'surrender';
 
 export interface ApplyLevelResultInput {
   readonly attemptId: string;

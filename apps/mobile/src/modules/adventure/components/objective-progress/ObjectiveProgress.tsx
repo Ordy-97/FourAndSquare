@@ -43,8 +43,12 @@ const BUTTON_SX = {
   '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
 } as const;
 
-function getSquaresCounts(gameState: GameState) {
-  const p1 = gameState.completedSquares.filter((s) => s.completedBy === 'player1').length;
+function getSquaresCounts(config: AdventureLevel['config'], gameState: GameState) {
+  const isCapture = config.objective?.type === 'capture' || config.capture !== undefined;
+  const hasGold = !isCapture && (config.modifiers ?? []).some((m) => m.type === 'gold');
+  const p1 = hasGold
+    ? gameState.scores.player1
+    : gameState.completedSquares.filter((s) => s.completedBy === 'player1').length;
   const p2 = gameState.completedSquares.filter((s) => s.completedBy === 'player2').length;
   return { p1, p2 };
 }
@@ -97,7 +101,7 @@ function ObjectiveReminderButton({
   const { level, gameState, endOutcome } = props;
   const { t } = useTranslation();
   const objectiveType = resolveObjectiveType(level.config);
-  const { p1, p2 } = getSquaresCounts(gameState);
+  const { p1, p2 } = getSquaresCounts(level.config, gameState);
   const renderer = OBJECTIVE_PROGRESS_REGISTRY[objectiveType];
   return (
     <Box
