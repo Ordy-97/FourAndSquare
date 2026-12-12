@@ -5,10 +5,10 @@
 ## État actuel
 
 - Branche en cours : `feat/daily-challenge`
-- Dernier commit : `947bc7c` (`6c16304`, `6b13a57`, `363be74`, `6ce19a1`, `947bc7c` sur `feat/daily-challenge` ; base `04955ee`)
-- Dernier `pnpm check` : vert (`exit 0`, `09m14s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest 984 tests [`10` ui + `282` game-core + `692` mobile], build PWA, 9 décembre 2026) ; `pnpm android:sync` + Gradle `assembleDebug` (`BUILD SUCCESSFUL`)
-- Dernier `pnpm e2e` : vert (`15/15` ciblés le 9 décembre 2026 : `settings`, `pushNotifications`, `saveTransfer`, `analyticsAndInvite`, `friendlyInviteFlow`)
-- Mis à jour le : 9 décembre 2026
+- Dernier commit : `3114af1` (`9a9f67d`, `eaf6b0b`, `f96b1fc`, `978cd8b`, `3114af1` sur `feat/daily-challenge` ; base `04955ee`)
+- Dernier `pnpm check` : vert (`exit 0`, `11m11s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest 1 008 tests [`284` game-core + `10` ui + `714` mobile], build PWA, 12 décembre 2026) ; `pnpm test:coverage` vert (`game-core` ≥ 90 %) ; `pnpm --filter @fourandsquare/mobile run android:debug` (`BUILD SUCCESSFUL`)
+- Dernier `pnpm e2e` : vert (`17/17` ciblés le 12 décembre 2026 : `arenaFriendDuel`, `bonuses`, `navigationAndI18n`, `nextLevelFlow`, `scrollToLevel`, `settings`, `shopUnlockFlow`)
+- Mis à jour le : 12 décembre 2026
 
 ## Reprise rapide
 
@@ -23,29 +23,30 @@
 
 Index complet dans [history/README.md](history/README.md) et décisions détaillées dans [history/decisions.md](history/decisions.md).
 
-| ID                 | Titre                                                                         | Statut  | Détail                           |
-| ------------------ | ----------------------------------------------------------------------------- | ------- | -------------------------------- |
-| P1 à P90           | Release 1 complète : core, IA, UI, Aventure, Salon, PWA, Analytics/Push       | Validé  | [r1.md](history/r1.md)           |
-| 91                 | P10 : Capacitor iOS et validation finale Android 10+                          | À faire | [r1.md](history/r1.md)           |
-| R2-1 à R2-15       | Release 2 complète : Boutique, Bonus, Chapitres 4–8 (niveaux 23–72)           | Validé  | [r2.md](history/r2.md)           |
-| Arène-1 à Arène-4  | Mode Arène « Contre un ami » & déblocage fin Ch. 3                            | Validé  | [r2-plus.md](history/r2-plus.md) |
-| Notifs-1           | Refonte notifications Web Push Duolingo                                       | Validé  | [r2-plus.md](history/r2-plus.md) |
-| DarkMode-1         | Dark mode complet (`system`/`light`/`dark`)                                   | Validé  | [r2-plus.md](history/r2-plus.md) |
-| Doc-CdC-1          | Cahier des charges complet v2.0 (MD + PDF)                                    | Validé  | [r2-plus.md](history/r2-plus.md) |
-| HYG-1              | Hygiène dépôt, E2E Arène x3 et session.md                                     | Validé  | [r2-plus.md](history/r2-plus.md) |
-| FB-1               | Avis et feedback joueur (PWA prête natif, ADR 0009)                           | Validé  | [r2-plus.md](history/r2-plus.md) |
-| PWA-SAVE-1         | Transfert de progression PWA (ADR 0010)                                       | Validé  | [r2-plus.md](history/r2-plus.md) |
-| AN-RET-1           | Analytics rétention/acquisition, Invite & UI compacte                         | Validé  | [r2-plus.md](history/r2-plus.md) |
-| FIX-LIVES          | CTA actif Salon libre quand vies = 0                                          | Validé  | [r2-plus.md](history/r2-plus.md) |
-| ONB-1              | Onboarding par l'action, IA visible & stratégie                               | Validé  | [r2-plus.md](history/r2-plus.md) |
-| FIX-TRANSFER-PUSH  | Déploiement save-transfer & fiabilisation Push                                | Validé  | [r2-plus.md](history/r2-plus.md) |
-| RET1-P1 à RET1-P4  | Rétention online, guides tactiques, visuels 17 règles & cohérence 35–72       | Validé  | [r2-plus.md](history/r2-plus.md) |
-| ENDGAME-SPLASH-3S  | Délais/illumination fin de partie & splash 3 s                                | Validé  | [r2-plus.md](history/r2-plus.md) |
-| ARENA-EDIT-PSEUDO  | Modification & mise à jour du pseudo/avatar en ligne                          | Validé  | [r2-plus.md](history/r2-plus.md) |
-| ANDROID-CAP8       | Version Android Capacitor 8, FCM HTTP v1, App Links & Store (ADR 0012)        | Validé  | [r2-plus.md](history/r2-plus.md) |
-| DAILY-CHALLENGE-1  | Défi du jour (`#/daily`), 120 puzzles, série, push & E2E (ADR 0013)           | Validé  | [r2-plus.md](history/r2-plus.md) |
-| PLAYSTORE-PREP-OPT | Config centralisée (`www.fourandsquare.fr`), AAB signé & checks rapides       | Validé  | [r2-plus.md](history/r2-plus.md) |
-| PRIVACY-PUSH-DOM   | `/privacy.html`, RGPD SQL, Edge `push-subscribe`, `fourandsquare.fr` & splash | Validé  | [r2-plus.md](history/r2-plus.md) |
+| ID                 | Titre                                                                                         | Statut  | Détail                           |
+| ------------------ | --------------------------------------------------------------------------------------------- | ------- | -------------------------------- |
+| P1 à P90           | Release 1 complète : core, IA, UI, Aventure, Salon, PWA, Analytics/Push                       | Validé  | [r1.md](history/r1.md)           |
+| 91                 | P10 : Capacitor iOS et validation finale Android 10+                                          | À faire | [r1.md](history/r1.md)           |
+| R2-1 à R2-15       | Release 2 complète : Boutique, Bonus, Chapitres 4–8 (niveaux 23–72)                           | Validé  | [r2.md](history/r2.md)           |
+| Arène-1 à Arène-4  | Mode Arène « Contre un ami » & déblocage fin Ch. 3                                            | Validé  | [r2-plus.md](history/r2-plus.md) |
+| Notifs-1           | Refonte notifications Web Push Duolingo                                                       | Validé  | [r2-plus.md](history/r2-plus.md) |
+| DarkMode-1         | Dark mode complet (`system`/`light`/`dark`)                                                   | Validé  | [r2-plus.md](history/r2-plus.md) |
+| Doc-CdC-1          | Cahier des charges complet v2.0 (MD + PDF)                                                    | Validé  | [r2-plus.md](history/r2-plus.md) |
+| HYG-1              | Hygiène dépôt, E2E Arène x3 et session.md                                                     | Validé  | [r2-plus.md](history/r2-plus.md) |
+| FB-1               | Avis et feedback joueur (PWA prête natif, ADR 0009)                                           | Validé  | [r2-plus.md](history/r2-plus.md) |
+| PWA-SAVE-1         | Transfert de progression PWA (ADR 0010)                                                       | Validé  | [r2-plus.md](history/r2-plus.md) |
+| AN-RET-1           | Analytics rétention/acquisition, Invite & UI compacte                                         | Validé  | [r2-plus.md](history/r2-plus.md) |
+| FIX-LIVES          | CTA actif Salon libre quand vies = 0                                                          | Validé  | [r2-plus.md](history/r2-plus.md) |
+| ONB-1              | Onboarding par l'action, IA visible & stratégie                                               | Validé  | [r2-plus.md](history/r2-plus.md) |
+| FIX-TRANSFER-PUSH  | Déploiement save-transfer & fiabilisation Push                                                | Validé  | [r2-plus.md](history/r2-plus.md) |
+| RET1-P1 à RET1-P4  | Rétention online, guides tactiques, visuels 17 règles & cohérence 35–72                       | Validé  | [r2-plus.md](history/r2-plus.md) |
+| ENDGAME-SPLASH-3S  | Délais/illumination fin de partie & splash 3 s                                                | Validé  | [r2-plus.md](history/r2-plus.md) |
+| ARENA-EDIT-PSEUDO  | Modification & mise à jour du pseudo/avatar en ligne                                          | Validé  | [r2-plus.md](history/r2-plus.md) |
+| ANDROID-CAP8       | Version Android Capacitor 8, FCM HTTP v1, App Links & Store (ADR 0012)                        | Validé  | [r2-plus.md](history/r2-plus.md) |
+| DAILY-CHALLENGE-1  | Défi du jour (`#/daily`), 120 puzzles, série, push & E2E (ADR 0013)                           | Validé  | [r2-plus.md](history/r2-plus.md) |
+| PLAYSTORE-PREP-OPT | Config centralisée (`www.fourandsquare.fr`), AAB signé & checks rapides                       | Validé  | [r2-plus.md](history/r2-plus.md) |
+| PRIVACY-PUSH-DOM   | `/privacy.html`, RGPD SQL, Edge `push-subscribe`, `fourandsquare.fr` & splash                 | Validé  | [r2-plus.md](history/r2-plus.md) |
+| FIX-GLOBAL-12      | Niv. 30/35 & 30–72, scroll/modales carte, UI/fontes, `/privacy-en.html`, Android bar & Vitest | Validé  | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
