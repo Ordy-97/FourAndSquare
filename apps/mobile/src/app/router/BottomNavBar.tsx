@@ -70,7 +70,7 @@ const paperSx = {
   zIndex: 1100,
   maxWidth: { xs: '100%', sm: 440 },
   mx: 'auto',
-  pb: 'calc(env(safe-area-inset-bottom, 0px) + 4px)',
+  pb: 'calc(var(--safe-area-bottom, 0px) + 4px)',
 };
 
 function shouldHideNav(pathname: string): boolean {

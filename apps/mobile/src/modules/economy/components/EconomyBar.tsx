@@ -12,9 +12,14 @@ import {
 export interface EconomyBarProps {
   readonly overrideCoins?: number;
   readonly overrideStars?: number;
+  readonly onCoinsClick?: () => void;
 }
 
-export function EconomyBar({ overrideCoins, overrideStars }: EconomyBarProps = {}): ReactNode {
+export function EconomyBar({
+  overrideCoins,
+  overrideStars,
+  onCoinsClick,
+}: EconomyBarProps = {}): ReactNode {
   const { xp, coins, totalStars } = useEconomy();
   const { lives, maxLives, formattedCountdown } = useLives();
   const overrides = useEconomyStore((s) => s.displayOverrides);
@@ -44,7 +49,7 @@ export function EconomyBar({ overrideCoins, overrideStars }: EconomyBarProps = {
       >
         <LivesIndicator lives={lives} maxLives={maxLives} countdown={formattedCountdown} />
         <StarsIndicator stars={displayStars} />
-        <CoinsIndicator coins={displayCoins} />
+        <CoinsIndicator coins={displayCoins} onClick={onCoinsClick} />
       </Box>
     </Box>
   );

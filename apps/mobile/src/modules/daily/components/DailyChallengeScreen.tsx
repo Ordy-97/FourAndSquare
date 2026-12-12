@@ -30,6 +30,7 @@ const CONTAINER_SX = {
   display: 'flex',
   flexDirection: 'column',
   p: 1,
+  pb: 'calc(var(--safe-area-bottom, 0px) + 8px)',
   overflow: 'hidden',
 } as const;
 
