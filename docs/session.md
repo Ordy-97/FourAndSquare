@@ -5,10 +5,10 @@
 ## État actuel
 
 - Branche en cours : `feat/daily-challenge`
-- Dernier commit : `3114af1` (`9a9f67d`, `eaf6b0b`, `f96b1fc`, `978cd8b`, `3114af1` sur `feat/daily-challenge` ; base `04955ee`)
-- Dernier `pnpm check` : vert (`exit 0`, `11m11s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest 1 008 tests [`284` game-core + `10` ui + `714` mobile], build PWA, 12 décembre 2026) ; `pnpm test:coverage` vert (`game-core` ≥ 90 %) ; `pnpm --filter @fourandsquare/mobile run android:debug` (`BUILD SUCCESSFUL`)
+- Dernier commit : `46daf69` (`9a9f67d`, `eaf6b0b`, `f96b1fc`, `978cd8b`, `3114af1`, `66b4a5b`, `46daf69` sur `feat/daily-challenge` ; base `04955ee`)
+- Dernier `pnpm check` : vert (`exit 0`, `11m36s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest 1 012 tests [`284` game-core + `10` ui + `718` mobile], build PWA, 13 décembre 2026) ; `pnpm test:coverage` vert (`game-core` ≥ 90 %) ; `pnpm --filter @fourandsquare/mobile run android:debug` (`BUILD SUCCESSFUL`)
 - Dernier `pnpm e2e` : vert (`17/17` ciblés le 12 décembre 2026 : `arenaFriendDuel`, `bonuses`, `navigationAndI18n`, `nextLevelFlow`, `scrollToLevel`, `settings`, `shopUnlockFlow`)
-- Mis à jour le : 12 décembre 2026
+- Mis à jour le : 13 décembre 2026
 
 ## Reprise rapide
 
@@ -47,6 +47,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | PLAYSTORE-PREP-OPT | Config centralisée (`www.fourandsquare.fr`), AAB signé & checks rapides                       | Validé  | [r2-plus.md](history/r2-plus.md) |
 | PRIVACY-PUSH-DOM   | `/privacy.html`, RGPD SQL, Edge `push-subscribe`, `fourandsquare.fr` & splash                 | Validé  | [r2-plus.md](history/r2-plus.md) |
 | FIX-GLOBAL-12      | Niv. 30/35 & 30–72, scroll/modales carte, UI/fontes, `/privacy-en.html`, Android bar & Vitest | Validé  | [r2-plus.md](history/r2-plus.md) |
+| FIX-GOLD-X2        | Info & décompte visuel ×2 des carrés sur point doré (NewRule, LevelModal, plateau, jauge HUD) | Validé  | [r2-plus.md](history/r2-plus.md) |
 
 ## Questions ouvertes
 
