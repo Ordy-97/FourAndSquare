@@ -1,16 +1,28 @@
 .gridBox {
+  --motif-loop: 1;
+
   width: 112px;
   height: 112px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--fas-arena-tray-bg);
-  border: 1px solid var(--fas-arena-tray-border);
+  border: 1.5px solid var(--fas-arena-tray-border);
+  box-shadow: var(--fas-arena-tray-shadow);
   display: grid;
   place-items: center;
 }
 
+.gridBoxLg {
+  width: 144px;
+  height: 144px;
+}
+
+.loop {
+  --motif-loop: infinite;
+}
+
 .svg {
-  width: 112px;
-  height: 112px;
+  width: 100%;
+  height: 100%;
   display: block;
 }
 
@@ -36,91 +48,251 @@
   fill: var(--fas-mascot-gold);
 }
 
-.playerSquare {
+.goldHalo {
+  fill: none;
+  stroke: var(--fas-mascot-gold);
+  stroke-width: 1.6;
+  animation: motifAfterMove 3.2s ease-out var(--motif-loop) both;
+}
+
+.preSquare {
   fill: var(--fas-mascot-primary-soft);
   stroke: var(--fas-mascot-body);
   stroke-width: 2;
   stroke-linejoin: round;
-  animation: motifPulse 2s ease-out 1;
+}
+
+.opponentSquare {
+  fill: var(--fas-mascot-danger-soft);
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.winSquare {
+  fill: var(--fas-mascot-primary-soft);
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2.3;
+  stroke-linejoin: round;
+  animation: motifAfterMove 3.2s ease-out var(--motif-loop) both;
+}
+
+.winDelay1 {
+  animation-delay: 0.18s;
+}
+
+.winDelay2 {
+  animation-delay: 0.36s;
+}
+
+.playerThreat {
+  fill: var(--fas-mascot-primary-soft);
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+  stroke-linejoin: round;
+  animation: motifAfterMove 3.2s ease-out var(--motif-loop) both;
 }
 
 .opponentThreat {
   fill: var(--fas-mascot-danger-soft);
   stroke: var(--fas-mascot-coral);
-  stroke-width: 1.7;
+  stroke-width: 2;
   stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+  animation: motifBlockedThreat 3.2s ease-out var(--motif-loop) both;
 }
 
-.finishDot {
+.targetRing {
+  fill: var(--fas-mascot-primary-soft);
+  stroke: var(--fas-mascot-body);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: motifTargetPulse 3.2s ease-out var(--motif-loop) both;
+}
+
+.targetCore {
+  fill: var(--fas-mascot-body);
+  opacity: 0.45;
+  animation: motifAfterMove 3.2s ease-out var(--motif-loop) both;
+}
+
+.keyDot {
   fill: var(--fas-mascot-body);
   transform-box: fill-box;
   transform-origin: center;
-  animation: motifFinishPop 2s ease-out 1;
+  animation: motifKeyPop 3.2s ease-out var(--motif-loop) both;
 }
 
-.finishRing {
+.keyRing {
   fill: none;
   stroke: var(--fas-mascot-gold);
-  stroke-width: 2;
-  opacity: 0;
-  animation: motifRingFlash 2s ease-out 1;
+  stroke-width: 2.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: motifTapRipple 3.2s ease-out var(--motif-loop) both;
+}
+
+.blockShield {
+  fill: none;
+  stroke: var(--fas-mascot-success);
+  stroke-width: 2.5;
+  animation: motifAfterMove 3.2s ease-out var(--motif-loop) both;
+}
+
+.blockCross {
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  animation: motifAfterMove 3.2s ease-out var(--motif-loop) both;
 }
 
 .accentArrow {
   fill: none;
   stroke: var(--fas-mascot-success);
-  stroke-width: 2.2;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  animation: motifPulse 2s ease-out 1;
+  animation: motifAfterMove 3.2s ease-out var(--motif-loop) both;
 }
 
-@keyframes motifFinishPop {
-  0% {
+.badgeGroup {
+  animation: motifAfterMove 3.2s ease-out var(--motif-loop) both;
+}
+
+.badgePrimary {
+  fill: var(--fas-mascot-body);
+}
+
+.badgeGold {
+  fill: var(--fas-mascot-gold);
+}
+
+.badgeSuccess {
+  fill: var(--fas-mascot-success);
+}
+
+.badgeText {
+  fill: var(--mui-palette-primary-contrastText);
+  font-size: 11px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.coolBg {
+  fill: var(--fas-arena-ready-ok-bg);
+  stroke: var(--fas-arena-ready-ok-border);
+  stroke-width: 1.5;
+}
+
+.coolBolt {
+  fill: var(--fas-mascot-gold);
+}
+
+.coolSlash {
+  stroke: var(--fas-mascot-coral);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+@keyframes motifKeyPop {
+  0%,
+  18% {
     opacity: 0;
-    transform: scale(0.35);
+    transform: scale(0.2);
   }
 
-  35%,
+  32%,
   100% {
     opacity: 1;
     transform: scale(1);
   }
 }
 
-@keyframes motifRingFlash {
+@keyframes motifTapRipple {
   0%,
-  20% {
+  18% {
     opacity: 0;
+    transform: scale(0.5);
   }
 
-  45% {
+  32% {
     opacity: 1;
+    transform: scale(1.1);
   }
 
+  55%,
   100% {
-    opacity: 0.35;
+    opacity: 0.25;
+    transform: scale(1.3);
   }
 }
 
-@keyframes motifPulse {
-  0% {
-    opacity: 0.15;
+@keyframes motifAfterMove {
+  0%,
+  30% {
+    opacity: 0;
   }
 
-  45%,
+  50%,
   100% {
     opacity: 1;
+  }
+}
+
+@keyframes motifTargetPulse {
+  0%,
+  34% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  52%,
+  80% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+
+@keyframes motifBlockedThreat {
+  0%,
+  34% {
+    opacity: 1;
+  }
+
+  56%,
+  100% {
+    opacity: 0.28;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .playerSquare,
-  .finishDot,
-  .finishRing,
-  .accentArrow {
+  .winSquare,
+  .playerThreat,
+  .opponentThreat,
+  .targetRing,
+  .targetCore,
+  .keyDot,
+  .keyRing,
+  .blockShield,
+  .blockCross,
+  .accentArrow,
+  .badgeGroup,
+  .goldHalo {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+
+  .opponentThreat {
+    opacity: 0.3;
   }
 }

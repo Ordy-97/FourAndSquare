@@ -1,62 +1,115 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import BalanceOutlinedIcon from '@mui/icons-material/BalanceOutlined';
-import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
-import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import StarBorderIcon from '@mui/icons-material/StarBorder';
 import StarIcon from '@mui/icons-material/Star';
-import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
-import TouchAppOutlinedIcon from '@mui/icons-material/TouchAppOutlined';
-import type { StarChallenge, StarSlotsConfig } from '@fourandsquare/game-core';
-import { MotifPictogram } from '../../../motifs/index.js';
+import type { StarSlotsConfig } from '@fourandsquare/game-core';
+import { renderSlotConditionIcon, type StarSlotKind } from './LevelModalStarIcons.js';
 
-export type StarSlotKind = 'win' | 'motif' | 'challenge';
+export {
+  ChallengeConditionIcon,
+  formatChallengeLabel,
+  renderSlotConditionIcon,
+  type StarSlotKind,
+} from './LevelModalStarIcons.js';
 
 const SLOT_BASE_SX = {
+  position: 'relative',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  justifyContent: 'center',
-  gap: 0.5,
+  justifyContent: 'flex-start',
+  gap: 0.6,
   minWidth: 44,
-  minHeight: 44,
-  p: 0.75,
-  border: '1px solid',
-  borderRadius: 2,
+  minHeight: 84,
+  px: 0.75,
+  pt: 1.25,
+  pb: 0.85,
+  border: '1.5px solid',
+  borderBottomWidth: '3.5px',
+  borderRadius: '12px',
+  boxShadow: 'var(--fas-arena-tile-shadow)',
   cursor: 'pointer',
-  '&:hover': { bgcolor: 'action.hover' },
+  transition: 'transform 120ms ease, filter 120ms ease',
+  '&:hover': { filter: 'brightness(0.97)' },
+  '&:active': { transform: 'translateY(1.5px)', borderBottomWidth: '2px' },
 } as const;
 
-export function ChallengeConditionIcon({
-  kind,
-  size = 22,
+const MEDALLION_SX = {
+  width: 34,
+  height: 34,
+  borderRadius: '10px',
+  display: 'grid',
+  placeItems: 'center',
+  background: 'var(--fas-arena-icon-badge-bg)',
+  border: '1px solid var(--fas-arena-icon-badge-border)',
+  boxShadow: 'var(--fas-arena-icon-badge-shadow)',
+} as const;
+
+const LABEL_SX = {
+  fontSize: '11px',
+  fontWeight: 700,
+  lineHeight: 1.15,
+  textAlign: 'center',
+  color: 'text.primary',
+  maxWidth: '100%',
+  display: '-webkit-box',
+  WebkitLineClamp: 2,
+  WebkitBoxOrient: 'vertical',
+  overflow: 'hidden',
+} as const;
+
+function getSlotColors(slot: StarSlotKind, earned: boolean) {
+  if (earned) {
+    return {
+      borderColor: 'warning.main',
+      bgcolor: 'rgb(var(--mui-palette-warning-mainChannel) / 0.14)',
+      iconColor: 'warning.main',
+    };
+  }
+  if (slot === 'motif') {
+    return {
+      borderColor: 'primary.main',
+      bgcolor: 'var(--fas-arena-tile-active-bg)',
+      iconColor: 'primary.main',
+    };
+  }
+  return { borderColor: 'divider', bgcolor: 'background.paper', iconColor: 'text.secondary' };
+}
+
+function SlotCornerIndicators({
+  slot,
+  earned,
 }: {
-  readonly kind: StarChallenge['kind'];
-  readonly size?: number;
+  readonly slot: StarSlotKind;
+  readonly earned: boolean;
 }): ReactNode {
-  const sx = { fontSize: size };
-  if (kind === 'seconds') return <TimerOutlinedIcon sx={sx} />;
-  if (kind === 'margin') return <BalanceOutlinedIcon sx={sx} />;
-  if (kind === 'noBonus') return <BlockOutlinedIcon sx={sx} />;
-  return <TouchAppOutlinedIcon sx={sx} />;
-}
-
-export function renderSlotConditionIcon(
-  slot: StarSlotKind,
-  starSlots: StarSlotsConfig,
-  size = 24,
-): ReactNode {
-  if (slot === 'win') return <EmojiEventsOutlinedIcon sx={{ fontSize: size }} />;
-  if (slot === 'motif') return <MotifPictogram motifId={starSlots.motif} size={size} />;
-  return <ChallengeConditionIcon kind={starSlots.challenge.kind} size={size} />;
-}
-
-export function formatChallengeLabel(
-  challenge: StarChallenge,
-  t: (key: string, opts?: Record<string, unknown>) => string,
-): string {
-  if (challenge.kind === 'noBonus') return t('motifs.slotLabels.noBonus');
-  return t(`motifs.slotLabels.${challenge.kind}`, { value: challenge.value ?? 0 });
+  return (
+    <>
+      {slot === 'motif' ? (
+        <InfoOutlinedIcon
+          sx={{
+            position: 'absolute',
+            top: 6,
+            left: 6,
+            fontSize: 13,
+            color: 'primary.main',
+            opacity: 0.78,
+          }}
+        />
+      ) : null}
+      {earned ? (
+        <StarIcon
+          sx={{ position: 'absolute', top: 5, right: 6, fontSize: 17, color: 'warning.main' }}
+        />
+      ) : (
+        <StarBorderIcon
+          sx={{ position: 'absolute', top: 5, right: 6, fontSize: 16, color: 'text.disabled' }}
+        />
+      )}
+    </>
+  );
 }
 
 export function StarSlotButton({
@@ -72,6 +125,7 @@ export function StarSlotButton({
   readonly starSlots: StarSlotsConfig;
   readonly onOpen: (el: HTMLElement, slot: StarSlotKind) => void;
 }): ReactNode {
+  const palette = getSlotColors(slot, earned);
   return (
     <Box
       component="button"
@@ -80,19 +134,13 @@ export function StarSlotButton({
       data-earned={String(earned)}
       aria-label={label}
       onClick={(e) => onOpen(e.currentTarget, slot)}
-      sx={{
-        ...SLOT_BASE_SX,
-        borderColor: earned ? 'warning.main' : 'divider',
-        bgcolor: earned ? 'rgb(var(--mui-palette-warning-mainChannel) / 0.1)' : 'transparent',
-        color: earned ? 'warning.main' : 'text.secondary',
-      }}
+      sx={{ ...SLOT_BASE_SX, borderColor: palette.borderColor, bgcolor: palette.bgcolor }}
     >
-      {earned ? (
-        <StarIcon sx={{ fontSize: 28, color: 'warning.main' }} />
-      ) : (
-        renderSlotConditionIcon(slot, starSlots, 24)
-      )}
-      <Typography variant="caption" noWrap sx={{ fontSize: '11px', maxWidth: '100%' }}>
+      <SlotCornerIndicators slot={slot} earned={earned} />
+      <Box sx={{ ...MEDALLION_SX, color: palette.iconColor }}>
+        {renderSlotConditionIcon(slot, starSlots, 20)}
+      </Box>
+      <Typography variant="caption" sx={LABEL_SX}>
         {label}
       </Typography>
     </Box>

@@ -7,6 +7,8 @@ import {
   setFeatureFlagOverride,
 } from '../../../../shared/config/index.js';
 import '../../../../shared/i18n/index.js';
+import { MOTIF_IDS } from '@fourandsquare/game-core';
+import { MotifMiniGrid } from '../../../motifs/index.js';
 import { adventureLevelSchema } from '../../model/schema.js';
 import { LevelModal } from './LevelModal.js';
 
@@ -40,7 +42,7 @@ describe('LevelModal star slots (L1)', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByTestId('star-slot-win')).toBeTruthy();
+    expect(screen.getByTestId('star-slot-win').textContent).toMatch(/Victoire|Victory/);
     expect(screen.getByTestId('star-slot-motif')).toBeTruthy();
     expect(screen.getByTestId('star-slot-challenge')).toBeTruthy();
 
@@ -53,5 +55,21 @@ describe('LevelModal star slots (L1)', () => {
 
     fireEvent.click(screen.getByTestId('start-level-button'));
     expect(onStart).toHaveBeenCalledWith(levelWithSlots);
+  });
+
+  it('renders distinct visual SVG layers for all 8 motif mini-grids', () => {
+    const { container } = render(
+      <ThemeProvider theme={theme}>
+        {MOTIF_IDS.map((motifId) => (
+          <MotifMiniGrid key={motifId} motifId={motifId} size="lg" loop />
+        ))}
+      </ThemeProvider>,
+    );
+
+    MOTIF_IDS.forEach((motifId) => {
+      const box = container.querySelector(`[data-testid="motif-minigrid-${motifId}"]`);
+      expect(box).toBeTruthy();
+      expect(box?.querySelector('svg')).toBeTruthy();
+    });
   });
 });

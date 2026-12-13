@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
+import TouchAppOutlinedIcon from '@mui/icons-material/TouchAppOutlined';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import { useTranslation } from 'react-i18next';
 import type { StarSlotsConfig } from '@fourandsquare/game-core';
@@ -52,10 +53,41 @@ function buildSlotItems(
   t: (key: string, opts?: Record<string, unknown>) => string,
 ): readonly { slot: StarSlotKind; label: string }[] {
   return [
-    { slot: 'win', label: t('motifs.slotLabels.win') },
+    { slot: 'win', label: t('motifs.slotLabels.winShort') },
     { slot: 'motif', label: t(`motifs.names.${starSlots.motif}`) },
     { slot: 'challenge', label: formatChallengeLabel(starSlots.challenge, t) },
   ];
+}
+
+function StarSlotsHeader({
+  title,
+  hint,
+}: {
+  readonly title: string;
+  readonly hint: string;
+}): ReactNode {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.75 }}>
+      <Typography
+        variant="overline"
+        sx={{
+          fontSize: '10.5px',
+          fontWeight: 800,
+          letterSpacing: '0.07em',
+          color: 'text.secondary',
+          lineHeight: 1,
+        }}
+      >
+        {title}
+      </Typography>
+      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, color: 'primary.main' }}>
+        <TouchAppOutlinedIcon sx={{ fontSize: 13 }} />
+        <Typography variant="caption" sx={{ fontSize: '10.5px', fontWeight: 700, lineHeight: 1 }}>
+          {hint}
+        </Typography>
+      </Box>
+    </Box>
+  );
 }
 
 function InteractiveStarSlots({
@@ -71,12 +103,12 @@ function InteractiveStarSlots({
   const stars = completed?.stars ?? 0;
   const slots = completed?.slots ?? { win: stars >= 1, motif: stars >= 2, challenge: stars >= 3 };
   const openSlot = (el: HTMLElement, slot: StarSlotKind) => setAnchor({ el, slot });
-  const items = buildSlotItems(starSlots, t);
 
   return (
-    <>
-      <Box data-testid="level-modal-stars" sx={SLOTS_GRID_SX}>
-        {items.map((item) => (
+    <Box sx={{ mb: 2 }}>
+      <StarSlotsHeader title={t('motifs.slotsTitle')} hint={t('motifs.tapHint')} />
+      <Box data-testid="level-modal-stars" sx={{ ...SLOTS_GRID_SX, mb: 0 }}>
+        {buildSlotItems(starSlots, t).map((item) => (
           <StarSlotButton
             key={item.slot}
             slot={item.slot}
@@ -93,7 +125,7 @@ function InteractiveStarSlots({
         starSlots={starSlots}
         onClose={() => setAnchor(null)}
       />
-    </>
+    </Box>
   );
 }
 
