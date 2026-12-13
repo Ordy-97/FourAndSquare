@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/l1-motifs`
-- Dernier commit : `878d6b7` (base `1011936` sur `feat/l0-foundation`)
-- Dernier `pnpm check` : vert (`exit 0`, `11m45s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 051` tests [`296` game-core + `10` ui + `745` mobile], build PWA, 13 décembre 2026)
-- Dernier `pnpm e2e` : vert (`13/13` ciblés le 13 décembre 2026 : `motifsCarnet`, `adventure`, `nextLevelFlow`, `navigationAndI18n`, `saveTransfer`) ; précédent Lot 0 (`10/10`)
+- Dernier commit : `1747ef2` (base `1011936` sur `feat/l0-foundation`, L1 initial `878d6b7`)
+- Dernier `pnpm check` : vert (`exit 0`, `12m31s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 052` tests [`296` game-core + `10` ui + `746` mobile], build PWA, 13 décembre 2026)
+- Dernier `pnpm e2e` : vert (`7/7` ciblés le 13 décembre 2026 : `motifsCarnet`, `adventure`, `navigationAndI18n`, `darkMode`) ; précédent L1 (`13/13`), L0 (`10/10`)
 - Mis à jour le : 13 décembre 2026
 
 ## Reprise rapide
