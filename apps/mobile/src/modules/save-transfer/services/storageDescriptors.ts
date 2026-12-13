@@ -96,9 +96,10 @@ export function buildStaticStorageDescriptors(): Partial<
 export async function buildDynamicStorageDescriptors(): Promise<
   Partial<Record<TransferableStorageKey, StorageDescriptor>>
 > {
-  const [adventure, daily] = await Promise.all([
+  const [adventure, daily, cosmetics] = await Promise.all([
     import('../../adventure/index.js'),
     import('../../daily/index.js'),
+    import('../../cosmetics/index.js'),
   ]);
   return {
     [adventure.ADVENTURE_STORAGE_KEY]: {
@@ -115,6 +116,11 @@ export async function buildDynamicStorageDescriptors(): Promise<
       key: daily.DAILY_STORAGE_KEY,
       currentVersion: daily.DAILY_SCHEMA_VERSION,
       schema: daily.dailyStorageDataSchema,
+    },
+    [cosmetics.COSMETICS_STORAGE_KEY]: {
+      key: cosmetics.COSMETICS_STORAGE_KEY,
+      currentVersion: cosmetics.COSMETICS_SCHEMA_VERSION,
+      schema: cosmetics.cosmeticsDataSchema,
     },
   };
 }

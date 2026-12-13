@@ -264,3 +264,29 @@ order by 1 desc;
 -- Taux de réussite communautaire anonyme (table daily_results + RPC)
 select * from public.get_daily_solve_rate((now() at time zone 'UTC')::date);
 ```
+
+---
+
+## 9. Événements Socle & Lots L1–L9
+
+| Événement                    | Déclencheur                                 | Propriétés principales                              |
+| ---------------------------- | ------------------------------------------- | --------------------------------------------------- |
+| `motif_completed`            | Motif réussi en fin de partie               | `motif_id`, `tier`, `level_id`, `mode`              |
+| `star_slot_earned`           | Étoile d'emplacement gagnée en Aventure     | `level_id`, `slot` (`win`, `motif`, `challenge`)    |
+| `stones_earned`              | Pierres d'angle créditées                   | `amount`, `source`, `chapter_id`                    |
+| `sanctuary_tier_built`       | Palier de sanctuaire bâti                   | `chapter_id`, `tier`, `trigger` (`auto`, `catchup`) |
+| `build_sequence_skipped`     | Bouton « Passer » durant une construction   | `chapter_id`, `tier`, `elapsed_ms`                  |
+| `sanctuary_opened`           | Ouverture de la page Sanctuaire             | `chapter_id`, `from`                                |
+| `discovery_shown`            | Première fois affichée                      | `discovery_id`                                      |
+| `daily_streak_freeze_used`   | Gel de série consommé au Défi du jour       | `streak_days`                                       |
+| `online_terrain_selected`    | Terrain sélectionné (Amical / Partie libre) | `terrain_id`, `rows`, `cols`, `square_sizes`        |
+| `account_link_prompted`      | Rappel de liaison de compte affiché         | `moment`, `provider`                                |
+| `account_linked`             | Liaison de compte réussie                   | `moment`, `provider`                                |
+| `account_link_failed`        | Échec ou annulation de liaison de compte    | `moment`, `provider`, `reason`                      |
+| `league_week_joined`         | Entrée dans un groupe de ligue              | `division`                                          |
+| `league_week_result`         | Résultat de clôture hebdomadaire            | `division`, `rank`, `outcome`                       |
+| `expedition_stage_completed` | Étape d'expédition terminée                 | `expedition_id`, `stage`                            |
+| `expedition_completed`       | Expédition terminée                         | `expedition_id`                                     |
+| `cosmetic_granted`           | Objet cosmétique acquis                     | `item_id`, `type`, `source`                         |
+| `cosmetic_equipped`          | Objet cosmétique équipé                     | `item_id`, `type`, `source`                         |
+| `migration_failed`           | Échec de migration d'une sauvegarde locale  | `key`                                               |
