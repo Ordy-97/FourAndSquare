@@ -1,38 +1,61 @@
 import { useCallback, useMemo } from 'react';
-import type {
-  AdaptiveTuning,
-  BonusId,
-  GameState,
-  Point,
-  TacticalMoveType,
+import {
+  applyMove,
+  type BonusId,
+  type Point,
+  type TacticalMoveType,
 } from '@fourandsquare/game-core';
 import { i18n } from '../../../shared/i18n/index.js';
 import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
-import { createEffectsHandler, getBoardAudio, type BoardAnimation } from '../../board/index.js';
+import {
+  createEffectsHandler,
+  getBoardAudio,
+  useGameSession,
+  type BoardAnimation,
+} from '../../board/index.js';
 import { SHOP_UNLOCK_LEVEL, useEconomyStore } from '../../economy/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import { REACTION_DISPLAY_MS } from '../config/reactionConfig.js';
 import { useInGameReactions } from '../hooks/useInGameReactions.js';
-import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
-import type { SequencePhase } from '../model/sequenceTypes.js';
 import type { AdventureLevel } from '../model/types.js';
-import type { ApplyLevelResultOutput } from '../services/applyLevelResult.js';
 import { useBonusEquipmentStore } from '../services/bonusEquipmentStore.js';
 import type { ActiveReaction } from '../services/reactionQueue.js';
-import type { usePreSessionOnboarding } from './useActiveBoardOnboarding.js';
+import {
+  evaluateAndTrackMove,
+  type usePostSessionOnboarding,
+  type usePreSessionOnboarding,
+} from './useActiveBoardOnboarding.js';
+import type { useActiveGameBoardBonuses } from './useActiveGameBoardBonuses.js';
+import type { UseActiveGameBoardProps } from './useActiveGameBoardTypes.js';
+import type { useBoardInteractiveGuides } from './useBoardInteractiveGuides.js';
 
-export interface UseActiveGameBoardProps {
-  readonly level: AdventureLevel;
-  readonly attemptId?: string;
-  readonly attemptCount: number;
-  readonly defenseMalus: number;
-  readonly adaptiveTuning?: AdaptiveTuning;
-  readonly onGameOver: (state: GameState, metrics?: OnboardingAttemptMetrics) => void;
-  readonly isEntranceAnimating?: boolean;
-  readonly showAbandonDialog?: boolean;
-  readonly isObjectiveModalOpen?: boolean;
-  readonly sequencePhase?: SequencePhase;
-  readonly playResult?: ApplyLevelResultOutput | null;
+export type { UseActiveGameBoardProps };
+
+export interface BoardPlayDeps {
+  readonly session: ReturnType<typeof useGameSession>;
+  readonly bonuses: ReturnType<typeof useActiveGameBoardBonuses>;
+  readonly pre: ReturnType<typeof usePreSessionOnboarding>;
+  readonly post: ReturnType<typeof usePostSessionOnboarding>;
+  readonly guides: ReturnType<typeof useBoardInteractiveGuides>;
+  readonly onMoveReaction: ReturnType<typeof useInGameReactions>['onHumanMoveReaction'];
+}
+
+export function executeValidatedPlay(point: Point, deps: BoardPlayDeps): void {
+  const { session, pre, post, guides, onMoveReaction } = deps;
+  const stateBefore = session.state;
+  const res = applyMove(stateBefore, point);
+  post.coach.handleMovePlayed({
+    move: point,
+    stateBefore,
+    newSquares: res.newSquares,
+    isHuman: true,
+  });
+  evaluateAndTrackMove({ pre, post, stateBefore, newSquaresCount: res.newSquares.length, point });
+  if (!(res.state.endResult.isGameOver && res.state.endResult.isVictory)) {
+    onMoveReaction(stateBefore, res.state, point, res.newSquares);
+  }
+  guides.mascot.evaluateHumanMove(stateBefore, point, res.newSquares);
+  session.play(point);
 }
 
 export function useAdventureBoardReactions(
@@ -109,13 +132,14 @@ export function buildSessionOpts(
     readonly isPaused: boolean;
   },
 ) {
+  const { config } = props.level;
   return {
-    vsAi: !props.level.config.only,
-    aiLevel: props.level.config.iaLevel,
-    aiStyle: props.level.config.aiStyle,
+    vsAi: !config.only,
+    aiLevel: config.iaLevel,
+    aiStyle: config.aiStyle,
     controllers: {
       player1: 'human' as const,
-      player2: props.level.config.only ? ('human' as const) : ('ai' as const),
+      player2: config.only ? ('human' as const) : ('ai' as const),
     },
     equippedBonuses: deps.equippedBonuses,
     defenseMalus: props.defenseMalus,
@@ -125,7 +149,7 @@ export function buildSessionOpts(
     stageKey: deps.pre.guided.stageKey,
     onEvent: deps.effectsHandler,
     isPaused: deps.isPaused,
-    chronoSeconds: props.level.config.turnTimer,
+    chronoSeconds: config.turnTimer,
   };
 }
 
@@ -144,13 +168,4 @@ export function isSessionGameplayPaused(
     props.showAbandonDialog,
     props.isObjectiveModalOpen,
   ].some(Boolean);
-}
-
-export function buildGuidedProgress(guided: ReturnType<typeof usePreSessionOnboarding>['guided']) {
-  if (!guided.isGuided || guided.totalStages <= 1) return null;
-  return {
-    stageIndex: guided.stageIndex,
-    totalStages: guided.totalStages,
-    completed: guided.completedRecently,
-  };
 }

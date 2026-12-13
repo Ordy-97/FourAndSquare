@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import type { AdaptiveTuning, GameState } from '@fourandsquare/game-core';
+import type { AdaptiveTuning, BonusId, GameState } from '@fourandsquare/game-core';
 import { useRegisterBackHandler } from '../../../shared/navigation/index.js';
 import type { BoardEntranceAnimation, BoardIllumination } from '../../board/index.js';
 import { BoardCanvas } from '../../board/index.js';
@@ -22,7 +22,11 @@ export interface ActiveGameBoardProps {
   readonly attemptCount: number;
   readonly defenseMalus: number;
   readonly adaptiveTuning?: AdaptiveTuning;
-  readonly onGameOver: (state: GameState, metrics?: OnboardingAttemptMetrics) => void;
+  readonly onGameOver: (
+    state: GameState,
+    metrics?: OnboardingAttemptMetrics,
+    context?: { readonly history: readonly GameState[]; readonly bonusUsed: readonly BonusId[] },
+  ) => void;
   readonly onBack: (isGameOver: boolean) => void;
   readonly onAbandonConfirm: (state: GameState) => void;
   readonly showAbandonDialog: boolean;

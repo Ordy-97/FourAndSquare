@@ -8,7 +8,18 @@ export {
   STAR_RATING_TWO,
   STAR_RATING_THREE,
   TODO_SPEC_POINT_TO_HIT,
+  TODO_SPEC_MOTIF_SIM_MIN_RATE,
 } from './constants.js';
+export {
+  MOTIF_IDS,
+  motifIdSchema,
+  MOTIF_TIER_THRESHOLDS,
+  STAR_CHALLENGE_KINDS,
+  starChallengeKindSchema,
+  starChallengeSchema,
+  starSlotsSchema,
+} from './motifs.js';
+export type { MotifId, StarChallengeKind, StarChallenge, StarSlotsConfig } from './motifs.js';
 
 export { GAME_MODES, gameModeSchema } from './gameMode.js';
 export type { GameMode } from './gameMode.js';

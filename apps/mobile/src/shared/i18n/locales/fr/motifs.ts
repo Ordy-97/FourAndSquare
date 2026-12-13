@@ -1,10 +1,21 @@
 export const frMotifs = {
   title: 'Carnet des motifs',
+  backLabel: 'Retour à la carte',
   undiscovered: 'Motif à découvrir',
+  replayHint: 'Appuie pour revoir',
+  mastered: 'Or · {{count}}',
+  progressCount: '{{current}}/{{target}}',
   tiers: {
     bronze: 'Bronze',
     silver: 'Argent',
     gold: 'Or',
+  },
+  slotLabels: {
+    win: 'Gagner la partie',
+    noBonus: 'Sans bonus',
+    moves: '≤ {{value}} coups',
+    seconds: '≤ {{value}} s',
+    margin: 'Marge ≥ +{{value}}',
   },
   names: {
     nested: 'Carré dans le carré',
@@ -15,5 +26,15 @@ export const frMotifs = {
     cool: 'Sang-froid',
     gold: 'Ruée vers l’or',
     comeback: 'Le retour',
+  },
+  descriptions: {
+    nested: 'Ferme un carré autour d’un de tes carrés.',
+    fork: 'Pose un point à 2 menaces simultanées.',
+    chain: 'Ferme 3 carrés ou plus dans le même tour.',
+    giant: 'Ferme un carré de côté 4 ou plus.',
+    wall: 'Bloque 3 carrés adverses dans la partie.',
+    cool: 'Gagne la partie sans utiliser de bonus.',
+    gold: 'Capture 3 points dorés dans la partie.',
+    comeback: 'Gagne après avoir été mené de 2 carrés.',
   },
 } as const;

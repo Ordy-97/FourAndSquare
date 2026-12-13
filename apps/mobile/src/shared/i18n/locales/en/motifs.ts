@@ -1,10 +1,21 @@
 export const enMotifs = {
   title: 'Motif Notebook',
+  backLabel: 'Back to map',
   undiscovered: 'Undiscovered motif',
+  replayHint: 'Tap to replay',
+  mastered: 'Gold · {{count}}',
+  progressCount: '{{current}}/{{target}}',
   tiers: {
     bronze: 'Bronze',
     silver: 'Silver',
     gold: 'Gold',
+  },
+  slotLabels: {
+    win: 'Win the match',
+    noBonus: 'No bonus',
+    moves: '≤ {{value}} moves',
+    seconds: '≤ {{value}} s',
+    margin: 'Margin ≥ +{{value}}',
   },
   names: {
     nested: 'Square in Square',
@@ -15,5 +26,15 @@ export const enMotifs = {
     cool: 'Cool Head',
     gold: 'Gold Rush',
     comeback: 'The Comeback',
+  },
+  descriptions: {
+    nested: 'Close a square around one of your squares.',
+    fork: 'Play a dot creating 2 threats at once.',
+    chain: 'Close 3 or more squares in one turn.',
+    giant: 'Close a square of size 4 or larger.',
+    wall: 'Block 3 opponent squares in one match.',
+    cool: 'Win the match without using any bonus.',
+    gold: 'Capture 3 gold dots in one match.',
+    comeback: 'Win after trailing by 2 or more squares.',
   },
 } as const;

@@ -1,11 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import Box from '@mui/material/Box';
-import { useTranslation } from 'react-i18next';
-import type { BonusId } from '@fourandsquare/game-core';
-import { GameModal, StarRating, StreakBadge, type EarnedStars } from '@fourandsquare/ui';
+import type { BonusId, StarSlotEarned, StarSlotsConfig } from '@fourandsquare/game-core';
+import { GameModal, type EarnedStars } from '@fourandsquare/ui';
 import { VictoryHeader } from './VictoryHeader.js';
 import { VictoryActions } from './VictoryActions.js';
-import { VictoryRewards } from './VictoryRewards.js';
+import { VictoryBodyContent } from './VictoryBodyContent.js';
 import { useVictoryConfetti } from './useVictoryConfetti.js';
 import { useVictoryModalHandlers } from './useVictoryModalHandlers.js';
 import { useScrollToLevel } from '../../hooks/useScrollToLevel.js';
@@ -24,6 +22,9 @@ export interface VictoryModalProps {
   readonly onboardingMetrics?: OnboardingAttemptMetrics;
   readonly stars?: number;
   readonly starsEarned?: number;
+  readonly starSlotsConfig?: StarSlotsConfig;
+  readonly earnedSlots?: StarSlotEarned;
+  readonly newlyEarnedSlots?: StarSlotEarned;
   readonly streak?: number;
   readonly winStreak?: number;
   readonly xpGained?: number;
@@ -43,41 +44,6 @@ export interface VictoryModalProps {
 
 function resolveEarned(stars?: number, earned?: number): EarnedStars {
   return Math.max(0, Math.min(3, stars ?? earned ?? 0)) as EarnedStars;
-}
-
-function VictoryBodyContent({
-  earnedStars,
-  xp,
-  coins,
-  bonusesOffered,
-  streak,
-}: {
-  readonly earnedStars: EarnedStars;
-  readonly xp?: number;
-  readonly coins?: number;
-  readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
-  readonly streak: number;
-}): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <>
-      <Box
-        data-testid="result-stars-row"
-        sx={{ display: 'flex', justifyContent: 'center', mb: 1.5 }}
-      >
-        <StarRating earned={earnedStars} animate />
-      </Box>
-      <VictoryRewards xp={xp} coins={coins} bonusesOffered={bonusesOffered} />
-      {streak > 0 ? (
-        <Box
-          data-testid="result-streak-chip"
-          sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}
-        >
-          <StreakBadge count={streak} label={t('adventure.result.winsUnit', { count: streak })} />
-        </Box>
-      ) : null}
-    </>
-  );
 }
 
 function useTrackVictory(params: {
@@ -137,6 +103,9 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
       <VictoryHeader onClose={props.onClose} closeTestId={props.closeTestId} />
       <VictoryBodyContent
         earnedStars={earnedStars}
+        starSlotsConfig={props.starSlotsConfig}
+        earnedSlots={props.earnedSlots}
+        newlyEarnedSlots={props.newlyEarnedSlots}
         xp={props.xpGained}
         coins={props.coinsGained}
         bonusesOffered={props.bonusesOffered}

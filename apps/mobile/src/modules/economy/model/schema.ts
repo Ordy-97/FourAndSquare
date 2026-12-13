@@ -2,8 +2,17 @@ import type { BonusId } from '@fourandsquare/game-core';
 import { z } from 'zod';
 import { INITIAL_LIVES, MAX_LIVES } from '../config/index.js';
 
+export const starSlotsRecordSchema = z.object({
+  win: z.boolean(),
+  motif: z.boolean(),
+  challenge: z.boolean(),
+});
+
+export type StarSlotsRecord = z.infer<typeof starSlotsRecordSchema>;
+
 export const levelRecordSchema = z.object({
   stars: z.number().int().min(0).max(3),
+  slots: starSlotsRecordSchema.optional(),
 });
 
 export const bonusInventorySchema = z.object({

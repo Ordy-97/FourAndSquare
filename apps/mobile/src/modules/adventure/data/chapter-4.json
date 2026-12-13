@@ -32,12 +32,21 @@
         "victoryCondition": "targetScore",
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass"],
-          "gifted": { "hint": 3 }
+          "gifted": {
+            "hint": 3
+          }
         },
         "stars": {
           "metric": "moves",
           "two": 12,
           "three": 10
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 10
+          }
         }
       }
     },
@@ -66,7 +75,12 @@
         "modifiers": [
           {
             "type": "gold",
-            "dots": [{ "row": 2, "col": 2 }]
+            "dots": [
+              {
+                "row": 2,
+                "col": 2
+              }
+            ]
           }
         ],
         "bonusPolicy": {
@@ -76,6 +90,13 @@
           "metric": "moves",
           "two": 14,
           "three": 11
+        },
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 11
+          }
         }
       }
     },
@@ -97,20 +118,59 @@
         "coups": 4,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 1, "col": 1 }, "player": "player1" },
-          { "point": { "row": 1, "col": 4 }, "player": "player1" },
-          { "point": { "row": 2, "col": 1 }, "player": "player1" },
-          { "point": { "row": 3, "col": 3 }, "player": "player1" },
-          { "point": { "row": 4, "col": 4 }, "player": "player1" }
+          {
+            "point": {
+              "row": 1,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 4
+            },
+            "player": "player1"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo"],
-          "gifted": { "undo": 2 }
+          "gifted": {
+            "undo": 2
+          }
         },
         "stars": {
           "metric": "moves",
           "two": 4,
           "three": 3
+        },
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 3
+          }
         }
       }
     },
@@ -139,8 +199,14 @@
           {
             "type": "gold",
             "dots": [
-              { "row": 1, "col": 2 },
-              { "row": 4, "col": 3 }
+              {
+                "row": 1,
+                "col": 2
+              },
+              {
+                "row": 4,
+                "col": 3
+              }
             ]
           }
         ],
@@ -151,6 +217,13 @@
           "metric": "moves",
           "two": 17,
           "three": 14
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 14
+          }
         }
       }
     },
@@ -180,17 +253,31 @@
         "modifiers": [
           {
             "type": "gold",
-            "dots": [{ "row": 2, "col": 3 }]
+            "dots": [
+              {
+                "row": 2,
+                "col": 3
+              }
+            ]
           }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass"],
-          "gifted": { "hourglass": 2 }
+          "gifted": {
+            "hourglass": 2
+          }
         },
         "stars": {
           "metric": "seconds",
           "two": 45,
           "three": 30
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "seconds",
+            "value": 30
+          }
         }
       }
     },
@@ -216,7 +303,15 @@
         "totalPoint": 3,
         "coups": 11,
         "victoryCondition": "targetScore",
-        "preList": [{ "point": { "row": 2, "col": 2 }, "player": "player1" }],
+        "preList": [
+          {
+            "point": {
+              "row": 2,
+              "col": 2
+            },
+            "player": "player1"
+          }
+        ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass"]
         },
@@ -224,6 +319,13 @@
           "metric": "moves",
           "two": 10,
           "three": 8
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 8
+          }
         }
       }
     },
@@ -248,14 +350,25 @@
         "aiStyle": "blocker",
         "totalPoint": 2,
         "victoryCondition": "targetScore",
-        "capture": { "goldCount": 2 },
+        "capture": {
+          "goldCount": 2
+        },
         "modifiers": [
           {
             "type": "gold",
             "dots": [
-              { "row": 1, "col": 1 },
-              { "row": 3, "col": 3 },
-              { "row": 5, "col": 5 }
+              {
+                "row": 1,
+                "col": 1
+              },
+              {
+                "row": 3,
+                "col": 3
+              },
+              {
+                "row": 5,
+                "col": 5
+              }
             ]
           }
         ],
@@ -266,6 +379,13 @@
           "metric": "moves",
           "two": 24,
           "three": 20
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 20
+          }
         }
       }
     },
@@ -289,22 +409,99 @@
         "modifiers": [
           {
             "type": "gold",
-            "dots": [{ "row": 2, "col": 2 }]
+            "dots": [
+              {
+                "row": 2,
+                "col": 2
+              }
+            ]
           }
         ],
         "preList": [
-          { "point": { "row": 3, "col": 3 }, "player": "player1" },
-          { "point": { "row": 0, "col": 0 }, "player": "player1" },
-          { "point": { "row": 5, "col": 0 }, "player": "player1" },
-          { "point": { "row": 3, "col": 4 }, "player": "player1" },
-          { "point": { "row": 1, "col": 3 }, "player": "player1" },
-          { "point": { "row": 5, "col": 4 }, "player": "player1" },
-          { "point": { "row": 1, "col": 2 }, "player": "player1" },
-          { "point": { "row": 4, "col": 2 }, "player": "player1" },
-          { "point": { "row": 2, "col": 5 }, "player": "player1" },
-          { "point": { "row": 5, "col": 5 }, "player": "player1" },
-          { "point": { "row": 2, "col": 0 }, "player": "player1" },
-          { "point": { "row": 5, "col": 1 }, "player": "player1" }
+          {
+            "point": {
+              "row": 3,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 2
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 2
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 5
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 5
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 1
+            },
+            "player": "player1"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint"]
@@ -313,6 +510,13 @@
           "metric": "moves",
           "two": 4,
           "three": 3
+        },
+        "starSlots": {
+          "motif": "giant",
+          "challenge": {
+            "kind": "moves",
+            "value": 3
+          }
         }
       }
     },
@@ -346,6 +550,13 @@
           "metric": "moves",
           "two": 15,
           "three": 13
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 13
+          }
         }
       }
     },
@@ -374,8 +585,14 @@
           {
             "type": "gold",
             "dots": [
-              { "row": 2, "col": 2 },
-              { "row": 4, "col": 4 }
+              {
+                "row": 2,
+                "col": 2
+              },
+              {
+                "row": 4,
+                "col": 4
+              }
             ]
           }
         ],
@@ -386,6 +603,13 @@
           "metric": "moves",
           "two": 22,
           "three": 18
+        },
+        "starSlots": {
+          "motif": "wall",
+          "challenge": {
+            "kind": "moves",
+            "value": 18
+          }
         }
       }
     }

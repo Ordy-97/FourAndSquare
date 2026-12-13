@@ -6,6 +6,7 @@ import { pointSchema, prePlacedDotSchema } from './point.js';
 import { boardModifierSchema } from './modifiers.js';
 import { bonusPolicySchema } from './bonusPolicy.js';
 import { customObjectiveSchema } from './objectives.js';
+import { starSlotsSchema } from './motifs.js';
 
 export { pointSchema, prePlacedDotSchema } from './point.js';
 export type { PrePlacedDot } from './point.js';
@@ -43,7 +44,7 @@ export type StarCriteria = z.infer<typeof starCriteriaSchema>;
 export const aiStyleSchema = z.enum(['balanced', 'racer', 'blocker']);
 export type AiStyle = z.infer<typeof aiStyleSchema>;
 
-export const levelConfigSchema = z.object({
+const baseLevelConfigSchema = z.object({
   nbCol: z
     .number({
       error: (issue) =>
@@ -88,6 +89,29 @@ export const levelConfigSchema = z.object({
   doubleSquare: z.object({ count: z.number().int().positive().default(1) }).optional(),
   survive: z.object({ turns: z.number().int().positive() }).optional(),
   allowTilted: z.boolean().optional(),
+  starSlots: starSlotsSchema.optional(),
+});
+
+export const levelConfigSchema = baseLevelConfigSchema.superRefine((cfg, ctx) => {
+  if (cfg.starSlots?.motif === 'gold') {
+    const hasGold = cfg.modifiers.some((m) => m.type === 'gold');
+    if (!hasGold) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Motif 'gold' cannot be assigned to a level without a gold modifier",
+        path: ['starSlots', 'motif'],
+      });
+    }
+  }
+  if (cfg.starSlots && cfg.starSlots.challenge.kind !== 'noBonus') {
+    if (cfg.starSlots.challenge.value === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Challenge value is required unless kind is noBonus',
+        path: ['starSlots', 'challenge', 'value'],
+      });
+    }
+  }
 });
 
 export type LevelConfigInput = z.input<typeof levelConfigSchema>;

@@ -1,5 +1,13 @@
 import { useEffect, type MutableRefObject } from 'react';
-import type { DailyPuzzleEntry, GameEndResult } from '@fourandsquare/game-core';
+import {
+  detectMotifs,
+  type BonusId,
+  type DailyPuzzleEntry,
+  type GameEndResult,
+  type GameState,
+} from '@fourandsquare/game-core';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
+import { useMotifsStore } from '../../motifs/index.js';
 import type { DailyStorageData } from '../model/schema.js';
 import { getTodayAttemptCount } from '../services/dailyStreakService.js';
 import {
@@ -9,6 +17,10 @@ import {
 
 export interface DailyEndEffectParams {
   readonly endResult: GameEndResult;
+  readonly gameState?: GameState;
+  readonly history?: readonly GameState[];
+  readonly bonusUsed?: readonly BonusId[];
+  readonly attemptKey?: number;
   readonly movesCount: number;
   readonly dateKey: string;
   readonly puzzle: DailyPuzzleEntry;
@@ -20,8 +32,22 @@ export interface DailyEndEffectParams {
   readonly setSolveRatePct: (pct: number | null) => void;
 }
 
+function recordDailyMotifs(p: DailyEndEffectParams): void {
+  if (!isFeatureEnabled('motifs') || !p.gameState) return;
+  const detected = detectMotifs(p.history ?? [], p.gameState, {
+    localPlayer: 'player1',
+    bonusUsed: p.bonusUsed,
+  });
+  if (detected.length === 0) return;
+  const attemptId = `daily:${p.dateKey}:${p.attemptKey ?? 1}`;
+  void useMotifsStore
+    .getState()
+    .recordMatchMotifs(detected, attemptId, { levelId: p.puzzle.id, mode: 'daily' });
+}
+
 function handleGameOverTransition(p: DailyEndEffectParams): void {
   p.handledEndRef.current = true;
+  recordDailyMotifs(p);
   if (p.endResult.isVictory) {
     p.startIllumination(true);
     void finalizeDailyVictory({

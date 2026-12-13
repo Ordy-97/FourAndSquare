@@ -58,6 +58,10 @@ function useDailyLifecycleHooks(params: {
   useDailyMountAnalytics(dateKey, puzzle.id, initialStorage);
   useDailyEndEffect({
     endResult: session.state.endResult,
+    gameState: session.state,
+    history: session.history,
+    bonusUsed: session.bonusState.bonusUsed,
+    attemptKey: stateBag.attemptKey,
     movesCount: session.state.movesCount,
     dateKey,
     puzzle,

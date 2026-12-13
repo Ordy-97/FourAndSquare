@@ -1,4 +1,11 @@
-import type { GameEndResult, LevelConfig } from '@fourandsquare/game-core';
+import type {
+  BonusId,
+  DetectedMotif,
+  GameEndResult,
+  GameState,
+  LevelConfig,
+  StarSlotEarned,
+} from '@fourandsquare/game-core';
 import type { EconomyData } from '../../economy/index.js';
 
 export type AdventureDefeatReason =
@@ -20,6 +27,9 @@ export interface ApplyLevelResultInput {
   readonly previousEconomy: EconomyData;
   readonly nowMs?: number;
   readonly processedAttempts: ReadonlySet<string>;
+  readonly history?: readonly GameState[];
+  readonly bonusUsed?: readonly BonusId[];
+  readonly finalState?: GameState;
 }
 
 export interface ApplyLevelResultOutput {
@@ -34,4 +44,8 @@ export interface ApplyLevelResultOutput {
   readonly coinsGained: number;
   readonly lifeLost: boolean;
   readonly nextEconomy: EconomyData;
+  readonly detectedMotifs?: readonly DetectedMotif[];
+  readonly earnedSlots?: StarSlotEarned;
+  readonly mergedSlots?: StarSlotEarned;
+  readonly newlyEarnedSlots?: StarSlotEarned;
 }

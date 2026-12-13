@@ -94,6 +94,8 @@ function PlayTopSection(p: {
       <ObjectiveProgress
         level={level}
         gameState={session.state}
+        history={session.history}
+        bonusUsed={session.bonusState.bonusUsed}
         isGameOver={p.endState.effectiveOver}
         paused={p.endState.isPaused}
         addedSeconds={session.bonusState.addedTimeSeconds}

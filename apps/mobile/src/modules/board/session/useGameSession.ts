@@ -118,6 +118,7 @@ export function useGameSession(
     controllers,
     lastAiMove: s.lastAiMove,
     bonusState: s.bonusState,
+    history: s.bonusState.history,
     useBonus,
     revertLock,
   };

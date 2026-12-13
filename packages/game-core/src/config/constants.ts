@@ -12,3 +12,6 @@ export const STAR_RATING_THREE = 3;
 
 // TODO(spec): When pointToHit is provided in LevelConfig, only squares including pointToHit as one of their corners are counted.
 export const TODO_SPEC_POINT_TO_HIT = 'POINT_TO_HIT_REQUIRED_ON_CORNERS';
+
+// TODO(spec): Minimum feasibility rate (60%) among winning casual simulated games to assign a motif to a level.
+export const TODO_SPEC_MOTIF_SIM_MIN_RATE = 0.6;

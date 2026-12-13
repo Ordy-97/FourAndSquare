@@ -4,6 +4,7 @@ import { useRegisterBackHandler } from '../../../shared/navigation/index.js';
 import { AppScreen } from '../../../shared/ui/index.js';
 import { BoardCanvas, useEndGameIllumination, type BoardIllumination } from '../../board/index.js';
 import { useSalonGame } from '../hooks/index.js';
+import { useSalonMotifRecording } from '../hooks/useSalonMotifRecording.js';
 import { SalonConfigDrawer } from './SalonConfigDrawer.js';
 import { SalonGameOverDialog } from './SalonGameOverDialog.js';
 import { SalonHeader } from './SalonHeader.js';
@@ -106,6 +107,7 @@ function useSalonBackHandler(game: ReturnType<typeof useSalonGame>): void {
 function SalonPlayView({ game }: { readonly game: ReturnType<typeof useSalonGame> }): ReactNode {
   const { session, config } = game;
   const isOver = session.state.endResult.isGameOver;
+  useSalonMotifRecording(session, game.gameKey, isOver);
   const { illumination, isModalReady } = useEndGameIllumination(
     resolveSalonIlluminationParams(game, isOver),
   );

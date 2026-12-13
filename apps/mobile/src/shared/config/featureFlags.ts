@@ -51,9 +51,23 @@ export const FEATURE_FLAGS: FeatureFlags = readFeatureFlags(getViteEnv());
 
 const testOverrides = new Map<FeatureFlagName, boolean>();
 
+function readDevStorageOverride(flag: FeatureFlagName): boolean | undefined {
+  if (!import.meta.env?.DEV || typeof window === 'undefined') return undefined;
+  try {
+    const raw = window.localStorage.getItem('fas_dev_feature_flags');
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return typeof parsed[flag] === 'boolean' ? parsed[flag] : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function isFeatureEnabled(flag: FeatureFlagName): boolean {
   const override = testOverrides.get(flag);
-  return override ?? FEATURE_FLAGS[flag];
+  if (override !== undefined) return override;
+  const devOverride = readDevStorageOverride(flag);
+  return devOverride ?? FEATURE_FLAGS[flag];
 }
 
 export function setFeatureFlagOverride(flag: FeatureFlagName, enabled: boolean): void {

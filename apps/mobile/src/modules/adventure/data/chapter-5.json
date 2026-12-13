@@ -34,8 +34,14 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 1, "col": 2 },
-              { "row": 3, "col": 2 }
+              {
+                "row": 1,
+                "col": 2
+              },
+              {
+                "row": 3,
+                "col": 2
+              }
             ]
           }
         ],
@@ -46,6 +52,13 @@
           "metric": "moves",
           "two": 11,
           "three": 9
+        },
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 9
+          }
         }
       }
     },
@@ -74,10 +87,22 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 1, "col": 2 },
-              { "row": 2, "col": 4 },
-              { "row": 4, "col": 1 },
-              { "row": 4, "col": 3 }
+              {
+                "row": 1,
+                "col": 2
+              },
+              {
+                "row": 2,
+                "col": 4
+              },
+              {
+                "row": 4,
+                "col": 1
+              },
+              {
+                "row": 4,
+                "col": 3
+              }
             ]
           }
         ],
@@ -88,6 +113,13 @@
           "metric": "moves",
           "two": 15,
           "three": 12
+        },
+        "starSlots": {
+          "motif": "wall",
+          "challenge": {
+            "kind": "moves",
+            "value": 12
+          }
         }
       }
     },
@@ -115,20 +147,65 @@
         "victoryCondition": "noConcede",
         "bonusPolicy": {
           "allowed": ["hint", "lock"],
-          "gifted": { "lock": 2 }
+          "gifted": {
+            "lock": 2
+          }
         },
         "preList": [
-          { "point": { "row": 0, "col": 0 }, "player": "player2" },
-          { "point": { "row": 0, "col": 2 }, "player": "player2" },
-          { "point": { "row": 2, "col": 0 }, "player": "player2" },
-          { "point": { "row": 1, "col": 1 }, "player": "player2" },
-          { "point": { "row": 1, "col": 3 }, "player": "player2" },
-          { "point": { "row": 3, "col": 1 }, "player": "player2" }
+          {
+            "point": {
+              "row": 0,
+              "col": 0
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 2
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 0
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 1
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 3
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 1
+            },
+            "player": "player2"
+          }
         ],
         "stars": {
           "metric": "moves",
           "two": 2,
           "three": 1
+        },
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 1
+          }
         }
       }
     },
@@ -157,12 +234,30 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 2, "col": 3 },
-              { "row": 3, "col": 2 },
-              { "row": 3, "col": 4 },
-              { "row": 4, "col": 2 },
-              { "row": 4, "col": 3 },
-              { "row": 4, "col": 4 }
+              {
+                "row": 2,
+                "col": 3
+              },
+              {
+                "row": 3,
+                "col": 2
+              },
+              {
+                "row": 3,
+                "col": 4
+              },
+              {
+                "row": 4,
+                "col": 2
+              },
+              {
+                "row": 4,
+                "col": 3
+              },
+              {
+                "row": 4,
+                "col": 4
+              }
             ]
           }
         ],
@@ -173,6 +268,13 @@
           "metric": "moves",
           "two": 21,
           "three": 17
+        },
+        "starSlots": {
+          "motif": "nested",
+          "challenge": {
+            "kind": "moves",
+            "value": 17
+          }
         }
       }
     },
@@ -202,9 +304,18 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 1, "col": 2 },
-              { "row": 3, "col": 4 },
-              { "row": 4, "col": 1 }
+              {
+                "row": 1,
+                "col": 2
+              },
+              {
+                "row": 3,
+                "col": 4
+              },
+              {
+                "row": 4,
+                "col": 1
+              }
             ]
           }
         ],
@@ -215,6 +326,13 @@
           "metric": "seconds",
           "two": 60,
           "three": 40
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "seconds",
+            "value": 40
+          }
         }
       }
     },
@@ -242,20 +360,71 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 2, "col": 2 },
-              { "row": 2, "col": 3 },
-              { "row": 3, "col": 3 }
+              {
+                "row": 2,
+                "col": 2
+              },
+              {
+                "row": 2,
+                "col": 3
+              },
+              {
+                "row": 3,
+                "col": 3
+              }
             ]
           }
         ],
         "preList": [
-          { "point": { "row": 0, "col": 0 }, "player": "player1" },
-          { "point": { "row": 0, "col": 2 }, "player": "player1" },
-          { "point": { "row": 2, "col": 0 }, "player": "player1" },
-          { "point": { "row": 1, "col": 4 }, "player": "player1" },
-          { "point": { "row": 3, "col": 4 }, "player": "player1" },
-          { "point": { "row": 4, "col": 0 }, "player": "player1" },
-          { "point": { "row": 4, "col": 2 }, "player": "player1" }
+          {
+            "point": {
+              "row": 0,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 2
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 2
+            },
+            "player": "player1"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock"]
@@ -264,6 +433,13 @@
           "metric": "moves",
           "two": 6,
           "three": 5
+        },
+        "starSlots": {
+          "motif": "chain",
+          "challenge": {
+            "kind": "moves",
+            "value": 5
+          }
         }
       }
     },
@@ -291,12 +467,30 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 1, "col": 2 },
-              { "row": 2, "col": 5 },
-              { "row": 4, "col": 3 },
-              { "row": 5, "col": 6 },
-              { "row": 6, "col": 1 },
-              { "row": 6, "col": 4 }
+              {
+                "row": 1,
+                "col": 2
+              },
+              {
+                "row": 2,
+                "col": 5
+              },
+              {
+                "row": 4,
+                "col": 3
+              },
+              {
+                "row": 5,
+                "col": 6
+              },
+              {
+                "row": 6,
+                "col": 1
+              },
+              {
+                "row": 6,
+                "col": 4
+              }
             ]
           }
         ],
@@ -307,6 +501,13 @@
           "metric": "margin",
           "two": 15,
           "three": 30
+        },
+        "starSlots": {
+          "motif": "wall",
+          "challenge": {
+            "kind": "margin",
+            "value": 30
+          }
         }
       }
     },
@@ -334,19 +535,67 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 0, "col": 2 },
-              { "row": 4, "col": 2 }
+              {
+                "row": 0,
+                "col": 2
+              },
+              {
+                "row": 4,
+                "col": 2
+              }
             ]
           }
         ],
         "preList": [
-          { "point": { "row": 2, "col": 0 }, "player": "player1" },
-          { "point": { "row": 3, "col": 0 }, "player": "player1" },
-          { "point": { "row": 3, "col": 1 }, "player": "player1" },
-          { "point": { "row": 1, "col": 3 }, "player": "player1" },
-          { "point": { "row": 1, "col": 5 }, "player": "player1" },
-          { "point": { "row": 5, "col": 3 }, "player": "player1" },
-          { "point": { "row": 5, "col": 5 }, "player": "player1" }
+          {
+            "point": {
+              "row": 2,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 5
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 5
+            },
+            "player": "player1"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint"]
@@ -355,6 +604,13 @@
           "metric": "moves",
           "two": 3,
           "three": 2
+        },
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 2
+          }
         }
       }
     },
@@ -384,11 +640,26 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 2, "col": 2 },
-              { "row": 2, "col": 4 },
-              { "row": 3, "col": 3 },
-              { "row": 4, "col": 2 },
-              { "row": 4, "col": 4 }
+              {
+                "row": 2,
+                "col": 2
+              },
+              {
+                "row": 2,
+                "col": 4
+              },
+              {
+                "row": 3,
+                "col": 3
+              },
+              {
+                "row": 4,
+                "col": 2
+              },
+              {
+                "row": 4,
+                "col": 4
+              }
             ]
           }
         ],
@@ -399,6 +670,13 @@
           "metric": "moves",
           "two": 13,
           "three": 11
+        },
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 11
+          }
         }
       }
     },
@@ -427,14 +705,38 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 1, "col": 3 },
-              { "row": 2, "col": 5 },
-              { "row": 3, "col": 1 },
-              { "row": 3, "col": 6 },
-              { "row": 4, "col": 2 },
-              { "row": 5, "col": 5 },
-              { "row": 6, "col": 2 },
-              { "row": 6, "col": 4 }
+              {
+                "row": 1,
+                "col": 3
+              },
+              {
+                "row": 2,
+                "col": 5
+              },
+              {
+                "row": 3,
+                "col": 1
+              },
+              {
+                "row": 3,
+                "col": 6
+              },
+              {
+                "row": 4,
+                "col": 2
+              },
+              {
+                "row": 5,
+                "col": 5
+              },
+              {
+                "row": 6,
+                "col": 2
+              },
+              {
+                "row": 6,
+                "col": 4
+              }
             ]
           }
         ],
@@ -445,6 +747,13 @@
           "metric": "moves",
           "two": 28,
           "three": 24
+        },
+        "starSlots": {
+          "motif": "chain",
+          "challenge": {
+            "kind": "moves",
+            "value": 24
+          }
         }
       }
     }

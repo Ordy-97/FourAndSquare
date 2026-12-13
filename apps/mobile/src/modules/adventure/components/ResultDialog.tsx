@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { BonusId } from '@fourandsquare/game-core';
+import type { BonusId, StarSlotEarned, StarSlotsConfig } from '@fourandsquare/game-core';
 import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js';
 import type { AdventureDefeatReason } from '../services/applyLevelResultTypes.js';
 import { VictoryModal } from './VictoryModal/index.js';
@@ -12,6 +12,9 @@ export interface ResultDialogProps {
   readonly open: boolean;
   readonly isVictory: boolean;
   readonly starsEarned: number;
+  readonly starSlotsConfig?: StarSlotsConfig;
+  readonly earnedSlots?: StarSlotEarned;
+  readonly newlyEarnedSlots?: StarSlotEarned;
   readonly xpGained: number;
   readonly coinsGained: number;
   readonly defeatReason?: AdventureDefeatReason;
@@ -54,6 +57,9 @@ function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
       isLastLevel={props.isLastLevel}
       stars={props.animatedStars ?? props.starsEarned}
       starsEarned={props.starsEarned}
+      starSlotsConfig={props.starSlotsConfig}
+      earnedSlots={props.earnedSlots}
+      newlyEarnedSlots={props.newlyEarnedSlots}
       streak={props.winStreak}
       xpGained={props.animatedXp ?? props.xpGained}
       coinsGained={props.animatedCoins ?? props.coinsGained}

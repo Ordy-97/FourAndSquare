@@ -6,6 +6,7 @@ import {
   checkSecondsMetric,
   checkSprintMetric,
   checkStarOrdering,
+  checkStarSlotsGold,
 } from './rulesBasic.js';
 import {
   checkDotsOverlap,
@@ -35,6 +36,7 @@ export function validateLevel(config: LevelConfig, meta?: LevelMetadata): LevelV
     checkSecondsMetric(config, meta),
     checkSprintMetric(config, meta),
     checkStarOrdering(config, meta),
+    checkStarSlotsGold(config, meta),
     ...checkPointsInGrid(config, meta),
     ...checkDotsOverlap(config, meta),
     checkPureForbidsGifted(config, meta),

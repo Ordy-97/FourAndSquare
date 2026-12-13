@@ -16,11 +16,21 @@ export function extractResultStats(playResult: ApplyLevelResultOutput | null) {
     ? {
         isVictory: playResult.isVictory,
         starsEarned: playResult.starsEarned,
+        earnedSlots: playResult.earnedSlots,
+        newlyEarnedSlots: playResult.newlyEarnedSlots,
         xpGained: playResult.xpGained,
         coinsGained: playResult.coinsGained,
         defeatReason: playResult.defeatReason,
       }
-    : { isVictory: false, starsEarned: 0, xpGained: 0, coinsGained: 0, defeatReason: undefined };
+    : {
+        isVictory: false,
+        starsEarned: 0,
+        earnedSlots: undefined,
+        newlyEarnedSlots: undefined,
+        xpGained: 0,
+        coinsGained: 0,
+        defeatReason: undefined,
+      };
 }
 
 export function resolveBonusesOffered(level: AdventureLevel) {

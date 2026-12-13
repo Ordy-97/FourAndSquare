@@ -137,3 +137,17 @@ export function checkStarOrdering(
     message: `For ${metric}, three (${three}) must be ${isMargin ? '>' : '<'} two (${two})`,
   };
 }
+
+export function checkStarSlotsGold(
+  config: LevelConfig,
+  meta?: LevelMetadata,
+): LevelValidationIssue | null {
+  if (config.starSlots?.motif !== 'gold') return null;
+  if (config.modifiers.some((m) => m.type === 'gold')) return null;
+  return {
+    rule: 'starSlotsGold',
+    levelId: meta?.id,
+    levelNumber: meta?.number,
+    message: "starSlots.motif 'gold' requires a gold modifier",
+  };
+}

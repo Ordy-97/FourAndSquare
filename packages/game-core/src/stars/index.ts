@@ -1,2 +1,7 @@
-export { computeStars } from './computeStars.js';
-export type { StarComputationContext } from './computeStars.js';
+export {
+  computeStars,
+  computeStarSlots,
+  mergeStarSlots,
+  countEarnedStarSlots,
+} from './computeStars.js';
+export type { StarComputationContext, StarSlotEarned } from './computeStars.js';

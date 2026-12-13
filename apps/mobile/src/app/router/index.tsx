@@ -1,5 +1,6 @@
 import { lazy, type ReactNode } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router';
+import { isFeatureEnabled } from '../../shared/config/index.js';
 import { useEconomy } from '../../modules/economy/index.js';
 import { AppLayout } from './AppLayout.js';
 
@@ -48,6 +49,13 @@ const BoardPlaygroundScreen = lazy(() =>
 const DevStatsScreen = lazy(() =>
   import('../../modules/adventure/index.js').then((m) => ({ default: m.DevStatsScreen })),
 );
+const CarnetScreen = lazy(() =>
+  import('../../modules/motifs/index.js').then((m) => ({ default: m.CarnetScreen })),
+);
+
+function CarnetRoute(): ReactNode {
+  return isFeatureEnabled('motifs') ? <CarnetScreen /> : <Navigate to="/" replace />;
+}
 
 function ShopRoute(): ReactNode {
   const { isShopUnlocked, isLoaded } = useEconomy();
@@ -74,6 +82,7 @@ export function AppRouter(): ReactNode {
           <Route path="/adventure" element={<Navigate to="/" replace />} />
           <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
           <Route path="/daily" element={<DailyChallengeScreen />} />
+          <Route path="/carnet" element={<CarnetRoute />} />
           <Route path="/online" element={<ArenaScreen />} />
           <Route path="/arena" element={<ArenaLegacyRedirect />} />
           <Route path="/arena/play/:code" element={<ArenaPlayScreen />} />

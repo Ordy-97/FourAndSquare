@@ -1,20 +1,22 @@
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import Chip from '@mui/material/Chip';
 import { useTranslation } from 'react-i18next';
-import type { GameState } from '@fourandsquare/game-core';
+import type { BonusId, GameState } from '@fourandsquare/game-core';
 import type { AdventureLevel } from '../../model/types.js';
 import { describeObjectiveShort } from '../../services/objectiveShort.js';
 import { LevelModal } from '../LevelModal/index.js';
 import { ConstraintGauges } from './ConstraintGauges.js';
+import { ObjectiveOutcomeBadge, resolveOutcomeSx } from './ObjectiveBadges.js';
+import { ObjectiveMotifBadge } from './ObjectiveMotifBadge.js';
 import { OBJECTIVE_PROGRESS_REGISTRY } from './objectiveRegistry.js';
 import { resolveObjectiveType } from './resolveObjectiveType.js';
 
 export interface ObjectiveProgressProps {
   readonly level: AdventureLevel;
   readonly gameState: GameState;
+  readonly history?: readonly GameState[];
+  readonly bonusUsed?: readonly BonusId[];
   readonly isGameOver: boolean;
   readonly paused?: boolean;
   readonly addedSeconds?: number;
@@ -54,44 +56,6 @@ function getSquaresCounts(config: AdventureLevel['config'], gameState: GameState
   return { p1, p2, goldSlots };
 }
 
-function resolveOutcomeSx(outcome?: 'victory' | 'defeat' | null) {
-  if (outcome === 'defeat') {
-    return {
-      color: 'error.main',
-      border: '1px solid',
-      borderColor: 'error.main',
-      borderRadius: 2,
-    };
-  }
-  if (outcome === 'victory') {
-    return {
-      color: 'success.main',
-      border: '1px solid',
-      borderColor: 'success.main',
-      borderRadius: 2,
-    };
-  }
-  return {};
-}
-
-function ObjectiveOutcomeBadge({
-  outcome,
-}: {
-  readonly outcome?: 'victory' | 'defeat' | null;
-}): ReactNode {
-  if (outcome !== 'victory') return null;
-  return (
-    <Chip
-      size="small"
-      color="success"
-      icon={<CheckCircleIcon />}
-      label="✓"
-      data-testid="objective-complete-badge"
-      sx={{ height: 20, fontWeight: 900, '& .MuiChip-label': { px: 0.5 } }}
-    />
-  );
-}
-
 function ObjectiveReminderButton({
   props,
   onOpen,
@@ -118,16 +82,15 @@ function ObjectiveReminderButton({
     >
       <InfoOutlinedIcon sx={{ fontSize: '0.9rem', color: 'inherit' }} />
       {renderer({ config: level.config, gameState, p1Squares: p1, p2Squares: p2, goldSlots, t })}
-      <ObjectiveOutcomeBadge outcome={endOutcome} />
-      <ConstraintGauges
-        config={level.config}
-        movesCount={gameState.movesCount}
-        isGameOver={props.isGameOver}
-        paused={props.paused}
-        addedSeconds={props.addedSeconds}
-        showHourglassBonus={props.showHourglassBonus}
-        onTimeUp={props.onTimeUp}
+      <ObjectiveMotifBadge
+        motifId={level.config.starSlots?.motif}
+        gameState={gameState}
+        history={props.history}
+        bonusUsed={props.bonusUsed}
+        endOutcome={endOutcome}
       />
+      <ObjectiveOutcomeBadge outcome={endOutcome} />
+      <ConstraintGauges {...props} config={level.config} movesCount={gameState.movesCount} />
     </Box>
   );
 }

@@ -12,6 +12,7 @@ export const TRANSFERABLE_STORAGE_KEYS = [
   'fourandsquare_arena_v1',
   'fourandsquare:daily:v1',
   'fourandsquare:cosmetics:v1',
+  'fourandsquare:motifs:v1',
 ] as const;
 
 export type TransferableStorageKey = (typeof TRANSFERABLE_STORAGE_KEYS)[number];

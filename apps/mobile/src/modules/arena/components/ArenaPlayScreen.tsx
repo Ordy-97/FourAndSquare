@@ -7,6 +7,7 @@ import { useEndGameIllumination } from '../../board/index.js';
 import { useEconomy } from '../../economy/index.js';
 import type { MatchReadyHandoff } from '../hooks/useArenaLobby.js';
 import { useArenaMatch } from '../hooks/useArenaMatch.js';
+import { useArenaMotifRecording } from '../hooks/useArenaMotifRecording.js';
 import { useArenaPlayToggles } from '../hooks/useArenaPlayToggles.js';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
 import { updateArenaSession } from '../storage/arenaStorage.js';
@@ -111,6 +112,7 @@ export function ArenaPlayScreen(): ReactNode {
   );
   const { completedLevels } = useEconomy();
   const match = useArenaMatch(code, handleNav, extractHandoff(location.state, code));
+  useArenaMotifRecording(match.confirmedRoom, match.myRole);
   const { illumination, isModalReady } = useEndGameIllumination(
     resolveArenaIlluminationConfig(match.room, match.myRole),
   );

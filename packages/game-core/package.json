@@ -18,6 +18,7 @@
     "sim": "tsx scripts/sim.ts",
     "sim:adaptive": "tsx scripts/simulateAdaptive.ts",
     "levels:report": "tsx scripts/levelsReport.ts",
+    "assign:star-slots": "tsx scripts/assignStarSlots.ts",
     "daily:generate": "tsx scripts/generateDailyPuzzles.ts",
     "build": "tsc"
   },

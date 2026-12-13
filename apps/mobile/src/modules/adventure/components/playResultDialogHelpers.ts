@@ -95,6 +95,7 @@ export function buildResultDialogProps(
     levelId: level.id,
     onboardingMetrics: loop.onboardingMetrics,
     ...extractResultStats(loop.playResult),
+    starSlotsConfig: level.config.starSlots,
     bonusesOffered: resolveBonusesOffered(level),
     animatedStars: sequence.displayedStars,
     animatedXp: sequence.displayedXp,

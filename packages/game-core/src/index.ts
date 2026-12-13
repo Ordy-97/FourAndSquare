@@ -5,6 +5,14 @@ export {
   STAR_RATING_TWO,
   STAR_RATING_THREE,
   TODO_SPEC_POINT_TO_HIT,
+  TODO_SPEC_MOTIF_SIM_MIN_RATE,
+  MOTIF_IDS,
+  motifIdSchema,
+  MOTIF_TIER_THRESHOLDS,
+  STAR_CHALLENGE_KINDS,
+  starChallengeKindSchema,
+  starChallengeSchema,
+  starSlotsSchema,
   pointSchema,
   prePlacedDotSchema,
   parseLevelConfig,
@@ -31,6 +39,10 @@ export type {
   BonusPolicy,
   BonusId,
   CustomObjective,
+  MotifId,
+  StarChallengeKind,
+  StarChallenge,
+  StarSlotsConfig,
 } from './config/index.js';
 export * from './grid/index.js';
 export {
@@ -87,6 +99,7 @@ export {
 export type { GameState, MoveResult, ApplyMoveOptions } from './turn/index.js';
 export * from './bonuses/index.js';
 export * from './stars/index.js';
+export * from './motifs/index.js';
 export * from './economy/index.js';
 export {
   createAi,

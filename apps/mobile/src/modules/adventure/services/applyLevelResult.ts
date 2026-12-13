@@ -1,3 +1,5 @@
+import { detectMotifs, type DetectedMotif } from '@fourandsquare/game-core';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
 import type {
   AdventureDefeatReason,
   ApplyLevelResultInput,
@@ -9,6 +11,14 @@ import { resolveDefeatReason } from './resolveDefeatReason.js';
 
 export { resolveDefeatReason };
 export type { AdventureDefeatReason, ApplyLevelResultInput, ApplyLevelResultOutput };
+
+function detectAttemptMotifs(input: ApplyLevelResultInput): readonly DetectedMotif[] | undefined {
+  if (!isFeatureEnabled('motifs') || !input.finalState) return undefined;
+  return detectMotifs(input.history ?? [], input.finalState, {
+    localPlayer: 'player1',
+    bonusUsed: input.bonusUsed,
+  });
+}
 
 export function applyLevelResult(input: ApplyLevelResultInput): ApplyLevelResultOutput {
   const levelKey = String(input.levelNumber);
@@ -33,5 +43,10 @@ export function applyLevelResult(input: ApplyLevelResultInput): ApplyLevelResult
     };
   }
 
-  return input.isVictory ? handleVictory(input) : handleDefeat(input);
+  const detectedMotifs = detectAttemptMotifs(input);
+  if (input.isVictory) {
+    return handleVictory(input, detectedMotifs);
+  }
+  const defeatOut = handleDefeat(input);
+  return detectedMotifs ? { ...defeatOut, detectedMotifs } : defeatOut;
 }
