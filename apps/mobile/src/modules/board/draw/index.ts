@@ -13,6 +13,7 @@ export {
 } from './drawHintRing.js';
 export { drawComboIndicator, type DrawComboIndicatorOptions } from './drawComboIndicator.js';
 export { drawSquareSizeIndicator, type DrawSquareSizeOptions } from './drawSquareSizeIndicator.js';
+export { drawGoldSquareIndicator, type DrawGoldSquareOptions } from './drawGoldSquareIndicator.js';
 export {
   drawReactionIndicator,
   type DrawReactionIndicatorOptions,

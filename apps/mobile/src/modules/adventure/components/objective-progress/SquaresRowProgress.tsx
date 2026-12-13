@@ -9,6 +9,7 @@ import { OBJECTIVE_FILL_ANIMATION_MS, OBJECTIVE_VISUAL_SQUARES_MAX } from '../..
 export interface SquaresRowProgressProps {
   readonly current: number;
   readonly target: number;
+  readonly goldSlots?: number;
   readonly isFat?: boolean;
   readonly hasPointToHit?: boolean;
   readonly fatLabel?: string;
@@ -28,61 +29,105 @@ const filledIconSx = {
   },
 } as const;
 
+const goldFilledIconSx = {
+  ...filledIconSx,
+  color: 'warning.main',
+} as const;
+
 const emptyIconSx = {
   fontSize: '1.15rem',
   color: 'text.disabled',
 } as const;
 
-function SquaresVisualContent({
+function SquaresCounterText({
   clamped,
   safeTarget,
+  clampedGold,
 }: {
   readonly clamped: number;
   readonly safeTarget: number;
+  readonly clampedGold: number;
+}): ReactNode {
+  return (
+    <Box
+      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.35 }}
+      data-testid="objective-squares-counter"
+    >
+      <SquareRoundedIcon
+        sx={{ fontSize: '1rem', color: clampedGold > 0 ? 'warning.main' : 'primary.main' }}
+      />
+      <Typography variant="caption" sx={{ fontWeight: 800 }}>
+        {clamped}/{safeTarget}
+      </Typography>
+      {clampedGold > 0 && (
+        <Typography
+          variant="caption"
+          data-testid="objective-gold-bonus-badge"
+          sx={{ fontWeight: 800, color: 'warning.main' }}
+        >
+          (+{clampedGold / 2} ×2)
+        </Typography>
+      )}
+    </Box>
+  );
+}
+
+function SquaresVisualContent({
+  clamped,
+  safeTarget,
+  clampedGold,
+}: {
+  readonly clamped: number;
+  readonly safeTarget: number;
+  readonly clampedGold: number;
 }): ReactNode {
   if (safeTarget > OBJECTIVE_VISUAL_SQUARES_MAX) {
     return (
-      <Box
-        sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.35 }}
-        data-testid="objective-squares-counter"
-      >
-        <SquareRoundedIcon sx={{ fontSize: '1rem', color: 'primary.main' }} />
-        <Typography variant="caption" sx={{ fontWeight: 800 }}>
-          {clamped}/{safeTarget}
-        </Typography>
-      </Box>
+      <SquaresCounterText clamped={clamped} safeTarget={safeTarget} clampedGold={clampedGold} />
     );
   }
-  return Array.from({ length: safeTarget }, (_, idx) =>
-    idx < clamped ? (
-      <SquareRoundedIcon key={idx} sx={filledIconSx} data-testid="objective-square-filled" />
-    ) : (
-      <CropSquareRoundedIcon key={idx} sx={emptyIconSx} data-testid="objective-square-empty" />
-    ),
-  );
+  return Array.from({ length: safeTarget }, (_, idx) => {
+    if (idx >= clamped) {
+      return (
+        <CropSquareRoundedIcon key={idx} sx={emptyIconSx} data-testid="objective-square-empty" />
+      );
+    }
+    const isGold = idx < clampedGold;
+    return (
+      <SquareRoundedIcon
+        key={idx}
+        sx={isGold ? goldFilledIconSx : filledIconSx}
+        data-gold={isGold ? 'true' : undefined}
+        data-testid="objective-square-filled"
+      />
+    );
+  });
 }
 
 export function SquaresRowProgress({
   current,
   target,
+  goldSlots = 0,
   isFat,
   hasPointToHit,
   fatLabel,
 }: SquaresRowProgressProps): ReactNode {
   const safeTarget = Math.max(1, target);
   const clamped = Math.max(0, Math.min(safeTarget, current));
+  const clampedGold = Math.max(0, Math.min(clamped, goldSlots));
 
   return (
     <Box
       sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4 }}
       data-testid="objective-squares-visual"
       data-filled-count={clamped}
+      data-gold-slots={clampedGold}
       data-target-count={safeTarget}
     >
       {hasPointToHit && (
         <FiberManualRecordIcon sx={{ fontSize: '0.75rem', color: 'warning.main' }} />
       )}
-      <SquaresVisualContent clamped={clamped} safeTarget={safeTarget} />
+      <SquaresVisualContent clamped={clamped} safeTarget={safeTarget} clampedGold={clampedGold} />
       {isFat && fatLabel && (
         <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', ml: 0.25 }}>
           {fatLabel}

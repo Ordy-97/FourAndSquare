@@ -27,6 +27,9 @@ function GoldenDotScene(): ReactNode {
   return (
     <g data-testid="minigrid-golden-dot">
       <rect x={34} y={34} width={46} height={46} className={styles.blueSq} />
+      <text x={57} y={59} className={styles.goldBadgeText}>
+        +2
+      </text>
       <circle cx={34} cy={34} r={6} className={styles.blueDot} />
       <circle cx={80} cy={34} r={6} className={styles.blueDot} />
       <circle cx={34} cy={80} r={6} className={styles.blueDot} />

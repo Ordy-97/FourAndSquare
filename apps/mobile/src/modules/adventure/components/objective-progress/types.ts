@@ -16,6 +16,7 @@ export interface ObjectiveProgressContext {
   readonly gameState: GameState;
   readonly p1Squares: number;
   readonly p2Squares: number;
+  readonly goldSlots?: number;
   readonly t: (key: string, params?: Record<string, unknown>) => string;
 }
 

@@ -71,6 +71,6 @@ export const frAdventurePlay = {
     sprint: 'Chrono battu !',
     singleSquare: 'Carré formé !',
     targetSquares: '{{p1}}/{{target}} carrés !',
-    targetPoints: '{{p1}}/{{target}} pts !',
+    targetPoints: '{{p1}}/{{target}} carrés !',
   },
 } as const;

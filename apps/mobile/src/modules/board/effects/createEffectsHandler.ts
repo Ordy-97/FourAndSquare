@@ -105,6 +105,26 @@ function applyAnimation(
   else if (event.type === 'tacticalMove') applyTacticalAnimation(event, controller, options);
 }
 
+function triggerSquareExtraLabels(event: GameSessionEvent, options: EffectsHandlerOptions): void {
+  if (event.type !== 'squareFormed' || !options.triggerAnimation) return;
+  if (event.isGold) {
+    options.triggerAnimation({
+      type: 'gold_bonus_label',
+      square: event.square,
+      startMs: Date.now(),
+      durationMs: SQUARE_SIZE_LABEL_DURATION_MS,
+    });
+  }
+  if (event.square.size >= 2) {
+    options.triggerAnimation({
+      type: 'square_size_label',
+      square: event.square,
+      startMs: Date.now(),
+      durationMs: SQUARE_SIZE_LABEL_DURATION_MS,
+    });
+  }
+}
+
 export function createEffectsHandler(
   options: EffectsHandlerOptions,
 ): (event: GameSessionEvent) => void {
@@ -117,14 +137,7 @@ export function createEffectsHandler(
     applyAudio(rule, event, controller, options);
     applyHaptics(rule, controller, options);
     applyAnimation(rule, event, controller, options);
-    if (event.type === 'squareFormed' && event.square.size >= 2 && options.triggerAnimation) {
-      options.triggerAnimation({
-        type: 'square_size_label',
-        square: event.square,
-        startMs: Date.now(),
-        durationMs: SQUARE_SIZE_LABEL_DURATION_MS,
-      });
-    }
+    triggerSquareExtraLabels(event, options);
     if (rule.replayIndicator && event.type === 'bonusTurn') {
       options.onReplayIndicator?.(event.player);
     }

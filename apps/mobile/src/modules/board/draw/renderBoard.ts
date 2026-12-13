@@ -11,6 +11,7 @@ import { drawAids } from './drawAids.js';
 import { drawCellFills } from './drawCellFills.js';
 import { drawComboIndicator } from './drawComboIndicator.js';
 import { drawDots } from './drawDots.js';
+import { drawGoldSquareIndicator } from './drawGoldSquareIndicator.js';
 import { drawGrid } from './drawGrid.js';
 import { drawHintSquare, drawPulsingRings } from './drawHintRing.js';
 import { drawLastAiMove } from './drawLastAiMove.js';
@@ -88,6 +89,8 @@ function drawFloatingOverlay(
   const now = Date.now();
   const sizeAnim = findActiveAnim(opts.animations, 'square_size_label', now);
   if (sizeAnim) drawSquareSizeIndicator(ctx, layout, { animation: sizeAnim, palette });
+  const goldAnim = findActiveAnim(opts.animations, 'gold_bonus_label', now);
+  if (goldAnim) drawGoldSquareIndicator(ctx, layout, { animation: goldAnim, palette });
   const reactionAnim = findActiveAnim(opts.animations, 'reaction_label', now);
   if (reactionAnim) {
     drawReactionIndicator(ctx, layout, { animation: reactionAnim, palette });

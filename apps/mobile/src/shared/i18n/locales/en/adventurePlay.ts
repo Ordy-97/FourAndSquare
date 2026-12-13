@@ -71,6 +71,6 @@ export const enAdventurePlay = {
     sprint: 'Clock beaten!',
     singleSquare: 'Square closed!',
     targetSquares: '{{p1}}/{{target}} squares!',
-    targetPoints: '{{p1}}/{{target}} pts!',
+    targetPoints: '{{p1}}/{{target}} squares!',
   },
 } as const;

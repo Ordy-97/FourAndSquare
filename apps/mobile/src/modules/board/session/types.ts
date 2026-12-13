@@ -35,6 +35,7 @@ export type GameSessionEvent =
       readonly controller: PlayerController;
       readonly square: Square;
       readonly comboCount: number;
+      readonly isGold?: boolean;
     }
   | {
       readonly type: 'bonusTurn';

@@ -45,7 +45,7 @@ export const frAdventureRules = {
       },
       golden_dot: {
         title: 'Point doré',
-        sentence: 'Inclus les points dorés dans tes carrés pour marquer.',
+        sentence: 'Un carré contenant un point doré compte pour 2 !',
       },
       ice: {
         title: 'Points gelés',

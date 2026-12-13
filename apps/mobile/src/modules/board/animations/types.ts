@@ -45,6 +45,13 @@ export interface SquareSizeLabelAnimation {
   readonly durationMs: number;
 }
 
+export interface GoldSquareLabelAnimation {
+  readonly type: 'gold_bonus_label';
+  readonly square: Square;
+  readonly startMs: number;
+  readonly durationMs: number;
+}
+
 export interface ReactionLabelAnimation {
   readonly type: 'reaction_label';
   readonly point: Point;
@@ -62,4 +69,5 @@ export type BoardAnimation =
   | ComboAnimation
   | TacticalLabelAnimation
   | SquareSizeLabelAnimation
+  | GoldSquareLabelAnimation
   | ReactionLabelAnimation;

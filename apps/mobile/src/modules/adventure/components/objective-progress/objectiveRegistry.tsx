@@ -117,6 +117,7 @@ export const OBJECTIVE_PROGRESS_REGISTRY: Readonly<Record<VisualObjectiveType, O
       <SquaresRowProgress
         current={ctx.p1Squares}
         target={ctx.config.totalPoint > 0 ? ctx.config.totalPoint : 1}
+        goldSlots={ctx.goldSlots}
         hasPointToHit={Boolean(ctx.config.pointToHit)}
       />
     ),
@@ -124,6 +125,7 @@ export const OBJECTIVE_PROGRESS_REGISTRY: Readonly<Record<VisualObjectiveType, O
       <SquaresRowProgress
         current={ctx.p1Squares}
         target={ctx.config.totalPoint > 0 ? ctx.config.totalPoint : FAT_SQUARES_TO_WIN}
+        goldSlots={ctx.goldSlots}
         isFat
         fatLabel={ctx.t('adventure.play.objectiveVisual.fatBadge')}
       />
