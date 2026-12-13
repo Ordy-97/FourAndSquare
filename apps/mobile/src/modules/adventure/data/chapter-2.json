@@ -299,5 +299,39 @@
         }
       }
     }
-  ]
+  ],
+  "sanctuary": {
+    "id": "sanctuary-2",
+    "nameKey": "sanctuary.monuments.chapter-2.name",
+    "loreKey": "sanctuary.monuments.chapter-2.lore",
+    "ruinArt": "ch2-forteresse-ruin.svg",
+    "ghostArt": "ch2-forteresse-ghost.svg",
+    "tiers": [
+      {
+        "cost": 2,
+        "nameKey": "sanctuary.monuments.chapter-2.tiers.1",
+        "rewardId": "frame_ch2_brick",
+        "art": "ch2-forteresse-tier1.svg"
+      },
+      {
+        "cost": 3,
+        "nameKey": "sanctuary.monuments.chapter-2.tiers.2",
+        "rewardId": "grid_ch2_bastion",
+        "art": "ch2-forteresse-tier2.svg"
+      },
+      {
+        "cost": 4,
+        "nameKey": "sanctuary.monuments.chapter-2.tiers.3",
+        "rewardId": "title_ch2_tactician",
+        "art": "ch2-forteresse-tier3.svg"
+      },
+      {
+        "cost": 5,
+        "nameKey": "sanctuary.monuments.chapter-2.tiers.4",
+        "rewardId": "badge_ch2_forteresse",
+        "art": "ch2-forteresse-tier4.svg",
+        "secondaryRewardId": "acc_ch2_pennant"
+      }
+    ]
+  }
 }

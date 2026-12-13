@@ -531,5 +531,39 @@
         }
       }
     }
-  ]
+  ],
+  "sanctuary": {
+    "id": "sanctuary-3",
+    "nameKey": "sanctuary.monuments.chapter-3.name",
+    "loreKey": "sanctuary.monuments.chapter-3.lore",
+    "ruinArt": "ch3-pont-ruin.svg",
+    "ghostArt": "ch3-pont-ghost.svg",
+    "tiers": [
+      {
+        "cost": 3,
+        "nameKey": "sanctuary.monuments.chapter-3.tiers.1",
+        "rewardId": "frame_ch3_verdant",
+        "art": "ch3-pont-tier1.svg"
+      },
+      {
+        "cost": 5,
+        "nameKey": "sanctuary.monuments.chapter-3.tiers.2",
+        "rewardId": "grid_ch3_ripple",
+        "art": "ch3-pont-tier2.svg"
+      },
+      {
+        "cost": 6,
+        "nameKey": "sanctuary.monuments.chapter-3.tiers.3",
+        "rewardId": "title_ch3_ferryman",
+        "art": "ch3-pont-tier3.svg"
+      },
+      {
+        "cost": 8,
+        "nameKey": "sanctuary.monuments.chapter-3.tiers.4",
+        "rewardId": "badge_ch3_pont",
+        "art": "ch3-pont-tier4.svg",
+        "secondaryRewardId": "acc_ch3_lantern"
+      }
+    ]
+  }
 }

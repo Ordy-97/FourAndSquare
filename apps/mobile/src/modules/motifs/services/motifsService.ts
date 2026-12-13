@@ -3,6 +3,7 @@ import { analyticsService } from '../../../services/analyticsService.js';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { systemClockPort, type ClockPort } from '../../../shared/lib/ports/index.js';
 import type { VersionedStorage } from '../../../shared/storage/index.js';
+import { useSanctuaryStore } from '../../sanctuary/index.js';
 import type { MotifsData } from '../model/schema.js';
 import { getMotifsStorage } from '../storage/motifsStorage.js';
 import { recordGameMotifsInState, type RecordGameMotifsOutcome } from './motifsState.js';
@@ -71,6 +72,18 @@ export function createMotifsService(options: MotifsServiceOptions = {}): MotifsS
       await getStorage().save(outcome.nextState);
       if (shouldTrack && detected.length > 0 && isFeatureEnabled('motifs')) {
         emitMotifAnalytics(detected, outcome, meta);
+      }
+      if (isFeatureEnabled('sanctuaries') && outcome.tierUps.length > 0) {
+        const sanctuary = useSanctuaryStore.getState();
+        for (const tu of outcome.tierUps) {
+          for (let tier = tu.fromTier + 1; tier <= tu.toTier; tier += 1) {
+            await sanctuary.awardStones({
+              amount: 1,
+              source: 'carnet',
+              attemptId: `carnet:${tu.motifId}:t${tier}`,
+            });
+          }
+        }
       }
     }
     return outcome;

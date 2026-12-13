@@ -1,1 +1,329 @@
-[]
+[
+  {
+    "id": "frame_ch1_ink",
+    "type": "frame",
+    "rarity": "common",
+    "nameKey": "cosmetics.items.frame_ch1_ink",
+    "asset": "cosmetics/ch1-frame.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "grid_ch1_night",
+    "type": "gridTheme",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.grid_ch1_night",
+    "asset": "cosmetics/ch1-grid.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "title_ch1_watcher",
+    "type": "title",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.title_ch1_watcher",
+    "asset": "cosmetics/ch1-title.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "badge_ch1_observatoire",
+    "type": "badge",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.badge_ch1_observatoire",
+    "asset": "cosmetics/ch1-badge.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "acc_ch1_spyglass",
+    "type": "mascotAccessory",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.acc_ch1_spyglass",
+    "asset": "cosmetics/ch1-accessory.svg",
+    "source": "sanctuary"
+  },
+
+  {
+    "id": "frame_ch2_brick",
+    "type": "frame",
+    "rarity": "common",
+    "nameKey": "cosmetics.items.frame_ch2_brick",
+    "asset": "cosmetics/ch2-frame.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "grid_ch2_bastion",
+    "type": "gridTheme",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.grid_ch2_bastion",
+    "asset": "cosmetics/ch2-grid.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "title_ch2_tactician",
+    "type": "title",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.title_ch2_tactician",
+    "asset": "cosmetics/ch2-title.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "badge_ch2_forteresse",
+    "type": "badge",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.badge_ch2_forteresse",
+    "asset": "cosmetics/ch2-badge.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "acc_ch2_pennant",
+    "type": "mascotAccessory",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.acc_ch2_pennant",
+    "asset": "cosmetics/ch2-accessory.svg",
+    "source": "sanctuary"
+  },
+
+  {
+    "id": "frame_ch3_verdant",
+    "type": "frame",
+    "rarity": "common",
+    "nameKey": "cosmetics.items.frame_ch3_verdant",
+    "asset": "cosmetics/ch3-frame.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "grid_ch3_ripple",
+    "type": "gridTheme",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.grid_ch3_ripple",
+    "asset": "cosmetics/ch3-grid.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "title_ch3_ferryman",
+    "type": "title",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.title_ch3_ferryman",
+    "asset": "cosmetics/ch3-title.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "badge_ch3_pont",
+    "type": "badge",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.badge_ch3_pont",
+    "asset": "cosmetics/ch3-badge.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "acc_ch3_lantern",
+    "type": "mascotAccessory",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.acc_ch3_lantern",
+    "asset": "cosmetics/ch3-accessory.svg",
+    "source": "sanctuary"
+  },
+
+  {
+    "id": "frame_ch4_amber",
+    "type": "frame",
+    "rarity": "common",
+    "nameKey": "cosmetics.items.frame_ch4_amber",
+    "asset": "cosmetics/ch4-frame.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "grid_ch4_merchant",
+    "type": "gridTheme",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.grid_ch4_merchant",
+    "asset": "cosmetics/ch4-grid.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "title_ch4_master",
+    "type": "title",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.title_ch4_master",
+    "asset": "cosmetics/ch4-title.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "badge_ch4_halle",
+    "type": "badge",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.badge_ch4_halle",
+    "asset": "cosmetics/ch4-badge.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "acc_ch4_scale",
+    "type": "mascotAccessory",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.acc_ch4_scale",
+    "asset": "cosmetics/ch4-accessory.svg",
+    "source": "sanctuary"
+  },
+
+  {
+    "id": "frame_ch5_crystal",
+    "type": "frame",
+    "rarity": "common",
+    "nameKey": "cosmetics.items.frame_ch5_crystal",
+    "asset": "cosmetics/ch5-frame.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "grid_ch5_frost",
+    "type": "gridTheme",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.grid_ch5_frost",
+    "asset": "cosmetics/ch5-grid.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "title_ch5_warden",
+    "type": "title",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.title_ch5_warden",
+    "asset": "cosmetics/ch5-title.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "badge_ch5_citadelle",
+    "type": "badge",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.badge_ch5_citadelle",
+    "asset": "cosmetics/ch5-badge.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "acc_ch5_scarf",
+    "type": "mascotAccessory",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.acc_ch5_scarf",
+    "asset": "cosmetics/ch5-accessory.svg",
+    "source": "sanctuary"
+  },
+
+  {
+    "id": "frame_ch6_lagoon",
+    "type": "frame",
+    "rarity": "common",
+    "nameKey": "cosmetics.items.frame_ch6_lagoon",
+    "asset": "cosmetics/ch6-frame.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "grid_ch6_tide",
+    "type": "gridTheme",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.grid_ch6_tide",
+    "asset": "cosmetics/ch6-grid.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "title_ch6_lookout",
+    "type": "title",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.title_ch6_lookout",
+    "asset": "cosmetics/ch6-title.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "badge_ch6_phare",
+    "type": "badge",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.badge_ch6_phare",
+    "asset": "cosmetics/ch6-badge.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "acc_ch6_cap",
+    "type": "mascotAccessory",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.acc_ch6_cap",
+    "asset": "cosmetics/ch6-accessory.svg",
+    "source": "sanctuary"
+  },
+
+  {
+    "id": "frame_ch7_copper",
+    "type": "frame",
+    "rarity": "common",
+    "nameKey": "cosmetics.items.frame_ch7_copper",
+    "asset": "cosmetics/ch7-frame.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "grid_ch7_alliance",
+    "type": "gridTheme",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.grid_ch7_alliance",
+    "asset": "cosmetics/ch7-grid.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "title_ch7_builder",
+    "type": "title",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.title_ch7_builder",
+    "asset": "cosmetics/ch7-title.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "badge_ch7_arche",
+    "type": "badge",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.badge_ch7_arche",
+    "asset": "cosmetics/ch7-badge.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "acc_ch7_compass",
+    "type": "mascotAccessory",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.acc_ch7_compass",
+    "asset": "cosmetics/ch7-accessory.svg",
+    "source": "sanctuary"
+  },
+
+  {
+    "id": "frame_ch8_aether",
+    "type": "frame",
+    "rarity": "common",
+    "nameKey": "cosmetics.items.frame_ch8_aether",
+    "asset": "cosmetics/ch8-frame.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "grid_ch8_zenith",
+    "type": "gridTheme",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.grid_ch8_zenith",
+    "asset": "cosmetics/ch8-grid.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "title_ch8_summit",
+    "type": "title",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.title_ch8_summit",
+    "asset": "cosmetics/ch8-title.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "badge_ch8_temple",
+    "type": "badge",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.badge_ch8_temple",
+    "asset": "cosmetics/ch8-badge.svg",
+    "source": "sanctuary"
+  },
+  {
+    "id": "acc_ch8_flame",
+    "type": "mascotAccessory",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.acc_ch8_flame",
+    "asset": "cosmetics/ch8-accessory.svg",
+    "source": "sanctuary"
+  }
+]

@@ -20,6 +20,7 @@ export function extractResultStats(playResult: ApplyLevelResultOutput | null) {
         newlyEarnedSlots: playResult.newlyEarnedSlots,
         xpGained: playResult.xpGained,
         coinsGained: playResult.coinsGained,
+        stonesGained: playResult.stonesGained ?? 0,
         defeatReason: playResult.defeatReason,
       }
     : {
@@ -29,6 +30,7 @@ export function extractResultStats(playResult: ApplyLevelResultOutput | null) {
         newlyEarnedSlots: undefined,
         xpGained: 0,
         coinsGained: 0,
+        stonesGained: 0,
         defeatReason: undefined,
       };
 }

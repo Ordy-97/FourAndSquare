@@ -1,0 +1,116 @@
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { analyticsService } from '../../../services/analyticsService.js';
+import {
+  resolveSkipToastText,
+  SANCTUARY_BUILD_TIMINGS,
+  useSanctuaryStore,
+  type ActiveBuildPresentation,
+  type PendingBuild,
+} from '../../sanctuary/index.js';
+import type { SequenceContext } from '../model/sequenceTypes.js';
+import type { Chapter } from '../model/types.js';
+import type { useResultSequenceStore } from '../store/resultSequenceStore.js';
+import { playBuildSound } from './useBuildPhaseTimeline.js';
+
+type Dispatch = ReturnType<typeof useResultSequenceStore.getState>['dispatch'];
+
+function useSkipToast() {
+  const [skipBubble, setSkipBubble] = useState<{
+    readonly tierName: string;
+    readonly rewardName: string;
+  } | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    },
+    [],
+  );
+  const showToast = useCallback(
+    (toast: { readonly tierName: string; readonly rewardName: string }) => {
+      setSkipBubble(toast);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(
+        () => setSkipBubble(null),
+        SANCTUARY_BUILD_TIMINGS.shortSkipBubbleMs,
+      );
+    },
+    [],
+  );
+  return { skipBubble, showToast };
+}
+
+function trackSkipAndToast(params: {
+  readonly build: PendingBuild;
+  readonly chapters: readonly Chapter[];
+  readonly elapsedMs: number;
+  readonly t: (k: string, o?: Record<string, unknown>) => string;
+  readonly showToast: (toast: { readonly tierName: string; readonly rewardName: string }) => void;
+}): void {
+  const { build, chapters, elapsedMs, t, showToast } = params;
+  analyticsService.track({
+    eventName: 'build_sequence_skipped',
+    properties: { chapter_id: build.chapterId, tier: build.toTier, elapsed_ms: elapsedMs },
+  });
+  const ch = chapters.find((c) => c.id === build.chapterId);
+  if (ch) showToast(resolveSkipToastText(build, ch.sanctuary, t));
+}
+
+export function useBuildPhaseHandlers(params: {
+  readonly context: SequenceContext | null;
+  readonly chapters: readonly Chapter[];
+  readonly dispatch: Dispatch;
+  readonly startedAtRef: MutableRefObject<number>;
+  readonly consumedRef: MutableRefObject<boolean>;
+  readonly setPresentation: (next: ActiveBuildPresentation | null) => void;
+}) {
+  const { context, chapters, dispatch, startedAtRef, consumedRef, setPresentation } = params;
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { skipBubble, showToast } = useSkipToast();
+
+  const markConsumed = useCallback(
+    (skipped: boolean) => {
+      if (consumedRef.current) return;
+      consumedRef.current = true;
+      void useSanctuaryStore.getState().completeNextPendingBuild({ skipped });
+    },
+    [consumedRef],
+  );
+
+  const handleSkip = useCallback(() => {
+    playBuildSound('buildSkip');
+    if (context?.build) {
+      markConsumed(true);
+      trackSkipAndToast({
+        build: context.build,
+        chapters,
+        elapsedMs: Date.now() - startedAtRef.current,
+        t,
+        showToast,
+      });
+    }
+    setPresentation(null);
+    dispatch({ type: 'SKIP' });
+  }, [context, chapters, t, dispatch, markConsumed, startedAtRef, setPresentation, showToast]);
+
+  const handleContinue = useCallback(() => {
+    markConsumed(false);
+    setPresentation(null);
+    dispatch({ type: 'BUILD_SHEET_CLOSED' });
+  }, [dispatch, markConsumed, setPresentation]);
+
+  const handleViewSanctuary = useCallback(
+    (chapterId: string) => {
+      markConsumed(false);
+      setPresentation(null);
+      dispatch({ type: 'OPEN_SANCTUARY' });
+      void navigate(`/sanctuary/${chapterId}`);
+    },
+    [dispatch, markConsumed, navigate, setPresentation],
+  );
+
+  return { skipBubble, markConsumed, handleSkip, handleContinue, handleViewSanctuary };
+}

@@ -33,7 +33,10 @@ function ViewProgressButton({
       variant="contained"
       color="primary"
       fullWidth
-      onClick={onClick}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
       data-testid={testId ?? 'result-view-progress-button'}
       sx={ACTION_BTN_SX}
     >
@@ -76,7 +79,10 @@ function NextLevelOrNotice(props: NextLevelNoticeProps): ReactNode {
         variant="contained"
         color="primary"
         fullWidth
-        onClick={onNext}
+        onClick={(e) => {
+          e.stopPropagation();
+          onNext();
+        }}
         data-testid={nextLevelTestId ?? 'result-next-level-button'}
         sx={ACTION_BTN_SX}
       >
@@ -85,6 +91,38 @@ function NextLevelOrNotice(props: NextLevelNoticeProps): ReactNode {
     );
   }
   return <NewLevelsSoonNotice />;
+}
+
+function ReplayActionButton({
+  onReplay,
+  primary,
+  testId,
+}: {
+  readonly onReplay: () => void;
+  readonly primary: boolean;
+  readonly testId?: string;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Button
+      variant={primary ? 'contained' : 'outlined'}
+      color="primary"
+      fullWidth
+      onClick={(e) => {
+        e.stopPropagation();
+        onReplay();
+      }}
+      data-testid={testId ?? 'result-replay-button'}
+      sx={{
+        borderRadius: '50px',
+        height: primary ? '48px' : '44px',
+        mt: primary ? 0 : 1,
+        fontWeight: 600,
+      }}
+    >
+      {t('adventure.result.replayButton', 'Replay')}
+    </Button>
+  );
 }
 
 export function VictoryActions(props: VictoryActionsProps): ReactNode {
@@ -97,7 +135,6 @@ export function VictoryActions(props: VictoryActionsProps): ReactNode {
     nextLevelTestId,
     replayTestId,
   } = props;
-  const { t } = useTranslation();
   const showPrimaryReplay = !hasNextLevel && !isLastLevel;
   return (
     <>
@@ -108,21 +145,7 @@ export function VictoryActions(props: VictoryActionsProps): ReactNode {
         onViewProgress={onViewProgress}
         nextLevelTestId={nextLevelTestId}
       />
-      <Button
-        variant={showPrimaryReplay ? 'contained' : 'outlined'}
-        color="primary"
-        fullWidth
-        onClick={onReplay}
-        data-testid={replayTestId ?? 'result-replay-button'}
-        sx={{
-          borderRadius: '50px',
-          height: showPrimaryReplay ? '48px' : '44px',
-          mt: showPrimaryReplay ? 0 : 1,
-          fontWeight: 600,
-        }}
-      >
-        {t('adventure.result.replayButton', 'Replay')}
-      </Button>
+      <ReplayActionButton onReplay={onReplay} primary={showPrimaryReplay} testId={replayTestId} />
     </>
   );
 }

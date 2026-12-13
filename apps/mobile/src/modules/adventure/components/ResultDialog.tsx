@@ -17,6 +17,7 @@ export interface ResultDialogProps {
   readonly newlyEarnedSlots?: StarSlotEarned;
   readonly xpGained: number;
   readonly coinsGained: number;
+  readonly stonesGained?: number;
   readonly defeatReason?: AdventureDefeatReason;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly consumesLife: boolean;
@@ -63,6 +64,7 @@ function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
       streak={props.winStreak}
       xpGained={props.animatedXp ?? props.xpGained}
       coinsGained={props.animatedCoins ?? props.coinsGained}
+      stonesGained={props.stonesGained}
       bonusesOffered={props.bonusesOffered}
       hasNextLevel={props.hasNextLevel}
       nextLevelId={props.nextLevelId}

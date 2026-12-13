@@ -1,6 +1,8 @@
 import { computeDailyStars, type DailyPuzzleEntry } from '@fourandsquare/game-core';
 import { analyticsService } from '../../../services/analyticsService.js';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { useEconomyStore } from '../../economy/index.js';
+import { useSanctuaryStore } from '../../sanctuary/index.js';
 import type { DailyStreakChestReward } from '../config/dailyConfig.js';
 import type { DailyStorageData } from '../model/schema.js';
 import { getDailyClock } from '../services/dailyClock.js';
@@ -37,6 +39,14 @@ async function applyFirstWinSideEffects(
       outcome.streakChest?.bonusId,
       outcome.streakChest?.bonusCount ?? 0,
     );
+  if (isFeatureEnabled('sanctuaries')) {
+    const stoneAmount = stars === 3 ? 2 : 1;
+    await useSanctuaryStore.getState().awardStones({
+      amount: stoneAmount,
+      source: 'daily',
+      attemptId: `daily:${dateKey}`,
+    });
+  }
   void submitDailyResult({
     dailyDate: dateKey,
     solved: true,

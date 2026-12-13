@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
+import SquareRoundedIcon from '@mui/icons-material/SquareRounded';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import type { BonusId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +11,23 @@ import { getBonusIcon, getBonusNameKey } from '../../services/bonusUi.js';
 export interface VictoryRewardsProps {
   readonly xp?: number;
   readonly coins?: number;
+  readonly stonesGained?: number;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
+}
+
+function StonesChip({ stonesGained }: { readonly stonesGained?: number }): ReactNode {
+  const { t } = useTranslation();
+  if (!stonesGained || stonesGained <= 0) return null;
+  return (
+    <Chip
+      data-testid="result-stones-pill"
+      icon={<SquareRoundedIcon />}
+      label={t('sanctuary.stonesBadge', { count: stonesGained })}
+      color="secondary"
+      variant="outlined"
+      size="small"
+    />
+  );
 }
 
 function OfferedBonusChips({
@@ -38,10 +55,15 @@ function OfferedBonusChips({
   );
 }
 
-export function VictoryRewards({ xp, coins, bonusesOffered }: VictoryRewardsProps): ReactNode {
+export function VictoryRewards({
+  xp,
+  coins,
+  stonesGained,
+  bonusesOffered,
+}: VictoryRewardsProps): ReactNode {
   const { t } = useTranslation();
   const hasBonuses = Boolean(bonusesOffered && bonusesOffered.length > 0);
-  if (!xp && !coins && !hasBonuses) return null;
+  if (!xp && !coins && !stonesGained && !hasBonuses) return null;
 
   return (
     <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap', mb: 1.5 }}>
@@ -65,6 +87,7 @@ export function VictoryRewards({ xp, coins, bonusesOffered }: VictoryRewardsProp
           size="small"
         />
       ) : null}
+      <StonesChip stonesGained={stonesGained} />
       <OfferedBonusChips bonuses={bonusesOffered} />
     </Box>
   );

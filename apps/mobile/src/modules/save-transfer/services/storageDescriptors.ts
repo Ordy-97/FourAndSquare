@@ -93,14 +93,40 @@ export function buildStaticStorageDescriptors(): Partial<
   return { ...buildCoreDescriptors(), ...buildAppDescriptors() };
 }
 
+async function buildRetentionDescriptors(): Promise<
+  Partial<Record<TransferableStorageKey, StorageDescriptor>>
+> {
+  const [cosmetics, motifs, sanctuary] = await Promise.all([
+    import('../../cosmetics/index.js'),
+    import('../../motifs/index.js'),
+    import('../../sanctuary/index.js'),
+  ]);
+  return {
+    [cosmetics.COSMETICS_STORAGE_KEY]: {
+      key: cosmetics.COSMETICS_STORAGE_KEY,
+      currentVersion: cosmetics.COSMETICS_SCHEMA_VERSION,
+      schema: cosmetics.cosmeticsDataSchema,
+    },
+    [motifs.MOTIFS_STORAGE_KEY]: {
+      key: motifs.MOTIFS_STORAGE_KEY,
+      currentVersion: motifs.MOTIFS_SCHEMA_VERSION,
+      schema: motifs.motifsDataSchema,
+    },
+    [sanctuary.SANCTUARY_STORAGE_KEY]: {
+      key: sanctuary.SANCTUARY_STORAGE_KEY,
+      currentVersion: sanctuary.SANCTUARY_SCHEMA_VERSION,
+      schema: sanctuary.sanctuaryDataSchema,
+    },
+  };
+}
+
 export async function buildDynamicStorageDescriptors(): Promise<
   Partial<Record<TransferableStorageKey, StorageDescriptor>>
 > {
-  const [adventure, daily, cosmetics, motifs] = await Promise.all([
+  const [adventure, daily, retention] = await Promise.all([
     import('../../adventure/index.js'),
     import('../../daily/index.js'),
-    import('../../cosmetics/index.js'),
-    import('../../motifs/index.js'),
+    buildRetentionDescriptors(),
   ]);
   return {
     [adventure.ADVENTURE_STORAGE_KEY]: {
@@ -118,15 +144,6 @@ export async function buildDynamicStorageDescriptors(): Promise<
       currentVersion: daily.DAILY_SCHEMA_VERSION,
       schema: daily.dailyStorageDataSchema,
     },
-    [cosmetics.COSMETICS_STORAGE_KEY]: {
-      key: cosmetics.COSMETICS_STORAGE_KEY,
-      currentVersion: cosmetics.COSMETICS_SCHEMA_VERSION,
-      schema: cosmetics.cosmeticsDataSchema,
-    },
-    [motifs.MOTIFS_STORAGE_KEY]: {
-      key: motifs.MOTIFS_STORAGE_KEY,
-      currentVersion: motifs.MOTIFS_SCHEMA_VERSION,
-      schema: motifs.motifsDataSchema,
-    },
+    ...retention,
   };
 }

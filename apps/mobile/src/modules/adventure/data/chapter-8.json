@@ -825,5 +825,39 @@
         }
       }
     }
-  ]
+  ],
+  "sanctuary": {
+    "id": "sanctuary-8",
+    "nameKey": "sanctuary.monuments.chapter-8.name",
+    "loreKey": "sanctuary.monuments.chapter-8.lore",
+    "ruinArt": "ch8-temple-ruin.svg",
+    "ghostArt": "ch8-temple-ghost.svg",
+    "tiers": [
+      {
+        "cost": 3,
+        "nameKey": "sanctuary.monuments.chapter-8.tiers.1",
+        "rewardId": "frame_ch8_aether",
+        "art": "ch8-temple-tier1.svg"
+      },
+      {
+        "cost": 5,
+        "nameKey": "sanctuary.monuments.chapter-8.tiers.2",
+        "rewardId": "grid_ch8_zenith",
+        "art": "ch8-temple-tier2.svg"
+      },
+      {
+        "cost": 6,
+        "nameKey": "sanctuary.monuments.chapter-8.tiers.3",
+        "rewardId": "title_ch8_summit",
+        "art": "ch8-temple-tier3.svg"
+      },
+      {
+        "cost": 8,
+        "nameKey": "sanctuary.monuments.chapter-8.tiers.4",
+        "rewardId": "badge_ch8_temple",
+        "art": "ch8-temple-tier4.svg",
+        "secondaryRewardId": "acc_ch8_flame"
+      }
+    ]
+  }
 }

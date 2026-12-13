@@ -6,6 +6,7 @@ import { resolveNextActiveLevel } from '../services/progression.js';
 import {
   buildPlayResult,
   commitPlayResult,
+  computeExpectedStonesGained,
   startResultSequence,
   type PlayResultContext,
 } from './playLoopCommit.js';
@@ -49,10 +50,12 @@ function processGameOverCommit(
   });
   if (res.isDuplicate) return null;
   processedAttempts.current.add(attemptId);
-  const unlocked = commitPlayResult(level, res, prev, gameState);
-  const resolved = resolveNextTarget(level, res, allLevels, nextLevel);
-  startResultSequence(res, prev, level, resolved);
-  return { res, resolved, unlocked };
+  const stonesGained = computeExpectedStonesGained(level, res, prev);
+  const resWithStones: ApplyLevelResultOutput = stonesGained > 0 ? { ...res, stonesGained } : res;
+  const unlocked = commitPlayResult(level, resWithStones, prev, gameState);
+  const resolved = resolveNextTarget(level, resWithStones, allLevels, nextLevel);
+  startResultSequence(resWithStones, prev, level, resolved);
+  return { res: resWithStones, resolved, unlocked };
 }
 
 export function usePlayLoopGameOver(params: PlayLoopGameOverParams) {

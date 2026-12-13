@@ -23,11 +23,12 @@ export function estimateChapterBandHeight(
   levelCount: number,
   hasPortal: boolean,
   nodeStepY = DEFAULT_NODE_STEP_Y_PX,
+  sanctuaryZoneHeight = 0,
 ): number {
   const trackHeight = levelCount * nodeStepY + 40;
   const portalHeight = hasPortal ? DEFAULT_PORTAL_HEIGHT_PX : 0;
   const paddingAndHeader = 120;
-  return trackHeight + portalHeight + paddingAndHeader;
+  return trackHeight + portalHeight + sanctuaryZoneHeight + paddingAndHeader;
 }
 
 export function getChapterColorVar(colorKey: string): string {

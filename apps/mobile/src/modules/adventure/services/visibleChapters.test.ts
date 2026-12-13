@@ -3,6 +3,16 @@ import { parseLevelConfig } from '@fourandsquare/game-core';
 import type { AdventureLevel, Chapter } from '../model/types.js';
 import { computeVisibleChapters } from './visibleChapters.js';
 
+const stubTier = { cost: 2, nameKey: 't', rewardId: 'frame_ch1_ink', art: 'a.svg' };
+const stubSanctuary: Chapter['sanctuary'] = {
+  id: 'sanctuary-1',
+  nameKey: 'n',
+  loreKey: 'l',
+  ruinArt: 'r.svg',
+  ghostArt: 'g.svg',
+  tiers: [stubTier, stubTier, stubTier, stubTier],
+};
+
 function makeChapter(num: number, startLevel: number, count: number): Chapter {
   const levels: AdventureLevel[] = Array.from({ length: count }, (_, idx) => {
     const n = startLevel + idx;
@@ -30,6 +40,7 @@ function makeChapter(num: number, startLevel: number, count: number): Chapter {
     titleKey: `adventure.chapters.${num}.title`,
     colorKey: `chapter-${num}`,
     unlockRequirement: num === 1 ? null : { starsRequired: num * 10, coinsPrice: num * 300 },
+    sanctuary: stubSanctuary,
     levels,
   };
 }

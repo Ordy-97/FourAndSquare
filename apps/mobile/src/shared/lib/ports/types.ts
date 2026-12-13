@@ -39,7 +39,13 @@ export type AudioSoundKey =
   | 'levelClick'
   | 'dialogOpen'
   | 'victoryModal'
-  | 'star';
+  | 'star'
+  | 'stoneFly'
+  | 'stoneLand'
+  | 'tierRise'
+  | 'tierReward'
+  | 'sanctuaryComplete'
+  | 'buildSkip';
 
 export type AudioSoundState = 'unloaded' | 'loading' | 'loaded' | 'error';
 

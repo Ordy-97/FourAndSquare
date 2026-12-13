@@ -14,6 +14,7 @@ export interface VictoryBodyContentProps {
   readonly newlyEarnedSlots?: StarSlotEarned;
   readonly xp?: number;
   readonly coins?: number;
+  readonly stonesGained?: number;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly streak: number;
 }
@@ -25,6 +26,7 @@ export function VictoryBodyContent({
   newlyEarnedSlots,
   xp,
   coins,
+  stonesGained,
   bonusesOffered,
   streak,
 }: VictoryBodyContentProps): ReactNode {
@@ -46,7 +48,12 @@ export function VictoryBodyContent({
           <StarRating earned={earnedStars} animate />
         )}
       </Box>
-      <VictoryRewards xp={xp} coins={coins} bonusesOffered={bonusesOffered} />
+      <VictoryRewards
+        xp={xp}
+        coins={coins}
+        stonesGained={stonesGained}
+        bonusesOffered={bonusesOffered}
+      />
       {streak > 0 ? (
         <Box
           data-testid="result-streak-chip"

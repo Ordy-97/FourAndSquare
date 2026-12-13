@@ -610,5 +610,39 @@
         }
       }
     }
-  ]
+  ],
+  "sanctuary": {
+    "id": "sanctuary-6",
+    "nameKey": "sanctuary.monuments.chapter-6.name",
+    "loreKey": "sanctuary.monuments.chapter-6.lore",
+    "ruinArt": "ch6-phare-ruin.svg",
+    "ghostArt": "ch6-phare-ghost.svg",
+    "tiers": [
+      {
+        "cost": 3,
+        "nameKey": "sanctuary.monuments.chapter-6.tiers.1",
+        "rewardId": "frame_ch6_lagoon",
+        "art": "ch6-phare-tier1.svg"
+      },
+      {
+        "cost": 5,
+        "nameKey": "sanctuary.monuments.chapter-6.tiers.2",
+        "rewardId": "grid_ch6_tide",
+        "art": "ch6-phare-tier2.svg"
+      },
+      {
+        "cost": 6,
+        "nameKey": "sanctuary.monuments.chapter-6.tiers.3",
+        "rewardId": "title_ch6_lookout",
+        "art": "ch6-phare-tier3.svg"
+      },
+      {
+        "cost": 8,
+        "nameKey": "sanctuary.monuments.chapter-6.tiers.4",
+        "rewardId": "badge_ch6_phare",
+        "art": "ch6-phare-tier4.svg",
+        "secondaryRewardId": "acc_ch6_cap"
+      }
+    ]
+  }
 }

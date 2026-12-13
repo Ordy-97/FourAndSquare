@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import { DailyChallengeMapCard } from '../../daily/index.js';
+import { SanctuaryBuildOverlay } from '../../sanctuary/index.js';
 import { useMapScreenState } from '../hooks/useMapScreenState.js';
 import { ComingSoonBanner } from './ComingSoonBanner/index.js';
 import { MapActionOverlays } from './MapActionOverlays.js';
@@ -39,20 +40,29 @@ function MapScreenOverlays({
   readonly state: ReturnType<typeof useMapScreenState>;
 }): ReactNode {
   return (
-    <MapActionOverlays
-      isFarFromActive={state.scroll.isFarFromActive}
-      direction={state.scroll.direction}
-      onScrollToActive={state.scroll.scrollToActiveLevel}
-      activeLevel={state.adventure.activeLevel}
-      selectedLevel={state.adventure.selectedLevel}
-      isLastLevelCompleted={state.adventure.isLastLevelCompleted}
-      isObjectiveOpen={state.adventure.isObjectiveOpen}
-      lives={state.adventure.lives}
-      onOpenObjective={state.adventure.openObjective}
-      onCloseObjective={() => state.adventure.setIsObjectiveOpen(false)}
-      onStartLevel={state.handleStartLevel}
-      onOpenLounge={state.handleOpenLounge}
-    />
+    <>
+      <MapActionOverlays
+        isFarFromActive={state.scroll.isFarFromActive}
+        direction={state.scroll.direction}
+        onScrollToActive={state.scroll.scrollToActiveLevel}
+        activeLevel={state.adventure.activeLevel}
+        selectedLevel={state.adventure.selectedLevel}
+        isLastLevelCompleted={state.adventure.isLastLevelCompleted}
+        isObjectiveOpen={state.adventure.isObjectiveOpen}
+        lives={state.adventure.lives}
+        onOpenObjective={state.adventure.openObjective}
+        onCloseObjective={() => state.adventure.setIsObjectiveOpen(false)}
+        onStartLevel={state.handleStartLevel}
+        onOpenLounge={state.handleOpenLounge}
+      />
+      <SanctuaryBuildOverlay
+        presentation={state.buildPhase.presentation}
+        skipBubble={state.buildPhase.skipBubble}
+        onSkip={state.buildPhase.handleSkip}
+        onContinue={state.buildPhase.handleContinue}
+        onViewSanctuary={state.buildPhase.handleViewSanctuary}
+      />
+    </>
   );
 }
 
@@ -82,6 +92,7 @@ export function MapScreen(): ReactNode {
       <MapChaptersList
         adventure={state.adventure}
         visibleChapters={state.chapterVisibility.visibleChapters}
+        activeBuild={state.buildPhase.presentation}
       />
       <MapCloudHorizon
         hiddenChaptersCount={state.chapterVisibility.hiddenChaptersCount}

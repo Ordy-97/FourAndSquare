@@ -1,6 +1,9 @@
 import { useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { usePwaInstall } from '../../../shared/pwa/index.js';
+import { SANCTUARY_ZONE_HEIGHT } from '../../sanctuary/index.js';
+import { DEFAULT_NODE_STEP_Y_PX } from '../services/chapterGradient.js';
 import { useAdventure } from './useAdventure.js';
 import { useMapScrollPersistence } from './useMapScrollPersistence.js';
 import { useMapSequenceCoordinator } from './useMapSequenceCoordinator.js';
@@ -14,14 +17,21 @@ import {
   estimateLastLevelOffsetY,
 } from '../services/chapterGradient.js';
 import { clearMapStoredScroll } from '../services/mapScrollUtils.js';
+import { useSyncSanctuaryContext } from '../services/sanctuaryBridge.js';
 import { computeVisibleChapters } from '../services/visibleChapters.js';
 
 type AdventureHookResult = ReturnType<typeof useAdventure>;
 
 function useChapterGradientStyle(chapters: readonly Chapter[]): string {
   return useMemo(() => {
+    const sanctuaryHeight = isFeatureEnabled('sanctuaries') ? SANCTUARY_ZONE_HEIGHT : 0;
     const bandHeights = chapters.map((ch, idx) =>
-      estimateChapterBandHeight(ch.levels.length, idx > 0 || ch.unlockRequirement !== null),
+      estimateChapterBandHeight(
+        ch.levels.length,
+        idx > 0 || ch.unlockRequirement !== null,
+        DEFAULT_NODE_STEP_Y_PX,
+        sanctuaryHeight,
+      ),
     );
     const lastOffsets = chapters.map((ch, idx) =>
       estimateLastLevelOffsetY(ch.levels.length, idx > 0 || ch.unlockRequirement !== null),
@@ -68,7 +78,13 @@ export function useMapScreenState() {
   const adventure = useAdventure();
   const firstLaunchChecked = useFirstLaunchRedirect(adventure.isLoaded, adventure.completedLevels);
   const isReady = adventure.isLoaded && firstLaunchChecked;
-  const { handleMapClick } = useMapCoordinator(adventure, isReady);
+  useSyncSanctuaryContext(
+    adventure.chapters,
+    adventure.boughtChapters,
+    adventure.completedLevels,
+    isReady,
+  );
+  const { handleMapClick, buildPhase } = useMapCoordinator(adventure, isReady);
   const chapterVisibility = useMemo(
     () =>
       computeVisibleChapters({
@@ -92,6 +108,7 @@ export function useMapScreenState() {
     adventure,
     isReady,
     handleMapClick,
+    buildPhase,
     chapterVisibility,
     backgroundGradient,
     handleStartLevel,

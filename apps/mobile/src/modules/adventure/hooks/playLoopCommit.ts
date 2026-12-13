@@ -13,28 +13,34 @@ import {
 } from '../../economy/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { applyLevelResult, type ApplyLevelResultOutput } from '../services/applyLevelResult.js';
+import { refreshSanctuaryChapterContext } from '../services/sanctuaryBridge.js';
 import { recordLevelResult } from '../storage/index.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
+import { recordAdventureStones } from './playLoopStones.js';
+
+export { computeExpectedStonesGained } from './playLoopStones.js';
 
 const MAX_ADVENTURE_LEVEL = 72;
-
-function maybeInitShopIntro(isVictory: boolean, levelNumber: number, prevUnlocked: boolean): void {
-  if (!isVictory || levelNumber < 17 || prevUnlocked) return;
-  if (getShopIntroStage() === 'none') void setShopIntroStage('claim_free');
-}
 
 export interface PlayResultContext {
   readonly history?: readonly GameState[];
   readonly bonusUsed?: readonly BonusId[];
 }
 
+function maybeInitShopIntro(isVictory: boolean, levelNumber: number, prevUnlocked: boolean): void {
+  if (!isVictory || levelNumber < 17 || prevUnlocked) return;
+  if (getShopIntroStage() === 'none') void setShopIntroStage('claim_free');
+}
+
 function recordAdventureMotifsAndSlots(level: AdventureLevel, res: ApplyLevelResultOutput): void {
   if (!isFeatureEnabled('motifs')) return;
   if (res.detectedMotifs && res.detectedMotifs.length > 0) {
-    void useMotifsStore.getState().recordMatchMotifs(res.detectedMotifs, res.attemptId, {
-      levelId: level.id,
-      mode: 'adventure',
-    });
+    void refreshSanctuaryChapterContext().then(() =>
+      useMotifsStore.getState().recordMatchMotifs(res.detectedMotifs ?? [], res.attemptId, {
+        levelId: level.id,
+        mode: 'adventure',
+      }),
+    );
   }
   if (!res.isVictory || !res.newlyEarnedSlots) return;
   const slots = ['win', 'motif', 'challenge'] as const;
@@ -62,6 +68,7 @@ export function commitPlayResult(
     durationMs: state.elapsedMs ?? 0,
     starsEarned: res.starsEarned,
   });
+  void recordAdventureStones(level, res, prev);
   recordAdventureMotifsAndSlots(level, res);
   maybeInitShopIntro(res.isVictory, level.number, prev.shopUnlocked);
   const byLevel = level.number === ONLINE_UNLOCK_LEVEL && res.isVictory;
@@ -76,12 +83,11 @@ export function buildPlayResult(
   opts: { readonly processedAttempts: Set<string>; readonly context?: PlayResultContext },
 ) {
   const prev = toEconomyData(useEconomyStore.getState());
-  const { number: levelNumber, config: levelConfig, consumesLife } = level;
   const res = applyLevelResult({
     attemptId,
-    levelNumber,
-    levelConfig,
-    consumesLife,
+    levelNumber: level.number,
+    levelConfig: level.config,
+    consumesLife: level.consumesLife,
     movesCount: state.movesCount,
     playerSquares: state.scores.player1,
     playerSeconds: Math.floor((state.elapsedMs ?? 0) / 1000),
@@ -118,7 +124,6 @@ export function startResultSequence(
     fromLevelNumber: lvl.number,
     toLevelNumber,
     chapterUnlocked: true,
-    autoOpenNext: false,
-    advancePawn: res.isFirstWin,
+    advancePawn: res.isVictory && toLevelNumber !== null,
   });
 }

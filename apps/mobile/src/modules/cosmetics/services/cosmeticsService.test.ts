@@ -65,10 +65,12 @@ describe('cosmeticsService', () => {
     vi.restoreAllMocks();
   });
 
-  it('loads empty catalog and writes nothing when cosmetics flag is off', async () => {
+  it('parses catalog via Zod and writes nothing when cosmetics and sanctuaries flags are off', async () => {
     expect(isFeatureEnabled('cosmetics')).toBe(false);
-    expect(getCosmeticCatalog()).toEqual([]);
-    const { memory } = makeService();
+    expect(isFeatureEnabled('sanctuaries')).toBe(false);
+    expect(getCosmeticCatalog()).toHaveLength(40);
+    const { service, memory } = makeService();
+    expect(await service.listOwned()).toEqual([]);
     expect(await memory.getItem(COSMETICS_STORAGE_KEY)).toBeNull();
   });
 

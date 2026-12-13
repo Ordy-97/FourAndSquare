@@ -10,6 +10,7 @@ export const NON_DIALOG_PHASES = new Set([
   'illuminate',
   'idle',
   'flight',
+  'build',
   'pawn',
   'objective',
   'done',
@@ -23,7 +24,11 @@ export function usePostResultExitEffect(
 ): void {
   useEffect(() => {
     const isPostResult =
-      phase === 'flight' || phase === 'pawn' || phase === 'objective' || phase === 'done';
+      phase === 'flight' ||
+      phase === 'build' ||
+      phase === 'pawn' ||
+      phase === 'objective' ||
+      phase === 'done';
     if (!isSheetOpen && isPostResult && loop.playResult) {
       if (loop.showArenaUnlock) loop.dismissResultDialog();
       else if (!loop.isResultDismissed) onExit();

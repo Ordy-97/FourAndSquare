@@ -757,5 +757,39 @@
         }
       }
     }
-  ]
+  ],
+  "sanctuary": {
+    "id": "sanctuary-5",
+    "nameKey": "sanctuary.monuments.chapter-5.name",
+    "loreKey": "sanctuary.monuments.chapter-5.lore",
+    "ruinArt": "ch5-citadelle-ruin.svg",
+    "ghostArt": "ch5-citadelle-ghost.svg",
+    "tiers": [
+      {
+        "cost": 3,
+        "nameKey": "sanctuary.monuments.chapter-5.tiers.1",
+        "rewardId": "frame_ch5_crystal",
+        "art": "ch5-citadelle-tier1.svg"
+      },
+      {
+        "cost": 5,
+        "nameKey": "sanctuary.monuments.chapter-5.tiers.2",
+        "rewardId": "grid_ch5_frost",
+        "art": "ch5-citadelle-tier2.svg"
+      },
+      {
+        "cost": 6,
+        "nameKey": "sanctuary.monuments.chapter-5.tiers.3",
+        "rewardId": "title_ch5_warden",
+        "art": "ch5-citadelle-tier3.svg"
+      },
+      {
+        "cost": 8,
+        "nameKey": "sanctuary.monuments.chapter-5.tiers.4",
+        "rewardId": "badge_ch5_citadelle",
+        "art": "ch5-citadelle-tier4.svg",
+        "secondaryRewardId": "acc_ch5_scarf"
+      }
+    ]
+  }
 }

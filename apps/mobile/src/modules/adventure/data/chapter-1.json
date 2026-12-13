@@ -482,5 +482,39 @@
         }
       }
     }
-  ]
+  ],
+  "sanctuary": {
+    "id": "sanctuary-1",
+    "nameKey": "sanctuary.monuments.chapter-1.name",
+    "loreKey": "sanctuary.monuments.chapter-1.lore",
+    "ruinArt": "ch1-observatoire-ruin.svg",
+    "ghostArt": "ch1-observatoire-ghost.svg",
+    "tiers": [
+      {
+        "cost": 2,
+        "nameKey": "sanctuary.monuments.chapter-1.tiers.1",
+        "rewardId": "frame_ch1_ink",
+        "art": "ch1-observatoire-tier1.svg"
+      },
+      {
+        "cost": 3,
+        "nameKey": "sanctuary.monuments.chapter-1.tiers.2",
+        "rewardId": "grid_ch1_night",
+        "art": "ch1-observatoire-tier2.svg"
+      },
+      {
+        "cost": 4,
+        "nameKey": "sanctuary.monuments.chapter-1.tiers.3",
+        "rewardId": "title_ch1_watcher",
+        "art": "ch1-observatoire-tier3.svg"
+      },
+      {
+        "cost": 5,
+        "nameKey": "sanctuary.monuments.chapter-1.tiers.4",
+        "rewardId": "badge_ch1_observatoire",
+        "art": "ch1-observatoire-tier4.svg",
+        "secondaryRewardId": "acc_ch1_spyglass"
+      }
+    ]
+  }
 }

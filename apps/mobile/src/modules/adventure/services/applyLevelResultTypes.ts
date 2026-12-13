@@ -48,4 +48,5 @@ export interface ApplyLevelResultOutput {
   readonly earnedSlots?: StarSlotEarned;
   readonly mergedSlots?: StarSlotEarned;
   readonly newlyEarnedSlots?: StarSlotEarned;
+  readonly stonesGained?: number;
 }

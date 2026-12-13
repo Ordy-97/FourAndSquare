@@ -1,5 +1,11 @@
 import { z } from 'zod';
 import { parseLevelConfig, type LevelConfig } from '@fourandsquare/game-core';
+import {
+  chapterSanctuarySchema,
+  LONG_CHAPTER_TIER_COSTS,
+  SHORT_CHAPTER_LEVEL_COUNT,
+  SHORT_CHAPTER_TIER_COSTS,
+} from '../../sanctuary/index.js';
 import { validateTutorialStepsRefine } from './tutorialSchemaRefine.js';
 
 const tutorialPointSchema = z.object({
@@ -130,14 +136,29 @@ export const chapterUnlockRequirementSchema = z
   })
   .nullable();
 
-export const chapterSchema = z.object({
-  id: z.string().min(1),
-  number: z.number().int().positive(),
-  titleKey: z.string().min(1),
-  colorKey: z.string().min(1),
-  unlockRequirement: chapterUnlockRequirementSchema.default(null),
-  levels: z.array(adventureLevelSchema).min(1),
-});
+export const chapterSchema = z
+  .object({
+    id: z.string().min(1),
+    number: z.number().int().positive(),
+    titleKey: z.string().min(1),
+    colorKey: z.string().min(1),
+    unlockRequirement: chapterUnlockRequirementSchema.default(null),
+    sanctuary: chapterSanctuarySchema,
+    levels: z.array(adventureLevelSchema).min(1),
+  })
+  .refine(
+    (ch) => {
+      const expected =
+        ch.levels.length === SHORT_CHAPTER_LEVEL_COUNT
+          ? SHORT_CHAPTER_TIER_COSTS
+          : LONG_CHAPTER_TIER_COSTS;
+      return ch.sanctuary.tiers.every((tier, idx) => tier.cost === expected[idx]);
+    },
+    {
+      message: 'Sanctuary tier costs do not match chapter level count',
+      path: ['sanctuary', 'tiers'],
+    },
+  );
 
 export const adventureDataSchema = z.object({
   boughtChapters: z.array(z.string()),

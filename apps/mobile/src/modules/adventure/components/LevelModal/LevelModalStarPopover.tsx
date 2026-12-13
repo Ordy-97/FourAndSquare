@@ -24,7 +24,6 @@ const MEDALLION_BOX_SX = {
   border: '1px solid var(--fas-arena-icon-badge-border)',
   boxShadow: 'var(--fas-arena-icon-badge-shadow)',
 } as const;
-
 const POPOVER_PAPER_SX = {
   p: 1.75,
   maxWidth: 264,
@@ -38,8 +37,41 @@ function formatChallengeHelp(
   challenge: StarChallenge,
   t: (key: string, opts?: Record<string, unknown>) => string,
 ): string {
-  if (challenge.kind === 'noBonus') return t('motifs.slotHelp.noBonus');
-  return t(`motifs.slotHelp.${challenge.kind}`, { value: challenge.value ?? 0 });
+  return challenge.kind === 'noBonus'
+    ? t('motifs.slotHelp.noBonus')
+    : t(`motifs.slotHelp.${challenge.kind}`, { value: challenge.value ?? 0 });
+}
+
+function TextInfoRow({
+  testId,
+  icon,
+  color,
+  title,
+  body,
+}: {
+  readonly testId?: string;
+  readonly icon: ReactNode;
+  readonly color: string;
+  readonly title: string;
+  readonly body: string;
+}): ReactNode {
+  return (
+    <Box data-testid={testId} sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+      <Box sx={{ ...MEDALLION_BOX_SX, color }}>{icon}</Box>
+      <Box>
+        <Typography variant="subtitle2" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
+          {title}
+        </Typography>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: 'block', lineHeight: 1.3 }}
+        >
+          {body}
+        </Typography>
+      </Box>
+    </Box>
+  );
 }
 
 function MotifPopoverBody({ motifId }: { readonly motifId: StarSlotsConfig['motif'] }): ReactNode {
@@ -82,55 +114,6 @@ function MotifPopoverBody({ motifId }: { readonly motifId: StarSlotsConfig['moti
   );
 }
 
-function ChallengePopoverBody({ challenge }: { readonly challenge: StarChallenge }): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Box
-      data-testid="star-slot-challenge-popover"
-      sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}
-    >
-      <Box sx={{ ...MEDALLION_BOX_SX, color: 'primary.main' }}>
-        <ChallengeConditionIcon kind={challenge.kind} size={20} />
-      </Box>
-      <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
-          {formatChallengeLabel(challenge, t)}
-        </Typography>
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ display: 'block', lineHeight: 1.3 }}
-        >
-          {formatChallengeHelp(challenge, t)}
-        </Typography>
-      </Box>
-    </Box>
-  );
-}
-
-function WinPopoverBody(): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-      <Box sx={{ ...MEDALLION_BOX_SX, color: 'warning.main' }}>
-        <EmojiEventsOutlinedIcon sx={{ fontSize: 20 }} />
-      </Box>
-      <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
-          {t('motifs.slotLabels.win')}
-        </Typography>
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ display: 'block', lineHeight: 1.3 }}
-        >
-          {t('motifs.slotHelp.win')}
-        </Typography>
-      </Box>
-    </Box>
-  );
-}
-
 export function StarSlotPopover({
   anchorEl,
   slot,
@@ -142,6 +125,7 @@ export function StarSlotPopover({
   readonly starSlots: StarSlotsConfig;
   readonly onClose: () => void;
 }): ReactNode {
+  const { t } = useTranslation();
   return (
     <Popover
       open={Boolean(anchorEl && slot)}
@@ -152,8 +136,23 @@ export function StarSlotPopover({
       slotProps={{ paper: { sx: POPOVER_PAPER_SX } }}
     >
       {slot === 'motif' && <MotifPopoverBody motifId={starSlots.motif} />}
-      {slot === 'challenge' && <ChallengePopoverBody challenge={starSlots.challenge} />}
-      {slot === 'win' && <WinPopoverBody />}
+      {slot === 'challenge' && (
+        <TextInfoRow
+          testId="star-slot-challenge-popover"
+          icon={<ChallengeConditionIcon kind={starSlots.challenge.kind} size={20} />}
+          color="primary.main"
+          title={formatChallengeLabel(starSlots.challenge, t)}
+          body={formatChallengeHelp(starSlots.challenge, t)}
+        />
+      )}
+      {slot === 'win' && (
+        <TextInfoRow
+          icon={<EmojiEventsOutlinedIcon sx={{ fontSize: 20 }} />}
+          color="warning.main"
+          title={t('motifs.slotLabels.win')}
+          body={t('motifs.slotHelp.win')}
+        />
+      )}
     </Popover>
   );
 }

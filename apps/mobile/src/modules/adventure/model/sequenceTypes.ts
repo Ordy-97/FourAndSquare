@@ -1,5 +1,17 @@
+import type { PendingBuild } from '../../sanctuary/index.js';
+
 export type SequencePhase =
-  'idle' | 'illuminate' | 'celebrate' | 'ready' | 'flight' | 'pawn' | 'objective' | 'done';
+  | 'idle'
+  | 'illuminate'
+  | 'celebrate'
+  | 'ready'
+  | 'flight'
+  | 'build'
+  | 'pawn'
+  | 'objective'
+  | 'done';
+
+export type SequenceBuildPayload = PendingBuild;
 
 export interface SequenceContext {
   readonly sequenceId?: string;
@@ -17,6 +29,7 @@ export interface SequenceContext {
   readonly chapterUnlocked: boolean;
   readonly autoOpenNext?: boolean;
   readonly advancePawn?: boolean;
+  readonly build?: SequenceBuildPayload;
 }
 
 export interface SequenceState {
@@ -39,10 +52,15 @@ export type SequenceEvent =
   | { readonly type: 'PROGRESS_COUNTERS'; readonly xp: number; readonly coins: number }
   | { readonly type: 'FINISH_ILLUMINATE' }
   | { readonly type: 'FINISH_CELEBRATE' }
-  | { readonly type: 'CONTINUE_CLICKED' }
-  | { readonly type: 'NEXT_LEVEL_CLICKED' }
+  | { readonly type: 'CONTINUE_CLICKED'; readonly build?: SequenceBuildPayload }
+  | { readonly type: 'NEXT_LEVEL_CLICKED'; readonly build?: SequenceBuildPayload }
   | { readonly type: 'TOKENS_LANDED' }
-  | { readonly type: 'FINISH_FLIGHT' }
+  | { readonly type: 'FINISH_FLIGHT'; readonly build?: SequenceBuildPayload }
+  | { readonly type: 'START_BUILD'; readonly build: SequenceBuildPayload }
+  | { readonly type: 'FINISH_BUILD_SCROLL' }
+  | { readonly type: 'FINISH_BUILD_RISE' }
+  | { readonly type: 'BUILD_SHEET_CLOSED' }
+  | { readonly type: 'OPEN_SANCTUARY' }
   | { readonly type: 'FINISH_PAWN' }
   | { readonly type: 'OBJECTIVE_OPENED' }
   | { readonly type: 'SKIP' }

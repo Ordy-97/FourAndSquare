@@ -1,0 +1,107 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import { useTranslation } from 'react-i18next';
+import { analyticsService } from '../../../services/analyticsService.js';
+import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
+import { getBoardAudio } from '../../board/index.js';
+import { useSettingsStore } from '../../settings/index.js';
+import { useSanctuary } from '../hooks/useSanctuary.js';
+import { SanctuaryTierList } from './SanctuaryTierList.js';
+import {
+  SanctuaryHeader,
+  SanctuaryHeroCard,
+  SanctuaryPageFooter,
+  type SanctuaryPageChapter,
+} from './SanctuaryScreenParts.js';
+
+export type { SanctuaryPageChapter };
+
+export interface SanctuaryScreenProps {
+  readonly chapterId: string;
+  readonly chapters: readonly SanctuaryPageChapter[];
+}
+
+function resolveNavNeighbors(unlocked: readonly SanctuaryPageChapter[], currentId: string) {
+  const idx = unlocked.findIndex((c) => c.id === currentId);
+  const prevId = idx > 0 ? (unlocked[idx - 1]?.id ?? null) : null;
+  const nextId = idx >= 0 && idx < unlocked.length - 1 ? (unlocked[idx + 1]?.id ?? null) : null;
+  return { prevId, nextId };
+}
+
+export function SanctuaryScreen({ chapterId, chapters }: SanctuaryScreenProps): ReactNode {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { progress, reserve, lastBuild } = useSanctuary();
+  const [replayCount, setReplayCount] = useState(0);
+  const unlocked = chapters.filter((c) => c.unlocked);
+  const current = unlocked.find((c) => c.id === chapterId) ?? unlocked[0] ?? chapters[0];
+
+  useEffect(() => {
+    if (current)
+      analyticsService.track({
+        eventName: 'sanctuary_opened',
+        properties: { chapter_id: current.id, from: 'map' },
+      });
+  }, [current]);
+
+  if (!current) return null;
+  const { prevId, nextId } = resolveNavNeighbors(unlocked, current.id);
+  const chapProgress = progress[current.id] ?? { builtTiers: 0, stones: 0 };
+  const canReplay = chapProgress.builtTiers > 0 || lastBuild?.chapterId === current.id;
+  const handleReplay = () => {
+    setReplayCount((c) => c + 1);
+    if (useSettingsStore.getState().soundEnabled) getBoardAudio().play('tierRise');
+    if (useSettingsStore.getState().hapticsEnabled) void capacitorHapticsPort.impact('success');
+  };
+
+  return (
+    <Box
+      data-testid="sanctuary-screen"
+      sx={{
+        minHeight: '100dvh',
+        bgcolor: `var(--mui-palette-chapters-${current.colorKey}-bg)`,
+        px: 2,
+        pt: 2,
+        pb: 10,
+      }}
+    >
+      <Box sx={{ maxWidth: 480, mx: 'auto' }}>
+        <SanctuaryHeader
+          chapter={current}
+          prevId={prevId}
+          nextId={nextId}
+          onBack={() => void navigate('/')}
+          onNavigateChapter={(id) => void navigate(`/sanctuary/${id}`)}
+        />
+        <SanctuaryHeroCard
+          chapter={current}
+          builtTiers={chapProgress.builtTiers}
+          replayCount={replayCount}
+        />
+        {reserve > 0 ? (
+          <Typography
+            variant="caption"
+            sx={{
+              display: 'block',
+              textAlign: 'center',
+              fontWeight: 800,
+              color: 'primary.main',
+              mb: 1.5,
+            }}
+          >
+            {t('sanctuary.reserveLabel', { count: reserve })}
+          </Typography>
+        ) : null}
+        <SanctuaryTierList
+          sanctuary={current.sanctuary}
+          builtTiers={chapProgress.builtTiers}
+          stones={chapProgress.stones}
+          colorKey={current.colorKey}
+        />
+        <SanctuaryPageFooter canReplay={canReplay} onReplay={handleReplay} />
+      </Box>
+    </Box>
+  );
+}

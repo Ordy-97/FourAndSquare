@@ -48,7 +48,8 @@ export const useResultSequenceStore = create<ResultSequenceStore>((set, get) => 
   },
 
   skip: () => {
-    const next = transitionSequence(get(), { type: 'SKIP' });
+    const reduced = checkReducedMotion();
+    const next = transitionSequence(get(), { type: 'SKIP' }, { prefersReducedMotion: reduced });
     syncEconomy(next);
     set(next);
   },

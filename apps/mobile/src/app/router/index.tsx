@@ -52,6 +52,9 @@ const DevStatsScreen = lazy(() =>
 const CarnetScreen = lazy(() =>
   import('../../modules/motifs/index.js').then((m) => ({ default: m.CarnetScreen })),
 );
+const SanctuaryRoute = lazy(() =>
+  import('./SanctuaryRoute.js').then((m) => ({ default: m.SanctuaryRoute })),
+);
 
 function CarnetRoute(): ReactNode {
   return isFeatureEnabled('motifs') ? <CarnetScreen /> : <Navigate to="/" replace />;
@@ -83,6 +86,7 @@ export function AppRouter(): ReactNode {
           <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
           <Route path="/daily" element={<DailyChallengeScreen />} />
           <Route path="/carnet" element={<CarnetRoute />} />
+          <Route path="/sanctuary/:chapterId" element={<SanctuaryRoute />} />
           <Route path="/online" element={<ArenaScreen />} />
           <Route path="/arena" element={<ArenaLegacyRedirect />} />
           <Route path="/arena/play/:code" element={<ArenaPlayScreen />} />

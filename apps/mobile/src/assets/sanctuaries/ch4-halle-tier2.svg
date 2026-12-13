@@ -1,0 +1,3 @@
+<svg viewBox="0 0 240 200" role="img" aria-label="La Halle du Comptoir (palier 2)" xmlns="http://www.w3.org/2000/svg">
+<line x1="12" y1="182" x2="228" y2="182" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/><rect x="36" y="166" width="168" height="16" rx="3" fill="#FDE68A" stroke="#D97706" stroke-width="2"/><path d="M78 166 V182 M120 166 V182 M162 166 V182" fill="none" stroke="#D97706" stroke-width="1.2" stroke-opacity="0.45"/><rect x="52" y="116" width="136" height="50" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/><path d="M64 166 V142 A12 12 0 0 1 88 142 V166 Z M108 166 V142 A12 12 0 0 1 132 142 V166 Z M152 166 V142 A12 12 0 0 1 176 142 V166 Z" fill="#D97706"/>
+</svg>

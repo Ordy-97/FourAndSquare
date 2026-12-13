@@ -29,6 +29,7 @@ export interface VictoryModalProps {
   readonly winStreak?: number;
   readonly xpGained?: number;
   readonly coinsGained?: number;
+  readonly stonesGained?: number;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly hasNextLevel?: boolean;
   readonly isLastLevel?: boolean;
@@ -108,6 +109,7 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
         newlyEarnedSlots={props.newlyEarnedSlots}
         xp={props.xpGained}
         coins={props.coinsGained}
+        stonesGained={props.stonesGained}
         bonusesOffered={props.bonusesOffered}
         streak={props.streak ?? props.winStreak ?? 0}
       />
