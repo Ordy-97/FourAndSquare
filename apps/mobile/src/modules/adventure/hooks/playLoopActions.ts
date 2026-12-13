@@ -54,7 +54,10 @@ function processGameOverCommit(
   const resWithStones: ApplyLevelResultOutput = stonesGained > 0 ? { ...res, stonesGained } : res;
   const unlocked = commitPlayResult(level, resWithStones, prev, gameState);
   const resolved = resolveNextTarget(level, resWithStones, allLevels, nextLevel);
-  startResultSequence(resWithStones, prev, level, resolved);
+  startResultSequence(resWithStones, prev, level, {
+    next: resolved,
+    openedNewObjective: context?.openedNewObjective,
+  });
   return { res: resWithStones, resolved, unlocked };
 }
 

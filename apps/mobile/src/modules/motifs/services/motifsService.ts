@@ -3,6 +3,7 @@ import { analyticsService } from '../../../services/analyticsService.js';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { systemClockPort, type ClockPort } from '../../../shared/lib/ports/index.js';
 import type { VersionedStorage } from '../../../shared/storage/index.js';
+import { getDiscoveryService } from '../../discovery/index.js';
 import { useSanctuaryStore } from '../../sanctuary/index.js';
 import type { MotifsData } from '../model/schema.js';
 import { getMotifsStorage } from '../storage/motifsStorage.js';
@@ -52,46 +53,63 @@ function emitMotifAnalytics(
   }
 }
 
+async function maybeEnqueueFirstMotif(
+  stateBefore: MotifsData,
+  detected: readonly DetectedMotif[],
+): Promise<void> {
+  if (!isFeatureEnabled('discovery')) return;
+  const hadAnyMotif = Object.values(stateBefore.counts).some((count) => count > 0);
+  const firstEntry = hadAnyMotif ? undefined : detected.find((entry) => entry.count > 0);
+  if (firstEntry) {
+    await getDiscoveryService().enqueueDiscovery('firstMotif', { motifId: firstEntry.motifId });
+  }
+}
+
+async function awardCarnetTierStones(outcome: RecordGameMotifsOutcome): Promise<void> {
+  if (!isFeatureEnabled('sanctuaries') || outcome.tierUps.length === 0) return;
+  const sanctuary = useSanctuaryStore.getState();
+  for (const tu of outcome.tierUps) {
+    for (let tier = tu.fromTier + 1; tier <= tu.toTier; tier += 1) {
+      await sanctuary.awardStones({
+        amount: 1,
+        source: 'carnet',
+        attemptId: `carnet:${tu.motifId}:t${tier}`,
+      });
+    }
+  }
+}
+
+async function handleMotifPostEffects(params: {
+  readonly stateBefore: MotifsData;
+  readonly outcome: RecordGameMotifsOutcome;
+  readonly detected: readonly DetectedMotif[];
+  readonly shouldTrack: boolean;
+  readonly meta?: RecordMotifMeta;
+}): Promise<void> {
+  const { stateBefore, outcome, detected, shouldTrack, meta } = params;
+  if (shouldTrack && detected.length > 0 && isFeatureEnabled('motifs')) {
+    emitMotifAnalytics(detected, outcome, meta);
+  }
+  await maybeEnqueueFirstMotif(stateBefore, detected);
+  await awardCarnetTierStones(outcome);
+}
+
 export function createMotifsService(options: MotifsServiceOptions = {}): MotifsService {
   const getStorage = (): VersionedStorage<MotifsData> => options.storage ?? getMotifsStorage();
   const clock = options.clock ?? systemClockPort;
   const shouldTrack = options.trackAnalytics ?? true;
 
-  async function load(): Promise<MotifsData> {
-    return getStorage().load();
-  }
-
-  async function recordGameMotifs(
-    detected: readonly DetectedMotif[],
-    attemptId: string,
-    meta?: RecordMotifMeta,
-  ): Promise<RecordGameMotifsOutcome> {
-    const state = await load();
-    const outcome = recordGameMotifsInState(state, detected, attemptId, clock.now());
-    if (!outcome.alreadyCredited) {
-      await getStorage().save(outcome.nextState);
-      if (shouldTrack && detected.length > 0 && isFeatureEnabled('motifs')) {
-        emitMotifAnalytics(detected, outcome, meta);
-      }
-      if (isFeatureEnabled('sanctuaries') && outcome.tierUps.length > 0) {
-        const sanctuary = useSanctuaryStore.getState();
-        for (const tu of outcome.tierUps) {
-          for (let tier = tu.fromTier + 1; tier <= tu.toTier; tier += 1) {
-            await sanctuary.awardStones({
-              amount: 1,
-              source: 'carnet',
-              attemptId: `carnet:${tu.motifId}:t${tier}`,
-            });
-          }
-        }
-      }
-    }
-    return outcome;
-  }
-
   return {
-    load,
-    recordGameMotifs,
+    load: () => getStorage().load(),
+    recordGameMotifs: async (detected, attemptId, meta) => {
+      const state = await getStorage().load();
+      const outcome = recordGameMotifsInState(state, detected, attemptId, clock.now());
+      if (!outcome.alreadyCredited) {
+        await getStorage().save(outcome.nextState);
+        await handleMotifPostEffects({ stateBefore: state, outcome, detected, shouldTrack, meta });
+      }
+      return outcome;
+    },
     reset: () => getStorage().reset(),
   };
 }
@@ -99,9 +117,7 @@ export function createMotifsService(options: MotifsServiceOptions = {}): MotifsS
 let defaultService: MotifsService | null = null;
 
 export function getMotifsService(): MotifsService {
-  if (!defaultService) {
-    defaultService = createMotifsService();
-  }
+  if (!defaultService) defaultService = createMotifsService();
   return defaultService;
 }
 

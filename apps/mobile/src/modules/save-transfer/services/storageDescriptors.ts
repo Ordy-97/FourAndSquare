@@ -96,10 +96,11 @@ export function buildStaticStorageDescriptors(): Partial<
 async function buildRetentionDescriptors(): Promise<
   Partial<Record<TransferableStorageKey, StorageDescriptor>>
 > {
-  const [cosmetics, motifs, sanctuary] = await Promise.all([
+  const [cosmetics, motifs, sanctuary, discovery] = await Promise.all([
     import('../../cosmetics/index.js'),
     import('../../motifs/index.js'),
     import('../../sanctuary/index.js'),
+    import('../../discovery/index.js'),
   ]);
   return {
     [cosmetics.COSMETICS_STORAGE_KEY]: {
@@ -116,6 +117,11 @@ async function buildRetentionDescriptors(): Promise<
       key: sanctuary.SANCTUARY_STORAGE_KEY,
       currentVersion: sanctuary.SANCTUARY_SCHEMA_VERSION,
       schema: sanctuary.sanctuaryDataSchema,
+    },
+    [discovery.DISCOVERY_STORAGE_KEY]: {
+      key: discovery.DISCOVERY_STORAGE_KEY,
+      currentVersion: discovery.DISCOVERY_SCHEMA_VERSION,
+      schema: discovery.discoveryDataSchema,
     },
   };
 }

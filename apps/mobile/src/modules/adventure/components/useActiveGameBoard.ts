@@ -46,21 +46,29 @@ function useBoardEndHandler(
   props: UseActiveGameBoardProps,
   session: ReturnType<typeof useGameSession>,
   pre: ReturnType<typeof usePreSessionOnboarding>,
+  openedNewObjective: boolean,
 ) {
   return useCallback(
     (s: GameState) => {
-      const ctx = { history: session.history, bonusUsed: session.bonusState.bonusUsed };
+      const ctx = {
+        history: session.history,
+        bonusUsed: session.bonusState.bonusUsed,
+        openedNewObjective,
+      };
       props.onGameOver(s, pre.metrics.getAttemptMetrics(), ctx);
     },
-    [props, pre.metrics, session.history, session.bonusState.bonusUsed],
+    [props, pre.metrics, session.history, session.bonusState.bonusUsed, openedNewObjective],
   );
 }
 
 function useActiveBoardLifecycle(
-  input: BoardPlayDeps & { readonly props: UseActiveGameBoardProps },
+  input: BoardPlayDeps & {
+    readonly props: UseActiveGameBoardProps;
+    readonly openedNewObjective: boolean;
+  },
 ) {
-  const { props, session, pre } = input;
-  const forwardGameOver = useBoardEndHandler(props, session, pre);
+  const { props, session, pre, openedNewObjective } = input;
+  const forwardGameOver = useBoardEndHandler(props, session, pre, openedNewObjective);
   useGameOverEffect(session.state, forwardGameOver, pre.guided.isFinalStage, pre.guided.stageKey);
   useDebugGameOver(session.state, forwardGameOver);
   return useBoardPlayHandler(input);
@@ -120,6 +128,7 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
     post,
     guides,
     onMoveReaction: onHumanMoveReaction,
+    openedNewObjective: newRule.openedInAttempt,
   });
   return {
     session,

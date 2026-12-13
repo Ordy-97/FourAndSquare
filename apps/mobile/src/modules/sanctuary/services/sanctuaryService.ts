@@ -13,6 +13,10 @@ import {
   type CreditStonesResult,
   type TierBuiltEvent,
 } from './sanctuaryCredits.js';
+import {
+  enqueueSanctuaryDiscovery,
+  markCatchupDiscoveriesSeen,
+} from './sanctuaryDiscoveryBridge.js';
 
 export type ChapterContextResolver = () => CreditChapterContext;
 
@@ -60,11 +64,7 @@ function trackCreditAnalytics(
   for (const built of result.builtTiers) {
     analyticsService.track({
       eventName: 'sanctuary_tier_built',
-      properties: {
-        chapter_id: built.chapterId,
-        tier: built.tierNumber,
-        trigger: built.trigger,
-      },
+      properties: { chapter_id: built.chapterId, tier: built.tierNumber, trigger: built.trigger },
     });
   }
 }
@@ -88,10 +88,10 @@ async function performAwardStones(params: {
   }
   const result = creditStones(state, input, ctx);
   if (result.alreadyCredited || result.stonesCredited === 0) return result;
-  // Write cosmetics BEFORE persisting/animating sanctuary build state
   await grantRewardsForTiers(result.builtTiers);
   await storage.save(result.nextState);
   trackCreditAnalytics(input, result, shouldTrack);
+  await enqueueSanctuaryDiscovery(result, ctx);
   return result;
 }
 
@@ -110,17 +110,8 @@ async function performSyncReserve(params: {
   await grantRewardsForTiers(result.builtTiers);
   await storage.save(result.nextState);
   trackCreditAnalytics(null, result, shouldTrack);
+  await markCatchupDiscoveriesSeen();
   return result;
-}
-
-async function performCompleteBuild(
-  storage: VersionedStorage<SanctuaryData>,
-  opts?: { readonly skipped?: boolean },
-): Promise<SanctuaryData> {
-  const state = await storage.load();
-  const next = consumeNextPendingBuild(state, opts);
-  if (next !== state) await storage.save(next);
-  return next;
 }
 
 function makeQueue() {
@@ -133,9 +124,8 @@ function makeQueue() {
 }
 
 export function createSanctuaryService(options: SanctuaryServiceOptions = {}) {
-  const getStorage = (): VersionedStorage<SanctuaryData> =>
-    options.storage ?? getSanctuaryStorage();
-  const resolveCtx = (): CreditChapterContext =>
+  const getStorage = () => options.storage ?? getSanctuaryStorage();
+  const resolveCtx = () =>
     options.resolveContext ? options.resolveContext() : getSanctuaryChapterContext();
   const shouldTrack = options.trackAnalytics ?? true;
   const enqueue = makeQueue();
@@ -160,7 +150,13 @@ export function createSanctuaryService(options: SanctuaryServiceOptions = {}) {
         }),
       ),
     completeNextPendingBuild: (opts?: { readonly skipped?: boolean }) =>
-      enqueue(() => performCompleteBuild(getStorage(), opts)),
+      enqueue(async () => {
+        const storage = getStorage();
+        const state = await storage.load();
+        const next = consumeNextPendingBuild(state, opts);
+        if (next !== state) await storage.save(next);
+        return next;
+      }),
     reset: () => enqueue(() => getStorage().reset()),
   };
 }

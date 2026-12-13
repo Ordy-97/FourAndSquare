@@ -29,6 +29,7 @@ export interface SequenceContext {
   readonly chapterUnlocked: boolean;
   readonly autoOpenNext?: boolean;
   readonly advancePawn?: boolean;
+  readonly openedNewObjective?: boolean;
   readonly build?: SequenceBuildPayload;
 }
 

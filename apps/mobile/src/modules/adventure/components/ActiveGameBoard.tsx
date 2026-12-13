@@ -25,7 +25,11 @@ export interface ActiveGameBoardProps {
   readonly onGameOver: (
     state: GameState,
     metrics?: OnboardingAttemptMetrics,
-    context?: { readonly history: readonly GameState[]; readonly bonusUsed: readonly BonusId[] },
+    context?: {
+      readonly history: readonly GameState[];
+      readonly bonusUsed: readonly BonusId[];
+      readonly openedNewObjective?: boolean;
+    },
   ) => void;
   readonly onBack: (isGameOver: boolean) => void;
   readonly onAbandonConfirm: (state: GameState) => void;

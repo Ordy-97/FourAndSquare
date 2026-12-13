@@ -25,6 +25,7 @@ const MAX_ADVENTURE_LEVEL = 72;
 export interface PlayResultContext {
   readonly history?: readonly GameState[];
   readonly bonusUsed?: readonly BonusId[];
+  readonly openedNewObjective?: boolean;
 }
 
 function maybeInitShopIntro(isVictory: boolean, levelNumber: number, prevUnlocked: boolean): void {
@@ -107,9 +108,10 @@ export function startResultSequence(
   res: ApplyLevelResultOutput,
   prev: EconomyData,
   lvl: AdventureLevel,
-  next?: AdventureLevel | null,
+  opts?: { readonly next?: AdventureLevel | null; readonly openedNewObjective?: boolean },
 ): void {
-  const toLevelNumber = lvl.number >= MAX_ADVENTURE_LEVEL ? null : (next?.number ?? lvl.number + 1);
+  const toLevelNumber =
+    lvl.number >= MAX_ADVENTURE_LEVEL ? null : (opts?.next?.number ?? lvl.number + 1);
   useResultSequenceStore.getState().startSequence({
     sequenceId: `seq_${lvl.id}_${Date.now()}`,
     isVictory: res.isVictory,
@@ -125,5 +127,6 @@ export function startResultSequence(
     toLevelNumber,
     chapterUnlocked: true,
     advancePawn: res.isVictory && toLevelNumber !== null,
+    openedNewObjective: opts?.openedNewObjective,
   });
 }

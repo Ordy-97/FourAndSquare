@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import { DailyChallengeMapCard } from '../../daily/index.js';
+import { DiscoveryMapOverlay } from '../../discovery/index.js';
 import { SanctuaryBuildOverlay } from '../../sanctuary/index.js';
 import { useMapScreenState } from '../hooks/useMapScreenState.js';
 import { ComingSoonBanner } from './ComingSoonBanner/index.js';
@@ -11,6 +12,7 @@ import { MapCloudHorizon } from './MapCloudHorizon.js';
 import { MapSidebar } from './MapSidebar.js';
 import { isNativePlatform } from '../../../shared/platform/index.js';
 import { PwaInstallBanner } from '../../../shared/pwa/index.js';
+import { hasPromptShownInSession } from '../../../shared/lib/sessionPromptArbiter.js';
 import {
   DomainMigrationBanner,
   PlayStoreMigrationBanner,
@@ -62,6 +64,11 @@ function MapScreenOverlays({
         onContinue={state.buildPhase.handleContinue}
         onViewSanctuary={state.buildPhase.handleViewSanctuary}
       />
+      <DiscoveryMapOverlay
+        discovery={state.discovery.mapDiscovery}
+        onSkip={state.discovery.skip}
+        onComplete={state.discovery.complete}
+      />
     </>
   );
 }
@@ -69,7 +76,12 @@ function MapScreenOverlays({
 export function MapScreen(): ReactNode {
   useTrackScreen('map');
   const state = useMapScreenState();
-  const showBanner = !isNativePlatform() && !state.pwa.isStandalone && !state.pwa.isBannerDismissed;
+  const blockedByDiscovery = hasPromptShownInSession('pwaInstall');
+  const showBanner =
+    !isNativePlatform() &&
+    !state.pwa.isStandalone &&
+    !state.pwa.isBannerDismissed &&
+    !blockedByDiscovery;
   if (!state.isReady) return <MapLoading />;
 
   return (

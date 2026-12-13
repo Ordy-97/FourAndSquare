@@ -1,4 +1,5 @@
-export type OverlaySlotId = 'push' | 'pwaInstall' | 'shopTour' | 'saveTransfer' | 'levelModal';
+export type OverlaySlotId =
+  'push' | 'pwaInstall' | 'shopTour' | 'saveTransfer' | 'discovery' | 'levelModal';
 
 type Release = () => void;
 type Granted = (release: Release) => void;
@@ -10,6 +11,7 @@ interface Waiter {
 
 const SIDE_ACTION_PRIORITY: readonly OverlaySlotId[] = [
   'shopTour',
+  'discovery',
   'pwaInstall',
   'saveTransfer',
   'push',

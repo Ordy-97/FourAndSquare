@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Container from '@mui/material/Container';
 import { useNavigate, useParams } from 'react-router';
+import { useMotifsStore } from '../../motifs/index.js';
 import { useAdventurePlayLoop } from '../hooks/useAdventurePlayLoop.js';
 import { useResultSequence } from '../hooks/useResultSequence.js';
 import type { AdventureLevel } from '../model/types.js';
@@ -95,6 +96,7 @@ export function AdventurePlayScreen(): ReactNode {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
+    void useMotifsStore.getState().load();
     if (!levelId) return;
     void getLevelRepository()
       .getLevel(levelId)

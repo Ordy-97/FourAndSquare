@@ -29,6 +29,8 @@ function StepCircle({
   readonly isBuilt: boolean;
   readonly isCurrent: boolean;
 }): ReactNode {
+  const bg = isBuilt ? 'success.light' : isCurrent ? 'primary.main' : 'action.disabledBackground';
+  const color = isBuilt ? 'success.dark' : isCurrent ? 'primary.contrastText' : 'text.secondary';
   return (
     <Box
       sx={{
@@ -40,12 +42,8 @@ function StepCircle({
         placeItems: 'center',
         fontWeight: 800,
         fontSize: '13px',
-        bgcolor: isBuilt
-          ? 'success.light'
-          : isCurrent
-            ? 'primary.main'
-            : 'action.disabledBackground',
-        color: isBuilt ? 'success.dark' : isCurrent ? 'primary.contrastText' : 'text.secondary',
+        bgcolor: bg,
+        color,
       }}
     >
       {isBuilt ? <CheckIcon sx={{ fontSize: 18 }} /> : index + 1}

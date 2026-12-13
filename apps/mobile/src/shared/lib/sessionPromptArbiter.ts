@@ -1,5 +1,11 @@
 export type SessionPromptId =
-  'push' | 'pwaInstall' | 'shopTour' | 'arenaUnlock' | 'bossSurvey' | 'onlineReminder';
+  | 'push'
+  | 'pwaInstall'
+  | 'shopTour'
+  | 'arenaUnlock'
+  | 'bossSurvey'
+  | 'onlineReminder'
+  | 'discovery';
 
 const shownPrompts = new Set<SessionPromptId>();
 

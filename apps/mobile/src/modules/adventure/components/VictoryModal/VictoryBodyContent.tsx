@@ -19,17 +19,8 @@ export interface VictoryBodyContentProps {
   readonly streak: number;
 }
 
-export function VictoryBodyContent({
-  earnedStars,
-  starSlotsConfig,
-  earnedSlots,
-  newlyEarnedSlots,
-  xp,
-  coins,
-  stonesGained,
-  bonusesOffered,
-  streak,
-}: VictoryBodyContentProps): ReactNode {
+export function VictoryBodyContent(props: VictoryBodyContentProps): ReactNode {
+  const { earnedStars, starSlotsConfig, earnedSlots, newlyEarnedSlots, streak } = props;
   const { t } = useTranslation();
   const showSlotStars = Boolean(isFeatureEnabled('motifs') && starSlotsConfig && earnedSlots);
   return (
@@ -49,10 +40,10 @@ export function VictoryBodyContent({
         )}
       </Box>
       <VictoryRewards
-        xp={xp}
-        coins={coins}
-        stonesGained={stonesGained}
-        bonusesOffered={bonusesOffered}
+        xp={props.xp}
+        coins={props.coins}
+        stonesGained={props.stonesGained}
+        bonusesOffered={props.bonusesOffered}
       />
       {streak > 0 ? (
         <Box

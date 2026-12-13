@@ -20,6 +20,38 @@ export interface SanctuaryPageChapter {
   readonly sanctuary: ChapterSanctuary;
 }
 
+function NavArrows({
+  prevId,
+  nextId,
+  onNavigateChapter,
+}: {
+  readonly prevId: string | null;
+  readonly nextId: string | null;
+  readonly onNavigateChapter: (id: string) => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <>
+      <IconButton
+        disabled={!prevId}
+        onClick={() => prevId && onNavigateChapter(prevId)}
+        aria-label={t('sanctuary.prevSanctuary')}
+        sx={{ minWidth: 44, minHeight: 44 }}
+      >
+        <ChevronLeftIcon />
+      </IconButton>
+      <IconButton
+        disabled={!nextId}
+        onClick={() => nextId && onNavigateChapter(nextId)}
+        aria-label={t('sanctuary.nextSanctuary')}
+        sx={{ minWidth: 44, minHeight: 44 }}
+      >
+        <ChevronRightIcon />
+      </IconButton>
+    </>
+  );
+}
+
 export function SanctuaryHeader({
   chapter,
   prevId,
@@ -55,22 +87,7 @@ export function SanctuaryHeader({
           {t(chapter.sanctuary.nameKey)}
         </Typography>
       </Box>
-      <IconButton
-        disabled={!prevId}
-        onClick={() => prevId && onNavigateChapter(prevId)}
-        aria-label={t('sanctuary.prevSanctuary')}
-        sx={{ minWidth: 44, minHeight: 44 }}
-      >
-        <ChevronLeftIcon />
-      </IconButton>
-      <IconButton
-        disabled={!nextId}
-        onClick={() => nextId && onNavigateChapter(nextId)}
-        aria-label={t('sanctuary.nextSanctuary')}
-        sx={{ minWidth: 44, minHeight: 44 }}
-      >
-        <ChevronRightIcon />
-      </IconButton>
+      <NavArrows prevId={prevId} nextId={nextId} onNavigateChapter={onNavigateChapter} />
     </Box>
   );
 }

@@ -1,6 +1,7 @@
 import buildSkipUrl from '../../../assets/audio/build-skip.mp3';
 import comboUrl from '../../../assets/audio/combo.mp3';
 import dialogOpenUrl from '../../../assets/audio/dialog-open.mp3';
+import discoveryRevealUrl from '../../../assets/audio/discovery-reveal.mp3';
 import levelClickUrl from '../../../assets/audio/level-click.mp3';
 import loseUrl from '../../../assets/audio/lose.mp3';
 import placeUrl from '../../../assets/audio/place.mp3';
@@ -32,4 +33,5 @@ export const AUDIO_MANIFEST: Record<AudioSoundKey, string> = {
   tierReward: tierRewardUrl,
   sanctuaryComplete: sanctuaryCompleteUrl,
   buildSkip: buildSkipUrl,
+  discoveryReveal: discoveryRevealUrl,
 };

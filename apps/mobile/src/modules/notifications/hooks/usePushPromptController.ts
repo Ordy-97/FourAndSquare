@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
-import { recordSessionPrompt } from '../../../shared/lib/sessionPromptArbiter.js';
+import {
+  hasPromptShownInSession,
+  recordSessionPrompt,
+} from '../../../shared/lib/sessionPromptArbiter.js';
 import { releaseOverlaySlot, requestOverlaySlot } from '../../../shared/lib/overlaySlot.js';
 import { PUSH_PROMPT_MAX_DISMISSALS } from '../model/index.js';
 import {
@@ -31,6 +34,25 @@ function isPlayRoute(pathname: string): boolean {
   );
 }
 
+function schedulePushOverlay(setOpen: (v: boolean) => void) {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let opened = false;
+  const cancelSlot = requestOverlaySlot('push', (release) => {
+    timer = setTimeout(() => {
+      if (hasPromptShownInSession('push')) {
+        release();
+        return;
+      }
+      opened = true;
+      setOpen(true);
+    }, PROMPT_APPEAR_DELAY_MS);
+  });
+  return () => {
+    if (timer) clearTimeout(timer);
+    if (!opened) cancelSlot();
+  };
+}
+
 function usePromptAutoOpen(
   push: ReturnType<typeof usePushNotifications>,
   completedLevelsCount: number,
@@ -56,21 +78,8 @@ function usePromptAutoOpen(
       promptState: loadPushPromptState(),
       nowMs: Date.now(),
     });
-    if (!eligible) return;
-    // Wait for any modal/tour already on screen (e.g. the next-level modal) instead of stacking.
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    let opened = false;
-    const cancelSlot = requestOverlaySlot('push', () => {
-      timer = setTimeout(() => {
-        opened = true;
-        setOpen(true);
-      }, PROMPT_APPEAR_DELAY_MS);
-    });
-    return () => {
-      if (timer) clearTimeout(timer);
-      // Once shown, the slot is released when the modal closes (see usePushPromptController).
-      if (!opened) cancelSlot();
-    };
+    if (!eligible || hasPromptShownInSession('push')) return;
+    return schedulePushOverlay(setOpen);
   }, [completedLevelsCount, pathname, push, setOpen]);
 }
 

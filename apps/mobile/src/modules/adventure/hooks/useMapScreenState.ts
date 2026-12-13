@@ -5,6 +5,7 @@ import { usePwaInstall } from '../../../shared/pwa/index.js';
 import { SANCTUARY_ZONE_HEIGHT } from '../../sanctuary/index.js';
 import { DEFAULT_NODE_STEP_Y_PX } from '../services/chapterGradient.js';
 import { useAdventure } from './useAdventure.js';
+import { useMapDiscoveryCoordinator } from './useMapDiscoveryCoordinator.js';
 import { useMapScrollPersistence } from './useMapScrollPersistence.js';
 import { useMapSequenceCoordinator } from './useMapSequenceCoordinator.js';
 import { useFirstLaunchRedirect } from './useFirstLaunchRedirect.js';
@@ -74,6 +75,20 @@ function useMapCoordinator(adventure: AdventureHookResult, isReady: boolean) {
   return useMapSequenceCoordinator(coordinatorParams);
 }
 
+function useVisibleChapterStyle(adventure: AdventureHookResult) {
+  const chapterVisibility = useMemo(
+    () =>
+      computeVisibleChapters({
+        chapters: adventure.chapters,
+        completedLevels: adventure.completedLevels,
+        isLevelUnlocked: adventure.isLevelUnlocked,
+      }),
+    [adventure.chapters, adventure.completedLevels, adventure.isLevelUnlocked],
+  );
+  const backgroundGradient = useChapterGradientStyle(chapterVisibility.visibleChapters);
+  return { chapterVisibility, backgroundGradient };
+}
+
 export function useMapScreenState() {
   const adventure = useAdventure();
   const firstLaunchChecked = useFirstLaunchRedirect(adventure.isLoaded, adventure.completedLevels);
@@ -85,16 +100,14 @@ export function useMapScreenState() {
     isReady,
   );
   const { handleMapClick, buildPhase } = useMapCoordinator(adventure, isReady);
-  const chapterVisibility = useMemo(
-    () =>
-      computeVisibleChapters({
-        chapters: adventure.chapters,
-        completedLevels: adventure.completedLevels,
-        isLevelUnlocked: adventure.isLevelUnlocked,
-      }),
-    [adventure.chapters, adventure.completedLevels, adventure.isLevelUnlocked],
-  );
-  const backgroundGradient = useChapterGradientStyle(chapterVisibility.visibleChapters);
+  const discovery = useMapDiscoveryCoordinator({
+    isReady,
+    chapters: adventure.chapters,
+    allLevels: adventure.allLevels,
+    activeLevel: adventure.activeLevel,
+    completedLevels: adventure.completedLevels,
+  });
+  const { chapterVisibility, backgroundGradient } = useVisibleChapterStyle(adventure);
   const { handleStartLevel, handleOpenLounge } = useStartLevelHandler(adventure);
   const isSequenceActive = useResultSequenceStore((s) => s.phase !== 'idle' && s.phase !== 'done');
   const scroll = useMapScrollPersistence(isReady, adventure.activeLevel, isSequenceActive);
@@ -109,6 +122,7 @@ export function useMapScreenState() {
     isReady,
     handleMapClick,
     buildPhase,
+    discovery,
     chapterVisibility,
     backgroundGradient,
     handleStartLevel,

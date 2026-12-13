@@ -45,7 +45,8 @@ export type AudioSoundKey =
   | 'tierRise'
   | 'tierReward'
   | 'sanctuaryComplete'
-  | 'buildSkip';
+  | 'buildSkip'
+  | 'discoveryReveal';
 
 export type AudioSoundState = 'unloaded' | 'loading' | 'loaded' | 'error';
 

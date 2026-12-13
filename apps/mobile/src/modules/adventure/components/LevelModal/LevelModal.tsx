@@ -133,7 +133,7 @@ export function LevelModal(props: LevelModalProps): ReactNode {
     >
       <LevelModalHeader level={level} onClose={onClose} />
       <LevelModalObjectiveBox level={level} />
-      <LevelModalStarsBlock level={level} />
+      <LevelModalStarsBlock level={level} open={open} />
       <LevelModalBonusSection level={level} />
       <LevelModalFooter
         level={level}

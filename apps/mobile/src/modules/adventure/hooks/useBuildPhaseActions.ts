@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { analyticsService } from '../../../services/analyticsService.js';
+import { useDiscoveryStore } from '../../discovery/index.js';
 import {
   resolveSkipToastText,
   SANCTUARY_BUILD_TIMINGS,
@@ -58,6 +59,17 @@ function trackSkipAndToast(params: {
   if (ch) showToast(resolveSkipToastText(build, ch.sanctuary, t));
 }
 
+function useMarkBuildConsumed(consumedRef: MutableRefObject<boolean>) {
+  return useCallback(
+    (skipped: boolean) => {
+      if (consumedRef.current) return;
+      consumedRef.current = true;
+      void useSanctuaryStore.getState().completeNextPendingBuild({ skipped });
+    },
+    [consumedRef],
+  );
+}
+
 export function useBuildPhaseHandlers(params: {
   readonly context: SequenceContext | null;
   readonly chapters: readonly Chapter[];
@@ -70,16 +82,7 @@ export function useBuildPhaseHandlers(params: {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { skipBubble, showToast } = useSkipToast();
-
-  const markConsumed = useCallback(
-    (skipped: boolean) => {
-      if (consumedRef.current) return;
-      consumedRef.current = true;
-      void useSanctuaryStore.getState().completeNextPendingBuild({ skipped });
-    },
-    [consumedRef],
-  );
-
+  const markConsumed = useMarkBuildConsumed(consumedRef);
   const handleSkip = useCallback(() => {
     playBuildSound('buildSkip');
     if (context?.build) {
@@ -93,15 +96,15 @@ export function useBuildPhaseHandlers(params: {
       });
     }
     setPresentation(null);
+    useDiscoveryStore.getState().dismissActive();
     dispatch({ type: 'SKIP' });
   }, [context, chapters, t, dispatch, markConsumed, startedAtRef, setPresentation, showToast]);
-
   const handleContinue = useCallback(() => {
     markConsumed(false);
     setPresentation(null);
+    useDiscoveryStore.getState().dismissActive();
     dispatch({ type: 'BUILD_SHEET_CLOSED' });
   }, [dispatch, markConsumed, setPresentation]);
-
   const handleViewSanctuary = useCallback(
     (chapterId: string) => {
       markConsumed(false);
@@ -111,6 +114,5 @@ export function useBuildPhaseHandlers(params: {
     },
     [dispatch, markConsumed, navigate, setPresentation],
   );
-
   return { skipBubble, markConsumed, handleSkip, handleContinue, handleViewSanctuary };
 }

@@ -1,0 +1,76 @@
+@keyframes discoveryFloatFly {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.75);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+
+  75% {
+    opacity: 1;
+    transform: translateY(-22px) scale(0.96);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-42px) scale(0.65);
+  }
+}
+
+@keyframes discoveryHaloPulse {
+  0%,
+  100% {
+    outline: 2px solid var(--mui-palette-warning-main);
+    outline-offset: 2px;
+    transform: scale(1);
+  }
+
+  50% {
+    outline: 4px solid var(--mui-palette-warning-main);
+    outline-offset: 5px;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes discoveryCarnetBounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  35% {
+    transform: translateY(-8px) scale(1.12);
+  }
+
+  65% {
+    transform: translateY(2px) scale(0.96);
+  }
+}
+
+.flyingCue {
+  animation: discoveryFloatFly 0.85s cubic-bezier(0.2, 0.9, 0.3, 1) 1 forwards;
+}
+
+.haloActive {
+  animation: discoveryHaloPulse 0.75s ease-in-out 2;
+}
+
+.carnetBounceTarget {
+  animation: discoveryCarnetBounce 0.55s ease-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flyingCue,
+  .haloActive,
+  .carnetBounceTarget {
+    animation: none;
+  }
+
+  .haloActive {
+    outline: 3px solid var(--mui-palette-warning-main);
+    outline-offset: 3px;
+  }
+}

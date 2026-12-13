@@ -13,6 +13,12 @@ Conformément à la spécification (Lot 2 — Sanctuaires) et à l'[ADR 0015](ad
 | `sanctuary-complete.mp3` | `sanctuaryComplete` | 4e palier bâti      | Allumage flamme / lanterne                  | Phrase majeure 4 notes plus ample       | `1 800 ms` | Synthèse Python (`numpy` + `lameenc` 96 kbit/s mono 44,1 kHz, -1 dBFS), Propriétaire (2026-12-13) |
 | `build-skip.mp3`         | `buildSkip`         | Bouton « Passer »   | Au tap                                      | Choc unique plus grave que `stone-land` | `150 ms`   | Synthèse Python (`numpy` + `lameenc` 96 kbit/s mono 44,1 kHz, -1 dBFS), Propriétaire (2026-12-13) |
 
+## Sons du Lot 3 (Découverte)
+
+| Fichier                | Clé `AudioPort`   | Déclencheur             | Calage animation | Caractère                | Durée    | Production & Licence                                                                              |
+| ---------------------- | ----------------- | ----------------------- | ---------------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------- |
+| `discovery-reveal.mp3` | `discoveryReveal` | Une première fois (L3+) | Apparition       | Carillon discret, 1 note | `400 ms` | Synthèse Python (`numpy` + `lameenc` 96 kbit/s mono 44,1 kHz, -1 dBFS), Propriétaire (2026-12-13) |
+
 > Version courte (à partir de la 3e construction observée hors palier 4) : `stoneLand` + `tierRise` accéléré (`rate ≈ 1.85` soit ~430 ms). En mode `prefers-reduced-motion`, les sons restent joués si le son est activé.
 
 ## Sons existants du socle

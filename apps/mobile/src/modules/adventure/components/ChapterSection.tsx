@@ -26,6 +26,8 @@ export interface ChapterSectionProps {
   readonly sanctuaryBuiltTiers?: number;
   readonly sanctuaryIsRising?: boolean;
   readonly sanctuaryShowBursts?: boolean;
+  readonly sanctuaryHasGaugeProgress?: boolean;
+  readonly sanctuaryDiscoveryHighlight?: 'sanctuaryGhost' | 'firstStone' | null;
   readonly onOpenSanctuary?: (chapterId: string) => void;
 }
 
@@ -93,6 +95,8 @@ function SanctuarySlot({
       lastLevelXPercent={lastX}
       isRising={props.sanctuaryIsRising}
       showBursts={props.sanctuaryShowBursts}
+      hasGaugeProgress={props.sanctuaryHasGaugeProgress}
+      discoveryHighlight={props.sanctuaryDiscoveryHighlight}
       onOpen={props.onOpenSanctuary ?? (() => {})}
     />
   );

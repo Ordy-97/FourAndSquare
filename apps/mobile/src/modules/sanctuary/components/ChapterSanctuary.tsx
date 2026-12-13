@@ -4,6 +4,7 @@ import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { SANCTUARY_CARD_ART_WIDTH, SANCTUARY_ZONE_HEIGHT } from '../config/sanctuaryConfig.js';
 import type { ChapterSanctuary as ChapterSanctuaryModel } from '../model/schema.js';
+import { ConnectorPath, LockedSanctuary, SanctuaryGauge } from './ChapterSanctuaryParts.js';
 import { SanctuaryArtwork } from './SanctuaryArtwork.js';
 
 export interface ChapterSanctuaryProps {
@@ -16,100 +17,9 @@ export interface ChapterSanctuaryProps {
   readonly lastLevelXPercent: number;
   readonly isRising?: boolean;
   readonly showBursts?: boolean;
+  readonly hasGaugeProgress?: boolean;
+  readonly discoveryHighlight?: 'sanctuaryGhost' | 'firstStone' | null;
   readonly onOpen: (chapterId: string) => void;
-}
-
-function ConnectorPath({
-  xPercent,
-  accent,
-}: {
-  readonly xPercent: number;
-  readonly accent: string;
-}): ReactNode {
-  const startX = (xPercent / 100) * 260;
-  const d = `M ${startX} 2 Q ${(startX + 130) / 2} 24 130 42`;
-  return (
-    <Box sx={{ width: 260, height: 44, pointerEvents: 'none', flexShrink: 0 }}>
-      <svg width="260" height="44" viewBox="0 0 260 44" aria-hidden="true">
-        <path
-          d={d}
-          fill="none"
-          stroke={accent}
-          strokeOpacity={0.55}
-          strokeWidth={3}
-          strokeDasharray="1 9"
-          strokeLinecap="round"
-        />
-      </svg>
-    </Box>
-  );
-}
-
-function SanctuaryGauge({
-  builtTiers,
-  tierLabel,
-  accent,
-  border,
-  chapterNumber,
-}: {
-  readonly builtTiers: number;
-  readonly tierLabel: string;
-  readonly accent: string;
-  readonly border: string;
-  readonly chapterNumber: number;
-}): ReactNode {
-  return (
-    <Box
-      data-testid={`chapter-sanctuary-gauge-${chapterNumber}`}
-      sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.75 }}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-        {[0, 1, 2, 3].map((idx) => (
-          <Box
-            key={idx}
-            sx={{
-              width: 26,
-              height: 6,
-              borderRadius: '999px',
-              bgcolor: idx < builtTiers ? accent : border,
-              transition: 'background-color 300ms ease',
-            }}
-          />
-        ))}
-      </Box>
-      <Typography
-        variant="caption"
-        sx={{ fontWeight: 700, color: 'text.secondary', fontSize: '12px' }}
-      >
-        {tierLabel}
-      </Typography>
-    </Box>
-  );
-}
-
-function LockedSanctuary(props: ChapterSanctuaryProps): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Box
-      data-testid={`chapter-sanctuary-${props.chapterNumber}`}
-      data-unlocked="false"
-      aria-label={t('sanctuary.lockedAriaLabel', { name: t(props.sanctuary.nameKey) })}
-      sx={{
-        height: SANCTUARY_ZONE_HEIGHT,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        pt: 5,
-      }}
-    >
-      <SanctuaryArtwork
-        sanctuary={props.sanctuary}
-        builtTiers={0}
-        width={SANCTUARY_CARD_ART_WIDTH}
-        locked
-      />
-    </Box>
-  );
 }
 
 const CARD_BUTTON_SX = {
@@ -124,9 +34,56 @@ const CARD_BUTTON_SX = {
   alignItems: 'center',
 } as const;
 
+function buildCardSx(accent: string, highlight: ChapterSanctuaryProps['discoveryHighlight']) {
+  return {
+    ...CARD_BUTTON_SX,
+    borderRadius: 3,
+    px: highlight ? 1 : 0,
+    border: highlight === 'sanctuaryGhost' ? `2px dashed ${accent}` : 'none',
+    boxShadow:
+      highlight === 'firstStone'
+        ? '0 0 0 4px rgb(var(--mui-palette-warning-mainChannel) / 0.55)'
+        : 'none',
+    '&:focus-visible': { outline: `2px solid ${accent}`, borderRadius: 2 },
+  };
+}
+
+function SanctuaryArtPedestal({
+  border,
+  props,
+}: {
+  readonly border: string;
+  readonly props: ChapterSanctuaryProps;
+}): ReactNode {
+  return (
+    <Box sx={{ position: 'relative', display: 'grid', placeItems: 'center' }}>
+      <Box
+        aria-hidden="true"
+        sx={{
+          position: 'absolute',
+          bottom: 4,
+          width: 224,
+          height: 22,
+          borderRadius: '50%',
+          bgcolor: border,
+          opacity: 0.55,
+        }}
+      />
+      <SanctuaryArtwork
+        sanctuary={props.sanctuary}
+        builtTiers={props.builtTiers}
+        width={SANCTUARY_CARD_ART_WIDTH}
+        isRising={props.isRising}
+        showBursts={props.showBursts || props.discoveryHighlight === 'firstStone'}
+      />
+    </Box>
+  );
+}
+
 export function ChapterSanctuary(props: ChapterSanctuaryProps): ReactNode {
   const { t } = useTranslation();
-  if (!props.isUnlocked) return <LockedSanctuary {...props} />;
+  if (!props.isUnlocked)
+    return <LockedSanctuary chapterNumber={props.chapterNumber} sanctuary={props.sanctuary} />;
   const accent = `var(--mui-palette-chapters-${props.colorKey}-accent)`;
   const border = `var(--mui-palette-chapters-${props.colorKey}-border)`;
   const name = t(props.sanctuary.nameKey);
@@ -151,34 +108,12 @@ export function ChapterSanctuary(props: ChapterSanctuaryProps): ReactNode {
         data-chapter-id={props.chapterId}
         data-built-tiers={props.builtTiers}
         data-unlocked="true"
+        data-discovery-active={props.discoveryHighlight ?? undefined}
         aria-label={t('sanctuary.cardAriaLabel', { name, tier: props.builtTiers })}
         onClick={() => props.onOpen(props.chapterId)}
-        sx={{
-          ...CARD_BUTTON_SX,
-          '&:focus-visible': { outline: `2px solid ${accent}`, borderRadius: 2 },
-        }}
+        sx={buildCardSx(accent, props.discoveryHighlight)}
       >
-        <Box sx={{ position: 'relative', display: 'grid', placeItems: 'center' }}>
-          <Box
-            aria-hidden="true"
-            sx={{
-              position: 'absolute',
-              bottom: 4,
-              width: 224,
-              height: 22,
-              borderRadius: '50%',
-              bgcolor: border,
-              opacity: 0.55,
-            }}
-          />
-          <SanctuaryArtwork
-            sanctuary={props.sanctuary}
-            builtTiers={props.builtTiers}
-            width={SANCTUARY_CARD_ART_WIDTH}
-            isRising={props.isRising}
-            showBursts={props.showBursts}
-          />
-        </Box>
+        <SanctuaryArtPedestal border={border} props={props} />
         <Typography
           variant="overline"
           sx={{ color: accent, fontWeight: 800, fontSize: '10px', lineHeight: 1.2, mt: 0.25 }}
@@ -191,13 +126,15 @@ export function ChapterSanctuary(props: ChapterSanctuaryProps): ReactNode {
         >
           {name}
         </Typography>
-        <SanctuaryGauge
-          builtTiers={props.builtTiers}
-          tierLabel={tierLabel}
-          accent={accent}
-          border={border}
-          chapterNumber={props.chapterNumber}
-        />
+        {props.hasGaugeProgress !== false && (
+          <SanctuaryGauge
+            builtTiers={props.builtTiers}
+            tierLabel={tierLabel}
+            accent={accent}
+            border={border}
+            chapterNumber={props.chapterNumber}
+          />
+        )}
       </Box>
     </Box>
   );

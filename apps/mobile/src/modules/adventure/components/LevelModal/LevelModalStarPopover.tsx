@@ -114,6 +114,39 @@ function MotifPopoverBody({ motifId }: { readonly motifId: StarSlotsConfig['moti
   );
 }
 
+function TextPopoverContent({
+  slot,
+  starSlots,
+}: {
+  readonly slot: StarSlotKind | null;
+  readonly starSlots: StarSlotsConfig;
+}): ReactNode {
+  const { t } = useTranslation();
+  if (slot === 'motif') return <MotifPopoverBody motifId={starSlots.motif} />;
+  if (slot === 'challenge') {
+    return (
+      <TextInfoRow
+        testId="star-slot-challenge-popover"
+        icon={<ChallengeConditionIcon kind={starSlots.challenge.kind} size={20} />}
+        color="primary.main"
+        title={formatChallengeLabel(starSlots.challenge, t)}
+        body={formatChallengeHelp(starSlots.challenge, t)}
+      />
+    );
+  }
+  if (slot === 'win') {
+    return (
+      <TextInfoRow
+        icon={<EmojiEventsOutlinedIcon sx={{ fontSize: 20 }} />}
+        color="warning.main"
+        title={t('motifs.slotLabels.win')}
+        body={t('motifs.slotHelp.win')}
+      />
+    );
+  }
+  return null;
+}
+
 export function StarSlotPopover({
   anchorEl,
   slot,
@@ -125,7 +158,6 @@ export function StarSlotPopover({
   readonly starSlots: StarSlotsConfig;
   readonly onClose: () => void;
 }): ReactNode {
-  const { t } = useTranslation();
   return (
     <Popover
       open={Boolean(anchorEl && slot)}
@@ -135,24 +167,7 @@ export function StarSlotPopover({
       transformOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       slotProps={{ paper: { sx: POPOVER_PAPER_SX } }}
     >
-      {slot === 'motif' && <MotifPopoverBody motifId={starSlots.motif} />}
-      {slot === 'challenge' && (
-        <TextInfoRow
-          testId="star-slot-challenge-popover"
-          icon={<ChallengeConditionIcon kind={starSlots.challenge.kind} size={20} />}
-          color="primary.main"
-          title={formatChallengeLabel(starSlots.challenge, t)}
-          body={formatChallengeHelp(starSlots.challenge, t)}
-        />
-      )}
-      {slot === 'win' && (
-        <TextInfoRow
-          icon={<EmojiEventsOutlinedIcon sx={{ fontSize: 20 }} />}
-          color="warning.main"
-          title={t('motifs.slotLabels.win')}
-          body={t('motifs.slotHelp.win')}
-        />
-      )}
+      <TextPopoverContent slot={slot} starSlots={starSlots} />
     </Popover>
   );
 }

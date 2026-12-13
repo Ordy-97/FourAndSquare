@@ -8,6 +8,7 @@ import {
   MascotMouth,
   type MascotExpression,
 } from './MascotFaceParts.js';
+import { MascotPoseAccessory } from './MascotPoseAccessory.js';
 
 export type { MascotExpression };
 
@@ -24,6 +25,9 @@ const MOOD_CLASS: Readonly<Record<MascotExpression, string | undefined>> = {
   oops: styles.mascotOops,
   thinking: styles.mascotThinking,
   encouraging: styles.mascotEncouraging,
+  lookAt: styles.mascotLookAt,
+  point: styles.mascotPoint,
+  cheer: styles.mascotCheer,
 };
 
 const RING_STROKE: Readonly<Record<MascotExpression, string>> = {
@@ -33,6 +37,9 @@ const RING_STROKE: Readonly<Record<MascotExpression, string>> = {
   thinking: 'var(--fas-mascot-gold)',
   surprised: 'var(--fas-mascot-coral)',
   oops: 'var(--fas-mascot-coral)',
+  lookAt: 'var(--fas-mascot-outline)',
+  point: 'var(--fas-mascot-gold)',
+  cheer: 'var(--fas-mascot-gold)',
 };
 
 export function MascotAvatar({
@@ -62,6 +69,7 @@ export function MascotAvatar({
         <MascotCheeks expression={expression} />
         <MascotEyes expression={expression} />
         <MascotMouth expression={expression} />
+        <MascotPoseAccessory expression={expression} />
       </svg>
     </Box>
   );

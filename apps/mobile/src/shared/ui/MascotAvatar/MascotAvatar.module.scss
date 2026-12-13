@@ -101,6 +101,56 @@
   animation: mascotNodWarm 1.8s ease-in-out infinite;
 }
 
+@keyframes mascotLookAt {
+  0%,
+  100% {
+    transform: rotate(0deg) translateX(0);
+  }
+
+  35%,
+  75% {
+    transform: rotate(7deg) translateX(2px);
+  }
+}
+
+@keyframes mascotPoint {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes mascotCheer {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  35% {
+    transform: translateY(-6px) scale(1.07, 0.95);
+  }
+
+  65% {
+    transform: translateY(-2px) scale(0.98, 1.04);
+  }
+}
+
+.mascotLookAt {
+  animation: mascotLookAt 1s ease-in-out 1;
+}
+
+.mascotPoint {
+  animation: mascotPoint 0.9s ease-in-out 2;
+}
+
+.mascotCheer {
+  animation: mascotCheer 0.75s ease-out 2;
+}
+
 .mascotEyes {
   transform-origin: center;
   animation: mascotBlink 4.6s ease-in-out infinite;
@@ -113,6 +163,9 @@
   .mascotOops,
   .mascotThinking,
   .mascotEncouraging,
+  .mascotLookAt,
+  .mascotPoint,
+  .mascotCheer,
   .mascotEyes {
     animation: none;
   }

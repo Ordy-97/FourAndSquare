@@ -26,7 +26,6 @@ const SHEET_CONTAINER_SX = {
   justifyContent: 'center',
   pointerEvents: 'auto',
 } as const;
-
 const SHEET_CARD_SX = {
   width: '100%',
   maxWidth: 440,
@@ -128,11 +127,28 @@ function ContinueCountdownButton({
   );
 }
 
+function formatTierCopy(
+  build: PendingBuild,
+  sanctuary: ChapterSanctuary,
+  t: (k: string, o?: Record<string, unknown>) => string,
+) {
+  const tier = sanctuary.tiers[Math.max(0, build.toTier - 1)];
+  const nextTier = build.toTier < 4 ? sanctuary.tiers[build.toTier] : null;
+  return {
+    nextHint: nextTier
+      ? t('sanctuary.unlockedHint', { tierName: t(nextTier.nameKey), cost: nextTier.cost })
+      : t('sanctuary.completedHint'),
+    title:
+      build.toTier >= 4
+        ? t('sanctuary.tierCompletedTitle', { name: t(sanctuary.nameKey) })
+        : t('sanctuary.tierBuiltTitle', { tierName: tier ? t(tier.nameKey) : '' }),
+  };
+}
+
 export function SanctuaryTierSheet(props: SanctuaryTierSheetProps): ReactNode {
   const { t } = useTranslation();
   const { build, sanctuary, colorKey, onContinue, onViewSanctuary } = props;
   const [fillProgress, setFillProgress] = useState(0);
-
   useEffect(() => {
     const start = requestAnimationFrame(() => setFillProgress(100));
     const timer = setTimeout(onContinue, SANCTUARY_BUILD_TIMINGS.sheetAutoCloseMs);
@@ -141,17 +157,7 @@ export function SanctuaryTierSheet(props: SanctuaryTierSheetProps): ReactNode {
       clearTimeout(timer);
     };
   }, [onContinue]);
-
-  const tier = sanctuary.tiers[Math.max(0, build.toTier - 1)];
-  const nextTier = build.toTier < 4 ? sanctuary.tiers[build.toTier] : null;
-  const nextHint = nextTier
-    ? t('sanctuary.unlockedHint', { tierName: t(nextTier.nameKey), cost: nextTier.cost })
-    : t('sanctuary.completedHint');
-  const title =
-    build.toTier >= 4
-      ? t('sanctuary.tierCompletedTitle', { name: t(sanctuary.nameKey) })
-      : t('sanctuary.tierBuiltTitle', { tierName: tier ? t(tier.nameKey) : '' });
-
+  const { nextHint, title } = formatTierCopy(build, sanctuary, t);
   return (
     <Box data-testid="sanctuary-tier-sheet" sx={SHEET_CONTAINER_SX}>
       <Box sx={SHEET_CARD_SX}>

@@ -30,8 +30,26 @@ function resolveNavNeighbors(unlocked: readonly SanctuaryPageChapter[], currentI
   return { prevId, nextId };
 }
 
-export function SanctuaryScreen({ chapterId, chapters }: SanctuaryScreenProps): ReactNode {
+function ReserveNotice({ reserve }: { readonly reserve: number }): ReactNode {
   const { t } = useTranslation();
+  if (reserve <= 0) return null;
+  return (
+    <Typography
+      variant="caption"
+      sx={{
+        display: 'block',
+        textAlign: 'center',
+        fontWeight: 800,
+        color: 'primary.main',
+        mb: 1.5,
+      }}
+    >
+      {t('sanctuary.reserveLabel', { count: reserve })}
+    </Typography>
+  );
+}
+
+export function SanctuaryScreen({ chapterId, chapters }: SanctuaryScreenProps): ReactNode {
   const navigate = useNavigate();
   const { progress, reserve, lastBuild } = useSanctuary();
   const [replayCount, setReplayCount] = useState(0);
@@ -80,20 +98,7 @@ export function SanctuaryScreen({ chapterId, chapters }: SanctuaryScreenProps): 
           builtTiers={chapProgress.builtTiers}
           replayCount={replayCount}
         />
-        {reserve > 0 ? (
-          <Typography
-            variant="caption"
-            sx={{
-              display: 'block',
-              textAlign: 'center',
-              fontWeight: 800,
-              color: 'primary.main',
-              mb: 1.5,
-            }}
-          >
-            {t('sanctuary.reserveLabel', { count: reserve })}
-          </Typography>
-        ) : null}
+        <ReserveNotice reserve={reserve} />
         <SanctuaryTierList
           sanctuary={current.sanctuary}
           builtTiers={chapProgress.builtTiers}
