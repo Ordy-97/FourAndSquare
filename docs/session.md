@@ -4,10 +4,10 @@
 
 ## État actuel
 
-- Branche en cours : `feat/l2-sanctuaries`
-- Dernier commit : `545bdd0` (base `014b34e` sur `feat/l1-motifs`)
-- Dernier `pnpm check` : vert (`exit 0`, `13m16s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 064` tests [`296` game-core + `10` ui + `758` mobile], build PWA 228 entrées, 13 décembre 2026)
-- Dernier `pnpm e2e` : vert (`15/15` ciblés le 13 décembre 2026 : `sanctuaryBuild`, `motifsCarnet`, `nextLevelFlow`, `adventure`, `saveTransfer`, `darkMode`) ; précédent L1 (`7/7`), L0 (`10/10`)
+- Branche en cours : `feat/l3-discovery`
+- Dernier commit : `8539dcd` (base `1c9beb1` sur `feat/l2-sanctuaries`)
+- Dernier `pnpm check` : vert (`exit 0`, `13m43s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 072` tests [`296` game-core + `10` ui + `766` mobile], build PWA 232 entrées, 13 décembre 2026)
+- Dernier `pnpm e2e` : vert (`17/17` ciblés le 13 décembre 2026 : `discoveryFlow` `2/2`, `sanctuaryBuild` `2/2`, `motifsCarnet` `1/1`, `nextLevelFlow` `5/5`, `adventure` `2/2`, `darkMode` `2/2`, `saveTransfer` `3/3`) ; précédent L2 (`15/15`), L1 (`7/7`), L0 (`10/10`)
 - Mis à jour le : 13 décembre 2026
 
 ## Reprise rapide
@@ -16,8 +16,8 @@
 
 ## Prochaines étapes
 
-1. Lot 3 — Parcours de découverte (`feat/l3-discovery`, après validation L2 par l'utilisateur)
-2. Lots 4 à 9 (`specification-realisation.md`)
+1. Lot 4 — Défi du jour enrichi (`feat/l4-daily-plus`, après validation L3 par l'utilisateur)
+2. Lots 5 à 9 (`specification-realisation.md`)
 3. P10 iOS & validation finale sur téléphone Android 10+ (avec `google-services.json` & Play App Signing)
 
 ## Historique condensé
@@ -52,6 +52,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | L0-SOCLE           | Socle technique : drapeaux, module `cosmetics`, `persistBeforeAnimate`, palette fête, 7 i18n, 19 events   | Validé  | [lots.md](history/lots.md)       |
 | L1-MOTIFS          | Étoiles redéfinies (3 slots cumulatifs), 8 motifs `game-core`, économie v3, module `motifs` & `#/carnet`  | Validé  | [lots.md](history/lots.md)       |
 | L2-SANCTUAIRES     | Pierres d'angle, 8 monuments (48 SVG, 40 cosmétiques, 6 MP3), carte, `#/sanctuary/:id` & séquence `build` | Validé  | [lots.md](history/lots.md)       |
+| L3-DECOUVERTE      | Parcours de découverte (`fourandsquare:discovery:v1`), 3 poses mascotte, carillon MP3, carte/niveaux      | Validé  | [lots.md](history/lots.md)       |
 
 ## Questions ouvertes
 
