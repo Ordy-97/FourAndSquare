@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import { useTranslation } from 'react-i18next';
 import type { BonusId } from '@fourandsquare/game-core';
 import { GameModal, StarRating, StreakBadge, type EarnedStars } from '@fourandsquare/ui';
 import { VictoryHeader } from './VictoryHeader.js';
@@ -57,6 +58,7 @@ function VictoryBodyContent({
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly streak: number;
 }): ReactNode {
+  const { t } = useTranslation();
   return (
     <>
       <Box
@@ -71,7 +73,7 @@ function VictoryBodyContent({
           data-testid="result-streak-chip"
           sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}
         >
-          <StreakBadge count={streak} />
+          <StreakBadge count={streak} label={t('adventure.result.winsUnit', { count: streak })} />
         </Box>
       ) : null}
     </>

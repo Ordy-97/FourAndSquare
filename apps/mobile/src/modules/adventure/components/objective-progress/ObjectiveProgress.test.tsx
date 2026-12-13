@@ -116,4 +116,49 @@ describe('ObjectiveProgress & registry', () => {
     if (btn) fireEvent.click(btn);
     expect(screen.getByTestId('objective-dialog')).toBeTruthy();
   });
+
+  it('fills 2 gold slots per gold square on small targets, shows (+N x2) on counters, and tracks p2 gold score', () => {
+    const goldMod = [{ type: 'gold' as const, dots: [{ row: 1, col: 1 }] }];
+    const sq1 = createSquare(createPoint(0, 0), 1, 'player1');
+    const sq2 = createSquare(createPoint(2, 2), 1, 'player2');
+    const rowLvl = makeLevel({
+      only: true,
+      totalPoint: 4,
+      victoryCondition: 'targetScore',
+      modifiers: goldMod,
+    });
+    const { container } = renderObj(rowLvl, {
+      ...createGame(rowLvl.config),
+      completedSquares: [sq1],
+      scores: { player1: 2, player2: 0 },
+    });
+    expect(screen.getByTestId('objective-squares-visual').getAttribute('data-gold-slots')).toBe(
+      '2',
+    );
+    expect(container.querySelectorAll('[data-gold="true"]')).toHaveLength(2);
+
+    const cntLvl = makeLevel({
+      only: true,
+      totalPoint: 8,
+      victoryCondition: 'targetScore',
+      modifiers: goldMod,
+    });
+    renderObj(cntLvl, {
+      ...createGame(cntLvl.config),
+      completedSquares: [sq1],
+      scores: { player1: 2, player2: 0 },
+    });
+    expect(screen.getByTestId('objective-squares-counter').textContent).toBe('2/8(+1 ×2)');
+    expect(screen.getByTestId('objective-gold-bonus-badge').textContent).toBe('(+1 ×2)');
+
+    const maxLvl = makeLevel({ victoryCondition: 'maxSquares', coups: 10, modifiers: goldMod });
+    renderObj(maxLvl, {
+      ...createGame(maxLvl.config),
+      completedSquares: [sq1, sq2],
+      scores: { player1: 2, player2: 2 },
+    });
+    expect(screen.getByTestId('objective-max-p1').textContent).toBe('2');
+    expect(screen.getByTestId('objective-max-p2').textContent).toBe('2');
+    expect(screen.getByTestId('objective-max-diff').textContent).toBe('(0)');
+  });
 });

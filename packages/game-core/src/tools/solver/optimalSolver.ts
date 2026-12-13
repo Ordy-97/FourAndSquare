@@ -17,6 +17,7 @@ export interface OptimalSolverOptions {
   readonly initialSquares?: readonly Square[];
   readonly pointToHit?: Point | null;
   readonly iceDots?: readonly Point[];
+  readonly goldDots?: readonly Point[];
   readonly shape?: 'tilted' | 'size3';
   readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
@@ -56,6 +57,7 @@ function createTargetEvalContext(options: OptimalSolverOptions): TargetEvalConte
     baseSquares: options.initialSquares ?? [],
     pointToHit: options.pointToHit ?? null,
     iceDots: options.iceDots,
+    goldDots: options.goldDots,
     shape: options.shape,
     shapeCount: options.shapeCount,
     doubleSquare: options.doubleSquare,
@@ -75,7 +77,13 @@ export function findOptimalSolutions(options: OptimalSolverOptions): {
     pointToHit,
     options.allowTilted,
   );
-  const minRequired = computeMinPointsForSquares(target, startGrid.nbRow, startGrid.nbCol);
+  const effectiveSquareTarget =
+    options.goldDots && options.goldDots.length > 0 ? Math.ceil(target / 2) : target;
+  const minRequired = computeMinPointsForSquares(
+    effectiveSquareTarget,
+    startGrid.nbRow,
+    startGrid.nbCol,
+  );
   const startK = Math.max(1, minRequired - countUsableCells(startGrid));
 
   for (let k = startK; k <= freeCells.length; k += 1) {

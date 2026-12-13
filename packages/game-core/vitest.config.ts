@@ -1,4 +1,7 @@
+import { cpus } from 'node:os';
 import { defineConfig } from 'vitest/config';
+
+const TEST_THREADS = Math.max(1, Math.min(2, Math.floor(cpus().length / 2)));
 
 export default defineConfig({
   test: {
@@ -9,7 +12,7 @@ export default defineConfig({
     poolOptions: {
       threads: {
         minThreads: 1,
-        maxThreads: 4,
+        maxThreads: TEST_THREADS,
       },
     },
     coverage: {

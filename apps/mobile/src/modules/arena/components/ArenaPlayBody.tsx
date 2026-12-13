@@ -21,6 +21,7 @@ export const PLAY_CONTAINER_SX = {
   display: 'flex',
   flexDirection: 'column',
   p: 0.5,
+  pb: 'calc(var(--safe-area-bottom, 0px) + 4px)',
   overflow: 'hidden',
 } as const;
 

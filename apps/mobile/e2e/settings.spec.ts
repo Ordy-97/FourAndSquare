@@ -108,5 +108,13 @@ test.describe('Settings Screen E2E', () => {
     expect(res.ok()).toBe(true);
     const html = await res.text();
     expect(html).toContain('Politique de confidentialité de FourAndSquare');
+
+    await page.getByTestId('settings-lang-en').click();
+    await expect(privacyLink).toHaveAttribute('href', '/privacy-en.html');
+
+    const resEn = await page.request.get('/privacy-en.html');
+    expect(resEn.ok()).toBe(true);
+    const htmlEn = await resEn.text();
+    expect(htmlEn).toContain('FourAndSquare Privacy Policy');
   });
 });

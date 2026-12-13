@@ -45,7 +45,7 @@ export const enAdventureRules = {
       },
       golden_dot: {
         title: 'Golden Dot',
-        sentence: 'Include golden dots inside your squares to score.',
+        sentence: 'A square containing a golden dot counts for 2!',
       },
       ice: {
         title: 'Frozen Dots',

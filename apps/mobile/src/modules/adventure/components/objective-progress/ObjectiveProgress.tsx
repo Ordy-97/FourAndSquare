@@ -43,10 +43,15 @@ const BUTTON_SX = {
   '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main' },
 } as const;
 
-function getSquaresCounts(gameState: GameState) {
-  const p1 = gameState.completedSquares.filter((s) => s.completedBy === 'player1').length;
-  const p2 = gameState.completedSquares.filter((s) => s.completedBy === 'player2').length;
-  return { p1, p2 };
+function getSquaresCounts(config: AdventureLevel['config'], gameState: GameState) {
+  const isCapture = config.objective?.type === 'capture' || config.capture !== undefined;
+  const hasGold = !isCapture && (config.modifiers ?? []).some((m) => m.type === 'gold');
+  const rawP1 = gameState.completedSquares.filter((s) => s.completedBy === 'player1').length;
+  const rawP2 = gameState.completedSquares.filter((s) => s.completedBy === 'player2').length;
+  const p1 = hasGold ? gameState.scores.player1 : rawP1;
+  const p2 = hasGold ? gameState.scores.player2 : rawP2;
+  const goldSlots = hasGold ? Math.min(p1, Math.max(0, p1 - rawP1) * 2) : 0;
+  return { p1, p2, goldSlots };
 }
 
 function resolveOutcomeSx(outcome?: 'victory' | 'defeat' | null) {
@@ -97,7 +102,7 @@ function ObjectiveReminderButton({
   const { level, gameState, endOutcome } = props;
   const { t } = useTranslation();
   const objectiveType = resolveObjectiveType(level.config);
-  const { p1, p2 } = getSquaresCounts(gameState);
+  const { p1, p2, goldSlots } = getSquaresCounts(level.config, gameState);
   const renderer = OBJECTIVE_PROGRESS_REGISTRY[objectiveType];
   return (
     <Box
@@ -112,7 +117,7 @@ function ObjectiveReminderButton({
       sx={{ ...BUTTON_SX, ...resolveOutcomeSx(endOutcome) }}
     >
       <InfoOutlinedIcon sx={{ fontSize: '0.9rem', color: 'inherit' }} />
-      {renderer({ config: level.config, gameState, p1Squares: p1, p2Squares: p2, t })}
+      {renderer({ config: level.config, gameState, p1Squares: p1, p2Squares: p2, goldSlots, t })}
       <ObjectiveOutcomeBadge outcome={endOutcome} />
       <ConstraintGauges
         config={level.config}

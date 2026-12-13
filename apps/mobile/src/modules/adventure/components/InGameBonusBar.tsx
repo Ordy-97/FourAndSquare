@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import { useTranslation } from 'react-i18next';
 import type { BonusId, Point } from '@fourandsquare/game-core';
 import type { useGameSession } from '../../board/index.js';
 import { useEconomyStore } from '../../economy/index.js';
@@ -13,6 +15,31 @@ export interface InGameBonusBarProps {
   readonly onStartLock: () => void;
   readonly onCancelLock: () => void;
   readonly onHourglassTriggered?: () => void;
+  readonly emphasizeLock?: boolean;
+  readonly lockPuzzleStep?: 'lock' | 'block' | null;
+}
+
+function LockPuzzleHint({
+  step,
+  visible,
+}: {
+  readonly step: 'lock' | 'block' | null;
+  readonly visible: boolean;
+}): ReactNode {
+  const { t } = useTranslation();
+  if (!step || !visible) return null;
+  const key =
+    step === 'block' ? 'adventure.bonuses.lockPuzzleBlockHint' : 'adventure.bonuses.lockPuzzleHint';
+  return (
+    <Typography
+      variant="caption"
+      data-testid="lock-puzzle-hint"
+      data-step={step}
+      sx={{ fontWeight: 800, textAlign: 'center', color: 'primary.main' }}
+    >
+      {t(key)}
+    </Typography>
+  );
 }
 
 function useBonusClickHandler(
@@ -45,7 +72,13 @@ function useUndoToast(): [boolean, (val: boolean) => void] {
 }
 
 export function InGameBonusBar(props: InGameBonusBarProps): ReactNode {
-  const { session, isLockSelecting, onCancelLock } = props;
+  const {
+    session,
+    isLockSelecting,
+    onCancelLock,
+    emphasizeLock = false,
+    lockPuzzleStep = null,
+  } = props;
   const [undoToast, setUndoToast] = useUndoToast();
   const slots = session.bonusState.slots;
   const isHuman =
@@ -66,6 +99,7 @@ export function InGameBonusBar(props: InGameBonusBarProps): ReactNode {
         undoToast={undoToast}
         replayActive={session.bonusState.replayActive}
       />
+      <LockPuzzleHint step={lockPuzzleStep} visible={!isLockSelecting && isHuman} />
       {isLockSelecting ? (
         <LockConfirmationBar onCancel={onCancelLock} />
       ) : (
@@ -73,6 +107,7 @@ export function InGameBonusBar(props: InGameBonusBarProps): ReactNode {
           slots={slots}
           isHumanTurn={isHuman}
           canUndo={session.bonusState.history.length > 0}
+          emphasizeLock={emphasizeLock}
           onBonusClick={handleBonusClick}
         />
       )}

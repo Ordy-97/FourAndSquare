@@ -92,4 +92,21 @@ describe('LevelModal Component', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onOpenLounge).toHaveBeenCalledTimes(1);
   });
+
+  it('displays gold x2 note only on levels with gold scoring', () => {
+    renderLevelModal();
+    expect(screen.queryByTestId('level-modal-gold-note')).toBeNull();
+
+    const goldLevel = adventureLevelSchema.parse({
+      ...mockLevel,
+      id: 'level-24',
+      number: 24,
+      config: {
+        ...mockLevel.config,
+        modifiers: [{ type: 'gold', dots: [{ row: 1, col: 1 }] }],
+      },
+    });
+    renderLevelModal({ level: goldLevel });
+    expect(screen.getByTestId('level-modal-gold-note').textContent).toMatch(/2/);
+  });
 });

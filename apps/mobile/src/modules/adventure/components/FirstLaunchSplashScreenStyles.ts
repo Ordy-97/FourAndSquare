@@ -21,7 +21,6 @@ export const CONTAINER_SX = {
 
 export const TITLE_SX = {
   fontWeight: 900,
-  fontFamily: 'Outfit, sans-serif',
   color: 'primary.main',
   letterSpacing: '-0.5px',
   textAlign: 'center',

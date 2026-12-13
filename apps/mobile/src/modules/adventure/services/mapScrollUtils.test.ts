@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AdventureLevel, Chapter } from '../model/types.js';
 import {
+  anchorToPreviousLevel,
   findLockedChapter,
   isElementInViewport,
   MAP_SCROLL_STORAGE_KEY,
@@ -87,5 +88,22 @@ describe('mapScrollUtils', () => {
     expect(findLockedChapter(chapters, 2, isUnlocked)).toBeNull();
     expect(findLockedChapter(chapters, 3, isUnlocked)).toBe(chapLocked);
     expect(findLockedChapter(chapters, 99, isUnlocked)).toBeNull();
+  });
+
+  it('anchorToPreviousLevel jumps instantly next to the finished level when off-screen', () => {
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    document.body.innerHTML = '<div data-testid="level-node-40"></div>';
+    const node = document.querySelector('[data-testid="level-node-40"]');
+    vi.spyOn(node as Element, 'getBoundingClientRect').mockReturnValue({
+      top: 4000,
+      bottom: 4050,
+      height: 50,
+    } as DOMRect);
+
+    expect(anchorToPreviousLevel(40)).toBe(true);
+    expect(scrollToSpy).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'instant' }));
+    expect(anchorToPreviousLevel(undefined)).toBe(false);
+    expect(anchorToPreviousLevel(41)).toBe(false);
+    document.body.innerHTML = '';
   });
 });

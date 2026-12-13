@@ -1,6 +1,12 @@
 import type { LevelConfig } from '@fourandsquare/game-core';
 import type { ObjectiveDescription } from '../model/types.js';
 import { describeCustomObjectives } from './describeCustomObjectives.js';
+import { isLockPuzzleConfig } from './lockPuzzle.js';
+
+function hasGoldScoring(config: LevelConfig): boolean {
+  const isCapture = config.objective?.type === 'capture' || config.capture !== undefined;
+  return !isCapture && (config.modifiers ?? []).some((m) => m.type === 'gold');
+}
 
 function describePuzzleObjective(config: LevelConfig): ObjectiveDescription | null {
   if (!config.only && config.victoryCondition !== 'noConcede') return null;
@@ -13,8 +19,12 @@ function describePuzzleObjective(config: LevelConfig): ObjectiveDescription | nu
   return {
     archetype: 'puzzle',
     translationKey: isBlock
-      ? 'adventure.objectives.puzzleBlock'
-      : 'adventure.objectives.puzzleEfficiency',
+      ? isLockPuzzleConfig(config)
+        ? 'adventure.objectives.puzzleBlockLock'
+        : 'adventure.objectives.puzzleBlock'
+      : hasGoldScoring(config)
+        ? 'adventure.objectives.puzzleEfficiencyGold'
+        : 'adventure.objectives.puzzleEfficiency',
     params,
   };
 }
@@ -23,7 +33,9 @@ function describeTimedObjective(config: LevelConfig): ObjectiveDescription | nul
   if (config.totalTime > 0) {
     return {
       archetype: 'sprint',
-      translationKey: 'adventure.objectives.sprint',
+      translationKey: hasGoldScoring(config)
+        ? 'adventure.objectives.sprintGold'
+        : 'adventure.objectives.sprint',
       params: { totalPoint: config.totalPoint, totalTime: config.totalTime },
     };
   }
@@ -121,7 +133,11 @@ export function describeObjective(config: LevelConfig): ObjectiveDescription {
     describeConstraintObjective(config) ?? {
       archetype: 'duel',
       translationKey:
-        config.totalPoint === 1 ? 'adventure.objectives.duelOne' : 'adventure.objectives.duel',
+        config.totalPoint === 1 && !hasGoldScoring(config)
+          ? 'adventure.objectives.duelOne'
+          : hasGoldScoring(config)
+            ? 'adventure.objectives.duelGold'
+            : 'adventure.objectives.duel',
       params: { totalPoint: config.totalPoint },
     }
   );

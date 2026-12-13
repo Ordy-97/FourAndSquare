@@ -20,6 +20,7 @@ const playContainerSx = {
   display: 'flex',
   flexDirection: 'column',
   p: 1,
+  pb: 'calc(var(--safe-area-bottom, 0px) + 8px)',
   overflow: 'hidden',
   animation: 'playScreenFadeUp 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both',
   '@keyframes playScreenFadeUp': {

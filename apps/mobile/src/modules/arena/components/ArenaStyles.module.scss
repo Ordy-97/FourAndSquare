@@ -509,25 +509,17 @@
 }
 
 .modePillFriendlyActive {
-  border-color: var(--fas-arena-btn-emerald-shadow);
-  background: linear-gradient(
-    180deg,
-    var(--fas-arena-btn-emerald-top) 0%,
-    var(--fas-arena-btn-emerald-bottom) 100%
-  );
-  color: var(--fas-arena-badge-text);
-  box-shadow: 0 3px 0 var(--fas-arena-btn-emerald-shadow);
+  border-color: transparent;
+  background: var(--fas-arena-btn-emerald-bg);
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-arena-btn-emerald-shadow);
 }
 
 .modePillArenaActive {
-  border-color: var(--fas-arena-btn-primary-shadow);
-  background: linear-gradient(
-    180deg,
-    var(--fas-arena-btn-primary-top) 0%,
-    var(--fas-arena-btn-primary-bottom) 100%
-  );
-  color: var(--fas-arena-badge-text);
-  box-shadow: 0 3px 0 var(--fas-arena-btn-primary-shadow);
+  border-color: transparent;
+  background: var(--fas-arena-btn-primary-bg);
+  color: var(--mui-palette-common-white);
+  box-shadow: var(--fas-arena-btn-primary-shadow);
 }
 
 .optionTray {

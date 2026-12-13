@@ -59,5 +59,23 @@ describe('resolveEndBannerReason', () => {
         level: noConcedeLevel,
       }),
     ).toEqual({ key: 'adventure.play.endBanner.defeatConceded' });
+
+    const lockPuzzleLevel = {
+      ...baseLevel,
+      config: parseLevelConfig({
+        ...baseLevel.config,
+        totalPoint: 0,
+        victoryCondition: 'noConcede',
+        bonusPolicy: { allowed: ['hint', 'lock'], gifted: { lock: 2 } },
+      }),
+    };
+    expect(
+      resolveEndBannerReason({
+        isVictory: false,
+        defeatReason: 'lockRequired',
+        gameState: baseState,
+        level: lockPuzzleLevel,
+      }),
+    ).toEqual({ key: 'adventure.play.endBanner.defeatLockPuzzle' });
   });
 });

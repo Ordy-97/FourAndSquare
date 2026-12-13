@@ -14,6 +14,11 @@ export interface ObjectiveReminderContentProps {
 
 type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
 
+function hasGoldScoring(config: AdventureLevel['config']): boolean {
+  const isCapture = config.objective?.type === 'capture' || config.capture !== undefined;
+  return !isCapture && (config.modifiers ?? []).some((m) => m.type === 'gold');
+}
+
 function renderCoupsProgress(
   t: TranslateFn,
   p1: number,
@@ -35,7 +40,10 @@ function renderCoupsProgress(
   if (config.victoryCondition === 'noConcede' && config.totalPoint <= 0) {
     return `${describeObjectiveShort(config).text} · ${movesText}`;
   }
-  return t('adventure.reminder.squaresWithMoves', {
+  const key = hasGoldScoring(config)
+    ? 'adventure.reminder.goldPointsWithMoves'
+    : 'adventure.reminder.squaresWithMoves';
+  return t(key, {
     p1,
     total: config.totalPoint,
     moves: movesText,
@@ -69,7 +77,10 @@ function renderDefaultProgress(props: DefaultProgressProps): string {
     return t('adventure.reminder.obstaclesSquares', { p1, total: config.totalPoint });
   }
   if (config.totalPoint > 0) {
-    return t('adventure.reminder.squaresProgress', { p1, total: config.totalPoint });
+    const key = hasGoldScoring(config)
+      ? 'adventure.reminder.goldPointsProgress'
+      : 'adventure.reminder.squaresProgress';
+    return t(key, { p1, total: config.totalPoint });
   }
   return describeObjectiveShort(config).text;
 }
@@ -107,7 +118,10 @@ export function ObjectiveReminderContent({
 }: ObjectiveReminderContentProps): ReactNode {
   const { t } = useTranslation();
   const config = level.config;
-  const p1 = gameState.completedSquares.filter((s) => s.completedBy === 'player1').length;
+  const isGold = hasGoldScoring(config);
+  const p1 = isGold
+    ? gameState.scores.player1
+    : gameState.completedSquares.filter((s) => s.completedBy === 'player1').length;
   const p2 = gameState.completedSquares.filter((s) => s.completedBy === 'player2').length;
 
   if (config.objective?.type === 'capture' || config.capture !== undefined) {
@@ -115,9 +129,12 @@ export function ObjectiveReminderContent({
   }
 
   if (config.totalTime > 0) {
+    const timedKey = isGold
+      ? 'adventure.reminder.goldTimedPoints'
+      : 'adventure.reminder.timedSquares';
     return (
       <>
-        <span>{t('adventure.reminder.timedSquares', { p1, total: config.totalPoint })}</span>
+        <span>{t(timedKey, { p1, total: config.totalPoint })}</span>
         <ObjectiveTimerCountdown
           totalTime={config.totalTime}
           isGameOver={isGameOver}

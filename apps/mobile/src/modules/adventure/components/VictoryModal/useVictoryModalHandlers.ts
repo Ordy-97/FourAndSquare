@@ -1,5 +1,6 @@
 import { analyticsService } from '../../../../services/analyticsService.js';
 import { clearMapStoredScroll } from '../../services/mapScrollUtils.js';
+import { useResultSequenceStore } from '../../store/resultSequenceStore.js';
 import type { VictoryModalProps } from './VictoryModal.js';
 
 function scrollToComingSoonBanner(): void {
@@ -11,13 +12,21 @@ function scrollToComingSoonBanner(): void {
   });
 }
 
+function scrollIfIdle(
+  nextLevelId: string | null | undefined,
+  scrollToLevel: (id?: string | null) => void,
+): void {
+  if (useResultSequenceStore.getState().phase !== 'idle') return;
+  clearMapStoredScroll();
+  if (nextLevelId) scrollToLevel(nextLevelId);
+}
+
 export function useVictoryModalHandlers(
   props: VictoryModalProps,
   scrollToLevel: (id?: string | null) => void,
 ) {
   const handleNext = () => {
-    clearMapStoredScroll();
-    if (props.nextLevelId) scrollToLevel(props.nextLevelId);
+    scrollIfIdle(props.nextLevelId, scrollToLevel);
     if (props.onNextLevel) props.onNextLevel();
     else props.onContinue?.();
   };
@@ -32,9 +41,8 @@ export function useVictoryModalHandlers(
 
   const handleViewProgress = () => {
     clearMapStoredScroll();
-    if (props.onViewProgress) {
-      props.onViewProgress();
-    } else {
+    if (props.onViewProgress) props.onViewProgress();
+    else {
       props.onClose();
       scrollToComingSoonBanner();
     }
@@ -46,8 +54,7 @@ export function useVictoryModalHandlers(
       props.onSkip?.();
       return;
     }
-    clearMapStoredScroll();
-    if (props.nextLevelId) scrollToLevel(props.nextLevelId);
+    scrollIfIdle(props.nextLevelId, scrollToLevel);
     props.onClose();
   };
 

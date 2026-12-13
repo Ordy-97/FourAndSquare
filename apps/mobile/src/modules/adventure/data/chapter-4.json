@@ -274,6 +274,7 @@
       "number": 30,
       "chapterId": "chapter-4",
       "nameKey": "adventure.levels.30.name",
+      "introBubbleKey": "adventure.tutorial.level30",
       "pacing": "puzzle",
       "showAids": false,
       "consumesLife": true,
@@ -282,7 +283,7 @@
         "nbRow": 6,
         "nbCol": 6,
         "only": true,
-        "totalPoint": 2,
+        "totalPoint": 3,
         "coups": 4,
         "victoryCondition": "targetScore",
         "modifiers": [

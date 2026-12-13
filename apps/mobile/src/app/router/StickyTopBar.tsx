@@ -34,7 +34,10 @@ export function StickyTopBar(): ReactNode {
       <Container maxWidth="md" disableGutters sx={{ px: { xs: 0.5, sm: 2 } }}>
         <TopStatusBar>
           <Box sx={TOP_BAR_INNER_SX}>
-            <TopBarBrand onNavigateHome={() => void navigate('/')} />
+            <TopBarBrand
+              onNavigateHome={() => void navigate('/')}
+              onOpenShop={() => void navigate('/shop')}
+            />
             <TopBarActions
               isSettings={isSettings}
               onOpenSettings={() => void navigate('/settings')}

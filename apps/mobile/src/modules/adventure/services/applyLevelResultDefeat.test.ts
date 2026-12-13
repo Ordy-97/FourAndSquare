@@ -84,4 +84,28 @@ describe('applyLevelResult defeat & reason resolution', () => {
       'opponentWon',
     );
   });
+
+  it('returns lockRequired defeat reason on Level 35 style lock puzzles', () => {
+    const lockPuzzleConfig = parseLevelConfig({
+      nbRow: 5,
+      nbCol: 5,
+      only: false,
+      coups: 1,
+      victoryCondition: 'noConcede',
+      bonusPolicy: { allowed: ['hint', 'lock'], gifted: { lock: 2 } },
+    });
+    const res = applyLevelResult({
+      attemptId: 'att-l35',
+      levelNumber: 35,
+      levelConfig: lockPuzzleConfig,
+      consumesLife: true,
+      movesCount: 1,
+      isVictory: false,
+      endResult: { isGameOver: true, isVictory: false, reason: 'opponentScored' },
+      previousEconomy: baseEconomy,
+      nowMs: 2000000,
+      processedAttempts: new Set(),
+    });
+    expect(res.defeatReason).toBe('lockRequired');
+  });
 });

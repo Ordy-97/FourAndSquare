@@ -23,6 +23,8 @@ export function ActiveBonusBar({
       onCancelLock={game.bonuses.cancelLock}
       onHintTriggered={game.bonuses.setBonusHintPoint}
       onHourglassTriggered={game.bonuses.triggerHourglass}
+      emphasizeLock={game.bonuses.emphasizeLock}
+      lockPuzzleStep={game.bonuses.lockPuzzleStep}
     />
   );
 }

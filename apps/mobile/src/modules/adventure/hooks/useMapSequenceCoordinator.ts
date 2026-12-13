@@ -1,18 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { setMapAnimationActive } from '../../../shared/lib/overlaySlot.js';
 import { isReducedMotionPreferred } from '../../board/index.js';
-import { SHOP_UNLOCK_LEVEL } from '../../economy/index.js';
 import { SEQUENCE_DURATIONS } from '../config/sequenceConfig.js';
 import type { SequenceContext } from '../model/sequenceTypes.js';
 import type { AdventureLevel, Chapter } from '../model/types.js';
 import { animatePawnMovement } from '../services/animatePawnMovement.js';
 import { launchFlyingTokens } from '../services/flyingTokens.js';
 import {
-  executeObjectivePhase,
+  anchorToPreviousLevel,
   resolvePawnDest,
   scrollTargetIntoViewIfNeeded,
+  scrollToTarget,
 } from '../services/mapScrollUtils.js';
-import { maybeRunShopUnlockTour } from '../services/shopUnlockTourRunner.js';
-import { scrollToLevelElement } from './useScrollToLevel.js';
+import { runMapReturnSequence } from '../services/mapReturnSequence.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 
 interface MapCoordinatorParams {
@@ -47,12 +47,17 @@ function useFlightPhase(
   }, [isReady, phase, fromLevel, dispatch]);
 }
 
-function scrollPawnDestination(params: MapCoordinatorParams, toLevel: number): boolean {
+function scrollPawnDestination(
+  params: MapCoordinatorParams,
+  toLevel: number,
+  fromLevel?: number,
+): boolean {
+  anchorToPreviousLevel(fromLevel);
   const chapter = params.chapters.find((c) => c.levels.some((l) => l.number === toLevel));
   const isLocked = Boolean(chapter && !params.isChapterUnlocked(chapter));
   const dest = resolvePawnDest(chapter?.number, isLocked, toLevel);
   if (!isLocked) {
-    scrollToLevelElement(`level-${toLevel}`);
+    scrollToTarget(dest, true);
   } else {
     scrollTargetIntoViewIfNeeded(dest, true);
   }
@@ -72,7 +77,7 @@ function usePawnPhase(
       return;
     }
     const toLevel = context.toLevelNumber;
-    const isLocked = scrollPawnDestination(params, toLevel);
+    const isLocked = scrollPawnDestination(params, toLevel, context.fromLevelNumber);
 
     if (context.advancePawn === false) {
       const delay = isReducedMotionPreferred() ? 0 : SEQUENCE_DURATIONS.pawnSettleDelayMs;
@@ -87,24 +92,6 @@ function usePawnPhase(
       onComplete: () => dispatch({ type: 'FINISH_PAWN' }),
     });
   }, [params, phase, context, dispatch]);
-}
-
-function startObjectiveOrUnlockTour(
-  params: MapCoordinatorParams,
-  context: SequenceContext,
-  dispatch: Dispatch,
-  timerRef: { current: ReturnType<typeof setTimeout> | null },
-): (() => void) | null {
-  const openNext = () => {
-    timerRef.current = executeObjectivePhase(params, context.toLevelNumber ?? 0, () =>
-      dispatch({ type: 'OBJECTIVE_OPENED' }),
-    );
-  };
-  if (context.isVictory && context.toLevelNumber === SHOP_UNLOCK_LEVEL) {
-    return maybeRunShopUnlockTour(openNext);
-  }
-  openNext();
-  return null;
 }
 
 function useObjectivePhase(
@@ -134,7 +121,12 @@ function useObjectivePhase(
     const seqId = context.sequenceId || 'handled';
     if (handledIdRef.current === seqId) return;
     handledIdRef.current = seqId;
-    cancelTourRef.current = startObjectiveOrUnlockTour(params, context, dispatch, timerRef);
+    cancelTourRef.current = runMapReturnSequence(
+      params,
+      context,
+      () => dispatch({ type: 'OBJECTIVE_OPENED' }),
+      timerRef,
+    );
   }, [params, phase, context, dispatch]);
 }
 
@@ -144,6 +136,18 @@ export function useMapSequenceCoordinator(params: MapCoordinatorParams) {
   const dispatch = useResultSequenceStore((s) => s.dispatch);
   const skip = useResultSequenceStore((s) => s.skip);
   const isReady = params.isReady ?? true;
+  const isAnimating = isReady && (phase === 'flight' || phase === 'pawn');
+
+  useLayoutEffect(() => {
+    if (isAnimating && context?.fromLevelNumber) {
+      anchorToPreviousLevel(context.fromLevelNumber);
+    }
+  }, [isAnimating, context?.fromLevelNumber]);
+
+  useEffect(() => {
+    setMapAnimationActive(isAnimating);
+    return () => setMapAnimationActive(false);
+  }, [isAnimating]);
 
   useFlightPhase(isReady, phase, context?.fromLevelNumber, dispatch);
   usePawnPhase(params, phase, context, dispatch);

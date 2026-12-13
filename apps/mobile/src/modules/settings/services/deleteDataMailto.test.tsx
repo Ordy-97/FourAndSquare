@@ -37,9 +37,13 @@ describe('deleteDataMailto & SettingsAboutSection', () => {
   it('resolves /privacy.html on web and absolute domain URL on native', () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
     expect(resolvePrivacyPolicyHref()).toBe('/privacy.html');
+    expect(resolvePrivacyPolicyHref('en')).toBe('/privacy-en.html');
+    expect(resolvePrivacyPolicyHref('en-US')).toBe('/privacy-en.html');
+    expect(resolvePrivacyPolicyHref('fr')).toBe('/privacy.html');
 
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     expect(resolvePrivacyPolicyHref()).toBe('https://fourandsquare.fr/privacy.html');
+    expect(resolvePrivacyPolicyHref('en')).toBe('https://fourandsquare.fr/privacy-en.html');
   });
 
   it('loads device_id and Arena profile from storage without creating a missing device_id', async () => {

@@ -40,4 +40,13 @@ describe('NewRuleMiniGrid', () => {
       cleanup();
     }
   });
+
+  it('displays +2 indicator inside golden_dot mini grid', () => {
+    const { getByTestId } = render(
+      <ThemeProvider theme={theme}>
+        <NewRuleMiniGrid variant="golden_dot" />
+      </ThemeProvider>,
+    );
+    expect(getByTestId('minigrid-golden-dot').textContent).toContain('+2');
+  });
 });

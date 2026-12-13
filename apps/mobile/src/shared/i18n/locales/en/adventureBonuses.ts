@@ -12,6 +12,8 @@ export const adventureBonusesEn = {
   undoFeedback: 'Move undone',
   replayFeedback: '2 moves',
   hourglassFeedback: '+10 s',
+  lockPuzzleHint: 'Two threats! Lock one dot, then block the other.',
+  lockPuzzleBlockHint: 'Locked! Now place your dot on the last threat.',
   lockPrompt: 'Tap an empty dot to lock',
   lockApplied: 'Dot locked',
   lockConfirmPrompt: 'Lock this dot?',

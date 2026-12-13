@@ -1,6 +1,7 @@
 import type { GameState } from '@fourandsquare/game-core';
 import type { AdventureLevel } from '../model/types.js';
 import type { AdventureDefeatReason } from './applyLevelResultTypes.js';
+import { isLockPuzzleConfig } from './lockPuzzle.js';
 
 export interface EndBannerMessage {
   readonly key: string;
@@ -18,6 +19,8 @@ export function resolveEndBannerReason(params: {
   if (defeatReason === 'movesExceeded') return { key: 'adventure.play.endBanner.defeatMoves' };
   if (defeatReason === 'timeExceeded') return { key: 'adventure.play.endBanner.defeatTime' };
   if (level.config.victoryCondition === 'noConcede') {
+    if (isLockPuzzleConfig(level.config))
+      return { key: 'adventure.play.endBanner.defeatLockPuzzle' };
     return { key: 'adventure.play.endBanner.defeatConceded' };
   }
   const p1 = gameState.scores.player1;

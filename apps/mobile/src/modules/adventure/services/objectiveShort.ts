@@ -2,6 +2,7 @@ import type { LevelConfig } from '@fourandsquare/game-core';
 import { i18n } from '../../../shared/i18n/index.js';
 import type { ObjectiveShortDescription } from '../model/types.js';
 import { describeShortCustom } from './describeShortCustomObjectives.js';
+import { describeShortPuzzle, hasGoldScoring } from './describeShortPuzzle.js';
 
 function makeDesc(
   archetype: ObjectiveShortDescription['archetype'],
@@ -28,28 +29,17 @@ function describeShortPointToHit(config: LevelConfig): ObjectiveShortDescription
   );
 }
 
-function describeShortPuzzle(config: LevelConfig): ObjectiveShortDescription | null {
-  if (!config.only && config.victoryCondition !== 'noConcede') return null;
-  if (!config.preList || config.preList.length === 0) return null;
-  const isBlock = config.victoryCondition === 'noConcede';
-  const params: Record<string, string | number> = {
-    totalPoint: config.totalPoint,
-    coups: config.coups ?? 0,
-  };
-  const key = isBlock
-    ? 'adventure.objectivesShort.puzzleBlock'
-    : 'adventure.objectivesShort.puzzleEfficiency';
-  const fallback = isBlock
-    ? 'Sans concéder de point'
-    : `${config.totalPoint} carrés · ${config.coups ?? 0} coups`;
-  return makeDesc('puzzle', key, params, fallback);
-}
-
 function describeShortTimed(config: LevelConfig): ObjectiveShortDescription | null {
   if (config.totalTime > 0) {
+    const isGold = hasGoldScoring(config);
     const params = { totalPoint: config.totalPoint, totalTime: config.totalTime };
-    const fallback = `${config.totalPoint} carrés · ${config.totalTime} s`;
-    return makeDesc('sprint', 'adventure.objectivesShort.sprint', params, fallback);
+    const fallback = isGold
+      ? `${config.totalPoint} pts · ${config.totalTime} s`
+      : `${config.totalPoint} carrés · ${config.totalTime} s`;
+    const key = isGold
+      ? 'adventure.objectivesShort.sprintGold'
+      : 'adventure.objectivesShort.sprint';
+    return makeDesc('sprint', key, params, fallback);
   }
   if (config.mode === 'chronoTurn') {
     const timer = config.turnTimer ?? 10;
@@ -119,7 +109,7 @@ function describeShortSolo(config: LevelConfig): ObjectiveShortDescription {
 export function describeObjectiveShort(config: LevelConfig): ObjectiveShortDescription {
   const result =
     describeShortCustom(config, makeDesc) ??
-    describeShortPuzzle(config) ??
+    describeShortPuzzle(config, makeDesc) ??
     describeShortPointToHit(config) ??
     describeShortTimed(config) ??
     (config.only ? describeShortSolo(config) : null) ??
@@ -127,10 +117,11 @@ export function describeObjectiveShort(config: LevelConfig): ObjectiveShortDescr
   if (result) return result;
 
   const params = { totalPoint: config.totalPoint };
+  const isGold = hasGoldScoring(config);
   return makeDesc(
     'duel',
-    'adventure.objectivesShort.duel',
+    isGold ? 'adventure.objectivesShort.duelGold' : 'adventure.objectivesShort.duel',
     params,
-    `Premier à ${config.totalPoint} carrés`,
+    isGold ? `Premier à ${config.totalPoint} pts` : `Premier à ${config.totalPoint} carrés`,
   );
 }

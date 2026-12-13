@@ -31,7 +31,6 @@ const SPLASH_CONTAINER_SX = {
 
 const SPLASH_TITLE_SX = {
   fontWeight: 900,
-  fontFamily: 'Outfit, sans-serif',
   color: 'primary.main',
   letterSpacing: '-0.5px',
   textAlign: 'center',

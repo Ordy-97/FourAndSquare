@@ -105,4 +105,31 @@ describe('Adventure Levels 35-72 Logic & Display Coherence', () => {
     expect(useEconomyStore.getState().bonusInventory.lock).toBeGreaterThanOrEqual(1);
     expect(useBonusEquipmentStore.getState().equippedSlots).toContain('lock');
   });
+
+  it('requires 2 squares on Level 30 (3 pts) instead of ending on 1 gold square', () => {
+    const l30 = findRawLevel(chapter4Data, 30);
+    expect(l30.totalPoint).toBe(3);
+
+    let state = createGame(l30);
+    state = applyMove(state, createPoint(2, 2)).state;
+    state = applyMove(state, createPoint(2, 3)).state;
+    expect(state.completedSquares).toHaveLength(1);
+    expect(state.scores.player1).toBe(2);
+    expect(state.endResult.isGameOver).toBe(false);
+
+    state = applyMove(state, createPoint(0, 5)).state;
+    expect(state.completedSquares.length).toBeGreaterThanOrEqual(2);
+    expect(state.scores.player1).toBeGreaterThanOrEqual(3);
+    expect(state.endResult.isVictory).toBe(true);
+  });
+
+  it('describes Level 35 explicitly with Lock + block puzzle objective', async () => {
+    await i18n.changeLanguage('fr');
+    const l35 = findRawLevel(chapter5Data, 35);
+    expect(l35.bonusPolicy?.gifted?.lock).toBeGreaterThanOrEqual(1);
+    expect(describeObjective(l35).translationKey).toBe('adventure.objectives.puzzleBlockLock');
+    expect(describeObjectiveShort(l35).translationKey).toBe(
+      'adventure.objectivesShort.puzzleBlockLock',
+    );
+  });
 });

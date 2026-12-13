@@ -65,8 +65,13 @@ describe('DefeatModal Component', () => {
     expect(screen.queryByText('-1 vie')).toBeNull();
   });
 
-  it('renders movesExceeded reason correctly', () => {
+  it('renders movesExceeded and lockRequired reasons cleanly', () => {
     renderDefeatModal({ reason: 'movesExceeded' });
     expect(screen.getByText('Nombre de coups maximum dépassé.')).toBeTruthy();
+
+    renderDefeatModal({ reason: 'lockRequired' });
+    expect(
+      screen.getByText('Deux menaces pour 1 coup : active le Verrou en bas avant de jouer !'),
+    ).toBeTruthy();
   });
 });

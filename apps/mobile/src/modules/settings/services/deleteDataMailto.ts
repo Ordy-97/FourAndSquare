@@ -15,8 +15,9 @@ export interface DeleteDataMailtoParams {
   readonly body: string;
 }
 
-export function resolvePrivacyPolicyHref(): string {
-  return isNativePlatform() ? `${APP_BASE_URL}/privacy.html` : '/privacy.html';
+export function resolvePrivacyPolicyHref(language?: string): string {
+  const file = language?.toLowerCase().startsWith('en') ? 'privacy-en.html' : 'privacy.html';
+  return isNativePlatform() ? `${APP_BASE_URL}/${file}` : `/${file}`;
 }
 
 export function buildDeleteDataMailto(params: DeleteDataMailtoParams): string {

@@ -48,8 +48,7 @@ function DefeatReasonContent({
       <Typography
         variant="body2"
         data-testid="defeat-modal-reason"
-        noWrap
-        sx={{ color: 'text.secondary', maxWidth: '100%', overflow: 'hidden' }}
+        sx={{ color: 'text.secondary', maxWidth: '100%', textWrap: 'balance' }}
       >
         {t(`adventure.result.reasons.${effectiveReason}`)}
       </Typography>

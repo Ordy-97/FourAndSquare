@@ -90,4 +90,23 @@ describe('BottomNavBar', () => {
 
     expect(container.firstChild).toBeNull();
   });
+
+  it('elevates dynamically using --safe-area-bottom so system nav buttons do not overlap', () => {
+    document.documentElement.style.setProperty('--safe-area-bottom', '48px');
+    try {
+      const { container } = render(
+        <MemoryRouter>
+          <ThemeProvider theme={theme}>
+            <BottomNavBar />
+          </ThemeProvider>
+        </MemoryRouter>,
+      );
+      const rootPaper = container.firstChild as HTMLElement | null;
+      expect(rootPaper).not.toBeNull();
+      const style = window.getComputedStyle(rootPaper as HTMLElement);
+      expect(style.paddingBottom).toContain('48px');
+    } finally {
+      document.documentElement.style.removeProperty('--safe-area-bottom');
+    }
+  });
 });

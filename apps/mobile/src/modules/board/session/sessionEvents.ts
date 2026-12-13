@@ -1,5 +1,9 @@
 import type { GameState, MoveResult, PlayerId, Point } from '@fourandsquare/game-core';
-import { classifyTacticalMove } from '@fourandsquare/game-core';
+import {
+  classifyTacticalMove,
+  getActiveGoldDots,
+  squareContainsGoldDot,
+} from '@fourandsquare/game-core';
 import type { GameSessionEvent, PlayerController, TacticalFeedbackOptions } from './types.js';
 import { computeComboChain } from './comboChain.js';
 
@@ -31,6 +35,7 @@ function emitSquareEvents(
   const synthetic = history ? [...history, mockSq] : [mockSq];
   const comboCount = Math.max(squares.length, computeComboChain(synthetic));
 
+  const activeGold = getActiveGoldDots(ctx.prev);
   for (const square of squares) {
     const sqEvent: GameSessionEvent = {
       type: 'squareFormed',
@@ -38,6 +43,7 @@ function emitSquareEvents(
       controller,
       square,
       comboCount,
+      isGold: squareContainsGoldDot(square, activeGold),
     };
     history?.push(sqEvent);
     onEvent(sqEvent);

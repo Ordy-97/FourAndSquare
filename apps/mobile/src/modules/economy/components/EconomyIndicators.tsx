@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
@@ -23,7 +24,7 @@ export const capsuleSx = {
 const textSx = {
   fontWeight: 700,
   fontSize: { xs: '0.7rem', sm: '0.75rem' },
-  fontFamily: 'Outfit, sans-serif',
+  fontFamily: 'var(--fas-font-heading)',
   whiteSpace: 'nowrap',
 } as const;
 
@@ -107,18 +108,47 @@ export function LivesIndicator({ lives, maxLives, countdown }: LivesProps): Reac
   );
 }
 
-export function CoinsIndicator({ coins }: { readonly coins: number }): ReactNode {
+export interface CoinsIndicatorProps {
+  readonly coins: number;
+  readonly onClick?: () => void;
+}
+
+const COINS_BUTTON_SX = {
+  ...capsuleSx,
+  position: 'relative',
+  cursor: 'pointer',
+  font: 'inherit',
+  color: 'inherit',
+  // Enlarges the touch target to >= 44px without growing the visual capsule.
+  '&::after': { content: '""', position: 'absolute', inset: '-10px -4px' },
+} as const;
+
+export function CoinsIndicator({ coins, onClick }: CoinsIndicatorProps): ReactNode {
   const { t } = useTranslation();
-  return (
-    <Box
-      sx={capsuleSx}
-      aria-label={t('economy.coinsAria', { count: coins })}
-      data-testid="economy-coins-indicator"
-    >
+  const content = (
+    <>
       <MonetizationOnIcon sx={{ ...iconSx, color: 'warning.main' }} />
       <Typography variant="caption" sx={textSx}>
         {coins}
       </Typography>
-    </Box>
+    </>
+  );
+  const aria = t('economy.coinsAria', { count: coins });
+  if (!onClick) {
+    return (
+      <Box sx={capsuleSx} aria-label={aria} data-testid="economy-coins-indicator">
+        {content}
+      </Box>
+    );
+  }
+  return (
+    <ButtonBase
+      onClick={onClick}
+      sx={COINS_BUTTON_SX}
+      aria-label={aria}
+      data-testid="economy-coins-indicator"
+    >
+      {content}
+    </ButtonBase>
   );
 }

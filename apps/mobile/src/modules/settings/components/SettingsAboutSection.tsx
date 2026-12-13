@@ -44,9 +44,9 @@ function useDeleteDataMailtoHref(): string {
 }
 
 function SettingsPrivacyAndDeleteLinks(): ReactNode {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const deleteDataHref = useDeleteDataMailtoHref();
-  const privacyHref = resolvePrivacyPolicyHref();
+  const privacyHref = resolvePrivacyPolicyHref(i18n.language);
 
   return (
     <>

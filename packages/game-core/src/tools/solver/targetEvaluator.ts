@@ -1,6 +1,7 @@
 import type { CellState, Grid, Point } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
 import { detectNewSquares, isSquareMatchingShape } from '../../squares/index.js';
+import { squareContainsGoldDot } from '../../modifiers/index.js';
 import { thawIceList } from './solverUtils.js';
 
 export interface TargetEvalContext {
@@ -10,16 +11,27 @@ export interface TargetEvalContext {
   readonly baseSquares: readonly Square[];
   readonly pointToHit: Point | null;
   readonly iceDots?: readonly Point[];
+  readonly goldDots?: readonly Point[];
   readonly shape?: 'tilted' | 'size3';
   readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
   readonly allowTilted?: boolean;
 }
 
+function computeTotalScore(squares: readonly Square[], goldDots?: readonly Point[]): number {
+  if (!goldDots || goldDots.length === 0) return squares.length;
+  let score = 0;
+  for (const sq of squares) {
+    score += squareContainsGoldDot(sq, goldDots) ? 2 : 1;
+  }
+  return score;
+}
+
 export function checkTargetAchieved(
   ctx: TargetEvalContext,
   squares: Square[],
   hadDouble: boolean,
+  score: number,
 ): boolean {
   if (ctx.doubleSquare && !hadDouble) return false;
   if (ctx.shape) {
@@ -27,15 +39,25 @@ export function checkTargetAchieved(
       isSquareMatchingShape(s, ctx.shape as 'tilted' | 'size3'),
     );
     const req = ctx.shapeCount ?? 1;
-    return matching.length >= req && squares.length >= ctx.target;
+    return matching.length >= req && score >= ctx.target;
   }
-  return squares.length >= ctx.target;
+  return score >= ctx.target;
 }
 
 interface EvalStepState {
   remainingIce: readonly Point[];
   squares: Square[];
+  score: number;
   hadDouble: boolean;
+}
+
+function scoreNewlyFormed(squares: readonly Square[], goldDots?: readonly Point[]): number {
+  if (!goldDots || goldDots.length === 0) return squares.length;
+  let pts = 0;
+  for (const sq of squares) {
+    pts += squareContainsGoldDot(sq, goldDots) ? 2 : 1;
+  }
+  return pts;
 }
 
 function applyEvalStep(
@@ -56,6 +78,7 @@ function applyEvalStep(
   });
   if (newly.length >= 2) state.hadDouble = true;
   state.squares.push(...newly);
+  state.score += scoreNewlyFormed(newly, ctx.goldDots);
   if (newly.length > 0 && state.remainingIce.length > 0) {
     state.remainingIce = thawIceList(newly, state.remainingIce);
   }
@@ -70,9 +93,11 @@ function resetCombination(mutableCells: CellState[][], comb: readonly Point[]): 
 }
 
 export function evaluatesToTarget(ctx: TargetEvalContext, combination: readonly Point[]): boolean {
+  const maxPointsPerSquare = ctx.goldDots && ctx.goldDots.length > 0 ? 2 : 1;
   const state: EvalStepState = {
     remainingIce: ctx.iceDots ? [...ctx.iceDots] : [],
     squares: [...ctx.baseSquares],
+    score: computeTotalScore(ctx.baseSquares, ctx.goldDots),
     hadDouble: false,
   };
   const gridView: Grid = {
@@ -86,9 +111,9 @@ export function evaluatesToTarget(ctx: TargetEvalContext, combination: readonly 
       const pt = combination[idx];
       if (!pt || !applyEvalStep(ctx, gridView, pt, state)) return false;
       const remainingMoves = combination.length - 1 - idx;
-      if (state.squares.length + remainingMoves * 2 < ctx.target) break;
+      if (state.score + remainingMoves * 2 * maxPointsPerSquare < ctx.target) break;
     }
-    return checkTargetAchieved(ctx, state.squares, state.hadDouble);
+    return checkTargetAchieved(ctx, state.squares, state.hadDouble, state.score);
   } finally {
     resetCombination(ctx.mutableCells, combination);
   }

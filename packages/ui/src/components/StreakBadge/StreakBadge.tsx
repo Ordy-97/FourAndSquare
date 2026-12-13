@@ -32,6 +32,7 @@ const CHIP_SX: SxProps<Theme> = {
 };
 
 export function StreakBadge({ count, label = 'wins', className }: StreakBadgeProps): ReactNode {
+  // label is the already-localized unit (e.g. "victoires"); the app passes it.
   return (
     <Chip
       className={className}

@@ -52,6 +52,15 @@
   fill: var(--fas-mascot-gold);
 }
 
+.goldBadgeText {
+  fill: var(--fas-mascot-gold);
+  font-family: var(--fas-font-heading);
+  font-size: 15px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
 .goldRing {
   fill: none;
   stroke: var(--fas-mascot-gold);

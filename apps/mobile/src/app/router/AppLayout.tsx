@@ -1,8 +1,9 @@
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import { Outlet, useLocation } from 'react-router';
 import { hasValidPendingInviteRoom } from '../../shared/invite/index.js';
+import { holdOverlaySlotIfFree, releaseOverlaySlot } from '../../shared/lib/overlaySlot.js';
 import { isNativePlatform } from '../../shared/platform/index.js';
 import { PwaInstallDialog, usePwaInstall } from '../../shared/pwa/index.js';
 import { PushNotificationPromptOverlay } from '../../modules/notifications/index.js';
@@ -52,6 +53,11 @@ function AppOverlays({
   readonly suppressPwa: boolean;
 }): ReactNode {
   const openGuide = pwa.isGuideOpen && !suppressPwa;
+  useEffect(() => {
+    if (openGuide) return holdOverlaySlotIfFree('pwaInstall');
+    releaseOverlaySlot('pwaInstall');
+    return undefined;
+  }, [openGuide]);
   return (
     <>
       <BottomNavBar />
