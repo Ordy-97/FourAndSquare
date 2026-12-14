@@ -5,10 +5,10 @@
 ## État actuel
 
 - Branche en cours : `feat/l3-discovery`
-- Dernier commit : `8539dcd` (base `1c9beb1` sur `feat/l2-sanctuaries`)
-- Dernier `pnpm check` : vert (`exit 0`, `13m43s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 072` tests [`296` game-core + `10` ui + `766` mobile], build PWA 232 entrées, 13 décembre 2026)
-- Dernier `pnpm e2e` : vert (`17/17` ciblés le 13 décembre 2026 : `discoveryFlow` `2/2`, `sanctuaryBuild` `2/2`, `motifsCarnet` `1/1`, `nextLevelFlow` `5/5`, `adventure` `2/2`, `darkMode` `2/2`, `saveTransfer` `3/3`) ; précédent L2 (`15/15`), L1 (`7/7`), L0 (`10/10`)
-- Mis à jour le : 13 décembre 2026
+- Dernier commit : `0c3642b` (base `1c9beb1` sur `feat/l2-sanctuaries`, après `8539dcd`)
+- Dernier `pnpm check` : vert (`exit 0`, `21m44s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 072` tests [`296` game-core + `10` ui + `766` mobile], build PWA 232 entrées, 14 décembre 2026)
+- Dernier `pnpm e2e` : ciblé `15/15` vert le 14 décembre 2026 (`discoveryFlow` `3/3`, `sanctuaryBuild` `2/2`, `motifsCarnet` `1/1`, `nextLevelFlow` `5/5`, `adventure` `2/2`, `darkMode` `2/2`) + audit visuel maquettes `10`–`16` validé en Chromium ; `saveTransfer` `2/3` le 14 décembre 2026 (test 3 timeout 5 s sur chargement Vite à froid)
+- Mis à jour le : 14 décembre 2026
 
 ## Reprise rapide
 
