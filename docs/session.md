@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/l3-discovery`
-- Dernier commit : `1801da8` (chaîne `8539dcd` → `0c3642b` → `162a0bc` → `1801da8`, base `1c9beb1` sur `feat/l2-sanctuaries`)
-- Dernier `pnpm check` : vert (`exit 0`, `297,2s` / `4m57s` après optimisation tests vs `21m44s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 080` tests [`296` game-core + `10` ui + `774` mobile], build PWA 233 entrées, 14 décembre 2026)
-- Dernier `pnpm e2e` : ciblé `15/15` vert le 14 décembre 2026 (`110,1s` / `1,8 min`, 2 workers — `discoveryFlow` `3/3`, `sanctuaryBuild` `2/2`, `motifsCarnet` `1/1`, `nextLevelFlow` `5/5`, `adventure` `2/2`, `darkMode` `2/2`) + audit visuel maquettes `10`–`16` validé en Chromium ; `saveTransfer` `2/3` le 14 décembre 2026 (test 3 timeout 5 s sur chargement Vite à froid)
+- Dernier commit : `16a0ebb` (chaîne `8539dcd` → `0c3642b` → `162a0bc` → `1801da8` → `dff5c93` → `16a0ebb`, base `1c9beb1` sur `feat/l2-sanctuaries`)
+- Dernier `pnpm check` : vert (`exit 0`, `337s` / `5m37s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 084` tests [`296` game-core + `10` ui + `778` mobile] sur `286` fichiers, build PWA 233 entrées / `7112.65 KiB`, 14 décembre 2026)
+- Dernier `pnpm e2e` : ciblé `15/15` vert le 14 décembre 2026 (`107,5s` / `1,7 min`, 2 workers — `discoveryFlow` `3/3`, `sanctuaryBuild` `2/2`, `motifsCarnet` `1/1`, `nextLevelFlow` `5/5`, `adventure` `2/2`, `darkMode` `2/2`) + synchro étoiles/audio Niveau 3 validée en Chromium ; `saveTransfer` `2/3` le 14 décembre 2026 (test 3 timeout 5 s sur chargement Vite à froid)
 - Mis à jour le : 14 décembre 2026
 
 ## Reprise rapide
