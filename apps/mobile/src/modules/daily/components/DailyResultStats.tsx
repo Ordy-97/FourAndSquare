@@ -6,13 +6,43 @@ import Typography from '@mui/material/Typography';
 import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
+import AcUnitIcon from '@mui/icons-material/AcUnit';
 import { StreakBadge } from '@fourandsquare/ui';
 import { useTranslation } from 'react-i18next';
+import { CornerstoneIcon } from '../../sanctuary/index.js';
 import type { DailyOutcomeSummary } from '../services/dailyVictoryProcessor.js';
 
 export interface DailyResultStatsProps {
   readonly outcome: DailyOutcomeSummary;
   readonly solveRatePct: number | null;
+}
+
+function ExtraDailyChips({ outcome }: { readonly outcome: DailyOutcomeSummary }): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <>
+      {outcome.stonesEarned > 0 && (
+        <Chip
+          icon={<CornerstoneIcon size={16} />}
+          color="warning"
+          variant="outlined"
+          data-testid="daily-stones-earned"
+          label={t('sanctuary.stonesBadge', { count: outcome.stonesEarned })}
+          sx={{ fontWeight: 800, borderColor: 'festive.mango.main' }}
+        />
+      )}
+      {outcome.freezeEarned && (
+        <Chip
+          icon={<AcUnitIcon />}
+          color="info"
+          variant="outlined"
+          data-testid="daily-freeze-earned"
+          label={t('daily.result.freezeEarned')}
+          sx={{ fontWeight: 800 }}
+        />
+      )}
+    </>
+  );
 }
 
 function VictoryRewardBadges({ outcome }: { readonly outcome: DailyOutcomeSummary }): ReactNode {
@@ -33,6 +63,7 @@ function VictoryRewardBadges({ outcome }: { readonly outcome: DailyOutcomeSummar
           sx={{ fontWeight: 800 }}
         />
       )}
+      <ExtraDailyChips outcome={outcome} />
     </Box>
   );
 }

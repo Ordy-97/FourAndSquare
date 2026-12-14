@@ -5,6 +5,7 @@ import {
   type VersionedStorage,
 } from '../../../shared/storage/index.js';
 import { DAILY_SCHEMA_VERSION, DAILY_STORAGE_KEY } from '../config/dailyConfig.js';
+import { dailyMigrations } from '../model/migrations.js';
 import {
   dailyStorageDataSchema,
   DEFAULT_DAILY_STORAGE_DATA,
@@ -24,5 +25,6 @@ export function getDailyStorage(): VersionedStorage<DailyStorageData> {
     currentVersion: DAILY_SCHEMA_VERSION,
     schema: dailyStorageDataSchema,
     defaultData: DEFAULT_DAILY_STORAGE_DATA,
+    migrations: dailyMigrations,
   });
 }

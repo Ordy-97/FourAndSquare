@@ -72,6 +72,13 @@
   border: 2.5px solid var(--mui-palette-primary-main);
 }
 
+.freezeToken {
+  width: 36px;
+  height: 36px;
+  background: var(--mui-palette-background-paper);
+  border: 2.5px solid var(--mui-palette-festive-lagoon-main);
+}
+
 .carnetBounceTarget {
   animation: discoveryCarnetBounce 0.55s ease-out 2;
 }

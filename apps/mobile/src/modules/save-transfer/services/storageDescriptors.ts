@@ -149,6 +149,7 @@ export async function buildDynamicStorageDescriptors(): Promise<
       key: daily.DAILY_STORAGE_KEY,
       currentVersion: daily.DAILY_SCHEMA_VERSION,
       schema: daily.dailyStorageDataSchema,
+      migrations: daily.dailyMigrations,
     },
     ...retention,
   };

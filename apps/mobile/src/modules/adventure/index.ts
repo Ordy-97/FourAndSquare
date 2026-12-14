@@ -49,6 +49,7 @@ export {
   computeFlightPlan,
   computePawnPath,
   interpolatePawnPosition,
+  refreshSanctuaryChapterContext,
 } from './services/index.js';
 export type {
   LevelRepository,

@@ -68,9 +68,36 @@
   opacity: 0.78;
 }
 
+@keyframes dailyFreezeMelt {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(1.25);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+
+  70% {
+    opacity: 0.9;
+    transform: translateY(1px) scale(0.95);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(3px) scale(0.5);
+  }
+}
+
+.meltFlake {
+  animation: dailyFreezeMelt 1.9s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .floating,
-  .pop {
+  .pop,
+  .meltFlake {
     animation: none;
   }
 

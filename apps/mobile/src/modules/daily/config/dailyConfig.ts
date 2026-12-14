@@ -1,8 +1,11 @@
 import type { BonusId } from '@fourandsquare/game-core';
 
 export const DAILY_STORAGE_KEY = 'fourandsquare:daily:v1';
-export const DAILY_SCHEMA_VERSION = 1;
+export const DAILY_SCHEMA_VERSION = 2;
 export const DAILY_UNLOCK_LEVEL = 3;
+export const STREAK_FREEZE_MAX = 2;
+export const STREAK_FREEZE_MILESTONE_DAYS = 7;
+export const DAILY_FREEZE_SAVED_MS = 2000;
 
 export const DAILY_COINS_BY_STARS: Readonly<Record<1 | 2 | 3, number>> = {
   1: 50,

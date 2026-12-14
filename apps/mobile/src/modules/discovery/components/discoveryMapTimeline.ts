@@ -14,6 +14,10 @@ export function resolveDiscoveryDurations(id: DiscoveryId, reduced: boolean) {
     const impactMs = scrollSettleMs + DISCOVERY_TIMINGS.firstMotifFlightMs;
     return { impactMs, returnMs: 0, totalMs: impactMs + DISCOVERY_TIMINGS.firstMotifBounceMs };
   }
+  if (id === 'streakFreeze') {
+    const impactMs = DISCOVERY_TIMINGS.streakFreezeFlightMs;
+    return { impactMs, returnMs: 0, totalMs: impactMs + DISCOVERY_TIMINGS.streakFreezeHoldMs };
+  }
   return {
     impactMs: 0,
     returnMs: DISCOVERY_TIMINGS.sanctuaryGhostFocusMs,

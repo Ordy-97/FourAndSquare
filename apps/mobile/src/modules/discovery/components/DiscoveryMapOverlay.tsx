@@ -54,6 +54,7 @@ function resolveLabel(
   t: (key: string, opts?: Record<string, unknown>) => string,
 ): string | null {
   if (discovery.id === 'firstStone') return t('discovery.firstStone');
+  if (discovery.id === 'streakFreeze') return t('discovery.streakFreeze');
   if (discovery.id === 'firstMotif' && discovery.meta?.motifId) {
     return t(`motifs.names.${discovery.meta.motifId}`);
   }

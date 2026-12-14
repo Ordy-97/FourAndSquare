@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { STREAK_FREEZE_MAX } from '../config/dailyConfig.js';
 
 export const dailyDayRecordSchema = z.object({
   puzzleId: z.string().min(1),
@@ -18,6 +19,12 @@ export const dailyStorageDataSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .nullable()
     .default(null),
+  freezes: z.number().int().min(0).max(STREAK_FREEZE_MAX).default(0),
+  lastFreezeDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .default(null),
   claimedMilestones: z.array(z.number().int().positive()).default([]),
   hasSeenCoachIntro: z.boolean().default(false),
   activeAttemptDate: z.string().nullable().default(null),
@@ -31,6 +38,8 @@ export const DEFAULT_DAILY_STORAGE_DATA: DailyStorageData = {
   currentStreak: 0,
   bestStreak: 0,
   lastCompletedDate: null,
+  freezes: 0,
+  lastFreezeDate: null,
   claimedMilestones: [],
   hasSeenCoachIntro: false,
   activeAttemptDate: null,

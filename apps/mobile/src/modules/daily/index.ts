@@ -1,11 +1,15 @@
 export {
   DAILY_COINS_BY_STARS,
+  DAILY_FREEZE_SAVED_MS,
   DAILY_SCHEMA_VERSION,
   DAILY_STORAGE_KEY,
   DAILY_STREAK_CHESTS,
   DAILY_UNLOCK_LEVEL,
+  STREAK_FREEZE_MAX,
+  STREAK_FREEZE_MILESTONE_DAYS,
   type DailyStreakChestReward,
 } from './config/dailyConfig.js';
+export { dailyMigrations } from './model/migrations.js';
 export {
   DEFAULT_DAILY_STORAGE_DATA,
   dailyDayRecordSchema,
@@ -20,6 +24,14 @@ export {
   getTodayDailyPuzzle,
   loadDailyPuzzlePool,
 } from './services/dailyPoolLoader.js';
+export {
+  awardMilestoneFreeze,
+  reconcileAndPersistDailyStreak,
+  reconcileStreakFreezeInState,
+  resolveStreakAnchor,
+  shiftUtcDateKey,
+  type StreakFreezeReconcileResult,
+} from './services/dailyStreakFreeze.js';
 export {
   getEffectiveStreak,
   getTodayAttemptCount,

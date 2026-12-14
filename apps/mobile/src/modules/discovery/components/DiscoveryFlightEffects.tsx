@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import AcUnitIcon from '@mui/icons-material/AcUnit';
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import type { ActiveDiscovery } from '../model/schema.js';
 import styles from './DiscoveryMapOverlay.module.scss';
@@ -52,10 +53,23 @@ function measureMotifFlight(): FlightCoords {
   return { startX, startY, dx: endX - startX, dy: endY - startY };
 }
 
+function measureFreezeFlight(): FlightCoords {
+  const rect = (
+    document.querySelector('[data-testid="daily-card-flame-row"]') ??
+    document.querySelector('[data-testid="daily-challenge-map-card"]')
+  )?.getBoundingClientRect();
+  const startX = window.innerWidth * 0.5;
+  const startY = 175;
+  const endX = rect ? rect.left + rect.width * 0.5 : window.innerWidth - 54;
+  const endY = rect ? rect.top + rect.height * 0.5 : 254;
+  return { startX, startY, dx: endX - startX, dy: endY - startY };
+}
+
 function measureFlight(discovery: ActiveDiscovery): FlightCoords | null {
   if (typeof window === 'undefined' || typeof document === 'undefined') return null;
   if (discovery.id === 'firstStone') return measureStoneFlight(discovery.meta?.chapterNumber ?? 1);
   if (discovery.id === 'firstMotif') return measureMotifFlight();
+  if (discovery.id === 'streakFreeze') return measureFreezeFlight();
   return null;
 }
 
@@ -68,6 +82,32 @@ function buildFlightStyle(coords: FlightCoords, isStone: boolean): CSSProperties
     '--arc-x': `${coords.dx * 0.25}px`,
     '--arc-y': `${isStone ? -40 : coords.dy * 0.35}px`,
   } as CSSProperties;
+}
+
+function resolveTokenMeta(id: ActiveDiscovery['id']): {
+  readonly cls: string;
+  readonly testId: string;
+  readonly icon: ReactNode;
+} {
+  if (id === 'firstStone') {
+    return {
+      cls: styles.stoneToken ?? '',
+      testId: 'discovery-stone-fly',
+      icon: <MiniCornerstoneSvg />,
+    };
+  }
+  if (id === 'streakFreeze') {
+    return {
+      cls: styles.freezeToken ?? '',
+      testId: 'discovery-freeze-flake',
+      icon: <AcUnitIcon sx={{ fontSize: 20, color: 'festive.lagoon.main' }} />,
+    };
+  }
+  return {
+    cls: styles.motifToken ?? '',
+    testId: 'discovery-motif-stamp',
+    icon: <MenuBookOutlinedIcon color="primary" sx={{ fontSize: 20 }} />,
+  };
 }
 
 export function DiscoveryFlightEffects({
@@ -91,20 +131,15 @@ export function DiscoveryFlightEffects({
   }, [discovery, impactReady, reduced]);
 
   if (!coords || impactReady || reduced) return null;
-  const isStone = discovery.id === 'firstStone';
-  const tokenCls = isStone ? (styles.stoneToken ?? '') : (styles.motifToken ?? '');
+  const meta = resolveTokenMeta(discovery.id);
   return (
     <Box
       aria-hidden="true"
-      data-testid={isStone ? 'discovery-stone-fly' : 'discovery-motif-stamp'}
-      className={`${styles.flightToken ?? ''} ${tokenCls}`.trim()}
-      style={buildFlightStyle(coords, isStone)}
+      data-testid={meta.testId}
+      className={`${styles.flightToken ?? ''} ${meta.cls}`.trim()}
+      style={buildFlightStyle(coords, discovery.id === 'firstStone')}
     >
-      {isStone ? (
-        <MiniCornerstoneSvg />
-      ) : (
-        <MenuBookOutlinedIcon color="primary" sx={{ fontSize: 20 }} />
-      )}
+      {meta.icon}
     </Box>
   );
 }

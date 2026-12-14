@@ -9,6 +9,7 @@ export const enDaily = {
     ariaLocked: 'Daily challenge locked — unlocks after level 3',
     ariaNew: 'Daily challenge ready — play now',
     ariaSolved: 'Daily challenge solved ({{stars}} stars) — next: {{countdown}}',
+    streakSaved: 'Streak saved',
   },
   screen: {
     title: 'Daily · {{date}}',
@@ -30,6 +31,7 @@ export const enDaily = {
     streakUnit_one: 'day streak',
     streakUnit_other: 'day streak',
     rewardCoins: '+{{coins}} coins',
+    freezeEarned: '+1 streak freeze',
     chestBanner: '{{days}}-day streak chest! +{{coins}} coins · +{{bonusCount}} {{bonus}}',
     alreadySolvedNote: 'Today’s challenge was already claimed.',
     communityRate: '{{pct}}% of players solved it today',

@@ -5,6 +5,11 @@ import {
   type DailyStreakChestReward,
 } from '../config/dailyConfig.js';
 import type { DailyDayRecord, DailyStorageData } from '../model/schema.js';
+import {
+  awardMilestoneFreeze,
+  reconcileStreakFreezeInState,
+  resolveStreakAnchor,
+} from './dailyStreakFreeze.js';
 
 export interface DailyCompletionInput {
   readonly dateKey: string;
@@ -12,6 +17,7 @@ export interface DailyCompletionInput {
   readonly stars: 1 | 2 | 3;
   readonly moves: number;
   readonly nowMs: number;
+  readonly enableFreezes?: boolean;
 }
 
 export interface DailyCompletionOutcome {
@@ -20,6 +26,7 @@ export interface DailyCompletionOutcome {
   readonly coinsEarned: number;
   readonly streakChest: DailyStreakChestReward | null;
   readonly streakChanged: boolean;
+  readonly freezeEarned: boolean;
   readonly todayRecord: DailyDayRecord;
 }
 
@@ -27,11 +34,17 @@ export function isDailyUnlocked(completedLevels: Readonly<Record<string, unknown
   return Boolean(completedLevels['3']);
 }
 
-export function getEffectiveStreak(data: DailyStorageData, todayKey: string): number {
-  if (!data.lastCompletedDate || data.currentStreak <= 0) return 0;
-  const gap = getDaysSinceEpoch(todayKey, data.lastCompletedDate);
-  if (gap === 0 || gap === 1) return data.currentStreak;
-  return 0;
+export function getEffectiveStreak(
+  data: DailyStorageData,
+  todayKey: string,
+  enableFreezes = false,
+): number {
+  const anchor = resolveStreakAnchor(data);
+  if (!anchor || data.currentStreak <= 0) return 0;
+  const gap = getDaysSinceEpoch(todayKey, anchor);
+  if (gap <= 1) return data.currentStreak;
+  const missedDays = gap - 1;
+  return enableFreezes && missedDays <= data.freezes ? data.currentStreak : 0;
 }
 
 export function getTodayAttemptCount(data: DailyStorageData, todayKey: string): number {
@@ -50,30 +63,52 @@ export function recordDailyAttempt(data: DailyStorageData, todayKey: string): Da
   };
 }
 
-function findMilestoneChest(
-  nextStreak: number,
-  claimedMilestones: readonly number[],
-): DailyStreakChestReward | null {
-  return (
-    DAILY_STREAK_CHESTS.find(
-      (c) => c.milestoneDays === nextStreak && !claimedMilestones.includes(c.milestoneDays),
-    ) ?? null
-  );
+function computeNextStreak(
+  data: DailyStorageData,
+  dateKey: string,
+): { readonly nextStreak: number; readonly nextLastCompleted: string } {
+  const anchor = resolveStreakAnchor(data);
+  if (!anchor || data.currentStreak <= 0) return { nextStreak: 1, nextLastCompleted: dateKey };
+  const gap = getDaysSinceEpoch(dateKey, anchor);
+  if (gap === 1) return { nextStreak: data.currentStreak + 1, nextLastCompleted: dateKey };
+  if (gap <= 0) {
+    const keepLast = gap < 0 && data.lastCompletedDate ? data.lastCompletedDate : dateKey;
+    return { nextStreak: Math.max(1, data.currentStreak), nextLastCompleted: keepLast };
+  }
+  return { nextStreak: 1, nextLastCompleted: dateKey };
 }
 
-function computeNextStreak(data: DailyStorageData, dateKey: string): number {
-  if (!data.lastCompletedDate) return 1;
-  const gap = getDaysSinceEpoch(dateKey, data.lastCompletedDate);
-  if (gap === 1) return data.currentStreak + 1;
-  if (gap === 0) return Math.max(1, data.currentStreak);
-  return 1;
+function resolveMilestonesAndFreeze(
+  reconciled: DailyStorageData,
+  nextStreak: number,
+  enableFreezes: boolean,
+  stars: 1 | 2 | 3,
+) {
+  const freezeRes = awardMilestoneFreeze(
+    reconciled.freezes,
+    nextStreak,
+    reconciled.currentStreak,
+    enableFreezes,
+  );
+  const streakChest =
+    DAILY_STREAK_CHESTS.find(
+      (c) =>
+        c.milestoneDays === nextStreak && !reconciled.claimedMilestones.includes(c.milestoneDays),
+    ) ?? null;
+  const claimedMilestones = streakChest
+    ? [...reconciled.claimedMilestones, streakChest.milestoneDays]
+    : reconciled.claimedMilestones;
+  const coinsEarned = DAILY_COINS_BY_STARS[stars] + (streakChest?.coins ?? 0);
+  return { ...freezeRes, streakChest, claimedMilestones, coinsEarned };
 }
 
 function applyFirstCompletion(
   data: DailyStorageData,
   input: DailyCompletionInput,
 ): DailyCompletionOutcome {
-  const attemptsToWin = Math.max(1, getTodayAttemptCount(data, input.dateKey));
+  const enableFreezes = input.enableFreezes ?? true;
+  const reconciled = reconcileStreakFreezeInState(data, input.dateKey, enableFreezes).nextData;
+  const attemptsToWin = Math.max(1, getTodayAttemptCount(reconciled, input.dateKey));
   const record: DailyDayRecord = {
     puzzleId: input.puzzleId,
     stars: input.stars,
@@ -81,26 +116,24 @@ function applyFirstCompletion(
     attemptsToWin,
     completedAtMs: input.nowMs,
   };
-  const nextStreak = computeNextStreak(data, input.dateKey);
-  const streakChest = findMilestoneChest(nextStreak, data.claimedMilestones);
-  const claimedMilestones = streakChest
-    ? [...data.claimedMilestones, streakChest.milestoneDays]
-    : data.claimedMilestones;
-  const coinsEarned = DAILY_COINS_BY_STARS[input.stars] + (streakChest?.coins ?? 0);
+  const { nextStreak, nextLastCompleted } = computeNextStreak(reconciled, input.dateKey);
+  const rewards = resolveMilestonesAndFreeze(reconciled, nextStreak, enableFreezes, input.stars);
 
   return {
     nextData: {
-      ...data,
+      ...reconciled,
       currentStreak: nextStreak,
-      bestStreak: Math.max(data.bestStreak, nextStreak),
-      lastCompletedDate: input.dateKey,
-      claimedMilestones,
-      history: { ...data.history, [input.dateKey]: record },
+      bestStreak: Math.max(reconciled.bestStreak, nextStreak),
+      lastCompletedDate: nextLastCompleted,
+      freezes: rewards.freezes,
+      claimedMilestones: rewards.claimedMilestones,
+      history: { ...reconciled.history, [input.dateKey]: record },
     },
     isFirstCompletionToday: true,
-    coinsEarned,
-    streakChest,
+    coinsEarned: rewards.coinsEarned,
+    streakChest: rewards.streakChest,
     streakChanged: true,
+    freezeEarned: rewards.freezeEarned,
     todayRecord: record,
   };
 }
@@ -117,6 +150,7 @@ export function recordDailyCompletion(
       coinsEarned: 0,
       streakChest: null,
       streakChanged: false,
+      freezeEarned: false,
       todayRecord: existing,
     };
   }

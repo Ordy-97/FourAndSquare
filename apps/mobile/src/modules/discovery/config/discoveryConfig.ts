@@ -56,6 +56,8 @@ export const DISCOVERY_TIMINGS = {
   firstStoneSparkleMs: 1500,
   firstMotifFlightMs: 1050,
   firstMotifBounceMs: 1250,
+  streakFreezeFlightMs: 900,
+  streakFreezeHoldMs: 1200,
   starSlotsHaloMs: 1800,
   reducedHighlightMs: 1500,
 } as const;

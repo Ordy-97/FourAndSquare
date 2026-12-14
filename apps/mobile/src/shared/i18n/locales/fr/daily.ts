@@ -9,6 +9,7 @@ export const frDaily = {
     ariaLocked: 'Défi du jour verrouillé — débloqué après le niveau 3',
     ariaNew: 'Défi du jour disponible — jouer maintenant',
     ariaSolved: 'Défi du jour réussi ({{stars}} étoiles) — prochain défi : {{countdown}}',
+    streakSaved: 'Série sauvée',
   },
   screen: {
     title: 'Défi du jour · {{date}}',
@@ -30,6 +31,7 @@ export const frDaily = {
     streakUnit_one: 'jour de série',
     streakUnit_other: 'jours de série',
     rewardCoins: '+{{coins}} pièces',
+    freezeEarned: '+1 gel de série',
     chestBanner: 'Coffre de série {{days}} jours ! +{{coins}} pièces · +{{bonusCount}} {{bonus}}',
     alreadySolvedNote: 'Défi du jour déjà validé aujourd’hui.',
     communityRate: '{{pct}} % des joueurs ont trouvé aujourd’hui',

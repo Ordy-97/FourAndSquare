@@ -71,6 +71,8 @@ function handleGameOverTransition(p: DailyEndEffectParams): void {
     attempts: Math.max(1, getTodayAttemptCount(p.storage, p.dateKey)),
     streak: p.storage.currentStreak,
     coinsEarned: 0,
+    stonesEarned: 0,
+    freezeEarned: false,
     streakChest: null,
     isFirstCompletionToday: false,
   });
