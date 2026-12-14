@@ -1,86 +1,113 @@
 @keyframes flamePulse {
   0%,
   100% {
-    transform: scale(1);
+    transform: translateY(0) scale(1);
   }
 
   50% {
-    transform: scale(1.06);
+    transform: translateY(-2px) scale(1.06);
   }
 }
 
 .sheetPaper {
   width: 100%;
-  max-height: calc(100dvh - 60px);
+  max-height: calc(100dvh - 58px);
   overflow-y: auto;
+  background-color: var(--mui-palette-background-default);
+  border-top: 2px solid var(--mui-palette-divider);
+  border-bottom: 4px solid var(--mui-palette-divider);
+  border-bottom-left-radius: 26px;
+  border-bottom-right-radius: 26px;
+  box-shadow: var(--mui-shadows-12);
+}
+
+.heroBannerLit {
+  background-color: var(--mui-palette-festive-mango-light);
+  border-bottom: 2px solid var(--mui-palette-festive-mango-main);
+}
+
+.heroBannerFrozen {
+  background-color: var(--mui-palette-festive-lagoon-light);
+  border-bottom: 2px solid var(--mui-palette-festive-lagoon-main);
+}
+
+.heroBannerIdle {
   background-color: var(--mui-palette-background-paper);
-  border-top: 1px solid var(--mui-palette-divider);
   border-bottom: 2px solid var(--mui-palette-divider);
-  border-bottom-left-radius: 24px;
-  border-bottom-right-radius: 24px;
-  box-shadow: var(--mui-shadows-8);
 }
 
 .flameHaloLit {
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  background-color: var(--mui-palette-festive-mango-light);
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background-color: var(--mui-palette-background-paper);
   border: 2px solid var(--mui-palette-festive-mango-main);
+  box-shadow:
+    0 5px 0 var(--mui-palette-festive-mango-main),
+    inset 0 2px 0 var(--mui-palette-background-paper);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   animation: flamePulse 2.4s ease-in-out infinite;
 }
 
 .flameHaloFrozen {
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  background-color: var(--mui-palette-festive-lagoon-light);
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background-color: var(--mui-palette-background-paper);
   border: 2px solid var(--mui-palette-festive-lagoon-main);
+  box-shadow: 0 5px 0 var(--mui-palette-festive-lagoon-main);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .flameHaloIdle {
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  background-color: var(--mui-palette-action-hover);
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background-color: var(--mui-palette-background-default);
   border: 2px dashed var(--mui-palette-divider);
+  box-shadow: 0 4px 0 var(--mui-palette-divider);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .dayCircle {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 1.5px solid var(--mui-palette-divider);
   background-color: var(--mui-palette-background-default);
+  box-shadow: inset 0 2px 0 var(--mui-palette-action-hover);
 }
 
 .dayDone {
   background-color: var(--mui-palette-festive-mango-main);
-  border-color: var(--mui-palette-festive-mango-main);
+  border: 2px solid var(--mui-palette-warning-dark);
+  box-shadow: 0 3px 0 var(--mui-palette-warning-dark);
   color: var(--mui-palette-common-white);
 }
 
 .dayFrozen {
   background-color: var(--mui-palette-festive-lagoon-light);
-  border-color: var(--mui-palette-festive-lagoon-main);
+  border: 2px solid var(--mui-palette-festive-lagoon-main);
+  box-shadow: 0 3px 0 var(--mui-palette-festive-lagoon-main);
   color: var(--mui-palette-festive-lagoon-main);
 }
 
 .dayTodayPending {
-  border: 2px dashed var(--mui-palette-festive-mango-main);
+  border: 2px solid var(--mui-palette-festive-mango-main);
   background-color: var(--mui-palette-festive-mango-light);
+  box-shadow: 0 3px 0 var(--mui-palette-festive-mango-main);
 }
 
 .dayFuture {
@@ -89,15 +116,35 @@
 
 .freezeSlotActive {
   background-color: var(--mui-palette-festive-lagoon-light);
-  border: 1.5px solid var(--mui-palette-festive-lagoon-main);
-  border-radius: 12px;
+  border: 2px solid var(--mui-palette-festive-lagoon-main);
+  box-shadow: 0 3px 0 var(--mui-palette-festive-lagoon-main);
+  border-radius: 14px;
 }
 
 .freezeSlotEmpty {
   background-color: var(--mui-palette-background-default);
-  border: 1.5px dashed var(--mui-palette-divider);
-  border-radius: 12px;
-  opacity: 0.65;
+  border: 2px dashed var(--mui-palette-divider);
+  border-radius: 14px;
+  opacity: 0.72;
+}
+
+.playButton3d {
+  box-shadow: 0 4px 0 var(--mui-palette-primary-dark);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease;
+
+  &:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--mui-palette-primary-dark);
+  }
+}
+
+.gripBar {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--mui-palette-divider);
 }
 
 @media (prefers-reduced-motion: reduce) {

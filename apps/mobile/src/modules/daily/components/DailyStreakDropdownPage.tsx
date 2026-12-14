@@ -7,9 +7,11 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { DailyStreakViewModel } from '../services/dailyStreakViewModel.js';
 import styles from './DailyStreakDropdown.module.scss';
-import { StreakHeroSection, StreakPanelFooter } from './DailyStreakHeroFooter.js';
+import { StreakPanelFooter } from './DailyStreakFooter.js';
+import { StreakFreezesCard } from './DailyStreakFreezesCard.js';
+import { StreakHeroSection } from './DailyStreakHeroFooter.js';
 import { StreakMilestonesRow } from './DailyStreakMilestonesCard.js';
-import { StreakFreezesCard, StreakWeekStrip } from './DailyStreakWeekAndFreezes.js';
+import { StreakWeekStrip } from './DailyStreakWeekAndFreezes.js';
 
 export interface DailyStreakDropdownPageProps {
   readonly open: boolean;
@@ -51,19 +53,21 @@ function DropdownBody(
       aria-label={t('daily.streakPage.ariaPanel')}
       data-testid="daily-streak-dropdown-page"
       className={styles.sheetPaper}
-      sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}
+      sx={{ display: 'flex', flexDirection: 'column' }}
     >
       <StreakHeroSection vm={props.vm} unlocked={props.unlocked} />
-      <StreakWeekStrip weekDays={props.vm.weekDays} />
-      <StreakFreezesCard vm={props.vm} />
-      <StreakMilestonesRow vm={props.vm} />
-      <StreakPanelFooter
-        unlocked={props.unlocked}
-        solvedToday={props.vm.solvedToday}
-        countdown={props.countdown}
-        onAction={props.onAction}
-        onClose={props.onClose}
-      />
+      <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+        <StreakWeekStrip weekDays={props.vm.weekDays} />
+        <StreakFreezesCard vm={props.vm} />
+        <StreakMilestonesRow vm={props.vm} />
+        <StreakPanelFooter
+          unlocked={props.unlocked}
+          solvedToday={props.vm.solvedToday}
+          countdown={props.countdown}
+          onAction={props.onAction}
+          onClose={props.onClose}
+        />
+      </Box>
     </Box>
   );
 }

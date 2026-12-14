@@ -119,8 +119,11 @@ export function DailyHeaderStreakButton({
         ...CAPSULE_BASE_SX,
         borderColor: tone.borderColor,
         bgcolor: tone.bgcolor,
+        boxShadow:
+          vm.solvedToday || vm.savedByFreeze ? '0 2px 0 var(--mui-palette-divider)' : 'none',
         outline: open ? '2px solid' : 'none',
         outlineColor: tone.outlineColor,
+        '&:active': { transform: 'translateY(1px)', boxShadow: 'none' },
       }}
     >
       <StreakButtonInner vm={vm} iconColor={tone.iconColor} textColor={tone.textColor} />

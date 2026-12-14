@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
-import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
-import KeyboardArrowUpRoundedIcon from '@mui/icons-material/KeyboardArrowUpRounded';
+import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
 import LocalFireDepartmentOutlinedIcon from '@mui/icons-material/LocalFireDepartmentOutlined';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +12,7 @@ import styles from './DailyStreakDropdown.module.scss';
 function getHeroMeta(vm: DailyStreakViewModel, unlocked: boolean) {
   if (!unlocked) {
     return {
+      banner: styles.heroBannerIdle,
       halo: styles.flameHaloIdle,
       iconColor: 'text.secondary',
       statusKey: 'daily.streakPage.statusLocked',
@@ -22,6 +21,7 @@ function getHeroMeta(vm: DailyStreakViewModel, unlocked: boolean) {
   }
   if (vm.solvedToday) {
     return {
+      banner: styles.heroBannerLit,
       halo: styles.flameHaloLit,
       iconColor: 'festive.mango.main',
       statusKey: 'daily.streakPage.statusDone',
@@ -30,6 +30,7 @@ function getHeroMeta(vm: DailyStreakViewModel, unlocked: boolean) {
   }
   if (vm.savedByFreeze) {
     return {
+      banner: styles.heroBannerFrozen,
       halo: styles.flameHaloFrozen,
       iconColor: 'festive.lagoon.main',
       statusKey: 'daily.streakPage.statusFrozen',
@@ -37,11 +38,32 @@ function getHeroMeta(vm: DailyStreakViewModel, unlocked: boolean) {
     };
   }
   return {
+    banner: styles.heroBannerIdle,
     halo: styles.flameHaloIdle,
     iconColor: 'text.secondary',
     statusKey: vm.streak > 0 ? 'daily.streakPage.statusPending' : 'daily.streakPage.statusZero',
     lit: false,
   };
+}
+
+function HeroFlameMedallion({
+  halo,
+  lit,
+  iconColor,
+}: {
+  readonly halo: string | undefined;
+  readonly lit: boolean;
+  readonly iconColor: string;
+}): ReactNode {
+  return (
+    <Box className={halo}>
+      {lit ? (
+        <LocalFireDepartmentIcon sx={{ fontSize: 46, color: iconColor }} />
+      ) : (
+        <LocalFireDepartmentOutlinedIcon sx={{ fontSize: 46, color: iconColor }} />
+      )}
+    </Box>
+  );
 }
 
 export function StreakHeroSection({
@@ -54,80 +76,35 @@ export function StreakHeroSection({
   const { t } = useTranslation();
   const meta = getHeroMeta(vm, unlocked);
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75 }}>
-      <Box className={meta.halo}>
-        {meta.lit ? (
-          <LocalFireDepartmentIcon sx={{ fontSize: 42, color: meta.iconColor }} />
-        ) : (
-          <LocalFireDepartmentOutlinedIcon sx={{ fontSize: 42, color: meta.iconColor }} />
-        )}
-      </Box>
+    <Box
+      className={meta.banner}
+      sx={{ px: 2, py: 2, display: 'flex', alignItems: 'center', gap: 2 }}
+    >
+      <HeroFlameMedallion halo={meta.halo} lit={meta.lit} iconColor={meta.iconColor} />
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography
-          variant="h6"
+          variant="h5"
           data-testid="streak-page-count"
-          sx={{ fontWeight: 800, lineHeight: 1.15 }}
+          sx={{ fontWeight: 900, lineHeight: 1.1, letterSpacing: '-0.02em' }}
         >
           {t('daily.streakPage.dayCount', { count: vm.streak })}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.35 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4, fontWeight: 600 }}>
           {t(meta.statusKey)}
         </Typography>
         <Chip
           size="small"
-          icon={<EmojiEventsOutlinedIcon />}
+          icon={<EmojiEventsIcon sx={{ color: 'warning.main' }} />}
           label={t('daily.streakPage.bestRecord', { count: vm.bestStreak })}
-          variant="outlined"
-          sx={{ mt: 0.75, fontWeight: 700 }}
+          sx={{
+            mt: 0.9,
+            fontWeight: 800,
+            bgcolor: 'background.paper',
+            border: 1,
+            borderColor: 'divider',
+          }}
         />
       </Box>
-    </Box>
-  );
-}
-
-function resolveCtaLabel(
-  unlocked: boolean,
-  solvedToday: boolean,
-  t: (key: string) => string,
-): string {
-  if (!unlocked) return t('daily.streakPage.continueAdventureBtn');
-  return solvedToday ? t('daily.streakPage.viewDailyBtn') : t('daily.streakPage.playTodayBtn');
-}
-
-export function StreakPanelFooter(p: {
-  readonly unlocked: boolean;
-  readonly solvedToday: boolean;
-  readonly countdown: string;
-  readonly onAction: () => void;
-  readonly onClose: () => void;
-}): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-      <Button
-        fullWidth
-        variant={p.solvedToday || !p.unlocked ? 'outlined' : 'contained'}
-        onClick={p.onAction}
-        data-testid="streak-page-cta"
-        sx={{ minHeight: 44, fontWeight: 800, borderRadius: '14px' }}
-      >
-        {resolveCtaLabel(p.unlocked, p.solvedToday, t)}
-      </Button>
-      {p.unlocked && p.solvedToday && (
-        <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center' }}>
-          {t('daily.result.nextIn', { countdown: p.countdown })}
-        </Typography>
-      )}
-      <Button
-        size="small"
-        color="inherit"
-        onClick={p.onClose}
-        endIcon={<KeyboardArrowUpRoundedIcon />}
-        data-testid="streak-page-collapse"
-        sx={{ alignSelf: 'center', minHeight: 44, color: 'text.secondary', fontWeight: 700 }}
-      >
-        {t('daily.streakPage.collapseBtn')}
-      </Button>
     </Box>
   );
 }
