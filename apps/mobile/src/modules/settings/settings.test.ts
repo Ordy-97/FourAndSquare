@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { capacitorHapticsPort } from '../../shared/lib/ports/index.js';
 import { createMemoryStorage } from '../../shared/storage/index.js';

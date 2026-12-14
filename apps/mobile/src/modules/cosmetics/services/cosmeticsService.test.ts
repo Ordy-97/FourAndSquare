@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetAnalyticsQueueForTest } from '../../../services/analyticsService.js';
 import { supabase } from '../../../services/supabaseClient.js';

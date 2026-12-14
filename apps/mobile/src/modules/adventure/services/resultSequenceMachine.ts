@@ -1,9 +1,14 @@
 import type { SequenceContext, SequenceEvent, SequenceState } from '../model/sequenceTypes.js';
 import {
+  handleBuildEvents,
+  handleFlightEvents,
+  handleMotifOrStoneFillEvents,
+  handlePawnAndObjectiveEvents,
+} from './sequencePhaseHandlers.js';
+import {
   createDefeatStartState,
   createReducedStartState,
   createVictoryStartState,
-  determinePostBuildPhase,
   enterBuildPhase,
   finishIlluminate,
   handleCelebrateEvents,
@@ -48,65 +53,6 @@ function createStandaloneBuildState(
   return enterBuildPhase(INITIAL_SEQUENCE_STATE, ctx, event.build);
 }
 
-function handleFlightEvents(
-  state: SequenceState,
-  event: SequenceEvent,
-  ctx: SequenceContext,
-): SequenceState {
-  if (event.type === 'TOKENS_LANDED') {
-    return {
-      ...state,
-      topBarCoins: ctx.previousCoins + ctx.coinsGained,
-      topBarStars: ctx.previousStars + ctx.starsEarned,
-    };
-  }
-  if (event.type === 'FINISH_FLIGHT') {
-    const build = event.build ?? ctx.build;
-    if (build) return enterBuildPhase(state, ctx, build);
-    return {
-      ...state,
-      phase: ctx.toLevelNumber ? 'pawn' : 'done',
-      isFlightActive: false,
-      isPawnMoving: Boolean(ctx.toLevelNumber) && ctx.advancePawn !== false,
-    };
-  }
-  return state;
-}
-
-function handleBuildEvents(
-  state: SequenceState,
-  event: SequenceEvent,
-  ctx: SequenceContext,
-  reduced: boolean,
-): SequenceState {
-  if (event.type === 'BUILD_SHEET_CLOSED') {
-    return {
-      ...state,
-      phase: determinePostBuildPhase(reduced, ctx),
-      isPawnMoving: !reduced && Boolean(ctx.toLevelNumber) && ctx.advancePawn !== false,
-    };
-  }
-  if (event.type === 'OPEN_SANCTUARY') {
-    return { ...state, phase: 'done', isPawnMoving: false };
-  }
-  return state;
-}
-
-function handlePawnAndObjectiveEvents(
-  state: SequenceState,
-  event: SequenceEvent,
-  ctx: SequenceContext,
-): SequenceState {
-  if (event.type === 'FINISH_PAWN' && state.phase === 'pawn') {
-    const canOpen = Boolean(ctx.toLevelNumber && ctx.autoOpenNext && ctx.chapterUnlocked);
-    return { ...state, phase: canOpen ? 'objective' : 'done', isPawnMoving: false };
-  }
-  if (event.type === 'OBJECTIVE_OPENED' && state.phase === 'objective') {
-    return { ...state, phase: 'done' };
-  }
-  return state;
-}
-
 function handleLifecycleEvent(
   state: SequenceState,
   event: SequenceEvent,
@@ -139,6 +85,9 @@ export function transitionSequence(
   if (event.type === 'FINISH_ILLUMINATE') return finishIlluminate(state);
   if (state.phase === 'celebrate') return handleCelebrateEvents(state, event, ctx);
   if (state.phase === 'flight') return handleFlightEvents(state, event, ctx);
+  if (state.phase === 'motif' || state.phase === 'stoneFill') {
+    return handleMotifOrStoneFillEvents(state, event, ctx);
+  }
   if (state.phase === 'build') return handleBuildEvents(state, event, ctx, reduced);
   return handlePawnAndObjectiveEvents(state, event, ctx);
 }

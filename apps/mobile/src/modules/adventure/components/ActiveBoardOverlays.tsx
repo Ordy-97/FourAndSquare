@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AbandonDialog } from './AbandonDialog.js';
 import type { ActiveGameBoardProps } from './ActiveGameBoard.js';
 import { CoachWelcomeOverlay } from './CoachWelcomeOverlay/index.js';
+import { EndGameBanner } from './EndGameBanner.js';
 import { InGameBonusBar } from './InGameBonusBar.js';
 import { NewRuleSheet } from './NewRuleSheet/index.js';
 import { OpponentIntroCard } from './OpponentIntroCard.js';
@@ -56,6 +57,27 @@ function LockUndoSnackbar({
       }
     />
   );
+}
+
+export function ActiveBoardFooter({
+  props,
+  game,
+}: {
+  readonly props: ActiveGameBoardProps;
+  readonly game: ReturnType<typeof useActiveGameBoard>;
+}): ReactNode {
+  const showBanner = Boolean(props.playResult) && props.sequencePhase === 'illuminate';
+  if (showBanner && props.playResult) {
+    return (
+      <EndGameBanner
+        isVictory={props.playResult.isVictory}
+        defeatReason={props.playResult.defeatReason}
+        gameState={game.session.state}
+        level={props.level}
+      />
+    );
+  }
+  return game.areBonusesEnabled ? <ActiveBonusBar game={game} /> : null;
 }
 
 export function ActiveBoardOverlays({

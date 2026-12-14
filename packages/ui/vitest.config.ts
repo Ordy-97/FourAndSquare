@@ -4,9 +4,10 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     globals: true,
-    pool: 'threads',
+    css: false,
+    pool: 'vmThreads',
     poolOptions: {
-      threads: {
+      vmThreads: {
         minThreads: 1,
         maxThreads: 2,
       },

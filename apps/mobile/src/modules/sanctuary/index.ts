@@ -21,7 +21,15 @@ export {
   getSanctuaryService,
   resetSanctuaryServiceForTest,
 } from './services/sanctuaryService.js';
-export { useSanctuaryStore } from './store/sanctuaryStore.js';
+export { useSanctuaryStore, type LastCreditSummary } from './store/sanctuaryStore.js';
+export {
+  SanctuaryFlyingStones,
+  type SanctuaryFlyingStonesProps,
+} from './components/SanctuaryFlyingStones.js';
+export {
+  runStoneEscortAnimation,
+  type StoneEscortParams,
+} from './services/stoneEscortAnimation.js';
 export { useSanctuary } from './hooks/useSanctuary.js';
 export { getSanctuaryArtUrl, getCosmeticArtUrl } from './data/sanctuaryAssets.js';
 export { SanctuaryArtwork, type SanctuaryArtworkProps } from './components/SanctuaryArtwork.js';

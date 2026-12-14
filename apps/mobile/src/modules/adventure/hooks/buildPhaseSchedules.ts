@@ -1,14 +1,58 @@
+import { isFeatureEnabled } from '../../../shared/config/index.js';
+import { useDiscoveryStore } from '../../discovery/index.js';
 import {
   SANCTUARY_BUILD_TIMINGS,
+  SANCTUARY_SHORT_CONSTRUCT_THRESHOLD,
+  useSanctuaryStore,
   type ActiveBuildPresentation,
   type PendingBuild,
 } from '../../sanctuary/index.js';
+import type { SequenceContext } from '../model/sequenceTypes.js';
+import type { Chapter } from '../model/types.js';
+import type { useResultSequenceStore } from '../store/resultSequenceStore.js';
 import {
+  createBuildPresBase,
   playBuildSound,
-  scheduleStoneLandingAudio,
   scrollSanctuaryIntoView,
+  stopBuildAudio,
   triggerBuildHaptic,
 } from './useBuildPhaseTimeline.js';
+
+type Dispatch = ReturnType<typeof useResultSequenceStore.getState>['dispatch'];
+
+export function setupBuildBase(
+  context: SequenceContext,
+  chapters: readonly Chapter[],
+  dispatch: Dispatch,
+): ActiveBuildPresentation | null {
+  const build = context.build;
+  const chapter = build ? chapters.find((c) => c.id === build.chapterId) : undefined;
+  if (!build || !chapter) {
+    dispatch({ type: 'BUILD_SHEET_CLOSED' });
+    return null;
+  }
+  const firstTier =
+    isFeatureEnabled('discovery') && useDiscoveryStore.getState().data.seen.firstTier === undefined;
+  if (firstTier) {
+    void useDiscoveryStore.getState().takeNext({
+      surface: 'endGame',
+      endGameId: context.sequenceId,
+      opensNewObjectiveSheet: context.openedNewObjective,
+      eligibleIds: ['firstTier'],
+    });
+  }
+  const isShort =
+    !firstTier &&
+    useSanctuaryStore.getState().buildsWatched >= SANCTUARY_SHORT_CONSTRUCT_THRESHOLD &&
+    build.toTier < 4;
+  return createBuildPresBase({
+    build,
+    colorKey: chapter.colorKey,
+    sanctuary: chapter.sanctuary,
+    isShortVersion: isShort,
+    fromLevelNumber: context.fromLevelNumber,
+  });
+}
 
 export function scheduleReducedTimeline(
   build: PendingBuild,
@@ -20,77 +64,44 @@ export function scheduleReducedTimeline(
   setPresentation({ ...base, stage: 'sheet', displayedTier: build.toTier });
   playBuildSound(build.toTier >= 4 ? 'sanctuaryComplete' : 'tierReward');
   onConsumed();
-  return () => {};
+  return () => stopBuildAudio();
 }
 
-interface TimelineTiming {
-  readonly scrollMs: number;
-  readonly stonesMs: number;
-  readonly riseMs: number;
-  readonly stepGap: number;
+function scheduleRiseStep(
+  base: ActiveBuildPresentation,
+  tierNum: number,
+  delayMs: number,
+  setPresentation: (next: ActiveBuildPresentation | null) => void,
+) {
+  return setTimeout(() => {
+    setPresentation({
+      ...base,
+      stage: 'rise',
+      displayedTier: tierNum,
+      isRising: true,
+      showBursts: !base.isShortVersion,
+    });
+    playBuildSound(tierNum >= 4 ? 'sanctuaryComplete' : 'tierRise', base.isShortVersion ? 1.85 : 1);
+    triggerBuildHaptic('success');
+  }, delayMs);
 }
 
-function resolveTimings(build: PendingBuild, base: ActiveBuildPresentation): TimelineTiming {
-  const smooth = scrollSanctuaryIntoView(build.chapterId, base.isShortVersion);
-  return {
-    scrollMs: base.isShortVersion ? 80 : smooth ? SANCTUARY_BUILD_TIMINGS.scrollMs : 150,
-    stonesMs: base.isShortVersion ? 260 : SANCTUARY_BUILD_TIMINGS.stonesFlyMs,
-    riseMs: base.isShortVersion ? 480 : SANCTUARY_BUILD_TIMINGS.tierRiseMs,
-    stepGap: base.isShortVersion ? 150 : SANCTUARY_BUILD_TIMINGS.multiTierGapMs,
-  };
-}
-
-function pushTierRiseTimers(
-  timers: ReturnType<typeof setTimeout>[],
-  opts: {
-    readonly build: PendingBuild;
-    readonly base: ActiveBuildPresentation;
-    readonly setPresentation: (next: ActiveBuildPresentation | null) => void;
-    readonly t: TimelineTiming;
-  },
-): number {
-  const { build, base, setPresentation, t } = opts;
-  const tierCount = Math.max(1, build.toTier - build.fromTier);
-  for (let s = 0; s < tierCount; s += 1) {
-    const tierNum = build.fromTier + 1 + s;
-    const at = t.scrollMs + t.stonesMs + s * t.stepGap;
-    timers.push(
-      setTimeout(() => {
-        setPresentation({
-          ...base,
-          stage: 'rise',
-          displayedTier: tierNum,
-          isRising: true,
-          showBursts: !base.isShortVersion,
-        });
-        playBuildSound(
-          tierNum >= 4 ? 'sanctuaryComplete' : 'tierRise',
-          base.isShortVersion ? 1.85 : 1,
-        );
-        triggerBuildHaptic('success');
-      }, at),
-    );
-  }
-  const sheetDelay = base.isShortVersion ? 0 : 250;
-  return t.scrollMs + t.stonesMs + (tierCount - 1) * t.stepGap + t.riseMs + sheetDelay;
-}
-
-export function scheduleAnimatedTimeline(
-  build: PendingBuild,
+export function scheduleTierRiseAndSheet(
   base: ActiveBuildPresentation,
   setPresentation: (next: ActiveBuildPresentation | null) => void,
   onConsumed: () => void,
 ): () => void {
+  const { build, isShortVersion } = base;
+  const riseMs = isShortVersion ? 480 : SANCTUARY_BUILD_TIMINGS.tierRiseMs;
+  const stepGap = isShortVersion ? 150 : SANCTUARY_BUILD_TIMINGS.multiTierGapMs;
+  const tierCount = Math.max(1, build.toTier - build.fromTier);
   const timers: ReturnType<typeof setTimeout>[] = [];
-  const t = resolveTimings(build, base);
-  timers.push(
-    setTimeout(() => {
-      setPresentation({ ...base, stage: 'stones' });
-      if (!base.isShortVersion) playBuildSound('stoneFly');
-    }, t.scrollMs),
-  );
-  timers.push(...scheduleStoneLandingAudio(build.stonesGained, t.scrollMs));
-  const sheetAt = pushTierRiseTimers(timers, { build, base, setPresentation, t });
+
+  stopBuildAudio(['stoneFly', 'stoneLand']);
+  for (let s = 0; s < tierCount; s += 1) {
+    timers.push(scheduleRiseStep(base, build.fromTier + 1 + s, s * stepGap, setPresentation));
+  }
+  const sheetDelay = (tierCount - 1) * stepGap + riseMs + (isShortVersion ? 0 : 250);
   timers.push(
     setTimeout(() => {
       setPresentation({
@@ -100,9 +111,12 @@ export function scheduleAnimatedTimeline(
         isRising: false,
         showBursts: false,
       });
-      if (build.toTier < 4) playBuildSound('tierReward');
+      if (build.toTier < 4) {
+        stopBuildAudio(['tierRise']);
+        playBuildSound('tierReward');
+      }
       onConsumed();
-    }, sheetAt),
+    }, sheetDelay),
   );
   return () => timers.forEach(clearTimeout);
 }

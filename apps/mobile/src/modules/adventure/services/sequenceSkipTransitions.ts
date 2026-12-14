@@ -2,7 +2,14 @@ import type {
   SequenceBuildPayload,
   SequenceContext,
   SequenceState,
+  StoneFillPayload,
 } from '../model/sequenceTypes.js';
+
+export interface PostMotifPayload {
+  readonly build?: SequenceBuildPayload;
+  readonly stoneFill?: StoneFillPayload;
+  readonly reserveStones?: number;
+}
 
 export function determinePostBuildPhase(reduced: boolean, ctx: SequenceContext) {
   if (reduced)
@@ -20,8 +27,45 @@ export function enterBuildPhase(
     context: { ...ctx, build },
     phase: 'build',
     isFlightActive: false,
+    isMotifAbsorbing: false,
     isPawnMoving: false,
   };
+}
+
+function buildStoneFillOrPawnState(state: SequenceState, nextCtx: SequenceContext): SequenceState {
+  if (nextCtx.stoneFill) {
+    return {
+      ...state,
+      context: nextCtx,
+      phase: 'stoneFill',
+      isFlightActive: false,
+      isMotifAbsorbing: false,
+      isPawnMoving: false,
+    };
+  }
+  return {
+    ...state,
+    context: nextCtx,
+    phase: nextCtx.toLevelNumber ? 'pawn' : 'done',
+    isFlightActive: false,
+    isMotifAbsorbing: false,
+    isPawnMoving: Boolean(nextCtx.toLevelNumber) && nextCtx.advancePawn !== false,
+  };
+}
+
+export function enterPostMotifPhase(
+  state: SequenceState,
+  ctx: SequenceContext,
+  payload?: PostMotifPayload,
+): SequenceState {
+  const build = payload?.build ?? ctx.build;
+  const nextCtx: SequenceContext = {
+    ...ctx,
+    build,
+    stoneFill: payload?.stoneFill ?? ctx.stoneFill,
+    reserveStones: payload?.reserveStones ?? ctx.reserveStones,
+  };
+  return build ? enterBuildPhase(state, nextCtx, build) : buildStoneFillOrPawnState(state, nextCtx);
 }
 
 export function finishIlluminate(state: SequenceState): SequenceState {
@@ -41,28 +85,13 @@ export function finishIlluminate(state: SequenceState): SequenceState {
   return { ...state, phase: 'celebrate', isIlluminating: false };
 }
 
-function skipFlightPhase(state: SequenceState, ctx: SequenceContext): SequenceState {
-  const landed = {
-    ...state,
-    topBarCoins: ctx.previousCoins + ctx.coinsGained,
-    topBarStars: ctx.previousStars + ctx.starsEarned,
-  };
-  if (ctx.build) return enterBuildPhase(landed, ctx, ctx.build);
-  return {
-    ...landed,
-    phase: ctx.toLevelNumber ? 'pawn' : 'done',
-    isFlightActive: false,
-    isPawnMoving: Boolean(ctx.toLevelNumber) && ctx.advancePawn !== false,
-  };
-}
-
 function skipBuildOrPawnPhase(
   state: SequenceState,
   ctx: SequenceContext,
   reduced: boolean,
 ): SequenceState {
-  if (state.phase === 'build') {
-    const nextCtx = { ...ctx, buildSkipped: true };
+  if (state.phase === 'build' || state.phase === 'stoneFill') {
+    const nextCtx = state.phase === 'build' ? { ...ctx, buildSkipped: true } : ctx;
     return {
       ...state,
       context: nextCtx,
@@ -88,8 +117,17 @@ export function handleSkip(state: SequenceState, reduced = false): SequenceState
       displayedWinStreak: ctx.nextWinStreak,
     };
   }
-  if (state.phase === 'flight') return skipFlightPhase(state, ctx);
-  if (state.phase === 'build' || state.phase === 'pawn')
+  if (state.phase === 'flight') {
+    const landed = {
+      ...state,
+      topBarCoins: ctx.previousCoins + ctx.coinsGained,
+      topBarStars: ctx.previousStars + ctx.starsEarned,
+    };
+    return enterPostMotifPhase(landed, ctx);
+  }
+  if (state.phase === 'motif') return enterPostMotifPhase(state, ctx);
+  if (state.phase === 'build' || state.phase === 'stoneFill' || state.phase === 'pawn') {
     return skipBuildOrPawnPhase(state, ctx, reduced);
+  }
   return state;
 }

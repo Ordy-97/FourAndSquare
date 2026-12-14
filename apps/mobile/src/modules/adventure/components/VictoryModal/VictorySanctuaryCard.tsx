@@ -1,57 +1,30 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { useTranslation } from 'react-i18next';
 import { isFeatureEnabled } from '../../../../shared/config/index.js';
+import { getSanctuaryChapterContext, useSanctuaryStore } from '../../../sanctuary/index.js';
 import {
-  getSanctuaryChapterContext,
-  useSanctuaryStore,
-  type PendingBuild,
-  type SanctuaryChapterMeta,
-} from '../../../sanctuary/index.js';
+  resolveChapterVictorySummary,
+  resolveVictoryCardCopy,
+  type VictorySanctuarySummary,
+} from './victorySanctuaryCopy.js';
 
-export interface VictorySanctuarySummary {
-  readonly colorKey: string;
-  readonly monumentNameKey: string;
-  readonly tierNameKey: string;
-  readonly isTierReady: boolean;
-  readonly currentStones: number;
-  readonly tierCost: number;
-}
+export type { VictorySanctuarySummary };
 
-function buildPendingSummary(
-  chMeta: SanctuaryChapterMeta,
-  pending: PendingBuild,
-): VictorySanctuarySummary | undefined {
-  const tier = chMeta.sanctuary.tiers[Math.max(0, pending.toTier - 1)];
-  if (!tier) return undefined;
-  return {
-    colorKey: chMeta.id,
-    monumentNameKey: chMeta.sanctuary.nameKey,
-    tierNameKey: tier.nameKey,
-    isTierReady: true,
-    currentStones: tier.cost,
-    tierCost: tier.cost,
-  };
-}
-
-function buildProgressSummary(
-  chMeta: SanctuaryChapterMeta,
-  chProg: { readonly builtTiers: number; readonly stones: number } | undefined,
-  stonesGained: number,
-): VictorySanctuarySummary | undefined {
-  const built = chProg?.builtTiers ?? 0;
-  const nextTier = built < 4 ? chMeta.sanctuary.tiers[built] : undefined;
-  if (!nextTier) return undefined;
-  return {
-    colorKey: chMeta.id,
-    monumentNameKey: chMeta.sanctuary.nameKey,
-    tierNameKey: nextTier.nameKey,
-    isTierReady: false,
-    currentStones: Math.min(nextTier.cost, chProg?.stones ?? stonesGained),
-    tierCost: nextTier.cost,
-  };
-}
+const CARD_BASE_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 1.5,
+  px: 1.5,
+  py: 1.1,
+  mb: 1.75,
+  borderRadius: '14px',
+  border: '1px solid',
+} as const;
 
 export function useVictorySanctuarySummary(
   chapterId?: string,
@@ -59,15 +32,43 @@ export function useVictorySanctuarySummary(
 ): VictorySanctuarySummary | undefined {
   const pendingBuilds = useSanctuaryStore((s) => s.pendingBuilds);
   const progress = useSanctuaryStore((s) => s.progress);
-  if (!isFeatureEnabled('sanctuaries') || !chapterId || !stonesGained || stonesGained <= 0) {
-    return undefined;
-  }
-  const chMeta = getSanctuaryChapterContext().chapters.find((c) => c.id === chapterId);
-  if (!chMeta) return undefined;
-  const pending = pendingBuilds.find((b) => b.chapterId === chapterId);
-  return pending
-    ? buildPendingSummary(chMeta, pending)
-    : buildProgressSummary(chMeta, progress[chapterId], stonesGained);
+  const enabled = Boolean(
+    isFeatureEnabled('sanctuaries') && chapterId && stonesGained && stonesGained > 0,
+  );
+  const chMeta = enabled
+    ? getSanctuaryChapterContext().chapters.find((c) => c.id === chapterId)
+    : undefined;
+  if (!chMeta || !stonesGained) return undefined;
+  return resolveChapterVictorySummary({
+    chMeta,
+    chapters: getSanctuaryChapterContext().chapters,
+    progress,
+    pending: pendingBuilds.find((b) => b.chapterId === chMeta.id),
+    stonesGained,
+  });
+}
+
+const BAR_STACK_SX = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-end',
+  gap: 0.35,
+  flexShrink: 0,
+} as const;
+
+function StoneBarItem({ filled }: { readonly filled: boolean }): ReactNode {
+  return (
+    <Box
+      sx={{
+        width: 7,
+        height: 18,
+        borderRadius: '3px',
+        bgcolor: filled ? 'festive.mango.main' : 'action.disabledBackground',
+        border: '1px solid',
+        borderColor: filled ? 'festive.mango.main' : 'divider',
+      }}
+    />
+  );
 }
 
 function SanctuaryStoneBars({
@@ -79,51 +80,23 @@ function SanctuaryStoneBars({
 }): ReactNode {
   const safeTotal = Math.max(1, Math.min(8, total));
   return (
-    <Box
-      data-testid="victory-sanctuary-bars"
-      sx={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}
-    >
-      {Array.from({ length: safeTotal }, (_, i) => (
-        <Box
-          key={i}
-          sx={{
-            width: 7,
-            height: 18,
-            borderRadius: '3px',
-            bgcolor: i < current ? 'festive.mango.main' : 'action.disabledBackground',
-            border: '1px solid',
-            borderColor: i < current ? 'festive.mango.main' : 'divider',
-          }}
-        />
-      ))}
+    <Box sx={BAR_STACK_SX}>
+      <Box
+        data-testid="victory-sanctuary-bars"
+        sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+      >
+        {Array.from({ length: safeTotal }, (_, i) => (
+          <StoneBarItem key={i} filled={i < current} />
+        ))}
+      </Box>
+      <Typography
+        variant="caption"
+        sx={{ fontSize: '10.5px', fontWeight: 700, color: 'text.secondary', lineHeight: 1 }}
+      >
+        {current}/{total}
+      </Typography>
     </Box>
   );
-}
-
-function resolveCardCopy(
-  summary: VictorySanctuarySummary,
-  t: (key: string, opts?: Record<string, unknown>) => string,
-) {
-  return {
-    title: summary.isTierReady
-      ? t('sanctuary.victoryTierReadyTitle', { tierName: t(summary.tierNameKey) })
-      : t('sanctuary.victoryProgressTitle', {
-          name: t(summary.monumentNameKey),
-          tierName: t(summary.tierNameKey),
-        }),
-    sub: summary.isTierReady
-      ? t('sanctuary.victoryTierReadySub')
-      : t('sanctuary.victoryProgressSub', {
-          current: summary.currentStones,
-          cost: summary.tierCost,
-        }),
-    bgcolor: summary.isTierReady
-      ? `var(--mui-palette-chapters-${summary.colorKey}-bg)`
-      : 'festive.mango.light',
-    borderColor: summary.isTierReady
-      ? `var(--mui-palette-chapters-${summary.colorKey}-border)`
-      : 'festive.mango.main',
-  };
 }
 
 export function VictorySanctuaryCard({
@@ -133,24 +106,12 @@ export function VictorySanctuaryCard({
 }): ReactNode {
   const { t } = useTranslation();
   if (!summary) return null;
-  const copy = resolveCardCopy(summary, t);
+  const copy = resolveVictoryCardCopy(summary, t);
 
   return (
     <Box
       data-testid="victory-sanctuary-card"
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 1.5,
-        px: 1.5,
-        py: 1.1,
-        mb: 1.75,
-        borderRadius: '14px',
-        bgcolor: copy.bgcolor,
-        border: '1px solid',
-        borderColor: copy.borderColor,
-      }}
+      sx={{ ...CARD_BASE_SX, bgcolor: copy.bgcolor, borderColor: copy.borderColor }}
     >
       <Box sx={{ minWidth: 0, textAlign: 'left' }}>
         <Typography
@@ -167,7 +128,13 @@ export function VictorySanctuaryCard({
           {copy.sub}
         </Typography>
       </Box>
-      <SanctuaryStoneBars current={summary.currentStones} total={summary.tierCost} />
+      {summary.kind === 'completed' ? (
+        <Tooltip title={t('sanctuary.victoryReserveTooltip')} arrow>
+          <CheckCircleOutlineIcon color="success" data-testid="victory-sanctuary-done-icon" />
+        </Tooltip>
+      ) : (
+        <SanctuaryStoneBars current={summary.currentStones} total={summary.tierCost} />
+      )}
     </Box>
   );
 }

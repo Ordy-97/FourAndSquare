@@ -66,12 +66,20 @@ export function useStarSlotsDiscovery(
 
   useEffect(() => {
     if (!haloActive) return;
-    if (useSettingsStore.getState().soundEnabled) getBoardAudio().play('discoveryReveal');
+    const audio = getBoardAudio();
+    audio.stop?.('dialogOpen');
+    if (useSettingsStore.getState().soundEnabled) {
+      audio.stop?.('discoveryReveal');
+      audio.play('discoveryReveal');
+    }
     const timer = setTimeout(
       () => useDiscoveryStore.getState().dismissActive(),
       DISCOVERY_TIMINGS.starSlotsHaloMs,
     );
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      audio.stop?.('discoveryReveal');
+    };
   }, [haloActive]);
 
   const dismissHalo = useCallback(() => {

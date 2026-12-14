@@ -14,6 +14,7 @@ export type BuildStage = 'scroll' | 'stones' | 'rise' | 'sheet';
 
 export interface ActiveBuildPresentation {
   readonly build: PendingBuild;
+  readonly fromLevelNumber?: number;
   readonly stage: BuildStage;
   readonly displayedTier: number;
   readonly isRising: boolean;
@@ -30,6 +31,9 @@ export interface SanctuaryBuildOverlayProps {
   readonly onSkip: () => void;
   readonly onContinue: () => void;
   readonly onViewSanctuary: (chapterId: string) => void;
+  readonly onStonesLaunch?: () => void;
+  readonly onStoneLand?: (index: number) => void;
+  readonly onStonesComplete?: () => void;
 }
 
 export function resolveSkipToastText(
@@ -93,21 +97,26 @@ function SkipToastPill({
   );
 }
 
-function BuildStageLayer({
-  presentation,
-  onContinue,
-  onViewSanctuary,
-}: {
-  readonly presentation: ActiveBuildPresentation | null;
-  readonly onContinue: () => void;
-  readonly onViewSanctuary: (chapterId: string) => void;
-}): ReactNode {
+function BuildStageLayer({ props }: { readonly props: SanctuaryBuildOverlayProps }): ReactNode {
+  const {
+    presentation,
+    onContinue,
+    onViewSanctuary,
+    onStonesLaunch,
+    onStoneLand,
+    onStonesComplete,
+  } = props;
   if (!presentation) return null;
   if (presentation.stage === 'stones') {
     return (
       <SanctuaryFlyingStones
         chapterId={presentation.build.chapterId}
         count={presentation.build.stonesGained}
+        fromLevelNumber={presentation.fromLevelNumber}
+        isShortVersion={presentation.isShortVersion}
+        onLaunch={onStonesLaunch}
+        onStoneLand={onStoneLand}
+        onComplete={onStonesComplete}
       />
     );
   }
@@ -124,21 +133,16 @@ function BuildStageLayer({
 }
 
 export function SanctuaryBuildOverlay(props: SanctuaryBuildOverlayProps): ReactNode {
-  const { presentation, isFlightBuildActive, skipBubble, onSkip, onContinue, onViewSanctuary } =
-    props;
+  const { presentation, isFlightBuildActive, skipBubble, onSkip, onContinue } = props;
   const active = Boolean(presentation || isFlightBuildActive);
-  const showBackdrop = active && !presentation?.isShortVersion;
+  const showBackdrop = Boolean(presentation);
   const onSkipPress = presentation?.stage === 'sheet' ? onContinue : onSkip;
 
   return (
     <>
       {showBackdrop ? <Box aria-hidden="true" className={styles.backdrop} /> : null}
       {active ? <SkipBuildButton onSkip={onSkipPress} /> : null}
-      <BuildStageLayer
-        presentation={presentation}
-        onContinue={onContinue}
-        onViewSanctuary={onViewSanctuary}
-      />
+      <BuildStageLayer props={props} />
       <SkipToastPill skipBubble={skipBubble} />
     </>
   );

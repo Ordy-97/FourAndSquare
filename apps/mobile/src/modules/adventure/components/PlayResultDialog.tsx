@@ -9,8 +9,8 @@ import { usePlayResultFeedback } from './PlayResultFeedback.js';
 import {
   NON_DIALOG_PHASES,
   buildResultDialogProps,
-  useDefeatAudioEffect,
   usePlayResultDialogHandlers,
+  useResultModalAudioLifecycle,
 } from './playResultDialogHelpers.js';
 import { ResultDialog } from './ResultDialog.js';
 import { useVictorySanctuarySummary } from './VictoryModal/VictorySanctuaryCard.js';
@@ -68,7 +68,7 @@ export function PlayResultDialog(props: PlayResultDialogProps): ReactNode {
     navigate,
   );
   const handlers = usePlayResultDialogHandlers(props.loop, props.sequence, props.onExit, feedback);
-  useDefeatAudioEffect(isDialogOpen, isVictory);
+  useResultModalAudioLifecycle(isDialogOpen, isVictory);
   const onOpenShop = () => {
     feedback.dismissIfIgnored();
     props.sequence.reset();

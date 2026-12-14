@@ -22,15 +22,36 @@ function buildSlotItems(
   ];
 }
 
-function InteractiveStarSlots({
-  level,
-  open,
-  starSlots,
-}: {
+function StarSlotsRow(p: {
+  readonly starSlots: StarSlotsConfig;
+  readonly slots: { readonly win: boolean; readonly motif: boolean; readonly challenge: boolean };
+  readonly haloActive: boolean;
+  readonly onOpen: (el: HTMLElement, slot: StarSlotKind) => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box data-testid="level-modal-stars" sx={{ ...SLOTS_GRID_SX, mb: 0 }}>
+      {buildSlotItems(p.starSlots, t).map((it) => (
+        <StarSlotButton
+          key={it.slot}
+          slot={it.slot}
+          earned={p.slots[it.slot]}
+          halo={p.haloActive && !p.slots[it.slot]}
+          label={it.label}
+          starSlots={p.starSlots}
+          onOpen={p.onOpen}
+        />
+      ))}
+    </Box>
+  );
+}
+
+function InteractiveStarSlots(props: {
   readonly level: AdventureLevel;
   readonly open: boolean;
   readonly starSlots: StarSlotsConfig;
 }): ReactNode {
+  const { level, open, starSlots } = props;
   const { t } = useTranslation();
   const completedLevels = useEconomyStore((s) => s.completedLevels);
   const completed = completedLevels[String(level.number)];
@@ -49,19 +70,7 @@ function InteractiveStarSlots({
         hint={t('motifs.tapHint')}
         showMascot={haloActive}
       />
-      <Box data-testid="level-modal-stars" sx={{ ...SLOTS_GRID_SX, mb: 0 }}>
-        {buildSlotItems(starSlots, t).map((it) => (
-          <StarSlotButton
-            key={it.slot}
-            slot={it.slot}
-            earned={slots[it.slot]}
-            halo={haloActive && !slots[it.slot]}
-            label={it.label}
-            starSlots={starSlots}
-            onOpen={openSlot}
-          />
-        ))}
-      </Box>
+      <StarSlotsRow starSlots={starSlots} slots={slots} haloActive={haloActive} onOpen={openSlot} />
       <StarSlotPopover
         anchorEl={anchor?.el ?? null}
         slot={anchor?.slot ?? null}

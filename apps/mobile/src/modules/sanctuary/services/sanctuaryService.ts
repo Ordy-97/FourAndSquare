@@ -117,11 +117,9 @@ async function performSyncReserve(params: {
 
 export function createSanctuaryService(options: SanctuaryServiceOptions = {}) {
   const getStorage = () => options.storage ?? getSanctuaryStorage();
-  const resolveCtx = () =>
-    options.resolveContext ? options.resolveContext() : getSanctuaryChapterContext();
+  const resolveCtx = () => options.resolveContext?.() ?? getSanctuaryChapterContext();
   const shouldTrack = options.trackAnalytics ?? true;
   const enqueue = makeSanctuaryWriteQueue();
-
   return {
     load: () => getStorage().load(),
     awardStones: (input: CreditStonesInput, explicitCtx?: CreditChapterContext) =>

@@ -21,8 +21,24 @@
 }
 
 .ghostFocusImg {
-  opacity: 0.95;
-  filter: drop-shadow(0 0 6px var(--fas-mascot-gold));
+  opacity: 1;
+  filter: drop-shadow(0 0 10px var(--fas-mascot-gold));
+  animation: sanctuaryGhostGlow 1600ms ease-in-out infinite;
+}
+
+@keyframes sanctuaryGhostGlow {
+  0%,
+  100% {
+    opacity: 0.92;
+    transform: scale(1);
+    filter: drop-shadow(0 0 8px var(--fas-mascot-gold));
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+    filter: drop-shadow(0 0 16px var(--mui-palette-festive-mango-main));
+  }
 }
 
 .ruinMutedImg {

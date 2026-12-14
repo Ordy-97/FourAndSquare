@@ -2,6 +2,7 @@ import type { BonusId, GameState } from '@fourandsquare/game-core';
 import { analyticsService } from '../../../services/analyticsService.js';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { getShopIntroStage, setShopIntroStage } from '../../../shared/tutorial/index.js';
+import { useDiscoveryStore } from '../../discovery/index.js';
 import { useMotifsStore } from '../../motifs/index.js';
 import {
   ONLINE_UNLOCK_LEVEL,
@@ -105,6 +106,18 @@ export function buildPlayResult(
   return { prev, res };
 }
 
+function resolveMotifSequenceOpts(res: ApplyLevelResultOutput) {
+  const earnedMotifId = res.isVictory
+    ? res.detectedMotifs?.find((entry) => entry.count > 0)?.motifId
+    : undefined;
+  const skipSequenceMotifFlight = Boolean(
+    earnedMotifId &&
+    isFeatureEnabled('discovery') &&
+    useDiscoveryStore.getState().data.seen.firstMotif === undefined,
+  );
+  return { earnedMotifId, skipSequenceMotifFlight };
+}
+
 export function startResultSequence(
   res: ApplyLevelResultOutput,
   prev: EconomyData,
@@ -113,6 +126,7 @@ export function startResultSequence(
 ): void {
   const toLevelNumber =
     lvl.number >= MAX_ADVENTURE_LEVEL ? null : (opts?.next?.number ?? lvl.number + 1);
+  const motifOpts = resolveMotifSequenceOpts(res);
   useResultSequenceStore.getState().startSequence({
     sequenceId: `seq_${lvl.id}_${Date.now()}`,
     isVictory: res.isVictory,
@@ -121,6 +135,7 @@ export function startResultSequence(
     coinsGained: res.coinsGained,
     stonesGained: res.stonesGained ?? 0,
     chapterId: lvl.chapterId,
+    ...motifOpts,
     previousCoins: prev.coins,
     previousStars: calculateTotalStars(prev.completedLevels),
     previousWinStreak: prev.winStreak ?? 0,

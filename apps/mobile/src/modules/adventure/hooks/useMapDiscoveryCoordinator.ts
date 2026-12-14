@@ -17,7 +17,9 @@ import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 const NON_MAP_OVERLAY_IDS = new Set<DiscoveryId>(['firstTier', 'starSlots', 'rectGrid']);
 
 function playDiscoveryChime(): void {
-  if (useSettingsStore.getState().soundEnabled) getBoardAudio().play('discoveryReveal');
+  const audio = getBoardAudio();
+  audio.stop?.('discoveryReveal');
+  if (useSettingsStore.getState().soundEnabled) audio.play('discoveryReveal');
 }
 
 async function checksActiveLevelNewRule(params: {
@@ -107,7 +109,11 @@ function useDiscoverySlotBridge(activeId: DiscoveryId | undefined) {
       lastChimedRef.current = activeId;
       playDiscoveryChime();
     }
-    return requestOverlaySlot('discovery', () => undefined);
+    const releaseSlot = requestOverlaySlot('discovery', () => undefined);
+    return () => {
+      getBoardAudio().stop?.('discoveryReveal');
+      releaseSlot();
+    };
   }, [isMapOverlay, activeId]);
 }
 

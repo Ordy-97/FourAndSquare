@@ -6,12 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { SANCTUARY_BUILD_TIMINGS } from '../config/sanctuaryConfig.js';
 import type { ChapterSanctuary, PendingBuild } from '../model/schema.js';
 import {
-  ContinueCountdownButton,
-  RewardCardRow,
   SHEET_CARD_SX,
   SHEET_CONTAINER_SX,
   SheetConfettiSparks,
-} from './SanctuaryTierSheetParts.js';
+} from './SanctuaryTierSheetChrome.js';
+import { ContinueCountdownButton, RewardCardRow } from './SanctuaryTierSheetParts.js';
 
 export interface SanctuaryTierSheetProps {
   readonly build: PendingBuild;
@@ -38,15 +37,37 @@ function formatTierCopy(
   return { nextHint, title };
 }
 
+function TierSheetHeader(p: {
+  readonly colorKey: string;
+  readonly eyebrow: string;
+  readonly title: string;
+}): ReactNode {
+  return (
+    <>
+      <Typography
+        variant="overline"
+        sx={{
+          color: `var(--mui-palette-chapters-${p.colorKey}-accent)`,
+          fontWeight: 800,
+          fontSize: '11px',
+        }}
+      >
+        {p.eyebrow}
+      </Typography>
+      <Typography variant="h5" sx={{ fontWeight: 800, lineHeight: 1.2, mt: 0.25 }}>
+        {p.title}
+      </Typography>
+    </>
+  );
+}
+
 export function SanctuaryTierSheet(props: SanctuaryTierSheetProps): ReactNode {
   const { t } = useTranslation();
   const { build, sanctuary, colorKey, onContinue, onViewSanctuary } = props;
-
   useEffect(() => {
     const timer = setTimeout(onContinue, SANCTUARY_BUILD_TIMINGS.sheetAutoCloseMs);
     return () => clearTimeout(timer);
   }, [onContinue]);
-
   const { nextHint, title } = formatTierCopy(build, sanctuary, t);
   const eyebrow = t('sanctuary.tierSheetEyebrow', {
     tier: build.toTier,
@@ -56,19 +77,7 @@ export function SanctuaryTierSheet(props: SanctuaryTierSheetProps): ReactNode {
     <Box data-testid="sanctuary-tier-sheet" sx={SHEET_CONTAINER_SX}>
       <Box sx={SHEET_CARD_SX}>
         <SheetConfettiSparks />
-        <Typography
-          variant="overline"
-          sx={{
-            color: `var(--mui-palette-chapters-${colorKey}-accent)`,
-            fontWeight: 800,
-            fontSize: '11px',
-          }}
-        >
-          {eyebrow}
-        </Typography>
-        <Typography variant="h5" sx={{ fontWeight: 800, lineHeight: 1.2, mt: 0.25 }}>
-          {title}
-        </Typography>
+        <TierSheetHeader colorKey={colorKey} eyebrow={eyebrow} title={title} />
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, my: 2 }}>
           {build.rewardIds.map((id) => (
             <RewardCardRow key={id} id={id} nextHint={nextHint} />

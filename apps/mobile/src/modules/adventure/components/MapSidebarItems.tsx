@@ -10,6 +10,7 @@ import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useDiscoveryStore } from '../../discovery/index.js';
+import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 import { CHIP_CONTAINER_SX, SOON_CHIP_SX } from './mapSidebarStyles.js';
 
 export function SidebarItem({
@@ -86,7 +87,8 @@ export function MapCarnetSidebarItem(): ReactNode {
   const navigate = useNavigate();
   const isFirstMotif = useDiscoveryStore((s) => s.activeDiscovery?.id === 'firstMotif');
   const isImpactReady = useDiscoveryStore((s) => s.isImpactReady);
-  const bounce = isFirstMotif && isImpactReady;
+  const isSeqAbsorbing = useResultSequenceStore((s) => Boolean(s.isMotifAbsorbing));
+  const swell = (isFirstMotif && isImpactReady) || isSeqAbsorbing;
   return (
     <Tooltip title={t('motifs.title')} placement="left" arrow>
       <IconButton
@@ -98,17 +100,19 @@ export function MapCarnetSidebarItem(): ReactNode {
         }}
         data-testid="map-carnet-button"
         data-discovery-bounce={isFirstMotif ? 'firstMotif' : undefined}
+        data-motif-absorb={swell ? 'true' : undefined}
         sx={{
           color: 'primary.main',
           minWidth: 32,
           minHeight: 32,
-          '@keyframes carnetDiscoveryBounce': {
-            '0%, 100%': { transform: 'translateY(0) scale(1)' },
-            '35%': { transform: 'translateY(-8px) scale(1.18)' },
-            '65%': { transform: 'translateY(2px) scale(0.95)' },
+          '@keyframes carnetAbsorbSwell': {
+            '0%': { transform: 'scale(1)' },
+            '38%': { transform: 'scale(1.38)' },
+            '72%': { transform: 'scale(0.95)' },
+            '100%': { transform: 'scale(1)' },
           },
-          animation: bounce ? 'carnetDiscoveryBounce 0.55s ease-out 2' : 'none',
-          boxShadow: bounce ? '0 0 0 3px var(--mui-palette-warning-main)' : 'none',
+          animation: swell ? 'carnetAbsorbSwell 0.52s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
+          boxShadow: swell ? '0 0 0 3px var(--mui-palette-primary-main)' : 'none',
           '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
         }}
       >

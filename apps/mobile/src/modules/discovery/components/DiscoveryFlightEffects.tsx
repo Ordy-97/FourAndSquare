@@ -1,9 +1,29 @@
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import type { ActiveDiscovery } from '../model/schema.js';
 import styles from './DiscoveryMapOverlay.module.scss';
+
+function MiniCornerstoneSvg(): ReactNode {
+  return (
+    <Box component="svg" viewBox="0 0 24 24" width={20} height={20} aria-hidden="true">
+      <rect
+        x="4.5"
+        y="4.5"
+        width="15"
+        height="15"
+        rx="2.5"
+        fill="var(--mui-palette-background-default)"
+        stroke="var(--mui-palette-text-primary)"
+        strokeWidth="1.9"
+      />
+      <circle cx="5" cy="5" r="2.5" fill="var(--mui-palette-festive-mango-main)" />
+      <circle cx="19" cy="5" r="2.5" fill="var(--mui-palette-festive-mango-main)" />
+      <circle cx="5" cy="19" r="2.5" fill="var(--mui-palette-festive-mango-main)" />
+      <circle cx="19" cy="19" r="2.5" fill="var(--mui-palette-festive-mango-main)" />
+    </Box>
+  );
+}
 
 interface FlightCoords {
   readonly startX: number;
@@ -65,6 +85,7 @@ export function DiscoveryFlightEffects({
       setCoords(null);
       return;
     }
+    setCoords(measureFlight(discovery));
     const timer = setTimeout(() => setCoords(measureFlight(discovery)), 340);
     return () => clearTimeout(timer);
   }, [discovery, impactReady, reduced]);
@@ -80,7 +101,7 @@ export function DiscoveryFlightEffects({
       style={buildFlightStyle(coords, isStone)}
     >
       {isStone ? (
-        <AutoAwesomeIcon sx={{ color: 'var(--fas-mascot-gold)', fontSize: 18 }} />
+        <MiniCornerstoneSvg />
       ) : (
         <MenuBookOutlinedIcon color="primary" sx={{ fontSize: 20 }} />
       )}

@@ -2,14 +2,13 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import { DailyChallengeMapCard } from '../../daily/index.js';
-import { DiscoveryMapOverlay } from '../../discovery/index.js';
-import { SanctuaryBuildOverlay } from '../../sanctuary/index.js';
 import { useMapScreenState } from '../hooks/useMapScreenState.js';
 import { ComingSoonBanner } from './ComingSoonBanner/index.js';
 import { MapActionOverlays } from './MapActionOverlays.js';
 import { MapChaptersList } from './MapChaptersList.js';
 import { MapCloudHorizon } from './MapCloudHorizon.js';
 import { MapSidebar } from './MapSidebar.js';
+import { SequenceVisualOverlays } from './SequenceVisualOverlays.js';
 import { isNativePlatform } from '../../../shared/platform/index.js';
 import { PwaInstallBanner } from '../../../shared/pwa/index.js';
 import { hasPromptShownInSession } from '../../../shared/lib/sessionPromptArbiter.js';
@@ -41,11 +40,15 @@ function MapScreenOverlays({
 }: {
   readonly state: ReturnType<typeof useMapScreenState>;
 }): ReactNode {
+  const hideFloats =
+    Boolean(state.buildPhase.presentation) ||
+    Boolean(state.stoneFillPhase.stoneFillState) ||
+    state.discovery.mapDiscovery?.id === 'sanctuaryGhost';
   return (
     <>
       <MapActionOverlays
         isFarFromActive={state.scroll.isFarFromActive}
-        hideFloatingActions={Boolean(state.buildPhase.presentation)}
+        hideFloatingActions={hideFloats}
         direction={state.scroll.direction}
         onScrollToActive={state.scroll.scrollToActiveLevel}
         activeLevel={state.adventure.activeLevel}
@@ -58,19 +61,7 @@ function MapScreenOverlays({
         onStartLevel={state.handleStartLevel}
         onOpenLounge={state.handleOpenLounge}
       />
-      <SanctuaryBuildOverlay
-        presentation={state.buildPhase.presentation}
-        isFlightBuildActive={state.isFlightBuildActive}
-        skipBubble={state.buildPhase.skipBubble}
-        onSkip={state.buildPhase.handleSkip}
-        onContinue={state.buildPhase.handleContinue}
-        onViewSanctuary={state.buildPhase.handleViewSanctuary}
-      />
-      <DiscoveryMapOverlay
-        discovery={state.discovery.mapDiscovery}
-        onSkip={state.discovery.skip}
-        onComplete={state.discovery.complete}
-      />
+      <SequenceVisualOverlays state={state} />
     </>
   );
 }
@@ -102,7 +93,11 @@ export function MapScreen(): ReactNode {
   useTrackScreen('map');
   const state = useMapScreenState();
   if (!state.isReady) return <MapLoading />;
-
+  const hideCard =
+    state.adventure.isObjectiveOpen ||
+    Boolean(state.buildPhase.presentation) ||
+    Boolean(state.stoneFillPhase.stoneFillState) ||
+    state.discovery.mapDiscovery?.id === 'sanctuaryGhost';
   return (
     <Box
       data-testid="adventure-map"
@@ -111,13 +106,12 @@ export function MapScreen(): ReactNode {
     >
       <MapBanners state={state} />
       <MapSidebar />
-      <DailyChallengeMapCard
-        hidden={state.adventure.isObjectiveOpen || Boolean(state.buildPhase.presentation)}
-      />
+      <DailyChallengeMapCard hidden={hideCard} />
       <MapChaptersList
         adventure={state.adventure}
         visibleChapters={state.chapterVisibility.visibleChapters}
         activeBuild={state.buildPhase.presentation}
+        activeStoneFill={state.stoneFillPhase.stoneFillState}
       />
       <MapCloudHorizon
         hiddenChaptersCount={state.chapterVisibility.hiddenChaptersCount}

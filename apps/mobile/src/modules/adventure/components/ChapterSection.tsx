@@ -24,6 +24,7 @@ export interface ChapterSectionProps {
   readonly onBuyChapter: (chapter: Chapter) => void;
   readonly improvableLevels?: readonly AdventureLevel[];
   readonly sanctuaryBuiltTiers?: number;
+  readonly sanctuaryStones?: number;
   readonly sanctuaryIsRising?: boolean;
   readonly sanctuaryShowBursts?: boolean;
   readonly sanctuaryHasGaugeProgress?: boolean;
@@ -91,6 +92,7 @@ function SanctuarySlot({
       colorKey={chapter.colorKey}
       sanctuary={chapter.sanctuary}
       builtTiers={props.sanctuaryBuiltTiers ?? 0}
+      stones={props.sanctuaryStones}
       isUnlocked={isChapterUnlocked}
       lastLevelXPercent={lastX}
       isRising={props.sanctuaryIsRising}

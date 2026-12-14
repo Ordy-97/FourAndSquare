@@ -1,63 +1,18 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { isFeatureEnabled } from '../../../shared/config/index.js';
-import { useDiscoveryStore, type ActiveDiscovery } from '../../discovery/index.js';
+import { useDiscoveryStore } from '../../discovery/index.js';
 import { useSanctuary, type ActiveBuildPresentation } from '../../sanctuary/index.js';
 import type { useAdventure } from '../hooks/useAdventure.js';
+import type { ActiveStoneFillState } from '../hooks/useStoneFillPhase.js';
 import type { Chapter } from '../model/types.js';
 import { ChapterSection } from './ChapterSection.js';
+import { computeSanctuaryProps } from './mapChapterSanctuaryProps.js';
 
 export interface MapChaptersListProps {
   readonly adventure: ReturnType<typeof useAdventure>;
   readonly visibleChapters?: readonly Chapter[];
   readonly activeBuild?: ActiveBuildPresentation | null;
-}
-
-function resolveChapterHighlight(
-  activeDiscovery: ActiveDiscovery | null,
-  chapter: Chapter,
-  firstChapterId?: string,
-): 'sanctuaryGhost' | 'firstStone' | null {
-  if (!activeDiscovery) return null;
-  if (activeDiscovery.id === 'sanctuaryGhost' && chapter.number === 1) return 'sanctuaryGhost';
-  const targetCh = activeDiscovery.meta?.chapterId ?? firstChapterId;
-  return activeDiscovery.id === 'firstStone' && targetCh === chapter.id ? 'firstStone' : null;
-}
-
-function hasChapterGaugeProgress(
-  chProg?: {
-    readonly builtTiers?: number;
-    readonly stones?: number;
-  },
-  awaitingFirstStoneImpact?: boolean,
-): boolean {
-  if (awaitingFirstStoneImpact) return false;
-  if (!isFeatureEnabled('discovery')) return true;
-  return (chProg?.stones ?? 0) > 0 || (chProg?.builtTiers ?? 0) > 0;
-}
-
-function computeSanctuaryProps(params: {
-  readonly chapter: Chapter;
-  readonly activeBuild: ActiveBuildPresentation | null;
-  readonly chProg?: { readonly builtTiers?: number; readonly stones?: number };
-  readonly activeDiscovery: ActiveDiscovery | null;
-  readonly isImpactReady: boolean;
-  readonly firstChapterId?: string;
-}) {
-  const { chapter, activeBuild, chProg, activeDiscovery, isImpactReady, firstChapterId } = params;
-  const isBuilding = activeBuild?.build.chapterId === chapter.id;
-  const highlight = resolveChapterHighlight(activeDiscovery, chapter, firstChapterId);
-  const showFirstStoneBurst = highlight === 'firstStone' && isImpactReady;
-  return {
-    sanctuaryBuiltTiers: isBuilding ? activeBuild.displayedTier : (chProg?.builtTiers ?? 0),
-    sanctuaryIsRising: isBuilding ? activeBuild.isRising : false,
-    sanctuaryShowBursts: (isBuilding ? activeBuild.showBursts : false) || showFirstStoneBurst,
-    sanctuaryHasGaugeProgress: hasChapterGaugeProgress(
-      chProg,
-      highlight === 'firstStone' && !isImpactReady,
-    ),
-    sanctuaryDiscoveryHighlight: highlight,
-  };
+  readonly activeStoneFill?: ActiveStoneFillState | null;
 }
 
 function renderChapterItem(params: {
@@ -93,6 +48,7 @@ export function MapChaptersList({
   adventure,
   visibleChapters,
   activeBuild = null,
+  activeStoneFill = null,
 }: MapChaptersListProps): ReactNode {
   const navigate = useNavigate();
   const { progress } = useSanctuary();
@@ -108,6 +64,7 @@ export function MapChaptersList({
         const sanctuaryProps = computeSanctuaryProps({
           chapter,
           activeBuild,
+          activeStoneFill,
           chProg: progress[chapter.id],
           activeDiscovery,
           isImpactReady,

@@ -148,11 +148,11 @@ export const chapterSchema = z
   })
   .refine(
     (ch) => {
-      const expected =
+      const exp =
         ch.levels.length === SHORT_CHAPTER_LEVEL_COUNT
           ? SHORT_CHAPTER_TIER_COSTS
           : LONG_CHAPTER_TIER_COSTS;
-      return ch.sanctuary.tiers.every((tier, idx) => tier.cost === expected[idx]);
+      return ch.sanctuary.tiers.every((tier, idx) => tier.cost === exp[idx]);
     },
     {
       message: 'Sanctuary tier costs do not match chapter level count',
@@ -160,6 +160,4 @@ export const chapterSchema = z
     },
   );
 
-export const adventureDataSchema = z.object({
-  boughtChapters: z.array(z.string()),
-});
+export const adventureDataSchema = z.object({ boughtChapters: z.array(z.string()) });

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { SANCTUARY_CARD_ART_WIDTH, SANCTUARY_ZONE_HEIGHT } from '../config/sanctuaryConfig.js';
 import type { ChapterSanctuary as ChapterSanctuaryModel } from '../model/schema.js';
 import { SanctuaryArtwork } from './SanctuaryArtwork.js';
+
+export { SanctuaryGauge } from './ChapterSanctuaryGauge.js';
 
 export function ConnectorPath({
   xPercent,
@@ -32,60 +33,24 @@ export function ConnectorPath({
   );
 }
 
-function GaugeSegments({
-  builtTiers,
-  accent,
-  border,
-}: {
-  readonly builtTiers: number;
-  readonly accent: string;
-  readonly border: string;
-}): ReactNode {
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-      {[0, 1, 2, 3].map((idx) => (
-        <Box
-          key={idx}
-          sx={{
-            width: 26,
-            height: 6,
-            borderRadius: '999px',
-            bgcolor: idx < builtTiers ? accent : border,
-            transition: 'background-color 300ms ease',
-          }}
-        />
-      ))}
-    </Box>
-  );
-}
-
-export function SanctuaryGauge({
-  builtTiers,
-  tierLabel,
-  accent,
-  border,
-  chapterNumber,
-}: {
-  readonly builtTiers: number;
-  readonly tierLabel: string;
-  readonly accent: string;
-  readonly border: string;
-  readonly chapterNumber: number;
-}): ReactNode {
-  return (
-    <Box
-      data-testid={`chapter-sanctuary-gauge-${chapterNumber}`}
-      sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.75 }}
-    >
-      <GaugeSegments builtTiers={builtTiers} accent={accent} border={border} />
-      <Typography
-        variant="caption"
-        sx={{ fontWeight: 700, color: 'text.secondary', fontSize: '12px' }}
-      >
-        {tierLabel}
-      </Typography>
-    </Box>
-  );
+export function resolvePedestalStyle(
+  highlight: 'sanctuaryGhost' | 'firstStone' | null | undefined,
+  accent: string,
+) {
+  return {
+    borderRadius: '24px',
+    border: highlight === 'sanctuaryGhost' ? `2px dashed ${accent}` : 'none',
+    boxShadow:
+      highlight === 'sanctuaryGhost'
+        ? '0 0 28px rgb(var(--mui-palette-warning-mainChannel) / 0.55)'
+        : highlight === 'firstStone'
+          ? '0 0 0 4px rgb(var(--mui-palette-warning-mainChannel) / 0.6)'
+          : 'none',
+    background:
+      highlight === 'sanctuaryGhost'
+        ? 'radial-gradient(circle, var(--mui-palette-festive-mango-light) 0%, transparent 74%)'
+        : 'transparent',
+  } as const;
 }
 
 export function LockedSanctuary({

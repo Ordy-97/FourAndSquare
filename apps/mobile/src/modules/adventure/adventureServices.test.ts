@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { computeNodePositions } from './services/nodePositions.js';
 import { describeObjective } from './services/objective.js';

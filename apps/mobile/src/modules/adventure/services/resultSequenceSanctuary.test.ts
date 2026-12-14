@@ -63,4 +63,36 @@ describe('resultSequenceMachine — build phase', () => {
     expect(s.phase).toBe('done');
     expect(s.isPawnMoving).toBe(false);
   });
+
+  it('chains flight -> motif -> stoneFill -> pawn without overlapping phases', () => {
+    const motifCtx: SequenceContext = { ...baseCtx, earnedMotifId: 'cool' };
+    const stoneFill = {
+      chapterId: 'chapter-1',
+      stonesGained: 1,
+      fromStones: 0,
+      toStones: 1,
+      builtTiers: 0,
+      tierCost: 2,
+    };
+    let s = transitionSequence(INITIAL_SEQUENCE_STATE, { type: 'START', context: motifCtx });
+    s = transitionSequence(s, { type: 'FINISH_ILLUMINATE' });
+    s = transitionSequence(s, { type: 'FINISH_CELEBRATE' });
+    s = transitionSequence(s, { type: 'NEXT_LEVEL_CLICKED' });
+    expect(s.phase).toBe('flight');
+
+    s = transitionSequence(s, { type: 'FINISH_FLIGHT', stoneFill });
+    expect(s.phase).toBe('motif');
+    expect(s.isMotifAbsorbing).toBe(false);
+
+    s = transitionSequence(s, { type: 'MOTIF_IMPACT' });
+    expect(s.isMotifAbsorbing).toBe(true);
+
+    s = transitionSequence(s, { type: 'FINISH_MOTIF' });
+    expect(s.phase).toBe('stoneFill');
+    expect(s.isMotifAbsorbing).toBe(false);
+
+    s = transitionSequence(s, { type: 'FINISH_STONE_FILL' });
+    expect(s.phase).toBe('pawn');
+    expect(s.isPawnMoving).toBe(true);
+  });
 });

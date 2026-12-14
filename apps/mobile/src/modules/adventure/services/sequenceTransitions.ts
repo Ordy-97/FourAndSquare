@@ -7,11 +7,18 @@ import type {
 import {
   determinePostBuildPhase,
   enterBuildPhase,
+  enterPostMotifPhase,
   finishIlluminate,
   handleSkip,
 } from './sequenceSkipTransitions.js';
 
-export { determinePostBuildPhase, enterBuildPhase, finishIlluminate, handleSkip };
+export {
+  determinePostBuildPhase,
+  enterBuildPhase,
+  enterPostMotifPhase,
+  finishIlluminate,
+  handleSkip,
+};
 
 export function createReducedStartState(ctx: SequenceContext): SequenceState {
   const victory = ctx.isVictory;
@@ -54,6 +61,30 @@ export function createVictoryStartState(ctx: SequenceContext): SequenceState {
   return createInitialState(ctx, ctx.previousWinStreak);
 }
 
+function resolveInstantContinueState(
+  state: SequenceState,
+  targetContext: SequenceContext,
+  reduced: boolean,
+  resolvedBuild?: SequenceBuildPayload,
+): SequenceState {
+  const topState = {
+    ...state,
+    context: targetContext,
+    topBarCoins: targetContext.previousCoins + targetContext.coinsGained,
+    topBarStars: targetContext.previousStars + targetContext.starsEarned,
+    isFlightActive: false,
+  };
+  if (reduced) {
+    return resolvedBuild
+      ? enterBuildPhase(topState, targetContext, resolvedBuild)
+      : { ...topState, phase: determinePostBuildPhase(true, targetContext), isPawnMoving: false };
+  }
+  if (targetContext.earnedMotifId && !targetContext.skipSequenceMotifFlight) {
+    return { ...topState, phase: 'motif', isMotifAbsorbing: false };
+  }
+  return enterPostMotifPhase(topState, targetContext, { build: resolvedBuild });
+}
+
 export function handleContinue(
   state: SequenceState,
   reduced: boolean,
@@ -64,21 +95,8 @@ export function handleContinue(
   const resolvedBuild = build ?? ctx.build;
   const targetContext: SequenceContext = { ...ctx, autoOpenNext: true, build: resolvedBuild };
   const noGains = ctx.coinsGained === 0 && ctx.starsEarned === 0;
-
   if (reduced || !ctx.isVictory || noGains) {
-    const topState = {
-      ...state,
-      context: targetContext,
-      topBarCoins: ctx.previousCoins + ctx.coinsGained,
-      topBarStars: ctx.previousStars + ctx.starsEarned,
-      isFlightActive: false,
-    };
-    if (resolvedBuild) return enterBuildPhase(topState, targetContext, resolvedBuild);
-    return {
-      ...topState,
-      phase: determinePostBuildPhase(reduced, targetContext),
-      isPawnMoving: !reduced && Boolean(ctx.toLevelNumber) && ctx.advancePawn !== false,
-    };
+    return resolveInstantContinueState(state, targetContext, reduced, resolvedBuild);
   }
   return {
     ...state,

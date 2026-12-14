@@ -1,23 +1,23 @@
 @keyframes discoveryFlyToTarget {
   0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.55);
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.75);
   }
 
-  18% {
+  20% {
     opacity: 1;
     transform: translate(calc(-50% + var(--arc-x, -18px)), calc(-50% + var(--arc-y, -36px)))
       scale(1.18);
   }
 
-  85% {
+  90% {
     opacity: 1;
     transform: translate(calc(-50% + var(--dx, 0)), calc(-50% + var(--dy, 0))) scale(1);
   }
 
   100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx, 0)), calc(-50% + var(--dy, 0))) scale(0.6);
+    opacity: 0.9;
+    transform: translate(calc(-50% + var(--dx, 0)), calc(-50% + var(--dy, 0))) scale(0.72);
   }
 }
 
@@ -36,6 +36,16 @@
   }
 }
 
+.ghostSpotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 1295;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 48%, transparent 20%, var(--fas-mascot-scrim) 80%);
+  opacity: 0.72;
+  transition: opacity 350ms ease;
+}
+
 .flightToken {
   position: fixed;
   z-index: 1340;
@@ -44,13 +54,13 @@
   place-items: center;
   border-radius: 50%;
   box-shadow: var(--fas-arena-card-shadow);
-  animation: discoveryFlyToTarget 620ms cubic-bezier(0.22, 0.85, 0.35, 1) forwards;
+  animation: discoveryFlyToTarget 1350ms cubic-bezier(0.22, 0.85, 0.35, 1) forwards;
 }
 
 .stoneToken {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   background: var(--fas-arena-icon-badge-bg);
   border: 2.5px solid var(--fas-mascot-gold);
 }

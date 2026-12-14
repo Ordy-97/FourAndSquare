@@ -49,6 +49,8 @@ function ReserveNotice({ reserve }: { readonly reserve: number }): ReactNode {
   );
 }
 
+const SCREEN_ROOT_SX = { minHeight: '100dvh', px: 2, pt: 2, pb: 10 } as const;
+
 function SanctuaryContent(props: {
   readonly current: SanctuaryPageChapter;
   readonly prevId: string | null;
@@ -66,13 +68,7 @@ function SanctuaryContent(props: {
   return (
     <Box
       data-testid="sanctuary-screen"
-      sx={{
-        minHeight: '100dvh',
-        bgcolor: `var(--mui-palette-chapters-${current.colorKey}-bg)`,
-        px: 2,
-        pt: 2,
-        pb: 10,
-      }}
+      sx={{ ...SCREEN_ROOT_SX, bgcolor: `var(--mui-palette-chapters-${current.colorKey}-bg)` }}
     >
       <Box sx={{ maxWidth: 480, mx: 'auto' }}>
         <SanctuaryHeader
@@ -109,6 +105,9 @@ export function SanctuaryScreen({ chapterId, chapters }: SanctuaryScreenProps): 
         properties: { chapter_id: current.id, from: 'map' },
       });
     }
+    return () => {
+      getBoardAudio().stop?.('tierRise');
+    };
   }, [current]);
 
   if (!current) return null;
@@ -116,7 +115,9 @@ export function SanctuaryScreen({ chapterId, chapters }: SanctuaryScreenProps): 
   const chapProgress = progress[current.id] ?? { builtTiers: 0, stones: 0 };
   const handleReplay = () => {
     setReplayCount((c) => c + 1);
-    if (useSettingsStore.getState().soundEnabled) getBoardAudio().play('tierRise');
+    const audio = getBoardAudio();
+    audio.stop?.('tierRise');
+    if (useSettingsStore.getState().soundEnabled) audio.play('tierRise');
     if (useSettingsStore.getState().hapticsEnabled) void capacitorHapticsPort.impact('success');
   };
   return (

@@ -54,6 +54,7 @@ export interface AudioPlayOptions {
   readonly rate?: number;
   readonly volume?: number;
   readonly controller?: 'human' | 'ai';
+  readonly onEnd?: () => void;
 }
 
 export interface PlayedSoundRecord {

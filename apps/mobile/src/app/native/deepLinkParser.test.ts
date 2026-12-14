@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getStoredAcqSrc } from '../../services/acquisitionSource.js';
 import { clearPendingInviteRoom, getPendingInviteRoom } from '../../shared/invite/index.js';

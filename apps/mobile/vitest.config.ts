@@ -8,8 +8,7 @@ const pkg = JSON.parse(
   readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'),
 ) as { readonly version: string };
 
-// Cap at 2 workers: happy-dom environments are RAM-heavy and more workers add contention.
-const TEST_THREADS = Math.max(1, Math.min(2, Math.floor(cpus().length / 2)));
+const TEST_THREADS = Math.max(2, Math.min(3, cpus().length - 1));
 
 export default defineConfig({
   plugins: [react()],
@@ -22,16 +21,22 @@ export default defineConfig({
     },
   },
   test: {
-    environment: 'happy-dom',
+    environment: 'node',
+    environmentMatchGlobs: [
+      ['**/*.test.tsx', 'happy-dom'],
+      ['**/*.spec.tsx', 'happy-dom'],
+    ],
     globals: true,
+    css: false,
+    setupFiles: ['./src/test/vitestSetup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
-    pool: 'threads',
+    pool: 'vmThreads',
     poolOptions: {
-      threads: {
+      vmThreads: {
         minThreads: 1,
         maxThreads: TEST_THREADS,
+        memoryLimit: '1.2GB',
       },
     },
-    isolate: true,
   },
 });

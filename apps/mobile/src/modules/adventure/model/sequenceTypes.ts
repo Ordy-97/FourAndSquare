@@ -1,3 +1,4 @@
+import type { MotifId } from '@fourandsquare/game-core';
 import type { PendingBuild } from '../../sanctuary/index.js';
 
 export type SequencePhase =
@@ -6,12 +7,23 @@ export type SequencePhase =
   | 'celebrate'
   | 'ready'
   | 'flight'
+  | 'motif'
+  | 'stoneFill'
   | 'build'
   | 'pawn'
   | 'objective'
   | 'done';
 
 export type SequenceBuildPayload = PendingBuild;
+
+export interface StoneFillPayload {
+  readonly chapterId: string;
+  readonly stonesGained: number;
+  readonly fromStones: number;
+  readonly toStones: number;
+  readonly builtTiers: number;
+  readonly tierCost: number;
+}
 
 export interface SequenceContext {
   readonly sequenceId?: string;
@@ -21,6 +33,10 @@ export interface SequenceContext {
   readonly coinsGained: number;
   readonly stonesGained?: number;
   readonly chapterId?: string;
+  readonly earnedMotifId?: MotifId;
+  readonly skipSequenceMotifFlight?: boolean;
+  readonly stoneFill?: StoneFillPayload;
+  readonly reserveStones?: number;
   readonly previousCoins: number;
   readonly previousStars: number;
   readonly previousWinStreak: number;
@@ -47,6 +63,7 @@ export interface SequenceState {
   readonly topBarStars: number;
   readonly isIlluminating: boolean;
   readonly isFlightActive: boolean;
+  readonly isMotifAbsorbing?: boolean;
   readonly isPawnMoving: boolean;
 }
 
@@ -59,7 +76,21 @@ export type SequenceEvent =
   | { readonly type: 'CONTINUE_CLICKED'; readonly build?: SequenceBuildPayload }
   | { readonly type: 'NEXT_LEVEL_CLICKED'; readonly build?: SequenceBuildPayload }
   | { readonly type: 'TOKENS_LANDED' }
-  | { readonly type: 'FINISH_FLIGHT'; readonly build?: SequenceBuildPayload }
+  | {
+      readonly type: 'FINISH_FLIGHT';
+      readonly build?: SequenceBuildPayload;
+      readonly stoneFill?: StoneFillPayload;
+      readonly reserveStones?: number;
+      readonly skipMotif?: boolean;
+    }
+  | { readonly type: 'MOTIF_IMPACT' }
+  | {
+      readonly type: 'FINISH_MOTIF';
+      readonly build?: SequenceBuildPayload;
+      readonly stoneFill?: StoneFillPayload;
+      readonly reserveStones?: number;
+    }
+  | { readonly type: 'FINISH_STONE_FILL' }
   | { readonly type: 'START_BUILD'; readonly build: SequenceBuildPayload }
   | { readonly type: 'FINISH_BUILD_SCROLL' }
   | { readonly type: 'FINISH_BUILD_RISE' }

@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getOrCreatePushDeviceId } from '../../modules/notifications/services/pushStorage.js';
 import {

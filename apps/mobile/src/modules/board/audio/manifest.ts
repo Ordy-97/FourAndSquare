@@ -4,6 +4,7 @@ import dialogOpenUrl from '../../../assets/audio/dialog-open.mp3';
 import discoveryRevealUrl from '../../../assets/audio/discovery-reveal.mp3';
 import levelClickUrl from '../../../assets/audio/level-click.mp3';
 import loseUrl from '../../../assets/audio/lose.mp3';
+import objectiveCompleteUrl from '../../../assets/audio/objective-complete.mp3';
 import placeUrl from '../../../assets/audio/place.mp3';
 import sanctuaryCompleteUrl from '../../../assets/audio/sanctuary-complete.mp3';
 import squareUrl from '../../../assets/audio/square.mp3';
@@ -20,7 +21,7 @@ export const AUDIO_MANIFEST: Record<AudioSoundKey, string> = {
   place: placeUrl,
   square: squareUrl,
   combo: comboUrl,
-  win: victoryModalUrl,
+  win: objectiveCompleteUrl,
   lose: loseUrl,
   tap: tapUrl,
   levelClick: levelClickUrl,

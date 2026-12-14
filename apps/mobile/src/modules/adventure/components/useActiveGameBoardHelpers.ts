@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { applyMove, type Point, type TacticalMoveType } from '@fourandsquare/game-core';
 import { i18n } from '../../../shared/i18n/index.js';
 import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
@@ -93,6 +93,14 @@ export function useBoardEffects(
   onTacticalMove: (type: TacticalMoveType, point: Point) => void,
 ) {
   const audio = useMemo(() => getBoardAudio(), []);
+  useEffect(() => {
+    return () => {
+      audio.stop?.('win');
+      audio.stop?.('lose');
+      audio.stop?.('combo');
+      audio.stop?.('square');
+    };
+  }, [audio]);
   return useMemo(
     () =>
       createEffectsHandler({

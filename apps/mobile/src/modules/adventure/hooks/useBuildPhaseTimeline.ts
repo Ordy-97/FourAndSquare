@@ -7,6 +7,19 @@ import {
 } from '../../sanctuary/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 
+const BUILD_AUDIO_KEYS: readonly AudioSoundKey[] = [
+  'stoneFly',
+  'stoneLand',
+  'tierRise',
+  'tierReward',
+  'sanctuaryComplete',
+];
+
+export function stopBuildAudio(keys: readonly AudioSoundKey[] = BUILD_AUDIO_KEYS): void {
+  const audio = getBoardAudio();
+  for (const key of keys) audio.stop?.(key);
+}
+
 export function playBuildSound(key: AudioSoundKey, rate?: number): void {
   if (!useSettingsStore.getState().soundEnabled) return;
   getBoardAudio().play(key, rate ? { rate } : undefined);
@@ -48,20 +61,24 @@ export function scheduleStoneLandingAudio(
   return timers;
 }
 
-export function createBuildPresBase(
-  build: PendingBuild,
-  colorKey: string,
-  sanctuary: ActiveBuildPresentation['sanctuary'],
-  isShortVersion: boolean,
-): ActiveBuildPresentation {
+export interface CreateBuildPresBaseInput {
+  readonly build: PendingBuild;
+  readonly colorKey: string;
+  readonly sanctuary: ActiveBuildPresentation['sanctuary'];
+  readonly isShortVersion: boolean;
+  readonly fromLevelNumber?: number;
+}
+
+export function createBuildPresBase(input: CreateBuildPresBaseInput): ActiveBuildPresentation {
   return {
-    build,
-    stage: 'scroll',
-    displayedTier: build.fromTier,
+    build: input.build,
+    fromLevelNumber: input.fromLevelNumber,
+    stage: 'stones',
+    displayedTier: input.build.fromTier,
     isRising: false,
     showBursts: false,
-    isShortVersion,
-    sanctuary,
-    colorKey,
+    isShortVersion: input.isShortVersion,
+    sanctuary: input.sanctuary,
+    colorKey: input.colorKey,
   };
 }

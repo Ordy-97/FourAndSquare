@@ -74,11 +74,21 @@ export function usePlayResultDialogHandlers(
   };
 }
 
-export function useDefeatAudioEffect(isDialogOpen: boolean, isVictory: boolean): void {
+export function useResultModalAudioLifecycle(isDialogOpen: boolean, isVictory: boolean): void {
   useEffect(() => {
-    if (isDialogOpen && !isVictory && useSettingsStore.getState().soundEnabled) {
-      getBoardAudio().play('lose');
+    const audio = getBoardAudio();
+    if (!isDialogOpen) return;
+    audio.stop?.('win');
+    if (!isVictory && useSettingsStore.getState().soundEnabled) {
+      audio.stop?.('lose');
+      audio.play('lose');
     }
+    return () => {
+      audio.stop?.('victoryModal');
+      audio.stop?.('star');
+      audio.stop?.('lose');
+      audio.stop?.('win');
+    };
   }, [isDialogOpen, isVictory]);
 }
 

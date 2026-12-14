@@ -3,31 +3,22 @@
   inset: 0;
   z-index: 1300;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 35%, transparent 18%, var(--fas-mascot-scrim) 78%);
+  background: radial-gradient(circle at 50% 40%, transparent 20%, var(--fas-mascot-scrim) 80%);
   opacity: 0.78;
   transition: opacity 250ms ease;
 }
 
 .stoneToken {
   position: fixed;
-  z-index: 1350;
+  left: 0;
+  top: 0;
+  z-index: 1405;
   pointer-events: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  animation: stoneArcFly var(--fly-ms, 600ms) var(--fly-ease, cubic-bezier(0.5, 0, 0.3, 1)) both;
-}
-
-.stoneDelay1 {
-  animation-delay: 80ms;
-}
-
-.stoneDelay2 {
-  animation-delay: 160ms;
-}
-
-.stoneDelay3 {
-  animation-delay: 240ms;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
 .skipToast {
@@ -49,29 +40,6 @@
   white-space: nowrap;
   box-shadow: var(--fas-arena-card-shadow);
   animation: toastFade 250ms ease both;
-}
-
-@keyframes stoneArcFly {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.65);
-  }
-
-  22% {
-    opacity: 1;
-    transform: translate(calc(-50% + var(--arc-x, -12px)), calc(-50% + var(--arc-y, -38px)))
-      scale(1.1);
-  }
-
-  88% {
-    opacity: 1;
-    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(1);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(0.75);
-  }
 }
 
 @keyframes toastFade {

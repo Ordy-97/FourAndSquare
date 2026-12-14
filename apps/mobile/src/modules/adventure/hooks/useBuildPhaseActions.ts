@@ -13,7 +13,7 @@ import {
 import type { SequenceContext } from '../model/sequenceTypes.js';
 import type { Chapter } from '../model/types.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
-import { playBuildSound } from './useBuildPhaseTimeline.js';
+import { playBuildSound, stopBuildAudio } from './useBuildPhaseTimeline.js';
 
 type Dispatch = ReturnType<typeof useResultSequenceStore.getState>['dispatch'];
 
@@ -77,6 +77,7 @@ function useContinueAndViewHandlers(
 ) {
   const navigate = useNavigate();
   const handleContinue = useCallback(() => {
+    stopBuildAudio();
     markConsumed(false);
     setPresentation(null);
     useDiscoveryStore.getState().dismissActive();
@@ -84,6 +85,7 @@ function useContinueAndViewHandlers(
   }, [dispatch, markConsumed, setPresentation]);
   const handleViewSanctuary = useCallback(
     (chapterId: string) => {
+      stopBuildAudio();
       markConsumed(false);
       setPresentation(null);
       dispatch({ type: 'OPEN_SANCTUARY' });
@@ -112,6 +114,7 @@ export function useBuildPhaseHandlers(params: {
     dispatch,
   );
   const handleSkip = useCallback(() => {
+    stopBuildAudio();
     playBuildSound('buildSkip');
     const currentPhase = useResultSequenceStore.getState().phase;
     const buildToSkip = context?.build ?? useSanctuaryStore.getState().pendingBuilds[0];

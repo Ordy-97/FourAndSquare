@@ -1,22 +1,15 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { setMapAnimationActive } from '../../../shared/lib/overlaySlot.js';
-import { isReducedMotionPreferred } from '../../board/index.js';
-import { useSanctuaryStore } from '../../sanctuary/index.js';
-import { SEQUENCE_DURATIONS } from '../config/sequenceConfig.js';
-import type { SequenceContext } from '../model/sequenceTypes.js';
+import type { SequenceContext, SequencePhase } from '../model/sequenceTypes.js';
 import type { AdventureLevel, Chapter } from '../model/types.js';
-import { animatePawnMovement } from '../services/animatePawnMovement.js';
 import { launchFlyingTokens } from '../services/flyingTokens.js';
-import {
-  anchorToPreviousLevel,
-  resolvePawnDest,
-  scrollTargetIntoViewIfNeeded,
-  scrollToTarget,
-} from '../services/mapScrollUtils.js';
+import { anchorToPreviousLevel, scrollTargetIntoViewIfNeeded } from '../services/mapScrollUtils.js';
 import { runMapReturnSequence } from '../services/mapReturnSequence.js';
+import { resolveSanctuaryPostFlight } from '../services/sanctuaryFlightResolver.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
+import { runPawnAfterReturnScroll } from './pawnPhaseRunner.js';
 import { useBuildPhase } from './useBuildPhase.js';
+import { useMotifPhase, useStoneFillPhase } from './useStoneFillPhase.js';
 
 interface MapCoordinatorParams {
   readonly chapters: readonly Chapter[];
@@ -27,16 +20,14 @@ interface MapCoordinatorParams {
 }
 
 type Dispatch = ReturnType<typeof useResultSequenceStore.getState>['dispatch'];
+const ANIMATED_PHASES = new Set<SequencePhase>(['flight', 'motif', 'stoneFill', 'build', 'pawn']);
 
 function useFlightPhase(
   isReady: boolean,
-  phase: string,
-  context: SequenceContext | null,
+  phase: SequencePhase,
+  fromLevel: number | undefined,
   dispatch: Dispatch,
 ) {
-  const fromLevel = context?.fromLevelNumber;
-  const stonesGained = context?.stonesGained;
-  const chapterId = context?.build?.chapterId ?? context?.chapterId;
   useEffect(() => {
     if (!isReady || phase !== 'flight') return;
     const src = fromLevel
@@ -45,37 +36,15 @@ function useFlightPhase(
     if (src) scrollTargetIntoViewIfNeeded(src, false);
     return launchFlyingTokens({
       sourceElement: src,
-      stonesGained,
-      chapterId,
       onLanded: () => dispatch({ type: 'TOKENS_LANDED' }),
-      onComplete: () =>
-        dispatch({
-          type: 'FINISH_FLIGHT',
-          build: isFeatureEnabled('sanctuaries')
-            ? useSanctuaryStore.getState().pendingBuilds[0]
-            : undefined,
-        }),
+      onComplete: () => dispatch({ type: 'FINISH_FLIGHT', ...resolveSanctuaryPostFlight(true) }),
     });
-  }, [isReady, phase, fromLevel, stonesGained, chapterId, dispatch]);
-}
-
-function scrollPawnDestination(
-  params: MapCoordinatorParams,
-  toLevel: number,
-  fromLevel?: number,
-): boolean {
-  anchorToPreviousLevel(fromLevel);
-  const chapter = params.chapters.find((c) => c.levels.some((l) => l.number === toLevel));
-  const isLocked = Boolean(chapter && !params.isChapterUnlocked(chapter));
-  const dest = resolvePawnDest(chapter?.number, isLocked, toLevel);
-  if (!isLocked) scrollToTarget(dest, true);
-  else scrollTargetIntoViewIfNeeded(dest, true);
-  return isLocked;
+  }, [isReady, phase, fromLevel, dispatch]);
 }
 
 function usePawnPhase(
   params: MapCoordinatorParams,
-  phase: string,
+  phase: SequencePhase,
   context: SequenceContext | null,
   dispatch: Dispatch,
 ) {
@@ -85,24 +54,13 @@ function usePawnPhase(
       if (phase === 'pawn') dispatch({ type: 'FINISH_PAWN' });
       return;
     }
-    const isLocked = scrollPawnDestination(params, context.toLevelNumber, context.fromLevelNumber);
-    if (context.advancePawn === false) {
-      const delay = isReducedMotionPreferred() ? 0 : SEQUENCE_DURATIONS.pawnSettleDelayMs;
-      const timer = setTimeout(() => dispatch({ type: 'FINISH_PAWN' }), delay);
-      return () => clearTimeout(timer);
-    }
-    return animatePawnMovement({
-      fromLevel: context.fromLevelNumber,
-      toLevel: context.toLevelNumber,
-      chapterUnlocked: !isLocked,
-      onComplete: () => dispatch({ type: 'FINISH_PAWN' }),
-    });
+    return runPawnAfterReturnScroll(params.chapters, params.isChapterUnlocked, context, dispatch);
   }, [params, phase, context, dispatch]);
 }
 
 function useObjectivePhase(
   params: MapCoordinatorParams,
-  phase: string,
+  phase: SequencePhase,
   context: SequenceContext | null,
   dispatch: Dispatch,
 ) {
@@ -113,7 +71,6 @@ function useObjectivePhase(
     () => () => {
       if (timerRef.current) clearTimeout(timerRef.current);
       cancelTourRef.current?.();
-      cancelTourRef.current = null;
     },
     [],
   );
@@ -135,13 +92,29 @@ function useObjectivePhase(
   }, [params, phase, context, dispatch]);
 }
 
+function useAnchorAndActiveEffects(
+  isReady: boolean,
+  phase: SequencePhase,
+  fromLevel: number | undefined,
+  isAnimating: boolean,
+) {
+  useLayoutEffect(() => {
+    const anchor =
+      phase === 'flight' || phase === 'motif' || phase === 'build' || phase === 'stoneFill';
+    if (isReady && anchor && fromLevel) anchorToPreviousLevel(fromLevel);
+  }, [isReady, phase, fromLevel]);
+  useEffect(() => {
+    setMapAnimationActive(isAnimating);
+    return () => setMapAnimationActive(false);
+  }, [isAnimating]);
+}
+
 export function useMapSequenceCoordinator(params: MapCoordinatorParams) {
   const phase = useResultSequenceStore((s) => s.phase);
   const context = useResultSequenceStore((s) => s.context);
   const dispatch = useResultSequenceStore((s) => s.dispatch);
   const skip = useResultSequenceStore((s) => s.skip);
   const isReady = params.isReady ?? true;
-  const isAnimating = isReady && (phase === 'flight' || phase === 'build' || phase === 'pawn');
   const buildPhase = useBuildPhase({
     isReady,
     phase,
@@ -149,25 +122,27 @@ export function useMapSequenceCoordinator(params: MapCoordinatorParams) {
     chapters: params.chapters,
     dispatch,
   });
+  const stoneFillPhase = useStoneFillPhase(isReady, phase, context, dispatch);
 
-  useLayoutEffect(() => {
-    if (isAnimating && context?.fromLevelNumber) anchorToPreviousLevel(context.fromLevelNumber);
-  }, [isAnimating, context?.fromLevelNumber]);
-  useEffect(() => {
-    setMapAnimationActive(isAnimating);
-    return () => setMapAnimationActive(false);
-  }, [isAnimating]);
-
-  useFlightPhase(isReady, phase, context, dispatch);
+  useAnchorAndActiveEffects(
+    isReady,
+    phase,
+    context?.fromLevelNumber,
+    isReady && ANIMATED_PHASES.has(phase),
+  );
+  useFlightPhase(isReady, phase, context?.fromLevelNumber, dispatch);
+  useMotifPhase(isReady, phase, dispatch);
   usePawnPhase(params, phase, context, dispatch);
   useObjectivePhase(params, phase, context, dispatch);
 
   return {
     phase,
+    motifContext: phase === 'motif' ? context : null,
+    stoneFillPhase,
     isFlightBuildActive: isReady && phase === 'flight' && Boolean(context?.build),
     buildPhase,
     handleMapClick: () => {
-      if (phase === 'flight' || phase === 'pawn') skip();
+      if (ANIMATED_PHASES.has(phase)) skip();
     },
   };
 }

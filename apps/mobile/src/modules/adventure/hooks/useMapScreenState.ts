@@ -98,13 +98,6 @@ function useMapLifecycle(adventure: AdventureHookResult) {
     adventure.completedLevels,
     isReady,
   );
-  return isReady;
-}
-
-export function useMapScreenState() {
-  const adventure = useAdventure();
-  const isReady = useMapLifecycle(adventure);
-  const { handleMapClick, buildPhase, isFlightBuildActive } = useMapCoordinator(adventure, isReady);
   const discovery = useMapDiscoveryCoordinator({
     isReady,
     chapters: adventure.chapters,
@@ -112,6 +105,13 @@ export function useMapScreenState() {
     activeLevel: adventure.activeLevel,
     completedLevels: adventure.completedLevels,
   });
+  return { isReady, discovery };
+}
+
+export function useMapScreenState() {
+  const adventure = useAdventure();
+  const { isReady, discovery } = useMapLifecycle(adventure);
+  const seq = useMapCoordinator(adventure, isReady);
   const { chapterVisibility, backgroundGradient } = useVisibleChapterStyle(adventure);
   const { handleStartLevel, handleOpenLounge } = useStartLevelHandler(adventure);
   const isSeq = useResultSequenceStore((s) => s.phase !== 'idle' && s.phase !== 'done');
@@ -128,9 +128,11 @@ export function useMapScreenState() {
   return {
     adventure,
     isReady,
-    handleMapClick,
-    buildPhase,
-    isFlightBuildActive,
+    handleMapClick: seq.handleMapClick,
+    buildPhase: seq.buildPhase,
+    stoneFillPhase: seq.stoneFillPhase,
+    motifContext: seq.motifContext,
+    isFlightBuildActive: seq.isFlightBuildActive,
     discovery,
     chapterVisibility,
     backgroundGradient,
