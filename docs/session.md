@@ -4,10 +4,10 @@
 
 ## État actuel
 
-- Branche en cours : `feat/l3-discovery`
-- Dernier commit : `16a0ebb` (chaîne `8539dcd` → `0c3642b` → `162a0bc` → `1801da8` → `dff5c93` → `16a0ebb`, base `1c9beb1` sur `feat/l2-sanctuaries`)
-- Dernier `pnpm check` : vert (`exit 0`, `337s` / `5m37s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 084` tests [`296` game-core + `10` ui + `778` mobile] sur `286` fichiers, build PWA 233 entrées / `7112.65 KiB`, 14 décembre 2026)
-- Dernier `pnpm e2e` : ciblé `15/15` vert le 14 décembre 2026 (`107,5s` / `1,7 min`, 2 workers — `discoveryFlow` `3/3`, `sanctuaryBuild` `2/2`, `motifsCarnet` `1/1`, `nextLevelFlow` `5/5`, `adventure` `2/2`, `darkMode` `2/2`) + synchro étoiles/audio Niveau 3 validée en Chromium ; `saveTransfer` `2/3` le 14 décembre 2026 (test 3 timeout 5 s sur chargement Vite à froid)
+- Branche en cours : `feat/l4-daily-plus`
+- Dernier commit : `9cf09fe` (base `feat/l3-discovery` à `68e9303` / `16a0ebb`)
+- Dernier `pnpm check` : vert (`exit 0`, `342,6s` / `5m43s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 093` tests [`296` game-core + `10` ui + `787` mobile] sur `289` fichiers, build PWA 235 entrées / `7120.39 KiB`, 14 décembre 2026)
+- Dernier `pnpm e2e` : ciblé `21/21` vert le 14 décembre 2026 (`167,7s` / `2,7 min`, 2 workers — `dailyPlus` `2/2`, `dailyChallenge` `4/4`, `discoveryFlow` `3/3`, `sanctuaryBuild` `2/2`, `motifsCarnet` `1/1`, `nextLevelFlow` `5/5`, `adventure` `2/2`, `darkMode` `2/2`)
 - Mis à jour le : 14 décembre 2026
 
 ## Reprise rapide
@@ -16,8 +16,8 @@
 
 ## Prochaines étapes
 
-1. Lot 4 — Défi du jour enrichi (`feat/l4-daily-plus`, après validation L3 par l'utilisateur)
-2. Lots 5 à 9 (`specification-realisation.md`)
+1. Lot 5 — Tailles de carrés, grilles rectangulaires et terrains en ligne (`feat/l5-terrains`, après validation L4 par l'utilisateur)
+2. Lots 6 à 9 (`specification-realisation.md`)
 3. P10 iOS & validation finale sur téléphone Android 10+ (avec `google-services.json` & Play App Signing)
 
 ## Historique condensé
@@ -53,6 +53,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | L1-MOTIFS          | Étoiles redéfinies (3 slots cumulatifs), 8 motifs `game-core`, économie v3, module `motifs` & `#/carnet`  | Validé  | [lots.md](history/lots.md)       |
 | L2-SANCTUAIRES     | Pierres d'angle, 8 monuments (48 SVG, 40 cosmétiques, 6 MP3), carte, `#/sanctuary/:id` & séquence `build` | Validé  | [lots.md](history/lots.md)       |
 | L3-DECOUVERTE      | Parcours de découverte (`fourandsquare:discovery:v1`), 3 poses mascotte, carillon MP3, carte/niveaux      | Validé  | [lots.md](history/lots.md)       |
+| L4-DEFI-PLUS       | Défi du jour enrichi (`dailyPlus`, schéma v2, +1/+2 pierres, gel de série 7j/max 2, flamme & flocon)      | Validé  | [lots.md](history/lots.md)       |
 
 ## Questions ouvertes
 
