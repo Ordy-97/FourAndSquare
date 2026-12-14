@@ -84,7 +84,9 @@ export function MapShopSidebarItem(): ReactNode {
 export function MapCarnetSidebarItem(): ReactNode {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const bounce = useDiscoveryStore((s) => s.activeDiscovery?.id === 'firstMotif');
+  const isFirstMotif = useDiscoveryStore((s) => s.activeDiscovery?.id === 'firstMotif');
+  const isImpactReady = useDiscoveryStore((s) => s.isImpactReady);
+  const bounce = isFirstMotif && isImpactReady;
   return (
     <Tooltip title={t('motifs.title')} placement="left" arrow>
       <IconButton
@@ -95,17 +97,18 @@ export function MapCarnetSidebarItem(): ReactNode {
           void navigate('/carnet');
         }}
         data-testid="map-carnet-button"
-        data-discovery-bounce={bounce ? 'firstMotif' : undefined}
+        data-discovery-bounce={isFirstMotif ? 'firstMotif' : undefined}
         sx={{
           color: 'primary.main',
           minWidth: 32,
           minHeight: 32,
           '@keyframes carnetDiscoveryBounce': {
             '0%, 100%': { transform: 'translateY(0) scale(1)' },
-            '35%': { transform: 'translateY(-7px) scale(1.16)' },
+            '35%': { transform: 'translateY(-8px) scale(1.18)' },
             '65%': { transform: 'translateY(2px) scale(0.95)' },
           },
           animation: bounce ? 'carnetDiscoveryBounce 0.55s ease-out 2' : 'none',
+          boxShadow: bounce ? '0 0 0 3px var(--mui-palette-warning-main)' : 'none',
           '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
         }}
       >

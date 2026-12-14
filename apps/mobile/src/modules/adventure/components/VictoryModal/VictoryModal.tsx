@@ -4,6 +4,7 @@ import { GameModal, type EarnedStars } from '@fourandsquare/ui';
 import { VictoryHeader } from './VictoryHeader.js';
 import { VictoryActions } from './VictoryActions.js';
 import { VictoryBodyContent } from './VictoryBodyContent.js';
+import type { VictorySanctuarySummary } from './VictorySanctuaryCard.js';
 import { useVictoryConfetti } from './useVictoryConfetti.js';
 import { useVictoryModalHandlers } from './useVictoryModalHandlers.js';
 import { useScrollToLevel } from '../../hooks/useScrollToLevel.js';
@@ -30,6 +31,7 @@ export interface VictoryModalProps {
   readonly xpGained?: number;
   readonly coinsGained?: number;
   readonly stonesGained?: number;
+  readonly sanctuarySummary?: VictorySanctuarySummary;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly hasNextLevel?: boolean;
   readonly isLastLevel?: boolean;
@@ -84,45 +86,58 @@ function VictoryTracking(props: VictoryModalProps): null {
   return null;
 }
 
-export function VictoryModal(props: VictoryModalProps): ReactNode {
-  const { scrollToLevel } = useScrollToLevel(null);
-  const earnedStars = resolveEarned(props.stars, props.starsEarned);
-  const { handleNext, handleReplay, handleViewProgress, handleModalClose } =
-    useVictoryModalHandlers(props, scrollToLevel);
-
+function VictoryModalBody(
+  props: VictoryModalProps & {
+    readonly earnedStars: EarnedStars;
+    readonly handlers: ReturnType<typeof useVictoryModalHandlers>;
+  },
+): ReactNode {
   return (
-    <GameModal
-      open={props.open}
-      onClose={handleModalClose}
-      variant="victory"
-      paperSx={{ position: 'relative' }}
-      aria-labelledby="victory-modal-title"
-      data-testid={props['data-testid'] ?? 'result-dialog'}
-      onClick={props.onSkip}
-    >
+    <>
       <VictoryTracking {...props} />
       <VictoryHeader onClose={props.onClose} closeTestId={props.closeTestId} />
       <VictoryBodyContent
-        earnedStars={earnedStars}
+        earnedStars={props.earnedStars}
         starSlotsConfig={props.starSlotsConfig}
         earnedSlots={props.earnedSlots}
         newlyEarnedSlots={props.newlyEarnedSlots}
         xp={props.xpGained}
         coins={props.coinsGained}
         stonesGained={props.stonesGained}
+        sanctuarySummary={props.sanctuarySummary}
         bonusesOffered={props.bonusesOffered}
         streak={props.streak ?? props.winStreak ?? 0}
       />
       {props.feedbackSlot ?? null}
       <VictoryActions
-        onNext={handleNext}
-        onReplay={handleReplay}
-        onViewProgress={handleViewProgress}
+        onNext={props.handlers.handleNext}
+        onReplay={props.handlers.handleReplay}
+        onViewProgress={props.handlers.handleViewProgress}
         hasNextLevel={props.hasNextLevel}
         isLastLevel={props.isLastLevel}
         nextLevelTestId={props.nextLevelTestId}
         replayTestId={props.replayTestId}
       />
+    </>
+  );
+}
+
+export function VictoryModal(props: VictoryModalProps): ReactNode {
+  const { scrollToLevel } = useScrollToLevel(null);
+  const earnedStars = resolveEarned(props.stars, props.starsEarned);
+  const handlers = useVictoryModalHandlers(props, scrollToLevel);
+
+  return (
+    <GameModal
+      open={props.open}
+      onClose={handlers.handleModalClose}
+      variant="victory"
+      paperSx={{ position: 'relative' }}
+      aria-labelledby="victory-modal-title"
+      data-testid={props['data-testid'] ?? 'result-dialog'}
+      onClick={props.onSkip}
+    >
+      <VictoryModalBody {...props} earnedStars={earnedStars} handlers={handlers} />
     </GameModal>
   );
 }

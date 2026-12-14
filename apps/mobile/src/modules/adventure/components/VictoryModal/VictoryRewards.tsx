@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
-import SquareRoundedIcon from '@mui/icons-material/SquareRounded';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import type { BonusId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
+import { CornerstoneIcon } from '../../../sanctuary/index.js';
 import { getBonusIcon, getBonusNameKey } from '../../services/bonusUi.js';
 
 export interface VictoryRewardsProps {
@@ -21,11 +21,16 @@ function StonesChip({ stonesGained }: { readonly stonesGained?: number }): React
   return (
     <Chip
       data-testid="result-stones-pill"
-      icon={<SquareRoundedIcon />}
+      icon={<CornerstoneIcon size={16} />}
       label={t('sanctuary.stonesBadge', { count: stonesGained })}
-      color="secondary"
       variant="outlined"
       size="small"
+      sx={{
+        borderColor: 'festive.mango.main',
+        bgcolor: 'festive.mango.light',
+        color: 'text.primary',
+        fontWeight: 700,
+      }}
     />
   );
 }

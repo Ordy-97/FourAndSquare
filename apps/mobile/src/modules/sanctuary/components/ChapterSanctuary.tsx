@@ -34,29 +34,32 @@ const CARD_BUTTON_SX = {
   alignItems: 'center',
 } as const;
 
-function buildCardSx(accent: string, highlight: ChapterSanctuaryProps['discoveryHighlight']) {
-  return {
-    ...CARD_BUTTON_SX,
-    borderRadius: 3,
-    px: highlight ? 1 : 0,
-    border: highlight === 'sanctuaryGhost' ? `2px dashed ${accent}` : 'none',
-    boxShadow:
-      highlight === 'firstStone'
-        ? '0 0 0 4px rgb(var(--mui-palette-warning-mainChannel) / 0.55)'
-        : 'none',
-    '&:focus-visible': { outline: `2px solid ${accent}`, borderRadius: 2 },
-  };
-}
-
 function SanctuaryArtPedestal({
+  accent,
   border,
   props,
 }: {
+  readonly accent: string;
   readonly border: string;
   readonly props: ChapterSanctuaryProps;
 }): ReactNode {
+  const highlight = props.discoveryHighlight;
+  const ringBorder = highlight === 'sanctuaryGhost' ? `2px dashed ${accent}` : 'none';
+  const ringGlow =
+    highlight === 'firstStone'
+      ? '0 0 0 4px rgb(var(--mui-palette-warning-mainChannel) / 0.6)'
+      : 'none';
   return (
-    <Box sx={{ position: 'relative', display: 'grid', placeItems: 'center' }}>
+    <Box
+      sx={{
+        position: 'relative',
+        display: 'grid',
+        placeItems: 'center',
+        borderRadius: '24px',
+        border: ringBorder,
+        boxShadow: ringGlow,
+      }}
+    >
       <Box
         aria-hidden="true"
         sx={{
@@ -72,9 +75,12 @@ function SanctuaryArtPedestal({
       <SanctuaryArtwork
         sanctuary={props.sanctuary}
         builtTiers={props.builtTiers}
-        width={SANCTUARY_CARD_ART_WIDTH}
+        width={
+          highlight === 'sanctuaryGhost' ? SANCTUARY_CARD_ART_WIDTH - 24 : SANCTUARY_CARD_ART_WIDTH
+        }
+        ghostFocus={highlight === 'sanctuaryGhost'}
         isRising={props.isRising}
-        showBursts={props.showBursts || props.discoveryHighlight === 'firstStone'}
+        showBursts={props.showBursts}
       />
     </Box>
   );
@@ -111,9 +117,12 @@ export function ChapterSanctuary(props: ChapterSanctuaryProps): ReactNode {
         data-discovery-active={props.discoveryHighlight ?? undefined}
         aria-label={t('sanctuary.cardAriaLabel', { name, tier: props.builtTiers })}
         onClick={() => props.onOpen(props.chapterId)}
-        sx={buildCardSx(accent, props.discoveryHighlight)}
+        sx={{
+          ...CARD_BUTTON_SX,
+          '&:focus-visible': { outline: `2px solid ${accent}`, borderRadius: 2 },
+        }}
       >
-        <SanctuaryArtPedestal border={border} props={props} />
+        <SanctuaryArtPedestal accent={accent} border={border} props={props} />
         <Typography
           variant="overline"
           sx={{ color: accent, fontWeight: 800, fontSize: '10px', lineHeight: 1.2, mt: 0.25 }}

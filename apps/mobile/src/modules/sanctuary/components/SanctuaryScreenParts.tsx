@@ -52,13 +52,7 @@ function NavArrows({
   );
 }
 
-export function SanctuaryHeader({
-  chapter,
-  prevId,
-  nextId,
-  onBack,
-  onNavigateChapter,
-}: {
+export function SanctuaryHeader(props: {
   readonly chapter: SanctuaryPageChapter;
   readonly prevId: string | null;
   readonly nextId: string | null;
@@ -66,11 +60,11 @@ export function SanctuaryHeader({
   readonly onNavigateChapter: (id: string) => void;
 }): ReactNode {
   const { t } = useTranslation();
-  const accent = `var(--mui-palette-chapters-${chapter.colorKey}-accent)`;
+  const accent = `var(--mui-palette-chapters-${props.chapter.colorKey}-accent)`;
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
       <IconButton
-        onClick={onBack}
+        onClick={props.onBack}
         aria-label={t('sanctuary.backToMap')}
         sx={{ minWidth: 44, minHeight: 44 }}
       >
@@ -81,13 +75,17 @@ export function SanctuaryHeader({
           variant="overline"
           sx={{ color: accent, fontWeight: 800, fontSize: '10.5px', lineHeight: 1.1 }}
         >
-          {t('sanctuary.pageEyebrow', { number: chapter.number })}
+          {t('sanctuary.pageEyebrow', { number: props.chapter.number })}
         </Typography>
         <Typography variant="h5" noWrap sx={{ fontWeight: 800, lineHeight: 1.2 }}>
-          {t(chapter.sanctuary.nameKey)}
+          {t(props.chapter.sanctuary.nameKey)}
         </Typography>
       </Box>
-      <NavArrows prevId={prevId} nextId={nextId} onNavigateChapter={onNavigateChapter} />
+      <NavArrows
+        prevId={props.prevId}
+        nextId={props.nextId}
+        onNavigateChapter={props.onNavigateChapter}
+      />
     </Box>
   );
 }
@@ -138,21 +136,16 @@ export function SanctuaryPageFooter({
   readonly onReplay: () => void;
 }): ReactNode {
   const { t } = useTranslation();
+  if (!canReplay) return null;
   return (
-    <Box sx={{ textAlign: 'center', mt: 2.5 }}>
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
-        {t('sanctuary.pageFooter')}
-      </Typography>
-      {canReplay ? (
-        <Button
-          data-testid="sanctuary-replay-button"
-          startIcon={<ReplayIcon />}
-          onClick={onReplay}
-          sx={{ minHeight: 44, fontWeight: 700 }}
-        >
-          {t('sanctuary.replayLastBuild')}
-        </Button>
-      ) : null}
-    </Box>
+    <Button
+      variant="outlined"
+      startIcon={<ReplayIcon />}
+      data-testid="sanctuary-replay-button"
+      onClick={onReplay}
+      sx={{ mt: 2.5, minHeight: 44, width: '100%', borderRadius: '999px', fontWeight: 700 }}
+    >
+      {t('sanctuary.replayBuild')}
+    </Button>
   );
 }

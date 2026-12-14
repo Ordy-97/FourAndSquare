@@ -71,7 +71,8 @@ function pushTierRiseTimers(
       }, at),
     );
   }
-  return t.scrollMs + t.stonesMs + (tierCount - 1) * t.stepGap + t.riseMs;
+  const sheetDelay = base.isShortVersion ? 0 : 250;
+  return t.scrollMs + t.stonesMs + (tierCount - 1) * t.stepGap + t.riseMs + sheetDelay;
 }
 
 export function scheduleAnimatedTimeline(

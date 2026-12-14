@@ -18,13 +18,14 @@ export function triggerBuildHaptic(style: 'light' | 'success'): void {
 }
 
 export function scrollSanctuaryIntoView(chapterId: string, reduced: boolean): boolean {
-  if (typeof document === 'undefined') return false;
+  if (typeof document === 'undefined' || typeof window === 'undefined') return false;
   const el = document.querySelector(`[data-chapter-id="${chapterId}"]`);
   if (!el) return false;
   const rect = el.getBoundingClientRect();
-  const distance = Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2);
+  const targetTop = Math.max(0, rect.top + window.scrollY - window.innerHeight * 0.22);
+  const distance = Math.abs(targetTop - window.scrollY);
   const farAway = distance > window.innerHeight * SANCTUARY_BUILD_TIMINGS.longDistanceScreens;
-  el.scrollIntoView({ behavior: reduced || farAway ? 'instant' : 'smooth', block: 'center' });
+  window.scrollTo({ top: targetTop, behavior: reduced || farAway ? 'instant' : 'smooth' });
   return !reduced && !farAway;
 }
 

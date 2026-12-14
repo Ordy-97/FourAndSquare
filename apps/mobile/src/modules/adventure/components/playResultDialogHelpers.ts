@@ -5,6 +5,7 @@ import type { AdventureLevel } from '../model/types.js';
 import { getBoardAudio } from '../../board/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import { extractResultStats, resolveBonusesOffered } from './PlayResultFeedback.js';
+import type { VictorySanctuarySummary } from './VictoryModal/VictorySanctuaryCard.js';
 
 export const NON_DIALOG_PHASES = new Set([
   'illuminate',
@@ -93,6 +94,7 @@ export function buildResultDialogProps(
     readonly isShopUnlocked: boolean;
     readonly feedbackSlot: ReactNode;
     readonly disableEscapeOrClose: boolean;
+    readonly sanctuarySummary?: VictorySanctuarySummary;
   },
 ) {
   const { loop, level, sequence } = props;

@@ -3,18 +3,12 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import { useTranslation } from 'react-i18next';
 import { MascotAvatar, type MascotExpression } from '../../../shared/ui/MascotAvatar/index.js';
 import { DISCOVERY_TIMINGS, type DiscoveryId } from '../config/discoveryConfig.js';
+import { useDiscoveryStore } from '../hooks/useDiscoveryStore.js';
 import type { ActiveDiscovery } from '../model/schema.js';
-import styles from './DiscoveryMapOverlay.module.scss';
-
-function isReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+import { DiscoveryFlightEffects } from './DiscoveryFlightEffects.js';
 
 export interface DiscoveryMapOverlayProps {
   readonly discovery: ActiveDiscovery | null;
@@ -26,10 +20,11 @@ const WRAPPER_SX = {
   position: 'fixed',
   left: 0,
   right: 0,
-  bottom: 'calc(var(--bottom-nav-actual-height, 68px) + 18px)',
+  top: 'calc(var(--safe-area-top, 0px) + 64px)',
   display: 'flex',
   justifyContent: 'center',
-  px: 2,
+  pl: 1.5,
+  pr: 7,
   zIndex: 1320,
   pointerEvents: 'none',
 } as const;
@@ -40,44 +35,68 @@ const CARD_SX = {
   alignItems: 'center',
   gap: 1.25,
   px: 1.5,
-  py: 1,
+  py: 0.75,
   borderRadius: '18px',
   border: '2px solid',
   borderColor: 'warning.main',
   bgcolor: 'background.paper',
 } as const;
 
-function resolveDurationMs(id: DiscoveryId, reduced: boolean): number {
-  if (reduced) return DISCOVERY_TIMINGS.reducedHighlightMs;
-  if (id === 'sanctuaryGhost') return DISCOVERY_TIMINGS.sanctuaryGhostMs;
-  if (id === 'firstStone') return DISCOVERY_TIMINGS.firstStoneSparkleMs;
-  return DISCOVERY_TIMINGS.firstMotifBounceMs + DISCOVERY_TIMINGS.firstMotifFlightMs;
+function isReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function resolveDurations(id: DiscoveryId, reduced: boolean) {
+  if (reduced) return { impactMs: 0, totalMs: DISCOVERY_TIMINGS.reducedHighlightMs };
+  const scrollSettleMs = 340;
+  if (id === 'firstStone') {
+    const impactMs = scrollSettleMs + DISCOVERY_TIMINGS.firstStoneFlightMs;
+    return { impactMs, totalMs: impactMs + DISCOVERY_TIMINGS.firstStoneSparkleMs };
+  }
+  if (id === 'firstMotif') {
+    const impactMs = scrollSettleMs + DISCOVERY_TIMINGS.firstMotifFlightMs;
+    return { impactMs, totalMs: impactMs + DISCOVERY_TIMINGS.firstMotifBounceMs };
+  }
+  return { impactMs: 0, totalMs: DISCOVERY_TIMINGS.sanctuaryGhostMs };
 }
 
 function scrollDiscoveryTarget(discovery: ActiveDiscovery, reduced: boolean): void {
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
   const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth';
   if (discovery.id === 'sanctuaryGhost' || discovery.id === 'firstStone') {
     const chNum = discovery.meta?.chapterNumber ?? 1;
-    const el = document.querySelector(`[data-testid="chapter-sanctuary-${chNum}"]`);
-    el?.scrollIntoView({ behavior, block: 'center' });
-    return;
-  }
-  if (discovery.id === 'firstMotif') {
-    const btn = document.querySelector(`[data-testid="map-carnet-button"]`);
-    btn?.scrollIntoView({ behavior, block: 'nearest' });
+    document
+      .querySelector(`[data-testid="chapter-sanctuary-${chNum}"]`)
+      ?.scrollIntoView({ behavior, block: 'center' });
+  } else if (discovery.id === 'firstMotif') {
+    window.scrollTo({ top: 0, behavior });
   }
 }
 
-function useDiscoveryAutoDismiss(discovery: ActiveDiscovery | null, onComplete: () => void): void {
+function useDiscoveryTimeline(
+  discovery: ActiveDiscovery | null,
+  onComplete: () => void,
+): { readonly impactReady: boolean; readonly reduced: boolean } {
+  const impactReady = useDiscoveryStore((s) => s.isImpactReady);
+  const reduced = isReducedMotion();
+
   useEffect(() => {
     if (!discovery) return;
-    const reduced = isReducedMotion();
-    scrollDiscoveryTarget(discovery, reduced);
-    const ms = resolveDurationMs(discovery.id, reduced);
-    const id = setTimeout(onComplete, ms);
-    return () => clearTimeout(id);
-  }, [discovery, onComplete]);
+    const setReady = (ready: boolean) => useDiscoveryStore.setState({ isImpactReady: ready });
+    const scrollTimer = setTimeout(() => scrollDiscoveryTarget(discovery, reduced), 20);
+    const { impactMs, totalMs } = resolveDurations(discovery.id, reduced);
+    const impactTimer = impactMs > 0 ? setTimeout(() => setReady(true), impactMs) : null;
+    if (impactMs === 0) setReady(true);
+    const doneTimer = setTimeout(onComplete, totalMs);
+    return () => {
+      clearTimeout(scrollTimer);
+      if (impactTimer) clearTimeout(impactTimer);
+      clearTimeout(doneTimer);
+    };
+  }, [discovery, reduced, onComplete]);
+
+  return { impactReady, reduced };
 }
 
 function getMascotPose(id: DiscoveryId): MascotExpression {
@@ -97,32 +116,10 @@ function resolveLabel(
   return null;
 }
 
-function VisualToken({ id }: { readonly id: DiscoveryId }): ReactNode {
-  if (id === 'firstStone') {
-    return (
-      <Box className={styles.flyingCue} data-testid="discovery-stone-fly" aria-hidden="true">
-        <AutoAwesomeIcon sx={{ color: 'warning.main', fontSize: 22 }} />
-      </Box>
-    );
-  }
-  if (id === 'firstMotif') {
-    return (
-      <Box
-        className={styles.carnetBounceTarget}
-        data-testid="discovery-motif-stamp"
-        aria-hidden="true"
-      >
-        <MenuBookOutlinedIcon sx={{ color: 'primary.main', fontSize: 22 }} />
-      </Box>
-    );
-  }
-  return null;
-}
-
 export function DiscoveryMapOverlay(props: DiscoveryMapOverlayProps): ReactNode {
   const { discovery, onSkip, onComplete } = props;
   const { t } = useTranslation();
-  useDiscoveryAutoDismiss(discovery, onComplete);
+  const { impactReady, reduced } = useDiscoveryTimeline(discovery, onComplete);
 
   if (!discovery) return null;
   const label = resolveLabel(discovery, t);
@@ -132,33 +129,35 @@ export function DiscoveryMapOverlay(props: DiscoveryMapOverlayProps): ReactNode 
   };
 
   return (
-    <Box sx={WRAPPER_SX} data-testid="discovery-overlay" data-discovery-id={discovery.id}>
-      <Paper elevation={4} sx={CARD_SX} onClick={(e) => e.stopPropagation()}>
-        <MascotAvatar
-          expression={getMascotPose(discovery.id)}
-          size={42}
-          testId="discovery-mascot"
-        />
-        <VisualToken id={discovery.id} />
-        {label && (
-          <Chip
-            size="small"
-            color="warning"
-            label={label}
-            data-testid="discovery-label"
-            sx={{ fontWeight: 800 }}
+    <>
+      <DiscoveryFlightEffects discovery={discovery} impactReady={impactReady} reduced={reduced} />
+      <Box sx={WRAPPER_SX} data-testid="discovery-overlay" data-discovery-id={discovery.id}>
+        <Paper elevation={4} sx={CARD_SX} onClick={(e) => e.stopPropagation()}>
+          <MascotAvatar
+            expression={getMascotPose(discovery.id)}
+            size={42}
+            testId="discovery-mascot"
           />
-        )}
-        <Button
-          size="small"
-          variant="text"
-          onClick={handleSkip}
-          data-testid="discovery-skip-btn"
-          sx={{ minHeight: 36, fontWeight: 700, textTransform: 'none' }}
-        >
-          {t('discovery.skip')}
-        </Button>
-      </Paper>
-    </Box>
+          {label && (
+            <Chip
+              size="small"
+              color="warning"
+              label={label}
+              data-testid="discovery-label"
+              sx={{ fontWeight: 800 }}
+            />
+          )}
+          <Button
+            size="small"
+            variant="text"
+            onClick={handleSkip}
+            data-testid="discovery-skip-btn"
+            sx={{ minHeight: 36, fontWeight: 700, textTransform: 'none' }}
+          >
+            {t('discovery.skip')}
+          </Button>
+        </Paper>
+      </Box>
+    </>
   );
 }

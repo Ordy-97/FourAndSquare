@@ -62,10 +62,12 @@ function skipBuildOrPawnPhase(
   reduced: boolean,
 ): SequenceState {
   if (state.phase === 'build') {
+    const nextCtx = { ...ctx, buildSkipped: true };
     return {
       ...state,
-      phase: determinePostBuildPhase(reduced, ctx),
-      isPawnMoving: !reduced && Boolean(ctx.toLevelNumber) && ctx.advancePawn !== false,
+      context: nextCtx,
+      phase: determinePostBuildPhase(reduced, nextCtx),
+      isPawnMoving: !reduced && Boolean(nextCtx.toLevelNumber) && nextCtx.advancePawn !== false,
     };
   }
   const canOpen = Boolean(ctx.toLevelNumber && ctx.autoOpenNext && ctx.chapterUnlocked);

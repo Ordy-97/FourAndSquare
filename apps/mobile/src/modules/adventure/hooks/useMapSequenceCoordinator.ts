@@ -31,9 +31,12 @@ type Dispatch = ReturnType<typeof useResultSequenceStore.getState>['dispatch'];
 function useFlightPhase(
   isReady: boolean,
   phase: string,
-  fromLevel: number | undefined,
+  context: SequenceContext | null,
   dispatch: Dispatch,
 ) {
+  const fromLevel = context?.fromLevelNumber;
+  const stonesGained = context?.stonesGained;
+  const chapterId = context?.build?.chapterId ?? context?.chapterId;
   useEffect(() => {
     if (!isReady || phase !== 'flight') return;
     const src = fromLevel
@@ -42,6 +45,8 @@ function useFlightPhase(
     if (src) scrollTargetIntoViewIfNeeded(src, false);
     return launchFlyingTokens({
       sourceElement: src,
+      stonesGained,
+      chapterId,
       onLanded: () => dispatch({ type: 'TOKENS_LANDED' }),
       onComplete: () =>
         dispatch({
@@ -51,7 +56,7 @@ function useFlightPhase(
             : undefined,
         }),
     });
-  }, [isReady, phase, fromLevel, dispatch]);
+  }, [isReady, phase, fromLevel, stonesGained, chapterId, dispatch]);
 }
 
 function scrollPawnDestination(
@@ -153,12 +158,13 @@ export function useMapSequenceCoordinator(params: MapCoordinatorParams) {
     return () => setMapAnimationActive(false);
   }, [isAnimating]);
 
-  useFlightPhase(isReady, phase, context?.fromLevelNumber, dispatch);
+  useFlightPhase(isReady, phase, context, dispatch);
   usePawnPhase(params, phase, context, dispatch);
   useObjectivePhase(params, phase, context, dispatch);
 
   return {
     phase,
+    isFlightBuildActive: isReady && phase === 'flight' && Boolean(context?.build),
     buildPhase,
     handleMapClick: () => {
       if (phase === 'flight' || phase === 'pawn') skip();

@@ -15,6 +15,7 @@ import {
 } from './sanctuaryCredits.js';
 import {
   enqueueSanctuaryDiscovery,
+  makeSanctuaryWriteQueue,
   markCatchupDiscoveriesSeen,
 } from './sanctuaryDiscoveryBridge.js';
 
@@ -114,21 +115,12 @@ async function performSyncReserve(params: {
   return result;
 }
 
-function makeQueue() {
-  let writeQueue: Promise<unknown> = Promise.resolve();
-  return <T>(fn: () => Promise<T>): Promise<T> => {
-    const next = writeQueue.then(fn, fn);
-    writeQueue = next.catch(() => undefined);
-    return next;
-  };
-}
-
 export function createSanctuaryService(options: SanctuaryServiceOptions = {}) {
   const getStorage = () => options.storage ?? getSanctuaryStorage();
   const resolveCtx = () =>
     options.resolveContext ? options.resolveContext() : getSanctuaryChapterContext();
   const shouldTrack = options.trackAnalytics ?? true;
-  const enqueue = makeQueue();
+  const enqueue = makeSanctuaryWriteQueue();
 
   return {
     load: () => getStorage().load(),

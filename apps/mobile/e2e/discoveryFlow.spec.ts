@@ -92,6 +92,61 @@ test.describe('Lot 3 — Parcours de découverte E2E', () => {
     await expect(overlay).toHaveAttribute('data-discovery-id', 'firstStone');
     await expect(page.getByTestId('discovery-label')).toHaveText('+1 pierre');
     await expect(page.getByTestId('discovery-mascot')).toHaveAttribute('data-expression', 'cheer');
-    await expect(page.getByTestId('chapter-sanctuary-gauge-1')).toBeVisible();
+    await expect(page.getByTestId('discovery-stone-fly')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByTestId('chapter-sanctuary-gauge-1')).toBeVisible({ timeout: 4000 });
+    await expect(page.getByTestId('objective-dialog')).toBeVisible({ timeout: 5000 });
+  });
+
+  test('plays firstMotif stamp flight and double bounce on Carnet button before level modal', async ({
+    page,
+  }) => {
+    await page.addInitScript(setupUnlockedLevels, { upToLevel: 4, stars: 3 });
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'fas_dev_feature_flags',
+        JSON.stringify({ discovery: true, motifs: true, sanctuaries: true }),
+      );
+      const seed = (key: string, data: unknown) => {
+        const raw = JSON.stringify(data);
+        window.localStorage.setItem(key, raw);
+        window.localStorage.setItem(`CapacitorStorage.${key}`, raw);
+      };
+      seed('fourandsquare:discovery:v1', {
+        version: 1,
+        data: { seen: { sanctuaryGhost: 1, firstStone: 1, firstTier: 1 }, queue: [], meta: {} },
+      });
+      seed('fourandsquare:sanctuary:v1', {
+        version: 1,
+        data: {
+          progress: { 'chapter-1': { builtTiers: 1, stones: 0 } },
+          reserve: 0,
+          pendingBuilds: [],
+          buildsWatched: 1,
+          lastBuild: null,
+          creditedAttemptIds: [],
+        },
+      });
+    });
+
+    await page.goto('/#/adventure/play/level-3');
+    await page.waitForSelector('canvas');
+    await page.waitForTimeout(400);
+    await triggerDebugGameOver(page, true);
+
+    await expect(page.getByTestId('result-dialog')).toBeVisible({ timeout: 8000 });
+    await page.getByTestId('result-next-level-button').click();
+    await expect(page).toHaveURL(/.*#\//);
+
+    const overlay = page.getByTestId('discovery-overlay');
+    await expect(overlay).toBeVisible({ timeout: 8000 });
+    await expect(overlay).toHaveAttribute('data-discovery-id', 'firstMotif');
+    await expect(page.getByTestId('discovery-label')).toHaveText('Sang-froid');
+    await expect(page.getByTestId('discovery-mascot')).toHaveAttribute('data-expression', 'cheer');
+    await expect(page.getByTestId('discovery-motif-stamp')).toBeVisible({ timeout: 3000 });
+    await expect(page.getByTestId('map-carnet-button')).toHaveAttribute(
+      'data-discovery-bounce',
+      'firstMotif',
+    );
+    await expect(page.getByTestId('objective-dialog')).toBeVisible({ timeout: 5000 });
   });
 });

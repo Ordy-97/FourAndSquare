@@ -42,7 +42,6 @@ function InteractiveStarSlots({
     if (haloActive) dismissHalo();
     setAnchor({ el, slot });
   };
-
   return (
     <Box sx={{ mb: 2 }}>
       <StarSlotsHeader
@@ -51,13 +50,13 @@ function InteractiveStarSlots({
         showMascot={haloActive}
       />
       <Box data-testid="level-modal-stars" sx={{ ...SLOTS_GRID_SX, mb: 0 }}>
-        {buildSlotItems(starSlots, t).map((item) => (
+        {buildSlotItems(starSlots, t).map((it) => (
           <StarSlotButton
-            key={item.slot}
-            slot={item.slot}
-            earned={slots[item.slot]}
-            halo={haloActive && !slots[item.slot]}
-            label={item.label}
+            key={it.slot}
+            slot={it.slot}
+            earned={slots[it.slot]}
+            halo={haloActive && !slots[it.slot]}
+            label={it.label}
             starSlots={starSlots}
             onOpen={openSlot}
           />

@@ -5,6 +5,7 @@ import type { BonusId, StarSlotEarned, StarSlotsConfig } from '@fourandsquare/ga
 import { isFeatureEnabled } from '../../../../shared/config/index.js';
 import { StarRating, StreakBadge, type EarnedStars } from '@fourandsquare/ui';
 import { VictoryRewards } from './VictoryRewards.js';
+import { VictorySanctuaryCard, type VictorySanctuarySummary } from './VictorySanctuaryCard.js';
 import { VictoryStarSlots } from './VictoryStarSlots.js';
 
 export interface VictoryBodyContentProps {
@@ -15,6 +16,7 @@ export interface VictoryBodyContentProps {
   readonly xp?: number;
   readonly coins?: number;
   readonly stonesGained?: number;
+  readonly sanctuarySummary?: VictorySanctuarySummary;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly streak: number;
 }
@@ -45,6 +47,7 @@ export function VictoryBodyContent(props: VictoryBodyContentProps): ReactNode {
         stonesGained={props.stonesGained}
         bonusesOffered={props.bonusesOffered}
       />
+      <VictorySanctuaryCard summary={props.sanctuarySummary} />
       {streak > 0 ? (
         <Box
           data-testid="result-streak-chip"

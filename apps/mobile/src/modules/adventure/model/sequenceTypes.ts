@@ -19,6 +19,8 @@ export interface SequenceContext {
   readonly starsEarned: number;
   readonly xpGained: number;
   readonly coinsGained: number;
+  readonly stonesGained?: number;
+  readonly chapterId?: string;
   readonly previousCoins: number;
   readonly previousStars: number;
   readonly previousWinStreak: number;
@@ -30,6 +32,7 @@ export interface SequenceContext {
   readonly autoOpenNext?: boolean;
   readonly advancePawn?: boolean;
   readonly openedNewObjective?: boolean;
+  readonly buildSkipped?: boolean;
   readonly build?: SequenceBuildPayload;
 }
 

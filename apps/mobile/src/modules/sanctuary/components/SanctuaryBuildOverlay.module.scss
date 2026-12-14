@@ -3,26 +3,19 @@
   inset: 0;
   z-index: 1300;
   pointer-events: none;
-  background: var(--fas-mascot-scrim);
-  opacity: 0.35;
+  background: radial-gradient(circle at 50% 35%, transparent 18%, var(--fas-mascot-scrim) 78%);
+  opacity: 0.78;
   transition: opacity 250ms ease;
 }
 
 .stoneToken {
   position: fixed;
-  left: 50%;
-  top: 22%;
-  width: 24px;
-  height: 24px;
-  margin-left: -12px;
-  margin-top: -12px;
   z-index: 1350;
   pointer-events: none;
-  border-radius: 6px;
-  background: var(--fas-arena-icon-badge-bg);
-  border: 2px solid var(--fas-mascot-gold);
-  box-shadow: var(--fas-arena-card-shadow);
-  animation: stoneArcFly 600ms cubic-bezier(0.3, -0.5, 0.6, 1) both;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: stoneArcFly var(--fly-ms, 600ms) var(--fly-ease, cubic-bezier(0.5, 0, 0.3, 1)) both;
 }
 
 .stoneDelay1 {
@@ -44,6 +37,9 @@
   transform: translateX(-50%);
   z-index: 1400;
   pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background: var(--mui-palette-text-primary);
   color: var(--mui-palette-background-paper);
   padding: 8px 16px;
@@ -58,16 +54,23 @@
 @keyframes stoneArcFly {
   0% {
     opacity: 0;
-    transform: translate(var(--sx, -24px), -40px) scale(0.6);
+    transform: translate(-50%, -50%) scale(0.65);
   }
 
-  20% {
+  22% {
     opacity: 1;
+    transform: translate(calc(-50% + var(--arc-x, -12px)), calc(-50% + var(--arc-y, -38px)))
+      scale(1.1);
+  }
+
+  88% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(1);
   }
 
   100% {
     opacity: 0;
-    transform: translate(0, 140px) scale(1);
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(0.75);
   }
 }
 

@@ -50,28 +50,9 @@ function startBuildTimeline(params: {
   return run(build, base, setPresentation, () => markConsumed(false));
 }
 
-export function useBuildPhase(params: {
-  readonly isReady: boolean;
-  readonly phase: SequencePhase;
-  readonly context: SequenceContext | null;
-  readonly chapters: readonly Chapter[];
-  readonly dispatch: Dispatch;
-}) {
-  const { isReady, phase, context, chapters, dispatch } = params;
+function usePendingBuildStarter(isReady: boolean, phase: SequencePhase, dispatch: Dispatch) {
   const pendingBuilds = useSanctuaryStore((s) => s.pendingBuilds);
   const isSanctuaryLoaded = useSanctuaryStore((s) => s.isLoaded);
-  const [presentation, setPresentation] = useState<ActiveBuildPresentation | null>(null);
-  const startedAtRef = useRef(0);
-  const consumedRef = useRef(false);
-  const handlers = useBuildPhaseHandlers({
-    context,
-    chapters,
-    dispatch,
-    startedAtRef,
-    consumedRef,
-    setPresentation,
-  });
-
   useEffect(() => {
     if (
       isReady &&
@@ -83,6 +64,28 @@ export function useBuildPhase(params: {
       dispatch({ type: 'START_BUILD', build: pendingBuilds[0] });
     }
   }, [isReady, isSanctuaryLoaded, phase, pendingBuilds, dispatch]);
+}
+
+export function useBuildPhase(params: {
+  readonly isReady: boolean;
+  readonly phase: SequencePhase;
+  readonly context: SequenceContext | null;
+  readonly chapters: readonly Chapter[];
+  readonly dispatch: Dispatch;
+}) {
+  const { isReady, phase, context, chapters, dispatch } = params;
+  const [presentation, setPresentation] = useState<ActiveBuildPresentation | null>(null);
+  const startedAtRef = useRef(0);
+  const consumedRef = useRef(false);
+  const handlers = useBuildPhaseHandlers({
+    context,
+    chapters,
+    dispatch,
+    startedAtRef,
+    consumedRef,
+    setPresentation,
+  });
+  usePendingBuildStarter(isReady, phase, dispatch);
 
   const { markConsumed } = handlers;
   useEffect(() => {

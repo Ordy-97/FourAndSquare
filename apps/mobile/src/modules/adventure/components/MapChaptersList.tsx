@@ -24,10 +24,14 @@ function resolveChapterHighlight(
   return activeDiscovery.id === 'firstStone' && targetCh === chapter.id ? 'firstStone' : null;
 }
 
-function hasChapterGaugeProgress(chProg?: {
-  readonly builtTiers?: number;
-  readonly stones?: number;
-}): boolean {
+function hasChapterGaugeProgress(
+  chProg?: {
+    readonly builtTiers?: number;
+    readonly stones?: number;
+  },
+  awaitingFirstStoneImpact?: boolean,
+): boolean {
+  if (awaitingFirstStoneImpact) return false;
   if (!isFeatureEnabled('discovery')) return true;
   return (chProg?.stones ?? 0) > 0 || (chProg?.builtTiers ?? 0) > 0;
 }
@@ -37,16 +41,22 @@ function computeSanctuaryProps(params: {
   readonly activeBuild: ActiveBuildPresentation | null;
   readonly chProg?: { readonly builtTiers?: number; readonly stones?: number };
   readonly activeDiscovery: ActiveDiscovery | null;
+  readonly isImpactReady: boolean;
   readonly firstChapterId?: string;
 }) {
-  const { chapter, activeBuild, chProg, activeDiscovery, firstChapterId } = params;
+  const { chapter, activeBuild, chProg, activeDiscovery, isImpactReady, firstChapterId } = params;
   const isBuilding = activeBuild?.build.chapterId === chapter.id;
+  const highlight = resolveChapterHighlight(activeDiscovery, chapter, firstChapterId);
+  const showFirstStoneBurst = highlight === 'firstStone' && isImpactReady;
   return {
     sanctuaryBuiltTiers: isBuilding ? activeBuild.displayedTier : (chProg?.builtTiers ?? 0),
     sanctuaryIsRising: isBuilding ? activeBuild.isRising : false,
-    sanctuaryShowBursts: isBuilding ? activeBuild.showBursts : false,
-    sanctuaryHasGaugeProgress: hasChapterGaugeProgress(chProg),
-    sanctuaryDiscoveryHighlight: resolveChapterHighlight(activeDiscovery, chapter, firstChapterId),
+    sanctuaryShowBursts: (isBuilding ? activeBuild.showBursts : false) || showFirstStoneBurst,
+    sanctuaryHasGaugeProgress: hasChapterGaugeProgress(
+      chProg,
+      highlight === 'firstStone' && !isImpactReady,
+    ),
+    sanctuaryDiscoveryHighlight: highlight,
   };
 }
 
@@ -87,6 +97,7 @@ export function MapChaptersList({
   const navigate = useNavigate();
   const { progress } = useSanctuary();
   const activeDiscovery = useDiscoveryStore((s) => s.activeDiscovery);
+  const isImpactReady = useDiscoveryStore((s) => s.isImpactReady);
   const chaptersToRender = visibleChapters ?? adventure.chapters;
 
   return (
@@ -99,6 +110,7 @@ export function MapChaptersList({
           activeBuild,
           chProg: progress[chapter.id],
           activeDiscovery,
+          isImpactReady,
           firstChapterId: chaptersToRender[0]?.id,
         });
         return renderChapterItem({

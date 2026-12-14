@@ -108,11 +108,11 @@ export function resolvePawnDest(
 
 export function scheduleObjectiveOpen(
   level: AdventureLevel | undefined,
-  _toLevel: number,
+  delayMs: number,
   openObjective: (lvl: AdventureLevel) => void,
   onOpened: () => void,
 ): ReturnType<typeof setTimeout> {
-  const delay = isReducedMotionPreferred() ? 0 : SEQUENCE_DURATIONS.objectiveDelayMs;
+  const delay = isReducedMotionPreferred() ? 0 : delayMs;
   return setTimeout(() => {
     if (level) openObjective(level);
     onOpened();
@@ -130,6 +130,7 @@ export function executeObjectivePhase(
   params: ObjectivePhaseParams,
   toLevel: number,
   onOpened: () => void,
+  delayMs: number = SEQUENCE_DURATIONS.objectiveDelayMs,
 ): ReturnType<typeof setTimeout> | null {
   const lockedChapter = findLockedChapter(params.chapters, toLevel, params.isChapterUnlocked);
   if (lockedChapter) {
@@ -146,5 +147,5 @@ export function executeObjectivePhase(
     `[data-testid="level-node-${toLevel}"], [data-level-id="level-${toLevel}"]`,
   );
   scrollToTarget(levelNode, true);
-  return scheduleObjectiveOpen(targetLevel, toLevel, params.openObjective, onOpened);
+  return scheduleObjectiveOpen(targetLevel, delayMs, params.openObjective, onOpened);
 }

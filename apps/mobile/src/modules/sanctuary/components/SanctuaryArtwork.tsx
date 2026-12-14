@@ -9,6 +9,7 @@ export interface SanctuaryArtworkProps {
   readonly builtTiers: number;
   readonly width?: number;
   readonly locked?: boolean;
+  readonly ghostFocus?: boolean;
   readonly isRising?: boolean;
   readonly showBursts?: boolean;
   readonly alt?: string;
@@ -68,26 +69,32 @@ function BurstParticles(): ReactNode {
   );
 }
 
+function resolveLayerClasses(props: SanctuaryArtworkProps) {
+  const layer = styles.layerImg ?? '';
+  const riseCls = props.isRising ? (styles.risingImg ?? '') : '';
+  return {
+    ghostCls:
+      `${layer} ${props.ghostFocus ? (styles.ghostFocusImg ?? '') : (styles.ghostImg ?? '')}`.trim(),
+    activeCls: `${layer} ${props.ghostFocus ? (styles.ruinMutedImg ?? '') : riseCls}`.trim(),
+  };
+}
+
 function UnlockedLayers(props: SanctuaryArtworkProps): ReactNode {
   const ghostUrl = getSanctuaryArtUrl(props.sanctuary.ghostArt);
   const activeUrl = getSanctuaryArtUrl(resolveActiveArtFile(props.sanctuary, props.builtTiers));
-  const riseCls = props.isRising ? (styles.risingImg ?? '') : '';
+  const { ghostCls, activeCls } = resolveLayerClasses(props);
   return (
     <>
       {props.builtTiers < 4 && ghostUrl ? (
-        <img
-          src={ghostUrl}
-          alt=""
-          aria-hidden="true"
-          className={`${styles.layerImg ?? ''} ${styles.ghostImg ?? ''}`}
-        />
+        <img src={ghostUrl} alt="" aria-hidden="true" className={ghostCls} />
       ) : null}
-      <img
-        src={activeUrl}
-        alt={props.alt ?? ''}
-        className={`${styles.layerImg ?? ''} ${riseCls}`.trim()}
-      />
-      {props.showBursts ? <BurstParticles /> : null}
+      <img src={activeUrl} alt={props.alt ?? ''} className={activeCls} />
+      {props.showBursts ? (
+        <>
+          <span aria-hidden="true" className={styles.impactRing ?? ''} />
+          <BurstParticles />
+        </>
+      ) : null}
     </>
   );
 }

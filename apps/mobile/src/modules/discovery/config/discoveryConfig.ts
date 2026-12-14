@@ -50,11 +50,11 @@ export const DISCOVERY_MAX_PER_SESSION = 2;
 export const DISCOVERY_MAX_LABEL_WORDS = 4;
 
 export const DISCOVERY_TIMINGS = {
-  sanctuaryGhostMs: 1400,
-  firstStoneFlightMs: 700,
+  sanctuaryGhostMs: 2000,
+  firstStoneFlightMs: 600,
   firstStoneSparkleMs: 1500,
-  firstMotifFlightMs: 750,
-  firstMotifBounceMs: 1200,
-  starSlotsHaloMs: 1500,
+  firstMotifFlightMs: 650,
+  firstMotifBounceMs: 1250,
+  starSlotsHaloMs: 1800,
   reducedHighlightMs: 1500,
 } as const;

@@ -49,31 +49,20 @@ function ReserveNotice({ reserve }: { readonly reserve: number }): ReactNode {
   );
 }
 
-export function SanctuaryScreen({ chapterId, chapters }: SanctuaryScreenProps): ReactNode {
+function SanctuaryContent(props: {
+  readonly current: SanctuaryPageChapter;
+  readonly prevId: string | null;
+  readonly nextId: string | null;
+  readonly builtTiers: number;
+  readonly stones: number;
+  readonly reserve: number;
+  readonly replayCount: number;
+  readonly canReplay: boolean;
+  readonly onReplay: () => void;
+}): ReactNode {
   const navigate = useNavigate();
-  const { progress, reserve, lastBuild } = useSanctuary();
-  const [replayCount, setReplayCount] = useState(0);
-  const unlocked = chapters.filter((c) => c.unlocked);
-  const current = unlocked.find((c) => c.id === chapterId) ?? unlocked[0] ?? chapters[0];
-
-  useEffect(() => {
-    if (current)
-      analyticsService.track({
-        eventName: 'sanctuary_opened',
-        properties: { chapter_id: current.id, from: 'map' },
-      });
-  }, [current]);
-
-  if (!current) return null;
-  const { prevId, nextId } = resolveNavNeighbors(unlocked, current.id);
-  const chapProgress = progress[current.id] ?? { builtTiers: 0, stones: 0 };
-  const canReplay = chapProgress.builtTiers > 0 || lastBuild?.chapterId === current.id;
-  const handleReplay = () => {
-    setReplayCount((c) => c + 1);
-    if (useSettingsStore.getState().soundEnabled) getBoardAudio().play('tierRise');
-    if (useSettingsStore.getState().hapticsEnabled) void capacitorHapticsPort.impact('success');
-  };
-
+  const { current, prevId, nextId, builtTiers, stones, reserve, replayCount, canReplay, onReplay } =
+    props;
   return (
     <Box
       data-testid="sanctuary-screen"
@@ -93,20 +82,54 @@ export function SanctuaryScreen({ chapterId, chapters }: SanctuaryScreenProps): 
           onBack={() => void navigate('/')}
           onNavigateChapter={(id) => void navigate(`/sanctuary/${id}`)}
         />
-        <SanctuaryHeroCard
-          chapter={current}
-          builtTiers={chapProgress.builtTiers}
-          replayCount={replayCount}
-        />
+        <SanctuaryHeroCard chapter={current} builtTiers={builtTiers} replayCount={replayCount} />
         <ReserveNotice reserve={reserve} />
         <SanctuaryTierList
           sanctuary={current.sanctuary}
-          builtTiers={chapProgress.builtTiers}
-          stones={chapProgress.stones}
+          builtTiers={builtTiers}
+          stones={stones}
           colorKey={current.colorKey}
         />
-        <SanctuaryPageFooter canReplay={canReplay} onReplay={handleReplay} />
+        <SanctuaryPageFooter canReplay={canReplay} onReplay={onReplay} />
       </Box>
     </Box>
+  );
+}
+
+export function SanctuaryScreen({ chapterId, chapters }: SanctuaryScreenProps): ReactNode {
+  const { progress, reserve, lastBuild } = useSanctuary();
+  const [replayCount, setReplayCount] = useState(0);
+  const unlocked = chapters.filter((c) => c.unlocked);
+  const current = unlocked.find((c) => c.id === chapterId) ?? unlocked[0] ?? chapters[0];
+
+  useEffect(() => {
+    if (current) {
+      analyticsService.track({
+        eventName: 'sanctuary_opened',
+        properties: { chapter_id: current.id, from: 'map' },
+      });
+    }
+  }, [current]);
+
+  if (!current) return null;
+  const { prevId, nextId } = resolveNavNeighbors(unlocked, current.id);
+  const chapProgress = progress[current.id] ?? { builtTiers: 0, stones: 0 };
+  const handleReplay = () => {
+    setReplayCount((c) => c + 1);
+    if (useSettingsStore.getState().soundEnabled) getBoardAudio().play('tierRise');
+    if (useSettingsStore.getState().hapticsEnabled) void capacitorHapticsPort.impact('success');
+  };
+  return (
+    <SanctuaryContent
+      current={current}
+      prevId={prevId}
+      nextId={nextId}
+      builtTiers={chapProgress.builtTiers}
+      stones={chapProgress.stones}
+      reserve={reserve}
+      replayCount={replayCount}
+      canReplay={chapProgress.builtTiers > 0 || lastBuild?.chapterId === current.id}
+      onReplay={handleReplay}
+    />
   );
 }

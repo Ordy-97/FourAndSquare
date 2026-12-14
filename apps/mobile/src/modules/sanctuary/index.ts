@@ -25,6 +25,7 @@ export { useSanctuaryStore } from './store/sanctuaryStore.js';
 export { useSanctuary } from './hooks/useSanctuary.js';
 export { getSanctuaryArtUrl, getCosmeticArtUrl } from './data/sanctuaryAssets.js';
 export { SanctuaryArtwork, type SanctuaryArtworkProps } from './components/SanctuaryArtwork.js';
+export { CornerstoneIcon, type CornerstoneIconProps } from './components/CornerstoneIcon.js';
 export { ChapterSanctuary, type ChapterSanctuaryProps } from './components/ChapterSanctuary.js';
 export {
   SanctuaryScreen,

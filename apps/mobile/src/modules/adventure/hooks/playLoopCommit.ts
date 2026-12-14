@@ -69,8 +69,9 @@ export function commitPlayResult(
     durationMs: state.elapsedMs ?? 0,
     starsEarned: res.starsEarned,
   });
-  void recordAdventureStones(level, res, prev);
-  recordAdventureMotifsAndSlots(level, res);
+  void recordAdventureStones(level, res, prev).then(() => {
+    recordAdventureMotifsAndSlots(level, res);
+  });
   maybeInitShopIntro(res.isVictory, level.number, prev.shopUnlocked);
   const byLevel = level.number === ONLINE_UNLOCK_LEVEL && res.isVictory;
   const byXp = prev.xp < ONLINE_UNLOCK_XP && res.nextEconomy.xp >= ONLINE_UNLOCK_XP;
@@ -118,6 +119,8 @@ export function startResultSequence(
     starsEarned: res.starsEarned,
     xpGained: res.xpGained,
     coinsGained: res.coinsGained,
+    stonesGained: res.stonesGained ?? 0,
+    chapterId: lvl.chapterId,
     previousCoins: prev.coins,
     previousStars: calculateTotalStars(prev.completedLevels),
     previousWinStreak: prev.winStreak ?? 0,

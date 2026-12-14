@@ -12,7 +12,7 @@ import {
 } from '../../sanctuary/index.js';
 import type { SequenceContext } from '../model/sequenceTypes.js';
 import type { Chapter } from '../model/types.js';
-import type { useResultSequenceStore } from '../store/resultSequenceStore.js';
+import { useResultSequenceStore } from '../store/resultSequenceStore.js';
 import { playBuildSound } from './useBuildPhaseTimeline.js';
 
 type Dispatch = ReturnType<typeof useResultSequenceStore.getState>['dispatch'];
@@ -70,35 +70,12 @@ function useMarkBuildConsumed(consumedRef: MutableRefObject<boolean>) {
   );
 }
 
-export function useBuildPhaseHandlers(params: {
-  readonly context: SequenceContext | null;
-  readonly chapters: readonly Chapter[];
-  readonly dispatch: Dispatch;
-  readonly startedAtRef: MutableRefObject<number>;
-  readonly consumedRef: MutableRefObject<boolean>;
-  readonly setPresentation: (next: ActiveBuildPresentation | null) => void;
-}) {
-  const { context, chapters, dispatch, startedAtRef, consumedRef, setPresentation } = params;
+function useContinueAndViewHandlers(
+  markConsumed: (skipped: boolean) => void,
+  setPresentation: (next: ActiveBuildPresentation | null) => void,
+  dispatch: Dispatch,
+) {
   const navigate = useNavigate();
-  const { t } = useTranslation();
-  const { skipBubble, showToast } = useSkipToast();
-  const markConsumed = useMarkBuildConsumed(consumedRef);
-  const handleSkip = useCallback(() => {
-    playBuildSound('buildSkip');
-    if (context?.build) {
-      markConsumed(true);
-      trackSkipAndToast({
-        build: context.build,
-        chapters,
-        elapsedMs: Date.now() - startedAtRef.current,
-        t,
-        showToast,
-      });
-    }
-    setPresentation(null);
-    useDiscoveryStore.getState().dismissActive();
-    dispatch({ type: 'SKIP' });
-  }, [context, chapters, t, dispatch, markConsumed, startedAtRef, setPresentation, showToast]);
   const handleContinue = useCallback(() => {
     markConsumed(false);
     setPresentation(null);
@@ -114,5 +91,44 @@ export function useBuildPhaseHandlers(params: {
     },
     [dispatch, markConsumed, navigate, setPresentation],
   );
+  return { handleContinue, handleViewSanctuary };
+}
+
+export function useBuildPhaseHandlers(params: {
+  readonly context: SequenceContext | null;
+  readonly chapters: readonly Chapter[];
+  readonly dispatch: Dispatch;
+  readonly startedAtRef: MutableRefObject<number>;
+  readonly consumedRef: MutableRefObject<boolean>;
+  readonly setPresentation: (next: ActiveBuildPresentation | null) => void;
+}) {
+  const { context, chapters, dispatch, startedAtRef, consumedRef, setPresentation } = params;
+  const { t } = useTranslation();
+  const { skipBubble, showToast } = useSkipToast();
+  const markConsumed = useMarkBuildConsumed(consumedRef);
+  const { handleContinue, handleViewSanctuary } = useContinueAndViewHandlers(
+    markConsumed,
+    setPresentation,
+    dispatch,
+  );
+  const handleSkip = useCallback(() => {
+    playBuildSound('buildSkip');
+    const currentPhase = useResultSequenceStore.getState().phase;
+    const buildToSkip = context?.build ?? useSanctuaryStore.getState().pendingBuilds[0];
+    if (buildToSkip) {
+      markConsumed(true);
+      trackSkipAndToast({
+        build: buildToSkip,
+        chapters,
+        elapsedMs: Date.now() - startedAtRef.current,
+        t,
+        showToast,
+      });
+    }
+    setPresentation(null);
+    useDiscoveryStore.getState().dismissActive();
+    dispatch({ type: 'SKIP' });
+    if (currentPhase === 'flight' && buildToSkip) dispatch({ type: 'SKIP' });
+  }, [context, chapters, t, dispatch, markConsumed, startedAtRef, setPresentation, showToast]);
   return { skipBubble, markConsumed, handleSkip, handleContinue, handleViewSanctuary };
 }

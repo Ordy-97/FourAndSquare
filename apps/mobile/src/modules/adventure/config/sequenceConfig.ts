@@ -10,6 +10,7 @@ export const SEQUENCE_DURATIONS = {
   mapReturnTotalMs: 1200,
   pawnStepMs: 700,
   objectiveDelayMs: 750,
+  postSkipObjectiveDelayMs: 1900,
   pawnSettleDelayMs: 600,
 } as const;
 

@@ -89,8 +89,7 @@ function useVisibleChapterStyle(adventure: AdventureHookResult) {
   return { chapterVisibility, backgroundGradient };
 }
 
-export function useMapScreenState() {
-  const adventure = useAdventure();
+function useMapLifecycle(adventure: AdventureHookResult) {
   const firstLaunchChecked = useFirstLaunchRedirect(adventure.isLoaded, adventure.completedLevels);
   const isReady = adventure.isLoaded && firstLaunchChecked;
   useSyncSanctuaryContext(
@@ -99,7 +98,13 @@ export function useMapScreenState() {
     adventure.completedLevels,
     isReady,
   );
-  const { handleMapClick, buildPhase } = useMapCoordinator(adventure, isReady);
+  return isReady;
+}
+
+export function useMapScreenState() {
+  const adventure = useAdventure();
+  const isReady = useMapLifecycle(adventure);
+  const { handleMapClick, buildPhase, isFlightBuildActive } = useMapCoordinator(adventure, isReady);
   const discovery = useMapDiscoveryCoordinator({
     isReady,
     chapters: adventure.chapters,
@@ -109,19 +114,23 @@ export function useMapScreenState() {
   });
   const { chapterVisibility, backgroundGradient } = useVisibleChapterStyle(adventure);
   const { handleStartLevel, handleOpenLounge } = useStartLevelHandler(adventure);
-  const isSequenceActive = useResultSequenceStore((s) => s.phase !== 'idle' && s.phase !== 'done');
-  const scroll = useMapScrollPersistence(isReady, adventure.activeLevel, isSequenceActive);
+  const isSeq = useResultSequenceStore((s) => s.phase !== 'idle' && s.phase !== 'done');
+  const scroll = useMapScrollPersistence(
+    isReady,
+    adventure.activeLevel,
+    isSeq || Boolean(discovery.mapDiscovery),
+  );
   const pwa = usePwaInstall();
   const handleReplayMap = useCallback(() => {
     clearMapStoredScroll();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
-
   return {
     adventure,
     isReady,
     handleMapClick,
     buildPhase,
+    isFlightBuildActive,
     discovery,
     chapterVisibility,
     backgroundGradient,

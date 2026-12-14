@@ -6,6 +6,7 @@ import { MapAnchorFab } from './MapAnchorFab.js';
 
 export interface MapActionOverlaysProps {
   readonly isFarFromActive: boolean;
+  readonly hideFloatingActions?: boolean;
   readonly direction: 'up' | 'down';
   readonly onScrollToActive: () => void;
   readonly activeLevel: AdventureLevel | null;
@@ -22,6 +23,7 @@ export interface MapActionOverlaysProps {
 export function MapActionOverlays(props: MapActionOverlaysProps): ReactNode {
   const {
     isFarFromActive,
+    hideFloatingActions = false,
     direction,
     onScrollToActive,
     activeLevel,
@@ -37,9 +39,13 @@ export function MapActionOverlays(props: MapActionOverlaysProps): ReactNode {
 
   return (
     <>
-      <MapAnchorFab visible={isFarFromActive} direction={direction} onClick={onScrollToActive} />
+      <MapAnchorFab
+        visible={!hideFloatingActions && isFarFromActive}
+        direction={direction}
+        onClick={onScrollToActive}
+      />
       <FloatingPlayButton
-        level={isLastLevelCompleted ? null : activeLevel}
+        level={hideFloatingActions || isLastLevelCompleted ? null : activeLevel}
         onClick={() => {
           if (activeLevel) onOpenObjective(activeLevel);
         }}

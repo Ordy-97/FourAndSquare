@@ -13,6 +13,7 @@ import {
   usePlayResultDialogHandlers,
 } from './playResultDialogHelpers.js';
 import { ResultDialog } from './ResultDialog.js';
+import { useVictorySanctuarySummary } from './VictoryModal/VictorySanctuaryCard.js';
 
 interface PlayResultDialogProps {
   readonly loop: ReturnType<typeof useAdventurePlayLoop>;
@@ -73,11 +74,16 @@ export function PlayResultDialog(props: PlayResultDialogProps): ReactNode {
     props.sequence.reset();
     void navigate('/shop');
   };
+  const sanctuarySummary = useVictorySanctuarySummary(
+    props.level.chapterId,
+    props.loop.playResult?.stonesGained,
+  );
   const dialogProps = buildResultDialogProps(props, handlers, {
     onOpenShop,
     isShopUnlocked,
     feedbackSlot: feedback.feedbackSlot ?? onlineSlot,
     disableEscapeOrClose: feedback.isSheetOpen,
+    sanctuarySummary,
   });
   return (
     <>

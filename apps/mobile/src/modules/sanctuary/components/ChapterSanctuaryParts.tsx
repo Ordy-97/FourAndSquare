@@ -32,6 +32,33 @@ export function ConnectorPath({
   );
 }
 
+function GaugeSegments({
+  builtTiers,
+  accent,
+  border,
+}: {
+  readonly builtTiers: number;
+  readonly accent: string;
+  readonly border: string;
+}): ReactNode {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+      {[0, 1, 2, 3].map((idx) => (
+        <Box
+          key={idx}
+          sx={{
+            width: 26,
+            height: 6,
+            borderRadius: '999px',
+            bgcolor: idx < builtTiers ? accent : border,
+            transition: 'background-color 300ms ease',
+          }}
+        />
+      ))}
+    </Box>
+  );
+}
+
 export function SanctuaryGauge({
   builtTiers,
   tierLabel,
@@ -50,20 +77,7 @@ export function SanctuaryGauge({
       data-testid={`chapter-sanctuary-gauge-${chapterNumber}`}
       sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.75 }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-        {[0, 1, 2, 3].map((idx) => (
-          <Box
-            key={idx}
-            sx={{
-              width: 26,
-              height: 6,
-              borderRadius: '999px',
-              bgcolor: idx < builtTiers ? accent : border,
-              transition: 'background-color 300ms ease',
-            }}
-          />
-        ))}
-      </Box>
+      <GaugeSegments builtTiers={builtTiers} accent={accent} border={border} />
       <Typography
         variant="caption"
         sx={{ fontWeight: 700, color: 'text.secondary', fontSize: '12px' }}

@@ -45,6 +45,7 @@ function MapScreenOverlays({
     <>
       <MapActionOverlays
         isFarFromActive={state.scroll.isFarFromActive}
+        hideFloatingActions={Boolean(state.buildPhase.presentation)}
         direction={state.scroll.direction}
         onScrollToActive={state.scroll.scrollToActiveLevel}
         activeLevel={state.adventure.activeLevel}
@@ -59,6 +60,7 @@ function MapScreenOverlays({
       />
       <SanctuaryBuildOverlay
         presentation={state.buildPhase.presentation}
+        isFlightBuildActive={state.isFlightBuildActive}
         skipBubble={state.buildPhase.skipBubble}
         onSkip={state.buildPhase.handleSkip}
         onContinue={state.buildPhase.handleContinue}
@@ -73,24 +75,17 @@ function MapScreenOverlays({
   );
 }
 
-export function MapScreen(): ReactNode {
-  useTrackScreen('map');
-  const state = useMapScreenState();
-  const blockedByDiscovery = hasPromptShownInSession('pwaInstall');
-  const showBanner =
-    !isNativePlatform() &&
-    !state.pwa.isStandalone &&
-    !state.pwa.isBannerDismissed &&
-    !blockedByDiscovery;
-  if (!state.isReady) return <MapLoading />;
-
+function MapBanners({
+  state,
+}: {
+  readonly state: ReturnType<typeof useMapScreenState>;
+}): ReactNode {
+  const blocked = hasPromptShownInSession('pwaInstall');
+  const show =
+    !isNativePlatform() && !state.pwa.isStandalone && !state.pwa.isBannerDismissed && !blocked;
   return (
-    <Box
-      data-testid="adventure-map"
-      sx={{ ...MAP_BOX_SX, background: state.backgroundGradient }}
-      onClick={state.handleMapClick}
-    >
-      {showBanner && (
+    <>
+      {show && (
         <PwaInstallBanner
           onInstall={() => void state.pwa.promptInstall()}
           onDismiss={state.pwa.dismissBanner}
@@ -99,8 +94,26 @@ export function MapScreen(): ReactNode {
       <StandaloneRecoveryCard boughtChapters={state.adventure.boughtChapters} />
       <DomainMigrationBanner />
       <PlayStoreMigrationBanner />
+    </>
+  );
+}
+
+export function MapScreen(): ReactNode {
+  useTrackScreen('map');
+  const state = useMapScreenState();
+  if (!state.isReady) return <MapLoading />;
+
+  return (
+    <Box
+      data-testid="adventure-map"
+      sx={{ ...MAP_BOX_SX, background: state.backgroundGradient }}
+      onClick={state.handleMapClick}
+    >
+      <MapBanners state={state} />
       <MapSidebar />
-      <DailyChallengeMapCard hidden={state.adventure.isObjectiveOpen} />
+      <DailyChallengeMapCard
+        hidden={state.adventure.isObjectiveOpen || Boolean(state.buildPhase.presentation)}
+      />
       <MapChaptersList
         adventure={state.adventure}
         visibleChapters={state.chapterVisibility.visibleChapters}

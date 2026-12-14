@@ -1,11 +1,13 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import FastForwardIcon from '@mui/icons-material/FastForward';
 import { useTranslation } from 'react-i18next';
 import { findCatalogItem } from '../../cosmetics/index.js';
 import type { ChapterSanctuary, PendingBuild } from '../model/schema.js';
+import { CornerstoneIcon } from './CornerstoneIcon.js';
 import styles from './SanctuaryBuildOverlay.module.scss';
+import { SanctuaryFlyingStones } from './SanctuaryFlyingStones.js';
 import { SanctuaryTierSheet } from './SanctuaryTierSheet.js';
 
 export type BuildStage = 'scroll' | 'stones' | 'rise' | 'sheet';
@@ -23,33 +25,11 @@ export interface ActiveBuildPresentation {
 
 export interface SanctuaryBuildOverlayProps {
   readonly presentation: ActiveBuildPresentation | null;
+  readonly isFlightBuildActive?: boolean;
   readonly skipBubble: { readonly tierName: string; readonly rewardName: string } | null;
   readonly onSkip: () => void;
   readonly onContinue: () => void;
   readonly onViewSanctuary: (chapterId: string) => void;
-}
-
-const STONE_DELAY_CLS = ['', styles.stoneDelay1, styles.stoneDelay2, styles.stoneDelay3] as const;
-
-function FlyingStones({ count }: { readonly count: number }): ReactNode {
-  const safeCount = Math.min(4, Math.max(1, count));
-  return (
-    <>
-      {Array.from({ length: safeCount }, (_, i) => {
-        const offsetX = (i - (safeCount - 1) / 2) * 28;
-        const style = { '--sx': `${offsetX}px` } as CSSProperties;
-        const delayCls = STONE_DELAY_CLS[i] ?? '';
-        return (
-          <span
-            key={i}
-            aria-hidden="true"
-            className={`${styles.stoneToken ?? ''} ${delayCls}`.trim()}
-            style={style}
-          />
-        );
-      })}
-    </>
-  );
 }
 
 export function resolveSkipToastText(
@@ -79,7 +59,7 @@ function SkipBuildButton({ onSkip }: { readonly onSkip: () => void }): ReactNode
         position: 'fixed',
         top: 'calc(var(--safe-area-top, 0px) + 64px)',
         right: 16,
-        zIndex: 1400,
+        zIndex: 1410,
         minHeight: 44,
         borderRadius: '999px',
         fontWeight: 700,
@@ -102,32 +82,63 @@ function SkipToastPill({
   if (!skipBubble) return null;
   return (
     <Box data-testid="build-skip-toast" role="status" className={styles.skipToast}>
-      {t('sanctuary.skipBubble', { tierName: skipBubble.tierName, reward: skipBubble.rewardName })}
+      <CornerstoneIcon size={18} />
+      <span>
+        {t('sanctuary.skipBubble', {
+          tierName: skipBubble.tierName,
+          reward: skipBubble.rewardName,
+        })}
+      </span>
     </Box>
   );
 }
 
+function BuildStageLayer({
+  presentation,
+  onContinue,
+  onViewSanctuary,
+}: {
+  readonly presentation: ActiveBuildPresentation | null;
+  readonly onContinue: () => void;
+  readonly onViewSanctuary: (chapterId: string) => void;
+}): ReactNode {
+  if (!presentation) return null;
+  if (presentation.stage === 'stones') {
+    return (
+      <SanctuaryFlyingStones
+        chapterId={presentation.build.chapterId}
+        count={presentation.build.stonesGained}
+      />
+    );
+  }
+  if (presentation.stage !== 'sheet') return null;
+  return (
+    <SanctuaryTierSheet
+      build={presentation.build}
+      sanctuary={presentation.sanctuary}
+      colorKey={presentation.colorKey}
+      onContinue={onContinue}
+      onViewSanctuary={() => onViewSanctuary(presentation.build.chapterId)}
+    />
+  );
+}
+
 export function SanctuaryBuildOverlay(props: SanctuaryBuildOverlayProps): ReactNode {
-  const { presentation, skipBubble, onSkip, onContinue, onViewSanctuary } = props;
-  const activeNotSheet = Boolean(presentation && presentation.stage !== 'sheet');
+  const { presentation, isFlightBuildActive, skipBubble, onSkip, onContinue, onViewSanctuary } =
+    props;
+  const active = Boolean(presentation || isFlightBuildActive);
+  const showBackdrop = active && !presentation?.isShortVersion;
+  const onSkipPress = presentation?.stage === 'sheet' ? onContinue : onSkip;
+
   return (
     <>
-      {activeNotSheet && !presentation?.isShortVersion ? (
-        <Box aria-hidden="true" className={styles.backdrop} />
-      ) : null}
-      {activeNotSheet ? <SkipBuildButton onSkip={onSkip} /> : null}
-      {presentation?.stage === 'stones' ? (
-        <FlyingStones count={presentation.build.stonesGained} />
-      ) : null}
-      {presentation?.stage === 'sheet' ? (
-        <SanctuaryTierSheet
-          build={presentation.build}
-          sanctuary={presentation.sanctuary}
-          colorKey={presentation.colorKey}
-          onContinue={onContinue}
-          onViewSanctuary={() => onViewSanctuary(presentation.build.chapterId)}
-        />
-      ) : null}
+      {showBackdrop ? <Box aria-hidden="true" className={styles.backdrop} /> : null}
+      {active ? <SkipBuildButton onSkip={onSkipPress} /> : null}
+      <BuildStageLayer
+        presentation={presentation}
+        onContinue={onContinue}
+        onViewSanctuary={onViewSanctuary}
+      />
       <SkipToastPill skipBubble={skipBubble} />
     </>
   );
