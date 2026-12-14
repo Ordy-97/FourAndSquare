@@ -33,7 +33,6 @@ function scheduleStarBeats(
   dispatch: (e: SequenceEvent) => void,
   timers: number[],
 ): void {
-  getBoardAudio().stop?.('victoryModal');
   const starsToReveal = Math.max(1, Math.min(3, ctx.starsEarned));
   for (let i = 1; i <= starsToReveal; i += 1) {
     const delay = (i - 1) * SEQUENCE_DURATIONS.starIntervalMs;
@@ -73,7 +72,7 @@ function scheduleVictoryThenStars(
 
   const soundOn = useSettingsStore.getState().soundEnabled;
   const fallbackMs = soundOn
-    ? SEQUENCE_DURATIONS.victoryModalFallbackMs
+    ? SEQUENCE_DURATIONS.starInitialDelayMs
     : SEQUENCE_DURATIONS.starInitialDelayMutedMs;
   fallbackTimer = window.setTimeout(startStars, fallbackMs);
   timers.push(fallbackTimer);

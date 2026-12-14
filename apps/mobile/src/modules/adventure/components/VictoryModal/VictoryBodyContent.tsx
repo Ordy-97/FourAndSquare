@@ -36,6 +36,7 @@ export function VictoryBodyContent(props: VictoryBodyContentProps): ReactNode {
             starSlots={starSlotsConfig}
             earnedSlots={earnedSlots}
             newlyEarnedSlots={newlyEarnedSlots}
+            revealedCount={earnedStars}
           />
         ) : (
           <StarRating earned={earnedStars} animate />

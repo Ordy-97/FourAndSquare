@@ -5,6 +5,7 @@ import { useSanctuaryStore } from '../../sanctuary/index.js';
 import type { EconomyData } from '../../economy/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import type { ApplyLevelResultOutput } from '../services/applyLevelResult.js';
+import { computeAdventureLevelStonesGain } from '../services/adventureStoneReward.js';
 import { refreshSanctuaryChapterContext } from '../services/sanctuaryBridge.js';
 
 export type PlayResultContextRef = {
@@ -27,8 +28,10 @@ export function computeExpectedStonesGained(
 ): number {
   if (!isFeatureEnabled('sanctuaries')) return 0;
   const prevStars = prev.completedLevels[String(level.number)]?.stars ?? 0;
-  const newStars = res.isVictory ? Math.max(0, res.bestStars - prevStars) : 0;
-  return newStars + computeCarnetStonesPreview(res);
+  const advStones = res.isVictory
+    ? computeAdventureLevelStonesGain({ level, prevStars, bestStars: res.bestStars })
+    : 0;
+  return advStones + computeCarnetStonesPreview(res);
 }
 
 export async function recordAdventureStones(
@@ -38,12 +41,12 @@ export async function recordAdventureStones(
 ): Promise<void> {
   if (!isFeatureEnabled('sanctuaries') || !res.isVictory) return;
   const prevStars = prev.completedLevels[String(level.number)]?.stars ?? 0;
-  const newStars = Math.max(0, res.bestStars - prevStars);
-  if (newStars <= 0) return;
+  const advStones = computeAdventureLevelStonesGain({ level, prevStars, bestStars: res.bestStars });
+  if (advStones <= 0) return;
   const ctx = await refreshSanctuaryChapterContext();
   await useSanctuaryStore.getState().awardStones(
     {
-      amount: newStars,
+      amount: advStones,
       source: 'adventure',
       levelChapterId: level.chapterId,
       attemptId: `adv:${res.attemptId}`,

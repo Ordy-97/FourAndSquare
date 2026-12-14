@@ -11,6 +11,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.1.name",
       "pacing": "rest",
+      "maxStones": 2,
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -114,6 +115,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.2.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": true,
       "consumesLife": false,
       "opponentIntroKey": "opponent-intro-level-2",
@@ -169,6 +171,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.3.name",
       "pacing": "rise",
+      "maxStones": 3,
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -238,6 +241,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.4.name",
       "pacing": "puzzle",
+      "maxStones": 2,
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -347,6 +351,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.5.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": true,
       "consumesLife": false,
       "tutorial": [],
@@ -448,6 +453,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.6.name",
       "pacing": "peak",
+      "maxStones": 3,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 1,

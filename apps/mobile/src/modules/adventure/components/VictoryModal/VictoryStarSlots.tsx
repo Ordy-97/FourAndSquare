@@ -1,40 +1,18 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import type { StarSlotEarned, StarSlotsConfig } from '@fourandsquare/game-core';
 import { renderSlotConditionIcon, type StarSlotKind } from '../LevelModal/LevelModalStarSlot.js';
 
-export const STAR_SLOT_REVEAL_DELAY_MS = 500;
-
 export interface VictoryStarSlotsProps {
   readonly starSlots: StarSlotsConfig;
   readonly earnedSlots: StarSlotEarned;
   readonly newlyEarnedSlots?: StarSlotEarned;
+  readonly revealedCount?: number;
 }
 
 const SLOTS_ORDER: readonly StarSlotKind[] = ['win', 'motif', 'challenge'];
-
-function useDelayedReveal(hasNewlyEarned: boolean): boolean {
-  const [revealed, setRevealed] = useState(!hasNewlyEarned);
-  useEffect(() => {
-    if (!hasNewlyEarned) {
-      setRevealed(true);
-      return;
-    }
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      setRevealed(true);
-      return;
-    }
-    setRevealed(false);
-    const id = window.setTimeout(() => setRevealed(true), STAR_SLOT_REVEAL_DELAY_MS);
-    return () => window.clearTimeout(id);
-  }, [hasNewlyEarned]);
-  return revealed;
-}
 
 const SLOT_BOX_SX = {
   display: 'inline-flex',
@@ -48,10 +26,9 @@ function renderSlotContent(
   slot: StarSlotKind,
   index: number,
   starSlots: StarSlotsConfig,
-  opts: { readonly earned: boolean; readonly delayed: boolean },
+  opts: { readonly filled: boolean; readonly isNewConditionPending: boolean },
 ): ReactNode {
-  if (opts.delayed) return renderSlotConditionIcon(slot, starSlots, 28);
-  if (opts.earned) {
+  if (opts.filled) {
     return (
       <StarIcon
         data-testid={`star-${index}-earned`}
@@ -62,56 +39,75 @@ function renderSlotContent(
   if (slot === 'win') {
     return <StarBorderIcon data-testid={`star-${index}-empty`} sx={{ fontSize: 36 }} />;
   }
-  return renderSlotConditionIcon(slot, starSlots, 26);
+  return renderSlotConditionIcon(slot, starSlots, opts.isNewConditionPending ? 28 : 26);
 }
 
 function VictoryStarSlotItem({
   slot,
   index,
   starSlots,
-  earned,
-  delayed,
+  filled,
+  isNewConditionPending,
 }: {
   readonly slot: StarSlotKind;
   readonly index: number;
   readonly starSlots: StarSlotsConfig;
-  readonly earned: boolean;
-  readonly delayed: boolean;
+  readonly filled: boolean;
+  readonly isNewConditionPending: boolean;
 }): ReactNode {
   return (
     <Box
       data-testid={`victory-slot-${slot}`}
-      data-filled={String(earned && !delayed)}
-      sx={{ ...SLOT_BOX_SX, color: earned ? 'warning.main' : 'action.disabled' }}
+      data-filled={String(filled)}
+      sx={{ ...SLOT_BOX_SX, color: filled ? 'warning.main' : 'action.disabled' }}
     >
-      {renderSlotContent(slot, index, starSlots, { earned, delayed })}
+      {renderSlotContent(slot, index, starSlots, { filled, isNewConditionPending })}
     </Box>
   );
+}
+
+function computeEarnedRanks(earnedSlots: StarSlotEarned): Record<StarSlotKind, number> {
+  let rank = 0;
+  const ranks = { win: 0, motif: 0, challenge: 0 };
+  for (const slot of SLOTS_ORDER) {
+    if (earnedSlots[slot]) {
+      rank += 1;
+      ranks[slot] = rank;
+    }
+  }
+  return ranks;
 }
 
 export function VictoryStarSlots({
   starSlots,
   earnedSlots,
   newlyEarnedSlots,
+  revealedCount,
 }: VictoryStarSlotsProps): ReactNode {
-  const hasNewCondition = Boolean(newlyEarnedSlots?.motif || newlyEarnedSlots?.challenge);
-  const revealed = useDelayedReveal(hasNewCondition);
-
+  const ranks = computeEarnedRanks(earnedSlots);
   return (
     <Box
       data-testid="victory-star-slots"
       sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}
     >
-      {SLOTS_ORDER.map((slot, index) => (
-        <VictoryStarSlotItem
-          key={slot}
-          slot={slot}
-          index={index}
-          starSlots={starSlots}
-          earned={earnedSlots[slot]}
-          delayed={slot !== 'win' && Boolean(newlyEarnedSlots?.[slot]) && !revealed}
-        />
-      ))}
+      {SLOTS_ORDER.map((slot, index) => {
+        const earned = earnedSlots[slot];
+        const filled =
+          earned && (revealedCount === undefined || ranks[slot] <= Math.max(0, revealedCount));
+        const isNewConditionPending = Boolean(
+          !filled && slot !== 'win' && newlyEarnedSlots?.[slot],
+        );
+        return (
+          <VictoryStarSlotItem
+            key={slot}
+            slot={slot}
+            index={index}
+            starSlots={starSlots}
+            filled={filled}
+            isNewConditionPending={isNewConditionPending}
+          />
+        );
+      })}
     </Box>
   );
 }

@@ -77,12 +77,12 @@ describe('ResultSequence Celebration Component with Fake Timers', () => {
     expect(replayBtn).not.toBeNull();
     expect((replayBtn as HTMLButtonElement).disabled).toBe(false);
 
-    // Initial celebrate: 0 filled stars
+    // Before victory fanfare tail (~2150ms) -> 0 stars
     expect(screen.queryAllByTestId('star-filled').length).toBe(0);
 
-    // After victory fanfare duration (3000ms) -> 1 star
+    // Triggering slightly before end of victoryModal (~2150ms) -> 1 star
     act(() => {
-      vi.advanceTimersByTime(3010);
+      vi.advanceTimersByTime(2160);
     });
     expect(screen.getAllByTestId('star-filled').length).toBe(1);
 

@@ -74,9 +74,8 @@ describe('Adventure Audio Sequencing and Lifecycle', () => {
     expect(playSpy.mock.calls.filter((c) => c[0] === 'star')).toHaveLength(0);
 
     act(() => {
-      vi.advanceTimersByTime(3010);
+      vi.advanceTimersByTime(2160);
     });
-    expect(stopSpy).toHaveBeenCalledWith('victoryModal');
     expect(playSpy.mock.calls.filter((c) => c[0] === 'star')).toHaveLength(1);
 
     act(() => {
