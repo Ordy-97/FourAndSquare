@@ -1,0 +1,107 @@
+@keyframes flamePulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.sheetPaper {
+  width: 100%;
+  max-height: calc(100dvh - 60px);
+  overflow-y: auto;
+  background-color: var(--mui-palette-background-paper);
+  border-top: 1px solid var(--mui-palette-divider);
+  border-bottom: 2px solid var(--mui-palette-divider);
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+  box-shadow: var(--mui-shadows-8);
+}
+
+.flameHaloLit {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background-color: var(--mui-palette-festive-mango-light);
+  border: 2px solid var(--mui-palette-festive-mango-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: flamePulse 2.4s ease-in-out infinite;
+}
+
+.flameHaloFrozen {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background-color: var(--mui-palette-festive-lagoon-light);
+  border: 2px solid var(--mui-palette-festive-lagoon-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flameHaloIdle {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background-color: var(--mui-palette-action-hover);
+  border: 2px dashed var(--mui-palette-divider);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dayCircle {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--mui-palette-divider);
+  background-color: var(--mui-palette-background-default);
+}
+
+.dayDone {
+  background-color: var(--mui-palette-festive-mango-main);
+  border-color: var(--mui-palette-festive-mango-main);
+  color: var(--mui-palette-common-white);
+}
+
+.dayFrozen {
+  background-color: var(--mui-palette-festive-lagoon-light);
+  border-color: var(--mui-palette-festive-lagoon-main);
+  color: var(--mui-palette-festive-lagoon-main);
+}
+
+.dayTodayPending {
+  border: 2px dashed var(--mui-palette-festive-mango-main);
+  background-color: var(--mui-palette-festive-mango-light);
+}
+
+.dayFuture {
+  opacity: 0.45;
+}
+
+.freezeSlotActive {
+  background-color: var(--mui-palette-festive-lagoon-light);
+  border: 1.5px solid var(--mui-palette-festive-lagoon-main);
+  border-radius: 12px;
+}
+
+.freezeSlotEmpty {
+  background-color: var(--mui-palette-background-default);
+  border: 1.5px dashed var(--mui-palette-divider);
+  border-radius: 12px;
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flameHaloLit {
+    animation: none;
+  }
+}

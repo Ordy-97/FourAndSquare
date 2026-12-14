@@ -17,7 +17,11 @@ export {
   type DailyDayRecord,
   type DailyStorageData,
 } from './model/schema.js';
-export { getDailyStorage, setDailyStoragePort } from './storage/dailyStorage.js';
+export {
+  getDailyStorage,
+  setDailyStoragePort,
+  subscribeDailyStorage,
+} from './storage/dailyStorage.js';
 export { getDailyClock, resetDailyClock, setDailyClock } from './services/dailyClock.js';
 export {
   getDailyPuzzleForDate,
@@ -42,6 +46,13 @@ export {
   type DailyCompletionOutcome,
 } from './services/dailyStreakService.js';
 export {
+  buildDailyStreakViewModel,
+  type DailyStreakViewModel,
+  type StreakDayStatus,
+  type StreakWeekDay,
+} from './services/dailyStreakViewModel.js';
+export { useDailyStreakHeader, type DailyStreakHeaderState } from './hooks/useDailyStreakHeader.js';
+export {
   buildDailyShareText,
   buildDailyShareUrl,
   shareDailyChallengeResult,
@@ -58,3 +69,11 @@ export {
   type DailyChallengeMapCardProps,
 } from './components/DailyChallengeMapCard.js';
 export { DailyChallengeScreen } from './components/DailyChallengeScreen.js';
+export {
+  DailyHeaderStreakButton,
+  type DailyHeaderStreakButtonProps,
+} from './components/DailyHeaderStreakButton.js';
+export {
+  DailyStreakDropdownPage,
+  type DailyStreakDropdownPageProps,
+} from './components/DailyStreakDropdownPage.js';

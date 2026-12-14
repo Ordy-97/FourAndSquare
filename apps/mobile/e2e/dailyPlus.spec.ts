@@ -52,6 +52,21 @@ test.describe('Lot 4 — Défi du jour enrichi (dailyPlus) E2E', () => {
       { timeout: 8000 },
     );
 
+    const headerBtn = page.getByTestId('header-streak-button');
+    await expect(headerBtn).toHaveAttribute('data-flame-state', 'lit');
+    await expect(headerBtn).toHaveAttribute('data-streak', '1');
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(false);
+
+    await headerBtn.click();
+    await expect(page.getByTestId('daily-streak-dropdown-page')).toBeVisible();
+    await expect(page.getByTestId('streak-page-count')).toContainText('1 jour');
+    await page.getByTestId('streak-page-collapse').click();
+    await expect(page.getByTestId('daily-streak-dropdown-page')).toBeHidden();
+
     await assertNoHudOverlap(page.getByTestId('daily-challenge-map-card'), [
       page.getByTestId('map-sidebar'),
       page.getByTestId('floating-play-button'),
@@ -89,5 +104,10 @@ test.describe('Lot 4 — Défi du jour enrichi (dailyPlus) E2E', () => {
     await expect(page.getByTestId('daily-streak-saved-bubble')).toBeVisible({ timeout: 5000 });
     await expect(page.getByTestId('daily-card-streak-count')).toHaveText('7');
     await expect(page.getByTestId('daily-challenge-map-card')).toHaveAttribute('data-freezes', '0');
+
+    await page.getByTestId('header-streak-button').click();
+    await expect(page.getByTestId('daily-streak-dropdown-page')).toBeVisible();
+    await expect(page.getByTestId('streak-page-count')).toContainText('7 jours');
+    await expect(page.getByTestId('streak-day-0')).toHaveAttribute('data-day-status', 'frozen');
   });
 });

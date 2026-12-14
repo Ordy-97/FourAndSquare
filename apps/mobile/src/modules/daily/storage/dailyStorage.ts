@@ -13,13 +13,21 @@ import {
 } from '../model/schema.js';
 
 let activeStoragePort: StoragePort = createCapacitorStorage();
+const listeners = new Set<(data: DailyStorageData) => void>();
 
 export function setDailyStoragePort(port: StoragePort): void {
   activeStoragePort = port;
 }
 
+export function subscribeDailyStorage(listener: (data: DailyStorageData) => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function getDailyStorage(): VersionedStorage<DailyStorageData> {
-  return createVersionedStorage<DailyStorageData>({
+  const base = createVersionedStorage<DailyStorageData>({
     key: DAILY_STORAGE_KEY,
     storage: activeStoragePort,
     currentVersion: DAILY_SCHEMA_VERSION,
@@ -27,4 +35,11 @@ export function getDailyStorage(): VersionedStorage<DailyStorageData> {
     defaultData: DEFAULT_DAILY_STORAGE_DATA,
     migrations: dailyMigrations,
   });
+  return {
+    ...base,
+    save: async (data) => {
+      await base.save(data);
+      for (const listener of listeners) listener(data);
+    },
+  };
 }

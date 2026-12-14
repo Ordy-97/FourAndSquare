@@ -9,12 +9,14 @@ export interface TopBarActionsProps {
   readonly isSettings: boolean;
   readonly onOpenSettings: () => void;
   readonly label: string;
+  readonly streakSlot?: ReactNode;
 }
 
 export function TopBarActions({
   isSettings,
   onOpenSettings,
   label,
+  streakSlot,
 }: TopBarActionsProps): ReactNode {
   return (
     <Box
@@ -25,6 +27,7 @@ export function TopBarActions({
         flexShrink: 0,
       }}
     >
+      {streakSlot}
       {!isSettings && (
         <IconButton
           size="small"
