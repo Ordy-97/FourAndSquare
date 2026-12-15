@@ -4,11 +4,11 @@
 
 ## État actuel
 
-- Branche en cours : `feat/l4-daily-plus`
-- Dernier commit : `0b1896a` (base `feat/l3-discovery` à `68e9303` / `16a0ebb`)
-- Dernier `pnpm check` : vert (`exit 0`, `6m24s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 097` tests [`296` game-core + `10` ui + `791` mobile] sur `291` fichiers, build PWA 234 entrées / `7139.35 KiB`, 14 décembre 2026)
-- Dernier `pnpm e2e` : ciblé `6/6` vert le 14 décembre 2026 (`58,2s`, 2 workers — `dailyPlus` + `dailyChallenge`, 360×800 px sans débordement ; suite élargie Lot 4 précédente `21/21`)
-- Mis à jour le : 14 décembre 2026
+- Branche en cours : `feat/l5-terrains`
+- Dernier commit : `3da2e57` (base `feat/l4-daily-plus` à `f7ae404` ; Lot 5 : `fde928e`, `b09cd64`, `1654aab`, `3da2e57`)
+- Dernier `pnpm check` : vert (`exit 0`, `7m54s` — `eslint . --cache`, `stylelint`, `typecheck`, Vitest `1 112` tests [`305` game-core + `10` ui + `797` mobile] sur `298` fichiers, build PWA 237 entrées / `7180.22 KiB`, 15 décembre 2026)
+- Dernier `pnpm e2e` : ciblé `19/19` vert le 15 décembre 2026 (`4.1m`, `--workers=1` — `onlineTerrains`, `arenaFriendDuel`, `friendlyInviteFlow`, `salon`, `adventure`, `dailyPlus`, `saveTransfer`, `darkMode`)
+- Mis à jour le : 15 décembre 2026
 
 ## Reprise rapide
 
@@ -16,47 +16,48 @@
 
 ## Prochaines étapes
 
-1. Lot 5 — Tailles de carrés, grilles rectangulaires et terrains en ligne (`feat/l5-terrains`, après validation L4 par l'utilisateur)
-2. Lots 6 à 9 (`specification-realisation.md`)
-3. P10 iOS & validation finale sur téléphone Android 10+ (avec `google-services.json` & Play App Signing)
+1. Lot 6 à 9 (`specification-realisation.md`, après validation Lot 5 par l'utilisateur)
+2. P10 iOS & validation finale sur téléphone Android 10+ (avec `google-services.json` & Play App Signing)
 
 ## Historique condensé
 
 Index complet dans [history/README.md](history/README.md) et décisions détaillées dans [history/decisions.md](history/decisions.md).
 
-| ID                 | Titre                                                                                                           | Statut  | Détail                           |
-| ------------------ | --------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------- |
-| P1 à P90           | Release 1 complète : core, IA, UI, Aventure, Salon, PWA, Analytics/Push                                         | Validé  | [r1.md](history/r1.md)           |
-| 91                 | P10 : Capacitor iOS et validation finale Android 10+                                                            | À faire | [r1.md](history/r1.md)           |
-| R2-1 à R2-15       | Release 2 complète : Boutique, Bonus, Chapitres 4–8 (niveaux 23–72)                                             | Validé  | [r2.md](history/r2.md)           |
-| Arène-1 à Arène-4  | Mode Arène « Contre un ami » & déblocage fin Ch. 3                                                              | Validé  | [r2-plus.md](history/r2-plus.md) |
-| Notifs-1           | Refonte notifications Web Push Duolingo                                                                         | Validé  | [r2-plus.md](history/r2-plus.md) |
-| DarkMode-1         | Dark mode complet (`system`/`light`/`dark`)                                                                     | Validé  | [r2-plus.md](history/r2-plus.md) |
-| Doc-CdC-1          | Cahier des charges complet v2.0 (MD + PDF)                                                                      | Validé  | [r2-plus.md](history/r2-plus.md) |
-| HYG-1              | Hygiène dépôt, E2E Arène x3 et session.md                                                                       | Validé  | [r2-plus.md](history/r2-plus.md) |
-| FB-1               | Avis et feedback joueur (PWA prête natif, ADR 0009)                                                             | Validé  | [r2-plus.md](history/r2-plus.md) |
-| PWA-SAVE-1         | Transfert de progression PWA (ADR 0010)                                                                         | Validé  | [r2-plus.md](history/r2-plus.md) |
-| AN-RET-1           | Analytics rétention/acquisition, Invite & UI compacte                                                           | Validé  | [r2-plus.md](history/r2-plus.md) |
-| FIX-LIVES          | CTA actif Salon libre quand vies = 0                                                                            | Validé  | [r2-plus.md](history/r2-plus.md) |
-| ONB-1              | Onboarding par l'action, IA visible & stratégie                                                                 | Validé  | [r2-plus.md](history/r2-plus.md) |
-| FIX-TRANSFER-PUSH  | Déploiement save-transfer & fiabilisation Push                                                                  | Validé  | [r2-plus.md](history/r2-plus.md) |
-| RET1-P1 à RET1-P4  | Rétention online, guides tactiques, visuels 17 règles & cohérence 35–72                                         | Validé  | [r2-plus.md](history/r2-plus.md) |
-| ENDGAME-SPLASH-3S  | Délais/illumination fin de partie & splash 3 s                                                                  | Validé  | [r2-plus.md](history/r2-plus.md) |
-| ARENA-EDIT-PSEUDO  | Modification & mise à jour du pseudo/avatar en ligne                                                            | Validé  | [r2-plus.md](history/r2-plus.md) |
-| ANDROID-CAP8       | Version Android Capacitor 8, FCM HTTP v1, App Links & Store (ADR 0012)                                          | Validé  | [r2-plus.md](history/r2-plus.md) |
-| DAILY-CHALLENGE-1  | Défi du jour (`#/daily`), 120 puzzles, série, push & E2E (ADR 0013)                                             | Validé  | [r2-plus.md](history/r2-plus.md) |
-| PLAYSTORE-PREP-OPT | Config centralisée (`www.fourandsquare.fr`), AAB signé & checks rapides                                         | Validé  | [r2-plus.md](history/r2-plus.md) |
-| PRIVACY-PUSH-DOM   | `/privacy.html`, RGPD SQL, Edge `push-subscribe`, `fourandsquare.fr` & splash                                   | Validé  | [r2-plus.md](history/r2-plus.md) |
-| FIX-GLOBAL-12      | Niv. 30/35 & 30–72, scroll/modales carte, UI/fontes, `/privacy-en.html`, Android bar & Vitest                   | Validé  | [r2-plus.md](history/r2-plus.md) |
-| FIX-GOLD-X2        | Info & décompte visuel ×2 des carrés sur point doré (NewRule, LevelModal, plateau, jauge HUD)                   | Validé  | [r2-plus.md](history/r2-plus.md) |
-| L0-SOCLE           | Socle technique : drapeaux, module `cosmetics`, `persistBeforeAnimate`, palette fête, 7 i18n, 19 events         | Validé  | [lots.md](history/lots.md)       |
-| L1-MOTIFS          | Étoiles redéfinies (3 slots cumulatifs), 8 motifs `game-core`, économie v3, module `motifs` & `#/carnet`        | Validé  | [lots.md](history/lots.md)       |
-| L2-SANCTUAIRES     | Pierres d'angle, 8 monuments (48 SVG, 40 cosmétiques, 6 MP3), carte, `#/sanctuary/:id` & séquence `build`       | Validé  | [lots.md](history/lots.md)       |
-| L3-DECOUVERTE      | Parcours de découverte (`fourandsquare:discovery:v1`), 3 poses mascotte, carillon MP3, carte/niveaux            | Validé  | [lots.md](history/lots.md)       |
-| L4-DEFI-PLUS       | Défi du jour enrichi (`dailyPlus`, schéma v2, +1/+2 pierres, gel de série 7j/max 2, flamme header & page série) | Validé  | [lots.md](history/lots.md)       |
+| ID                 | Titre                                                                                                              | Statut  | Détail                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ | ------- | -------------------------------- |
+| P1 à P90           | Release 1 complète : core, IA, UI, Aventure, Salon, PWA, Analytics/Push                                            | Validé  | [r1.md](history/r1.md)           |
+| 91                 | P10 : Capacitor iOS et validation finale Android 10+                                                               | À faire | [r1.md](history/r1.md)           |
+| R2-1 à R2-15       | Release 2 complète : Boutique, Bonus, Chapitres 4–8 (niveaux 23–72)                                                | Validé  | [r2.md](history/r2.md)           |
+| Arène-1 à Arène-4  | Mode Arène « Contre un ami » & déblocage fin Ch. 3                                                                 | Validé  | [r2-plus.md](history/r2-plus.md) |
+| Notifs-1           | Refonte notifications Web Push Duolingo                                                                            | Validé  | [r2-plus.md](history/r2-plus.md) |
+| DarkMode-1         | Dark mode complet (`system`/`light`/`dark`)                                                                        | Validé  | [r2-plus.md](history/r2-plus.md) |
+| Doc-CdC-1          | Cahier des charges complet v2.0 (MD + PDF)                                                                         | Validé  | [r2-plus.md](history/r2-plus.md) |
+| HYG-1              | Hygiène dépôt, E2E Arène x3 et session.md                                                                          | Validé  | [r2-plus.md](history/r2-plus.md) |
+| FB-1               | Avis et feedback joueur (PWA prête natif, ADR 0009)                                                                | Validé  | [r2-plus.md](history/r2-plus.md) |
+| PWA-SAVE-1         | Transfert de progression PWA (ADR 0010)                                                                            | Validé  | [r2-plus.md](history/r2-plus.md) |
+| AN-RET-1           | Analytics rétention/acquisition, Invite & UI compacte                                                              | Validé  | [r2-plus.md](history/r2-plus.md) |
+| FIX-LIVES          | CTA actif Salon libre quand vies = 0                                                                               | Validé  | [r2-plus.md](history/r2-plus.md) |
+| ONB-1              | Onboarding par l'action, IA visible & stratégie                                                                    | Validé  | [r2-plus.md](history/r2-plus.md) |
+| FIX-TRANSFER-PUSH  | Déploiement save-transfer & fiabilisation Push                                                                     | Validé  | [r2-plus.md](history/r2-plus.md) |
+| RET1-P1 à RET1-P4  | Rétention online, guides tactiques, visuels 17 règles & cohérence 35–72                                            | Validé  | [r2-plus.md](history/r2-plus.md) |
+| ENDGAME-SPLASH-3S  | Délais/illumination fin de partie & splash 3 s                                                                     | Validé  | [r2-plus.md](history/r2-plus.md) |
+| ARENA-EDIT-PSEUDO  | Modification & mise à jour du pseudo/avatar en ligne                                                               | Validé  | [r2-plus.md](history/r2-plus.md) |
+| ANDROID-CAP8       | Version Android Capacitor 8, FCM HTTP v1, App Links & Store (ADR 0012)                                             | Validé  | [r2-plus.md](history/r2-plus.md) |
+| DAILY-CHALLENGE-1  | Défi du jour (`#/daily`), 120 puzzles, série, push & E2E (ADR 0013)                                                | Validé  | [r2-plus.md](history/r2-plus.md) |
+| PLAYSTORE-PREP-OPT | Config centralisée (`www.fourandsquare.fr`), AAB signé & checks rapides                                            | Validé  | [r2-plus.md](history/r2-plus.md) |
+| PRIVACY-PUSH-DOM   | `/privacy.html`, RGPD SQL, Edge `push-subscribe`, `fourandsquare.fr` & splash                                      | Validé  | [r2-plus.md](history/r2-plus.md) |
+| FIX-GLOBAL-12      | Niv. 30/35 & 30–72, scroll/modales carte, UI/fontes, `/privacy-en.html`, Android bar & Vitest                      | Validé  | [r2-plus.md](history/r2-plus.md) |
+| FIX-GOLD-X2        | Info & décompte visuel ×2 des carrés sur point doré (NewRule, LevelModal, plateau, jauge HUD)                      | Validé  | [r2-plus.md](history/r2-plus.md) |
+| L0-SOCLE           | Socle technique : drapeaux, module `cosmetics`, `persistBeforeAnimate`, palette fête, 7 i18n, 19 events            | Validé  | [lots.md](history/lots.md)       |
+| L1-MOTIFS          | Étoiles redéfinies (3 slots cumulatifs), 8 motifs `game-core`, économie v3, module `motifs` & `#/carnet`           | Validé  | [lots.md](history/lots.md)       |
+| L2-SANCTUAIRES     | Pierres d'angle, 8 monuments (48 SVG, 40 cosmétiques, 6 MP3), carte, `#/sanctuary/:id` & séquence `build`          | Validé  | [lots.md](history/lots.md)       |
+| L3-DECOUVERTE      | Parcours de découverte (`fourandsquare:discovery:v1`), 3 poses mascotte, carillon MP3, carte/niveaux               | Validé  | [lots.md](history/lots.md)       |
+| L4-DEFI-PLUS       | Défi du jour enrichi (`dailyPlus`, schéma v2, +1/+2 pierres, gel de série 7j/max 2, flamme header & page série)    | Validé  | [lots.md](history/lots.md)       |
+| L5-TERRAINS        | Tailles de carrés (`squareSizes`), grilles rectangulaires (≤ 10×9), ch. 3/6/8, Salon v2, `TerrainCarousel` & Arène | Validé  | [lots.md](history/lots.md)       |
 
 ## Questions ouvertes
 
+- Lot 5 `TODO(spec)` : `TODO_SPEC_TILTED_SQUARE_SIZES` (carrés penchés avec `min > 1`), `TODO_SPEC_LOT5_REPLACED_LEVELS` (`[14, 20, 44, 51, 63, 67]` sur ch. 3/6/8) et `TODO_SPEC_TERRAIN_DURATION_MINUTES` (durées indicatives des terrains en ligne).
 - Seuil de faisabilité en simulation pour l'attribution des motifs (`TODO_SPEC_MOTIF_SIM_MIN_RATE = 0.6` dans `game-core/src/config/constants.ts`) : à confirmer.
 - Coffres série Défi du jour (`TODO(spec)` dans `dailyConfig.ts`) : valider le contenu exact 3j / 7j / 14j (`150 + 1 hint`, `300 + 2 undo`, `600 + 2 lock`).
 - Portails Chapitres 2 (`9 étoiles` / `500 pièces`) et 3 (`20 étoiles` / `800 pièces`) : seuils provisoires (`TODO(spec)`).
