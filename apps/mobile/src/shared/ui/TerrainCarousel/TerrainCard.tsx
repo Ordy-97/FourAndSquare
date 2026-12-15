@@ -1,5 +1,6 @@
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
-import { ButtonBase, Chip, Stack, Typography } from '@mui/material';
+import { Box, ButtonBase, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import type { OnlineTerrainId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
@@ -17,31 +18,36 @@ interface TerrainCardProps {
   readonly onSelect: () => void;
 }
 
-function CardFooterMeta({
+function CardMetaRow({
   terrainId,
+  rows,
+  cols,
   minSquareSize,
   indicativeMinutes,
 }: {
   readonly terrainId: OnlineTerrainId;
+  readonly rows: number;
+  readonly cols: number;
   readonly minSquareSize: number;
   readonly indicativeMinutes?: number;
 }): ReactNode {
   const { t } = useTranslation();
   return (
     <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center">
-      {minSquareSize > 1 && (
-        <Chip
-          size="small"
-          color="primary"
-          label={t('arena.terrainMinSize', { min: minSquareSize })}
-          sx={{ height: 18, fontSize: '0.625rem', fontWeight: 700 }}
-        />
-      )}
-      {terrainId === 'custom' ? (
-        <TuneRoundedIcon fontSize="inherit" color="action" />
+      <Typography variant="caption" sx={{ fontWeight: 900, fontSize: '0.72rem', lineHeight: 1 }}>
+        {`${rows}×${cols}`}
+      </Typography>
+      {minSquareSize > 1 ? (
+        <span className={styles.rulePill}>{t('arena.terrainMinSize', { min: minSquareSize })}</span>
+      ) : terrainId === 'custom' ? (
+        <TuneRoundedIcon sx={{ fontSize: 13 }} color="action" />
       ) : (
         indicativeMinutes !== undefined && (
-          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.675rem' }}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ fontSize: '0.65rem', fontWeight: 700 }}
+          >
             {t('arena.terrainDuration', { minutes: indicativeMinutes })}
           </Typography>
         )
@@ -60,16 +66,24 @@ export function TerrainCard(props: TerrainCardProps): ReactNode {
       data-testid={`terrain-card-${props.terrainId}`}
       className={`${styles.cardButton} ${props.selected ? styles.cardSelected : ''}`}
     >
+      {props.selected && (
+        <Box className={styles.selectedBadge} aria-hidden>
+          <CheckCircleRoundedIcon sx={{ fontSize: 15 }} />
+        </Box>
+      )}
       <TerrainMiniGrid rows={props.rows} cols={props.cols} minSquareSize={props.minSquareSize} />
-      <Stack spacing={0.25} alignItems="center" sx={{ width: '100%' }}>
-        <Typography variant="caption" fontWeight={800} noWrap>
+      <Stack spacing={0.25} alignItems="center" sx={{ width: '100%', minWidth: 0 }}>
+        <Typography
+          variant="caption"
+          sx={{ fontWeight: 800, fontSize: '0.78rem', lineHeight: 1.1 }}
+          noWrap
+        >
           {t(getTerrainLabelKey(props.terrainId))}
         </Typography>
-        <Typography variant="caption" color="text.secondary" fontWeight={700}>
-          {`${props.rows}×${props.cols}`}
-        </Typography>
-        <CardFooterMeta
+        <CardMetaRow
           terrainId={props.terrainId}
+          rows={props.rows}
+          cols={props.cols}
           minSquareSize={props.minSquareSize}
           indicativeMinutes={props.indicativeMinutes}
         />

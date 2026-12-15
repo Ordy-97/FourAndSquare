@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { isTerrainClientSupported, PRESET_TERRAIN_IDS, resolveArenaTerrain } from './terrains.js';
 
 describe('Online terrains catalog & validation', () => {
-  it('orders presets with 8x8 and 9x9 first followed by 5x5 and 6x6', () => {
-    expect(PRESET_TERRAIN_IDS).toEqual(['grand', 'geant', 'eclair', 'classique']);
+  it('exposes only 8x8 and 9x9 presets while still resolving legacy grid sizes', () => {
+    expect(PRESET_TERRAIN_IDS).toEqual(['grand', 'geant']);
     const geant = resolveArenaTerrain({ terrainId: 'geant' });
     expect(geant.rows).toBe(9);
     expect(geant.cols).toBe(9);
     expect(geant.squareSizes).toEqual({ min: 2 });
+    expect(resolveArenaTerrain({ gridSize: 5 }).rows).toBe(5);
   });
 
   it('validates custom terrains and rejects invalid dims, landscape, or forbidden staked custom', () => {

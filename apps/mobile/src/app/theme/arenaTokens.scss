@@ -128,6 +128,11 @@
   --fas-daily-card-shadow: 0 4px 0 #d6d3c8, 0 8px 18px rgb(15 23 42 / 12%);
   --fas-daily-card-shadow-active: 0 1px 0 #d6d3c8, 0 4px 10px rgb(15 23 42 / 10%);
   --fas-daily-card-dot: #94a3b8;
+  --fas-terrain-card-bg: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+  --fas-terrain-card-selected-bg: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%);
+  --fas-terrain-square-accent: #2e3192;
+  --fas-terrain-rule-pill-bg: #2e3192;
+  --fas-terrain-rule-pill-text: #fff;
 }
 
 [data-theme='dark'] {
@@ -251,4 +256,9 @@
   --fas-daily-card-shadow: 0 4px 0 #090c14, 0 8px 18px rgb(0 0 0 / 42%);
   --fas-daily-card-shadow-active: 0 1px 0 #090c14, 0 4px 10px rgb(0 0 0 / 32%);
   --fas-daily-card-dot: #64748b;
+  --fas-terrain-card-bg: linear-gradient(180deg, #1b2234 0%, #151b2b 100%);
+  --fas-terrain-card-selected-bg: linear-gradient(180deg, #242d52 0%, #1c2342 100%);
+  --fas-terrain-square-accent: #818cf8;
+  --fas-terrain-rule-pill-bg: #4b54cc;
+  --fas-terrain-rule-pill-text: #fff;
 }

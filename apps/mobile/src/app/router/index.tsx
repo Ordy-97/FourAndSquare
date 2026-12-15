@@ -71,6 +71,11 @@ function ShopRoute(): ReactNode {
 
 function ArenaLegacyRedirect(): ReactNode {
   const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  if (params.has('join') && !params.has('tab')) {
+    params.set('tab', 'arena');
+    return <Navigate to={`/online?${params.toString()}`} replace />;
+  }
   return <Navigate to={`/online${search}`} replace />;
 }
 

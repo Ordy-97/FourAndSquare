@@ -1,7 +1,6 @@
 import { ONLINE_TERRAIN_PRESETS, PRESET_TERRAIN_IDS } from '@fourandsquare/game-core';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { CustomTerrainControls } from './CustomTerrainControls.js';
 import { TerrainCard } from './TerrainCard.js';
 import styles from './TerrainCarousel.module.scss';
@@ -52,8 +51,9 @@ function TerrainCardsList({
   readonly allowCustom: boolean;
   readonly onSelect: (next: TerrainSelectionValue) => void;
 }): ReactNode {
+  const colsCls = allowCustom ? styles.carouselCols3 : styles.carouselCols2;
   return (
-    <Box className={styles.carouselTrack}>
+    <Box className={`${styles.carouselTrack} ${colsCls}`}>
       <PresetCards selectedId={value.terrainId} onSelect={onSelect} />
       {allowCustom && (
         <TerrainCard
@@ -77,16 +77,12 @@ export function TerrainCarousel({
   allowCustom = false,
   persistSelection = true,
 }: TerrainCarouselProps): ReactNode {
-  const { t } = useTranslation();
   const emitChange = (next: TerrainSelectionValue) => {
     if (persistSelection) saveLastTerrainSelection(next);
     onChange(next);
   };
   return (
     <Box data-testid="terrain-carousel">
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-        {t('arena.terrainCarouselHint')}
-      </Typography>
       <TerrainCardsList value={value} allowCustom={allowCustom} onSelect={emitChange} />
       {allowCustom && value.terrainId === 'custom' && (
         <CustomTerrainControls value={value} onChange={emitChange} />

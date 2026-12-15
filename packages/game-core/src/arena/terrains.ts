@@ -10,9 +10,9 @@ import {
   MIN_APP_VERSION_ONLINE_TERRAINS,
   MIN_TERRAIN_DIM,
   ONLINE_TERRAIN_PRESETS,
+  type AnyPresetTerrainId,
   type OnlineTerrainId,
   type OnlineTerrainPreset,
-  type PresetTerrainId,
 } from './terrainPresets.js';
 
 export {
@@ -25,6 +25,7 @@ export {
   PRESET_TERRAIN_IDS,
   TODO_SPEC_TERRAIN_DURATION_MINUTES,
   onlineTerrainIdSchema,
+  type AnyPresetTerrainId,
   type OnlineTerrainId,
   type OnlineTerrainPreset,
   type PresetTerrainId,
@@ -70,7 +71,7 @@ function presetToResolved(preset: OnlineTerrainPreset): ResolvedTerrain {
   };
 }
 
-function resolveFallbackId(gridSize?: number): PresetTerrainId {
+function resolveFallbackId(gridSize?: number): AnyPresetTerrainId {
   return gridSize === 5
     ? 'eclair'
     : gridSize === 8
@@ -114,7 +115,7 @@ export function resolveArenaTerrain(input: {
   const id = input.terrainId;
   if (id === 'custom') return resolveCustomSelection(input);
   if (id) {
-    const preset = ONLINE_TERRAIN_PRESETS[id as PresetTerrainId];
+    const preset = ONLINE_TERRAIN_PRESETS[id as AnyPresetTerrainId];
     if (!preset) throw new Error(`INVALID_TERRAIN:${id}`);
     return presetToResolved(preset);
   }

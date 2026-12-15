@@ -92,4 +92,57 @@ describe('In-memory Arena online terrains & compatibility', () => {
     expect(isTerrainClientSupported(MIN_APP_VERSION_ONLINE_TERRAINS, '0.1.0')).toBe(false);
     expect(isTerrainClientSupported(MIN_APP_VERSION_ONLINE_TERRAINS, '0.1.1')).toBe(true);
   });
+
+  it('propagates staked Arena geant terrain through create, preview, join, play, and rematch', async () => {
+    const api = createInMemoryArenaTransport();
+    const host = await api.registerProfile({
+      pseudo: 'ArenaHost',
+      avatarSeed: 'astra',
+      localCoins: 500,
+      localXp: 3000,
+      arenaUnlocked: true,
+    });
+    const guest = await api.registerProfile({
+      pseudo: 'ArenaGuest',
+      avatarSeed: 'cobalt',
+      localCoins: 500,
+      localXp: 3000,
+      arenaUnlocked: true,
+    });
+    const created = await api.createRoom(
+      {
+        stakeTier: 'classic',
+        terrainId: 'geant',
+        gridSize: 9,
+        gridRows: 9,
+        gridCols: 9,
+        squareSizes: { min: 2 },
+        turnSeconds: 15,
+        targetScore: 0,
+      },
+      host.sessionToken,
+    );
+    expect(created.room.terrainId).toBe('geant');
+    expect(created.room.gridRows).toBe(9);
+    expect(created.room.gridCols).toBe(9);
+    expect(created.room.squareSizes).toEqual({ min: 2 });
+
+    const preview = await api.previewRoom(created.room.code);
+    expect(preview.preview.terrainId).toBe('geant');
+    expect(preview.preview.squareSizes).toEqual({ min: 2 });
+
+    await api.joinRoom(created.room.code, guest.sessionToken);
+    await api.setReady(created.room.id, host.sessionToken);
+    await api.setReady(created.room.id, guest.sessionToken);
+    const abandoned = await api.abandonMatch(created.room.id, guest.sessionToken);
+    expect(abandoned.room.status).toBe('finished');
+
+    await api.requestRematch(created.room.id, host.sessionToken);
+    const rematchRes = await api.requestRematch(created.room.id, guest.sessionToken);
+    const rematchRoom = await api.getRoom(rematchRes.room.rematchRoomCode ?? '', host.sessionToken);
+    expect(rematchRoom.room.terrainId).toBe('geant');
+    expect(rematchRoom.room.gridRows).toBe(9);
+    expect(rematchRoom.room.gridCols).toBe(9);
+    expect(rematchRoom.room.squareSizes).toEqual({ min: 2 });
+  });
 });

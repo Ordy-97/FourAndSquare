@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { initArenaE2eTab, registerPlayer } from './arenaHelpers.js';
+import { initArenaE2eTab, playTurn, registerPlayer } from './arenaHelpers.js';
 import { setupUnlockedLevels } from './testStorage.js';
 
 test.describe('Lot 5 — Online Terrains, Square Sizes & Rectangular Grids (E2E)', () => {
-  test('host creates Géant 9x9 2x2+ friendly match via carousel, invites guest, and shows terrain chip', async ({
+  test('host creates Géant 9x9 2x2+ friendly match via carousel, invites guest, and plays with 2x2+ rule', async ({
     context,
   }) => {
     test.slow();
@@ -13,24 +13,22 @@ test.describe('Lot 5 — Online Terrains, Square Sizes & Rectangular Grids (E2E)
 
     await initArenaE2eTab(host, channel, 200);
     await initArenaE2eTab(guest, channel, 200);
-    await host.addInitScript(() => {
-      window.localStorage.setItem(
-        'fas_dev_feature_flags',
-        JSON.stringify({ onlineTerrains: true }),
-      );
-    });
-    await guest.addInitScript(() => {
-      window.localStorage.setItem(
-        'fas_dev_feature_flags',
-        JSON.stringify({ onlineTerrains: true }),
-      );
-    });
+    for (const page of [host, guest]) {
+      await page.addInitScript(() => {
+        window.localStorage.setItem(
+          'fas_dev_feature_flags',
+          JSON.stringify({ onlineTerrains: true }),
+        );
+      });
+    }
 
     await host.goto('/#/online');
     await expect(host.getByTestId('arena-profile-gate')).toBeVisible({ timeout: 15000 });
     await registerPlayer(host, 'GeantHote', 'astra');
 
     await expect(host.getByTestId('terrain-carousel')).toBeVisible();
+    await expect(host.getByTestId('terrain-card-eclair')).toHaveCount(0);
+    await expect(host.getByTestId('terrain-card-classique')).toHaveCount(0);
     await host.getByTestId('terrain-card-geant').click();
     await host.getByTestId('arena-create-room-btn').click();
 
@@ -54,6 +52,73 @@ test.describe('Lot 5 — Online Terrains, Square Sizes & Rectangular Grids (E2E)
     await expect(guest.getByTestId('arena-terrain-chip')).toContainText('Géant');
     await expect(guest.getByTestId('arena-terrain-chip')).toContainText('9×9');
     await expect(guest.getByTestId('arena-terrain-chip')).toContainText('2×2+');
+
+    await host.getByTestId('arena-ready-btn').click();
+    await guest.getByTestId('arena-ready-btn').click();
+    await expect(host.getByTestId('arena-match-terrain-chip')).toContainText('9×9 · 2×2+');
+    await expect(guest.getByTestId('arena-match-terrain-chip')).toContainText('9×9 · 2×2+');
+
+    // Forming a 1x1 square on Géant awards 0 points
+    await playTurn(host, 'player1', 0, 0);
+    await playTurn(guest, 'player2', 8, 8);
+    await playTurn(host, 'player1', 1, 0);
+    await playTurn(guest, 'player2', 8, 7);
+    await playTurn(host, 'player1', 0, 1);
+    await playTurn(guest, 'player2', 7, 8);
+    await playTurn(host, 'player1', 1, 1);
+    await expect(host.getByTestId('arena-score-player1')).toHaveText('0');
+  });
+
+  test('host creates staked Arena Géant 9x9 2x2+ match, guest joins via #/arena?join=CODE, and plays 9x9', async ({
+    context,
+  }) => {
+    test.slow();
+    const channel = `terrains-arena-${Date.now()}`;
+    const host = await context.newPage();
+    const guest = await context.newPage();
+
+    await initArenaE2eTab(host, channel, 200);
+    await initArenaE2eTab(guest, channel, 200);
+    for (const page of [host, guest]) {
+      await page.addInitScript(() => {
+        window.localStorage.setItem(
+          'fas_dev_feature_flags',
+          JSON.stringify({ onlineTerrains: true }),
+        );
+      });
+    }
+
+    await host.goto('/#/arena');
+    await registerPlayer(host, 'AreneHote', 'astra');
+    await host.getByTestId('online-tab-arena').click();
+    await expect(host.getByTestId('terrain-card-eclair')).toHaveCount(0);
+    await expect(host.getByTestId('terrain-card-classique')).toHaveCount(0);
+    await expect(host.getByTestId('terrain-card-custom')).toHaveCount(0);
+
+    await host.getByTestId('terrain-card-geant').click();
+    await host.getByTestId('arena-step-next-btn').click();
+    await expect(host.getByTestId('arena-rules-summary')).toContainText('Géant · 9×9 · 2×2+');
+    await host.getByTestId('arena-tier-classic').click();
+    await host.getByTestId('arena-create-room-btn').click();
+
+    await expect(host.getByTestId('arena-waiting-lobby')).toBeVisible();
+    await expect(host.getByTestId('arena-terrain-chip')).toContainText('Géant · 9×9 · 2×2+');
+    const code = (await host.getByTestId('arena-room-code-display').textContent())?.trim() ?? '';
+
+    await guest.goto(`/#/arena?join=${code}&terrain=geant`);
+    await registerPlayer(guest, 'AreneInvite', 'cobalt');
+    await expect(guest.getByTestId('online-tab-arena')).toHaveAttribute('aria-selected', 'true');
+    await expect(guest.getByTestId('arena-room-preview')).toBeVisible({ timeout: 10000 });
+    await expect(guest.getByTestId('arena-terrain-chip')).toContainText('Géant · 9×9 · 2×2+');
+    await guest.getByTestId('arena-join-confirm-btn').click();
+
+    await expect(host).toHaveURL(new RegExp(`#/arena/play/${code}`), { timeout: 10000 });
+    await expect(guest).toHaveURL(new RegExp(`#/arena/play/${code}`), { timeout: 10000 });
+    await host.getByTestId('arena-ready-btn').click();
+    await guest.getByTestId('arena-ready-btn').click();
+
+    await expect(host.getByTestId('arena-match-terrain-chip')).toContainText('9×9 · 2×2+');
+    await expect(guest.locator('canvas')).toBeVisible({ timeout: 10000 });
   });
 
   test('10x6 rectangular board enforces >= 44px touch targets on 360px portrait mobile viewport', async ({
@@ -72,11 +137,11 @@ test.describe('Lot 5 — Online Terrains, Square Sizes & Rectangular Grids (E2E)
     await page.getByTestId('terrain-card-custom').click();
     await expect(page.getByTestId('custom-terrain-controls')).toBeVisible();
 
-    // Bump default 5x5 custom to 10x6
-    for (let i = 0; i < 5; i += 1) {
-      await page.getByTestId('custom-rows-inc').click();
-    }
-    await page.getByTestId('custom-cols-inc').click();
+    // Bump default 8x8 custom to 10x6
+    await page.getByTestId('custom-rows-inc').click();
+    await page.getByTestId('custom-rows-inc').click();
+    await page.getByTestId('custom-cols-dec').click();
+    await page.getByTestId('custom-cols-dec').click();
     await page.getByTestId('salon-start-game-btn').click();
 
     const canvas = page.locator('canvas').first();

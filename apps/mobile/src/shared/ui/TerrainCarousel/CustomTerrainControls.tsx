@@ -24,37 +24,95 @@ function SquareSizeChips({
 }): ReactNode {
   const { t } = useTranslation();
   return (
-    <Stack direction="row" alignItems="center" spacing={0.75} flexWrap="wrap">
-      <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ mr: 0.5 }}>
+    <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={0.75}>
+      <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ flexShrink: 0 }}>
         {t('arena.terrainSquareSizeLabel')}
       </Typography>
-      {MIN_SIZES.map((min) => (
-        <Chip
-          key={min}
-          label={t('arena.terrainMinSize', { min })}
-          clickable
-          disabled={min > maxMinAllowed}
-          color={activeMin === min ? 'primary' : 'default'}
-          variant={activeMin === min ? 'filled' : 'outlined'}
-          onClick={() => onSelect(min)}
-          data-testid={`custom-size-${min}`}
-          sx={{ minHeight: 36 }}
-        />
-      ))}
+      <Stack direction="row" spacing={0.5}>
+        {MIN_SIZES.map((min) => (
+          <Chip
+            key={min}
+            size="small"
+            label={t('arena.terrainMinSize', { min })}
+            clickable
+            disabled={min > maxMinAllowed}
+            color={activeMin === min ? 'primary' : 'default'}
+            variant={activeMin === min ? 'filled' : 'outlined'}
+            onClick={() => onSelect(min)}
+            data-testid={`custom-size-${min}`}
+            sx={{ minHeight: 34, fontWeight: 800 }}
+          />
+        ))}
+      </Stack>
     </Stack>
+  );
+}
+
+interface DimensionStepperProps {
+  readonly label: string;
+  readonly value: number;
+  readonly min: number;
+  readonly max: number;
+  readonly testPrefix: string;
+  readonly onStep: (next: number) => void;
+}
+
+function StepperControls({
+  label,
+  value,
+  min,
+  max,
+  testPrefix,
+  onStep,
+}: DimensionStepperProps): ReactNode {
+  return (
+    <Stack direction="row" alignItems="center" justifyContent="center">
+      <IconButton
+        size="small"
+        disabled={value <= min}
+        onClick={() => onStep(value - 1)}
+        data-testid={`${testPrefix}-dec`}
+        aria-label={`${label} -`}
+        sx={{ minWidth: 44, minHeight: 44 }}
+      >
+        <RemoveRoundedIcon fontSize="small" />
+      </IconButton>
+      <Typography variant="body2" fontWeight={900} sx={{ minWidth: 20, textAlign: 'center' }}>
+        {value}
+      </Typography>
+      <IconButton
+        size="small"
+        disabled={value >= max}
+        onClick={() => onStep(value + 1)}
+        data-testid={`${testPrefix}-inc`}
+        aria-label={`${label} +`}
+        sx={{ minWidth: 44, minHeight: 44 }}
+      >
+        <AddRoundedIcon fontSize="small" />
+      </IconButton>
+    </Stack>
+  );
+}
+
+function DimensionStepper(props: DimensionStepperProps): ReactNode {
+  return (
+    <Box className={styles.stepperCell}>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ fontWeight: 700, fontSize: '0.68rem', lineHeight: 1 }}
+      >
+        {props.label}
+      </Typography>
+      <StepperControls {...props} />
+    </Box>
   );
 }
 
 function CustomDimensionsRow({ value, onChange }: CustomTerrainControlsProps): ReactNode {
   const { t } = useTranslation();
   return (
-    <Stack
-      direction="row"
-      justifyContent="space-between"
-      alignItems="center"
-      spacing={1}
-      sx={{ mb: 1 }}
-    >
+    <Stack direction="row" spacing={1}>
       <DimensionStepper
         label={t('arena.terrainRowsLabel')}
         value={value.gridRows}
@@ -76,18 +134,9 @@ function CustomDimensionsRow({ value, onChange }: CustomTerrainControlsProps): R
 }
 
 export function CustomTerrainControls({ value, onChange }: CustomTerrainControlsProps): ReactNode {
-  const { t } = useTranslation();
   const maxMinAllowed = Math.max(1, Math.min(value.gridRows, value.gridCols) - 1);
   return (
     <Box className={styles.customPanel} data-testid="custom-terrain-controls">
-      <Typography
-        variant="caption"
-        fontWeight={700}
-        color="text.secondary"
-        sx={{ mb: 1, display: 'block' }}
-      >
-        {t('arena.terrainCustomHeading')}
-      </Typography>
       <CustomDimensionsRow value={value} onChange={onChange} />
       <SquareSizeChips
         activeMin={value.squareSizes?.min ?? 1}
@@ -99,54 +148,5 @@ export function CustomTerrainControls({ value, onChange }: CustomTerrainControls
         }
       />
     </Box>
-  );
-}
-
-interface DimensionStepperProps {
-  readonly label: string;
-  readonly value: number;
-  readonly min: number;
-  readonly max: number;
-  readonly testPrefix: string;
-  readonly onStep: (next: number) => void;
-}
-
-function DimensionStepper({
-  label,
-  value,
-  min,
-  max,
-  testPrefix,
-  onStep,
-}: DimensionStepperProps): ReactNode {
-  return (
-    <Stack direction="row" alignItems="center" spacing={0.5}>
-      <Typography variant="caption" fontWeight={700}>
-        {label}
-      </Typography>
-      <IconButton
-        size="small"
-        disabled={value <= min}
-        onClick={() => onStep(value - 1)}
-        data-testid={`${testPrefix}-dec`}
-        aria-label={`${label} -`}
-        sx={{ minWidth: 44, minHeight: 44 }}
-      >
-        <RemoveRoundedIcon fontSize="small" />
-      </IconButton>
-      <Typography variant="body2" fontWeight={800} sx={{ minWidth: 20, textAlign: 'center' }}>
-        {value}
-      </Typography>
-      <IconButton
-        size="small"
-        disabled={value >= max}
-        onClick={() => onStep(value + 1)}
-        data-testid={`${testPrefix}-inc`}
-        aria-label={`${label} +`}
-        sx={{ minWidth: 44, minHeight: 44 }}
-      >
-        <AddRoundedIcon fontSize="small" />
-      </IconButton>
-    </Stack>
   );
 }

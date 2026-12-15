@@ -1,4 +1,4 @@
-import type { OnlineTerrainId } from '@fourandsquare/game-core';
+import { PRESET_TERRAIN_IDS, type OnlineTerrainId } from '@fourandsquare/game-core';
 import Box from '@mui/material/Box';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
@@ -18,11 +18,19 @@ interface SalonGridSizeFieldProps {
 
 function inferTerrainId(rows: number, cols: number): OnlineTerrainId {
   if (rows !== cols) return 'custom';
-  if (rows === 5) return 'eclair';
-  if (rows === 6) return 'classique';
   if (rows === 8) return 'grand';
   if (rows === 9) return 'geant';
   return 'custom';
+}
+
+function resolveVisibleTerrainId(
+  rawId: OnlineTerrainId | undefined,
+  rows: number,
+  cols: number,
+): OnlineTerrainId {
+  if (rawId === 'custom') return 'custom';
+  if (rawId && (PRESET_TERRAIN_IDS as readonly string[]).includes(rawId)) return rawId;
+  return inferTerrainId(rows, cols);
 }
 
 function resolveSalonTerrainValue(
@@ -31,8 +39,9 @@ function resolveSalonTerrainValue(
 ): TerrainSelectionValue {
   const gridRows = draft?.gridRows ?? value;
   const gridCols = draft?.gridCols ?? value;
+  const terrainId = resolveVisibleTerrainId(draft?.terrainId, gridRows, gridCols);
   return {
-    terrainId: draft?.terrainId ?? inferTerrainId(gridRows, gridCols),
+    terrainId,
     gridRows,
     gridCols,
     ...(draft?.squareSizes ? { squareSizes: draft.squareSizes } : {}),

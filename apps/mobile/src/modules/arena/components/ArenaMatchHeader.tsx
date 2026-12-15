@@ -15,8 +15,21 @@ export interface ArenaMatchHeaderProps {
   readonly onRequestAbandon: () => void;
 }
 
+function formatHeaderTerrainChip(
+  room: ArenaRoom,
+  t: (key: string, opts?: Record<string, unknown>) => string,
+): string {
+  const rows = room.gameState.gridRows ?? room.gridRows ?? room.gridSize;
+  const cols = room.gameState.gridCols ?? room.gridCols ?? room.gridSize;
+  const minSize = room.gameState.squareSizes?.min ?? room.squareSizes?.min ?? 1;
+  return minSize > 1
+    ? `${rows}×${cols} · ${t('arena.terrainMinSize', { min: minSize })}`
+    : `${rows}×${cols}`;
+}
+
 function HeaderTitleChips({ room }: { readonly room: ArenaRoom }): ReactNode {
   const { t } = useTranslation();
+  const hasMinSize = (room.gameState.squareSizes?.min ?? room.squareSizes?.min ?? 1) > 1;
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
       <Typography variant="subtitle1" component="h1" sx={{ fontWeight: 800 }} noWrap>
@@ -29,6 +42,14 @@ function HeaderTitleChips({ room }: { readonly room: ArenaRoom }): ReactNode {
         color="primary"
         data-testid="arena-match-code-chip"
         sx={{ fontWeight: 800, letterSpacing: '0.1em' }}
+      />
+      <Chip
+        size="small"
+        label={formatHeaderTerrainChip(room, t)}
+        variant="outlined"
+        color={hasMinSize ? 'primary' : 'default'}
+        data-testid="arena-match-terrain-chip"
+        sx={{ fontWeight: 800 }}
       />
       {room.potAmount > 0 && (
         <Chip

@@ -6,6 +6,7 @@ import type { ArenaStakeTierId, PlayerId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
 import type { ArenaRoom } from '../model/index.js';
 import { STAKE_TIER_BUTTON_TONE, tactileCtaSx } from './arenaButtonSx.js';
+import { isArenaRoomClientSupported } from './arenaTerrainDisplay.js';
 import { buildOrderedFighters, DuelFighterCard, DuelRulesHeader } from './ArenaReadyDuelParts.js';
 import duelStyles from './ArenaDuelStyles.module.scss';
 
@@ -49,6 +50,7 @@ export function ArenaReadyDuelView({
   const [busy, setBusy] = useState(false);
   const [leftFighter, rightFighter] = buildOrderedFighters(room, myRole);
   const iAmReady = myRole === 'player1' ? room.readyHost : myRole === 'player2' && room.readyGuest;
+  const supported = isArenaRoomClientSupported(room.minAppVersion);
   const handleClick = () => {
     setBusy(true);
     void onReady().finally(() => setBusy(false));
@@ -68,7 +70,7 @@ export function ArenaReadyDuelView({
         </Box>
         <ReadyCtaButton
           stakeTier={room.stakeTier}
-          disabled={iAmReady || !isOnline || busy}
+          disabled={iAmReady || !isOnline || busy || !supported}
           iAmReady={iAmReady}
           onClick={handleClick}
         />

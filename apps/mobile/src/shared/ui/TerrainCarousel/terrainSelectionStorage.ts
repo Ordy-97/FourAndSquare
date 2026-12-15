@@ -2,6 +2,7 @@ import {
   MIN_TERRAIN_DIM,
   ONLINE_TERRAIN_IDS,
   ONLINE_TERRAIN_PRESETS,
+  PRESET_TERRAIN_IDS,
   resolveArenaTerrain,
   type OnlineTerrainId,
   type PresetTerrainId,
@@ -19,9 +20,9 @@ export interface TerrainSelectionValue {
 }
 
 export const DEFAULT_TERRAIN_SELECTION: TerrainSelectionValue = Object.freeze({
-  terrainId: 'classique',
-  gridRows: 6,
-  gridCols: 6,
+  terrainId: 'grand',
+  gridRows: 8,
+  gridCols: 8,
 });
 
 const storedTerrainSchema = z.object({
@@ -31,6 +32,10 @@ const storedTerrainSchema = z.object({
   squareSizes: z.object({ min: z.number().int().min(1).max(8).optional() }).optional(),
 });
 
+function isSelectablePreset(id: OnlineTerrainId): id is PresetTerrainId {
+  return (PRESET_TERRAIN_IDS as readonly string[]).includes(id);
+}
+
 export function loadLastTerrainSelection(allowCustom: boolean): TerrainSelectionValue {
   if (typeof window === 'undefined') return DEFAULT_TERRAIN_SELECTION;
   try {
@@ -38,7 +43,9 @@ export function loadLastTerrainSelection(allowCustom: boolean): TerrainSelection
     if (!raw) return DEFAULT_TERRAIN_SELECTION;
     const parsed = storedTerrainSchema.safeParse(JSON.parse(raw));
     if (!parsed.success) return DEFAULT_TERRAIN_SELECTION;
-    if (parsed.data.terrainId === 'custom' && !allowCustom) return DEFAULT_TERRAIN_SELECTION;
+    const { terrainId } = parsed.data;
+    if (terrainId === 'custom' && !allowCustom) return DEFAULT_TERRAIN_SELECTION;
+    if (terrainId !== 'custom' && !isSelectablePreset(terrainId)) return DEFAULT_TERRAIN_SELECTION;
     const resolved = resolveArenaTerrain({ ...parsed.data, allowCustom });
     return {
       terrainId: resolved.terrainId,

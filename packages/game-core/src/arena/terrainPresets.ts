@@ -2,9 +2,10 @@ import { z } from 'zod';
 import { type SquareSizesConfig } from '../config/index.js';
 
 export const ONLINE_TERRAIN_IDS = ['grand', 'geant', 'eclair', 'classique', 'custom'] as const;
-export const PRESET_TERRAIN_IDS = ['grand', 'geant', 'eclair', 'classique'] as const;
+export const PRESET_TERRAIN_IDS = ['grand', 'geant'] as const;
 export type OnlineTerrainId = (typeof ONLINE_TERRAIN_IDS)[number];
 export type PresetTerrainId = (typeof PRESET_TERRAIN_IDS)[number];
+export type AnyPresetTerrainId = Exclude<OnlineTerrainId, 'custom'>;
 
 export const MIN_TERRAIN_DIM = 4;
 export const MAX_TERRAIN_ROWS = 10;
@@ -21,7 +22,7 @@ export const TODO_SPEC_TERRAIN_DURATION_MINUTES: Readonly<Record<OnlineTerrainId
 };
 
 export interface OnlineTerrainPreset {
-  readonly id: PresetTerrainId;
+  readonly id: AnyPresetTerrainId;
   readonly rows: number;
   readonly cols: number;
   readonly squareSizes?: SquareSizesConfig;
@@ -29,7 +30,7 @@ export interface OnlineTerrainPreset {
   readonly minAppVersion: string;
 }
 
-export const ONLINE_TERRAIN_PRESETS: Readonly<Record<PresetTerrainId, OnlineTerrainPreset>> = {
+export const ONLINE_TERRAIN_PRESETS: Readonly<Record<AnyPresetTerrainId, OnlineTerrainPreset>> = {
   grand: {
     id: 'grand',
     rows: 8,
