@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  buildArenaLevelConfig,
-  type GameEndResult,
-  type GameState,
-} from '@fourandsquare/game-core';
+export { roomToGameState } from './roomStateMapper.js';
 import {
   arenaChatRowSchema,
   arenaPlayerRowSchema,
@@ -27,6 +23,22 @@ export function mapPlayerRow(raw: unknown): ArenaPlayerProfile {
   };
 }
 
+function pickTerrainMeta(row: {
+  readonly terrain_id?: ArenaRoom['terrainId'] | null;
+  readonly grid_rows?: number | null;
+  readonly grid_cols?: number | null;
+  readonly square_sizes?: ArenaRoom['squareSizes'] | null;
+  readonly min_app_version?: string | null;
+}) {
+  return {
+    ...(row.terrain_id ? { terrainId: row.terrain_id } : {}),
+    ...(row.grid_rows ? { gridRows: row.grid_rows } : {}),
+    ...(row.grid_cols ? { gridCols: row.grid_cols } : {}),
+    ...(row.square_sizes ? { squareSizes: row.square_sizes } : {}),
+    ...(row.min_app_version ? { minAppVersion: row.min_app_version } : {}),
+  };
+}
+
 export function mapRoomPreviewRow(raw: unknown): ArenaRoomPreview {
   const row = arenaRoomPreviewRowSchema.parse(raw);
   return {
@@ -36,6 +48,7 @@ export function mapRoomPreviewRow(raw: unknown): ArenaRoomPreview {
     stakeAmount: row.stake_amount,
     potAmount: row.pot_amount,
     gridSize: row.grid_size,
+    ...pickTerrainMeta(row),
     turnSeconds: row.turn_seconds,
     targetScore: row.target_score,
     hostPseudo: row.host_pseudo,
@@ -60,6 +73,7 @@ export function mapRoomRow(raw: unknown): ArenaRoom {
     stakeAmount: row.stake_amount,
     potAmount: row.pot_amount,
     gridSize: row.grid_size,
+    ...pickTerrainMeta(row),
     turnSeconds: row.turn_seconds,
     targetScore: row.target_score,
     hostId: row.host_id,
@@ -100,34 +114,3 @@ export function mapChatRow(raw: unknown): ArenaChatMessage {
 }
 
 export const arenaChatListSchema = z.array(arenaChatRowSchema);
-
-export function roomToGameState(room: ArenaRoom): GameState {
-  const gs = room.gameState;
-  const config = buildArenaLevelConfig({
-    stakeTier: room.stakeTier,
-    gridSize: room.gridSize,
-    turnSeconds: room.turnSeconds,
-    targetScore: room.targetScore,
-  });
-  const endReason = gs.endReason ?? room.endReason;
-  const mappedReason: GameEndResult['reason'] =
-    endReason === 'gridFull' ||
-    endReason === 'noPotentialSquares' ||
-    endReason === 'targetScoreReached'
-      ? endReason
-      : undefined;
-
-  return {
-    config,
-    grid: { nbRow: gs.gridSize, nbCol: gs.gridSize, cells: gs.cells },
-    activePlayer: gs.activePlayer,
-    movesCount: gs.movesCount,
-    scores: gs.scores,
-    completedSquares: gs.completedSquares,
-    endResult: {
-      isGameOver: room.status === 'finished' || gs.isGameOver,
-      reason: mappedReason,
-      winner: room.winner ?? gs.winner,
-    },
-  };
-}

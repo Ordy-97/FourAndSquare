@@ -9,15 +9,18 @@ let memoryPendingRoom: string | null = null;
 export interface ParsedInviteQuery {
   readonly roomCode: string | null;
   readonly src: string | null;
+  readonly terrain?: string;
 }
 
 export function buildFriendlyInviteUrl(
   roomCode: string,
   baseUrl = FRIENDLY_INVITE_BASE_URL,
+  terrainId?: string,
 ): string {
   const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   const code = normalizeRoomCode(roomCode);
-  return `${base}?src=invite_friendly&room=${encodeURIComponent(code)}`;
+  const terrainQ = terrainId ? `&terrain=${encodeURIComponent(terrainId)}` : '';
+  return `${base}?src=invite_friendly&room=${encodeURIComponent(code)}${terrainQ}`;
 }
 
 export function parseInviteQueryParams(search: string): ParsedInviteQuery {
@@ -26,9 +29,11 @@ export function parseInviteQueryParams(search: string): ParsedInviteQuery {
   const normalized = rawRoom ? normalizeRoomCode(rawRoom) : '';
   const roomCode = isValidRoomCode(normalized) ? normalized : null;
   const rawSrc = params.get('src')?.trim() ?? '';
+  const rawTerrain = params.get('terrain')?.trim() ?? '';
   return {
     roomCode,
     src: rawSrc.length > 0 ? rawSrc : null,
+    ...(rawTerrain.length > 0 ? { terrain: rawTerrain } : {}),
   };
 }
 
@@ -52,6 +57,7 @@ export function capturePendingInviteRoom(searchOverride?: string): string | null
   ) {
     const url = new URL(window.location.href);
     url.searchParams.delete('room');
+    url.searchParams.delete('terrain');
     const clean = `${url.pathname}${url.search}${url.hash}`;
     window.history.replaceState(null, '', clean);
   }

@@ -12,6 +12,7 @@ import { InviteFriendButton } from '../../../features/invite/index.js';
 import type { ArenaStakeTierId } from '@fourandsquare/game-core';
 import type { ArenaRoom } from '../model/index.js';
 import { getArenaAvatarDataUri } from '../services/avatarService.js';
+import { formatArenaTerrainLabel } from './arenaTerrainDisplay.js';
 import { tactileCtaSx } from './arenaButtonSx.js';
 import styles from './ArenaStyles.module.scss';
 
@@ -80,38 +81,38 @@ export function WaitingFaceOffStrip({ room }: { readonly room: ArenaRoom }): Rea
   );
 }
 
-export function WaitingActions({
-  roomCode,
-  stakeTier = 'classic',
-  copied,
-  onCopy,
-}: {
+interface WaitingActionsProps {
   readonly roomCode: string;
   readonly stakeTier?: ArenaStakeTierId;
+  readonly terrainId?: string;
+  readonly terrainLabel?: string;
   readonly copied: boolean;
   readonly onCopy: () => void;
-}): ReactNode {
+}
+
+export function WaitingActions(p: WaitingActionsProps): ReactNode {
   const { t } = useTranslation();
-  const isFriendly = stakeTier === 'friendly';
+  const isFriendly = (p.stakeTier ?? 'classic') === 'friendly';
+  const copySx = isFriendly
+    ? { minHeight: 46, borderRadius: '14px', fontWeight: 800 }
+    : tactileCtaSx('primary', 46);
   return (
     <Box sx={{ display: 'flex', gap: 1, width: '100%' }}>
       <Button
         variant={isFriendly ? 'outlined' : 'contained'}
         fullWidth
-        startIcon={copied ? <CheckIcon /> : <ContentCopyIcon />}
+        startIcon={p.copied ? <CheckIcon /> : <ContentCopyIcon />}
         data-testid="arena-copy-code-btn"
-        onClick={onCopy}
-        sx={
-          isFriendly
-            ? { minHeight: 46, borderRadius: '14px', fontWeight: 800 }
-            : tactileCtaSx('primary', 46)
-        }
+        onClick={p.onCopy}
+        sx={copySx}
       >
-        {copied ? t('arena.codeCopied') : t('arena.copyCode')}
+        {p.copied ? t('arena.codeCopied') : t('arena.copyCode')}
       </Button>
       <InviteFriendButton
         context={isFriendly ? 'friendly_lobby' : 'arena_lobby'}
-        roomCode={roomCode}
+        roomCode={p.roomCode}
+        terrainId={p.terrainId}
+        terrainLabel={p.terrainLabel}
         variant={isFriendly ? 'contained' : 'outlined'}
         fullWidth
         testId="arena-invite-friend-btn"
@@ -129,7 +130,13 @@ export function WaitingBadges({ room }: { readonly room: ArenaRoom }): ReactNode
       : t('arena.targetPoints', { count: room.targetScore });
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, justifyContent: 'center' }}>
-      <Chip size="small" label={`${room.gridSize}×${room.gridSize}`} variant="outlined" />
+      <Chip
+        size="small"
+        data-testid="arena-terrain-chip"
+        color={room.squareSizes?.min && room.squareSizes.min > 1 ? 'primary' : 'default'}
+        label={formatArenaTerrainLabel(room, t)}
+        variant="outlined"
+      />
       <Chip size="small" label={`${room.turnSeconds} s`} variant="outlined" />
       <Chip size="small" label={target} variant="outlined" />
       {room.stakeAmount > 0 && (

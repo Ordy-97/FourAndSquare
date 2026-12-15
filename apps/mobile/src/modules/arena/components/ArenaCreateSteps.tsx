@@ -6,9 +6,11 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import {
   ARENA_STAKE_TIERS,
   canAffordArenaTier,
+  toLegacyGridSize,
   type ArenaStakeTierId,
 } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
 import type { ArenaCreateRoomInput } from '../model/index.js';
 import { STAKE_TIER_BUTTON_TONE, tactileCtaSx } from './arenaButtonSx.js';
 import { RulesSummaryStrip, StepHeading } from './ArenaCreateStepHeader.js';
@@ -83,13 +85,35 @@ export interface CreateStakeStepProps extends CreateStepSharedProps {
   readonly onCreate: (input: ArenaCreateRoomInput) => Promise<void>;
 }
 
+function buildStakeInput(p: CreateStakeStepProps): ArenaCreateRoomInput {
+  const terrainPart =
+    isFeatureEnabled('onlineTerrains') && p.terrain
+      ? {
+          gridSize: toLegacyGridSize(p.terrain.gridRows, p.terrain.gridCols),
+          terrainId: p.terrain.terrainId,
+          gridRows: p.terrain.gridRows,
+          gridCols: p.terrain.gridCols,
+          squareSizes: p.terrain.squareSizes,
+        }
+      : { gridSize: p.gridSize };
+  return {
+    stakeTier: p.stakeTier,
+    ...terrainPart,
+    turnSeconds: p.turnSeconds,
+    targetScore: p.targetScore,
+  };
+}
+
 export function CreateStakeStep(p: CreateStakeStepProps): ReactNode {
   const { t } = useTranslation();
   const tier = ARENA_STAKE_TIERS[p.stakeTier];
   const afford = canAffordArenaTier(p.stakeTier, p.coins, p.xp);
-  const rules = { gridSize: p.gridSize, turnSeconds: p.turnSeconds, targetScore: p.targetScore };
-  const launch = () => void p.onCreate({ stakeTier: p.stakeTier, ...rules });
-  const disabled = p.busy || !p.isOnline || !afford.allowed;
+  const rules = {
+    gridSize: p.gridSize,
+    terrain: p.terrain,
+    turnSeconds: p.turnSeconds,
+    targetScore: p.targetScore,
+  };
   return (
     <Box
       key="stake"
@@ -114,8 +138,8 @@ export function CreateStakeStep(p: CreateStakeStepProps): ReactNode {
       <StakeLaunchButton
         stakeTier={p.stakeTier}
         stake={tier.stake}
-        disabled={disabled}
-        onLaunch={launch}
+        disabled={p.busy || !p.isOnline || !afford.allowed}
+        onLaunch={() => void p.onCreate(buildStakeInput(p))}
       />
     </Box>
   );

@@ -66,6 +66,14 @@ function HeroFlameMedallion({
   );
 }
 
+const RECORD_CHIP_SX = {
+  mt: 0.9,
+  fontWeight: 800,
+  bgcolor: 'background.paper',
+  border: 1,
+  borderColor: 'divider',
+} as const;
+
 export function StreakHeroSection({
   vm,
   unlocked,
@@ -96,13 +104,7 @@ export function StreakHeroSection({
           size="small"
           icon={<EmojiEventsIcon sx={{ color: 'warning.main' }} />}
           label={t('daily.streakPage.bestRecord', { count: vm.bestStreak })}
-          sx={{
-            mt: 0.9,
-            fontWeight: 800,
-            bgcolor: 'background.paper',
-            border: 1,
-            borderColor: 'divider',
-          }}
+          sx={RECORD_CHIP_SX}
         />
       </Box>
     </Box>

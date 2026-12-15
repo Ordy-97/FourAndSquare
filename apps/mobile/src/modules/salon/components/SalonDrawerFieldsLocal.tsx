@@ -139,7 +139,9 @@ export function SalonDrawerFieldsLocal({ draft, onChange }: DrawerFieldsLocalPro
       )}
       <SalonGridSizeField
         value={draft.gridSize}
+        draft={draft}
         onChange={(size) => onChange((prev) => ({ ...prev, gridSize: size }))}
+        onUpdateConfig={onChange}
       />
     </Box>
   );

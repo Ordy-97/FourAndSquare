@@ -39,6 +39,26 @@ function FreezeShieldSlot({
   );
 }
 
+function FreezesSlotGrid({ freezes }: { readonly freezes: number }): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${STREAK_FREEZE_MAX}, 1fr)`, gap: 1 }}>
+      {Array.from({ length: STREAK_FREEZE_MAX }, (_, idx) => {
+        const active = idx < freezes;
+        return (
+          <FreezeShieldSlot
+            key={idx}
+            active={active}
+            label={t(
+              active ? 'daily.streakPage.freezeSlotReady' : 'daily.streakPage.freezeSlotEmpty',
+            )}
+          />
+        );
+      })}
+    </Box>
+  );
+}
+
 export function StreakFreezesCard({ vm }: { readonly vm: DailyStreakViewModel }): ReactNode {
   const { t } = useTranslation();
   const remaining = STREAK_FREEZE_MILESTONE_DAYS - vm.freezeCycleDays;
@@ -57,22 +77,7 @@ export function StreakFreezesCard({ vm }: { readonly vm: DailyStreakViewModel })
           {t('daily.streakPage.freezesCount', { count: vm.freezes, max: STREAK_FREEZE_MAX })}
         </Typography>
       </Box>
-      <Box
-        sx={{ display: 'grid', gridTemplateColumns: `repeat(${STREAK_FREEZE_MAX}, 1fr)`, gap: 1 }}
-      >
-        {Array.from({ length: STREAK_FREEZE_MAX }, (_, idx) => {
-          const active = idx < vm.freezes;
-          return (
-            <FreezeShieldSlot
-              key={idx}
-              active={active}
-              label={t(
-                active ? 'daily.streakPage.freezeSlotReady' : 'daily.streakPage.freezeSlotEmpty',
-              )}
-            />
-          );
-        })}
-      </Box>
+      <FreezesSlotGrid freezes={vm.freezes} />
       {vm.freezes < STREAK_FREEZE_MAX && (
         <Box sx={{ mt: 1 }}>
           <LinearProgress

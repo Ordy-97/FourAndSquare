@@ -4,12 +4,12 @@ import { createArenaGameState } from './engine.ts';
 import { ArenaApiError, jsonResponse } from './http.ts';
 import { normalizeCode } from './handlersRoomLookup.ts';
 import { fetchPlayerById } from './matchHelpers.ts';
+import { parseValidatedTerrain } from './terrains.ts';
 import { STAKE_TIERS, type ArenaStakeTierId, type RoomRow } from './types.ts';
 
 export { handleGetRoom, handlePreviewRoom, handleSetReady } from './handlersRoomLookup.ts';
 
 const VALID_TIERS = new Set(['friendly', 'discovery', 'classic', 'elite']);
-const VALID_GRIDS = new Set([5, 6, 8]);
 const VALID_TURNS = new Set([10, 15, 20]);
 const VALID_TARGETS = new Set([0, 3, 5, 10]);
 
@@ -19,8 +19,7 @@ function parseRoomOptions(body: Record<string, unknown>) {
       ? body.stakeTier
       : 'classic'
   ) as ArenaStakeTierId;
-  const gridSize =
-    typeof body.gridSize === 'number' && VALID_GRIDS.has(body.gridSize) ? body.gridSize : 6;
+  const terrain = parseValidatedTerrain(body, stakeTier);
   const turnSeconds =
     typeof body.turnSeconds === 'number' && VALID_TURNS.has(body.turnSeconds)
       ? body.turnSeconds
@@ -29,7 +28,41 @@ function parseRoomOptions(body: Record<string, unknown>) {
     typeof body.targetScore === 'number' && VALID_TARGETS.has(body.targetScore)
       ? body.targetScore
       : 0;
-  return { stakeTier, gridSize, turnSeconds, targetScore };
+  return { stakeTier, terrain, turnSeconds, targetScore };
+}
+
+async function createRoomAttempt(
+  playerId: string,
+  opts: ReturnType<typeof parseRoomOptions>,
+  supabase: SupabaseClient,
+) {
+  const tier = STAKE_TIERS[opts.stakeTier];
+  const initialState = createArenaGameState(
+    opts.terrain.gridSize,
+    opts.turnSeconds,
+    opts.targetScore,
+    {
+      gridRows: opts.terrain.gridRows,
+      gridCols: opts.terrain.gridCols,
+      squareSizes: opts.terrain.squareSizes,
+    },
+  );
+  return supabase.rpc('arena_create_room_tx', {
+    p_player_id: playerId,
+    p_code: generateRoomCode(),
+    p_stake_tier: opts.stakeTier,
+    p_stake_amount: tier.stake,
+    p_min_xp: tier.minXp,
+    p_grid_size: opts.terrain.gridSize,
+    p_turn_seconds: opts.turnSeconds,
+    p_target_score: opts.targetScore,
+    p_initial_state: initialState,
+    p_terrain_id: opts.terrain.terrainId,
+    p_grid_rows: opts.terrain.gridRows,
+    p_grid_cols: opts.terrain.gridCols,
+    p_square_sizes: opts.terrain.squareSizes ?? null,
+    p_min_app_version: opts.terrain.minAppVersion,
+  });
 }
 
 export async function handleCreateRoom(
@@ -39,21 +72,8 @@ export async function handleCreateRoom(
 ): Promise<Response> {
   const player = await requirePlayer(req, body, supabase);
   const opts = parseRoomOptions(body);
-  const tier = STAKE_TIERS[opts.stakeTier];
-  const initialState = createArenaGameState(opts.gridSize, opts.turnSeconds, opts.targetScore);
-
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const { data, error } = await supabase.rpc('arena_create_room_tx', {
-      p_player_id: player.id,
-      p_code: generateRoomCode(),
-      p_stake_tier: opts.stakeTier,
-      p_stake_amount: tier.stake,
-      p_min_xp: tier.minXp,
-      p_grid_size: opts.gridSize,
-      p_turn_seconds: opts.turnSeconds,
-      p_target_score: opts.targetScore,
-      p_initial_state: initialState,
-    });
+    const { data, error } = await createRoomAttempt(player.id, opts, supabase);
     if (!error && data) {
       return jsonResponse({
         room: data as RoomRow,

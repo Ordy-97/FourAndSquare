@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import StarsOutlinedIcon from '@mui/icons-material/StarsOutlined';
 import { useTranslation } from 'react-i18next';
+import type { TerrainSelectionValue } from '../../../shared/ui/index.js';
 import { tactileCtaSx } from './arenaButtonSx.js';
 import { StepHeading } from './ArenaCreateStepHeader.js';
 import { RoomOptionsToggles } from './RoomOptionsToggles.js';
@@ -12,6 +13,8 @@ import styles from './ArenaStyles.module.scss';
 
 export interface FriendlyCreateFormProps {
   readonly gridSize: 5 | 6 | 8;
+  readonly terrain?: TerrainSelectionValue;
+  readonly onTerrainChange?: (next: TerrainSelectionValue) => void;
   readonly turnSeconds: 10 | 15 | 20;
   readonly targetScore: 0 | 3 | 5 | 10;
   readonly busy: boolean;
@@ -64,6 +67,9 @@ export function FriendlyCreateStep(p: FriendlyCreateFormProps): ReactNode {
       <StepHeading title={t('arena.friendlyCreateHeading')} />
       <RoomOptionsToggles
         gridSize={p.gridSize}
+        terrain={p.terrain}
+        allowCustom
+        onTerrainChange={p.onTerrainChange}
         turnSeconds={p.turnSeconds}
         targetScore={p.targetScore}
         onGridChange={p.onGridChange}

@@ -146,7 +146,9 @@ export function SalonDrawerFieldsAi({ draft, onChange }: DrawerFieldsAiProps): R
       />
       <SalonGridSizeField
         value={draft.gridSize}
+        draft={draft}
         onChange={(size) => onChange((prev) => ({ ...prev, gridSize: size }))}
+        onUpdateConfig={onChange}
       />
     </Box>
   );

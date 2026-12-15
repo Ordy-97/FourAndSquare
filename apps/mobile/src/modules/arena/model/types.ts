@@ -4,9 +4,11 @@ import type {
   ArenaSettlement,
   ArenaStakeTierId,
   CellState,
+  OnlineTerrainId,
   PlayerId,
   Point,
   Square,
+  SquareSizesConfig,
 } from '@fourandsquare/game-core';
 
 export interface ArenaPlayerProfile {
@@ -29,7 +31,12 @@ export interface ArenaRoomPreview {
   readonly stakeTier: ArenaStakeTierId;
   readonly stakeAmount: number;
   readonly potAmount: number;
-  readonly gridSize: 5 | 6 | 8;
+  readonly gridSize: 5 | 6 | 8 | 9;
+  readonly terrainId?: OnlineTerrainId;
+  readonly gridRows?: number;
+  readonly gridCols?: number;
+  readonly squareSizes?: SquareSizesConfig;
+  readonly minAppVersion?: string;
   readonly turnSeconds: 10 | 15 | 20;
   readonly targetScore: 0 | 3 | 5 | 10;
   readonly hostPseudo: string;
@@ -37,7 +44,10 @@ export interface ArenaRoomPreview {
 }
 
 export interface ArenaSerializedState {
-  readonly gridSize: 5 | 6 | 8;
+  readonly gridSize: 5 | 6 | 8 | 9;
+  readonly gridRows?: number;
+  readonly gridCols?: number;
+  readonly squareSizes?: SquareSizesConfig;
   readonly turnSeconds: 10 | 15 | 20;
   readonly targetScore: 0 | 3 | 5 | 10;
   readonly cells: readonly (readonly CellState[])[];
@@ -57,7 +67,12 @@ export interface ArenaRoom {
   readonly stakeTier: ArenaStakeTierId;
   readonly stakeAmount: number;
   readonly potAmount: number;
-  readonly gridSize: 5 | 6 | 8;
+  readonly gridSize: 5 | 6 | 8 | 9;
+  readonly terrainId?: OnlineTerrainId;
+  readonly gridRows?: number;
+  readonly gridCols?: number;
+  readonly squareSizes?: SquareSizesConfig;
+  readonly minAppVersion?: string;
   readonly turnSeconds: 10 | 15 | 20;
   readonly targetScore: 0 | 3 | 5 | 10;
   readonly hostId: string;
@@ -104,7 +119,11 @@ export interface ArenaLocalSession {
 
 export interface ArenaCreateRoomInput {
   readonly stakeTier: ArenaStakeTierId;
-  readonly gridSize: 5 | 6 | 8;
+  readonly gridSize: 5 | 6 | 8 | 9;
+  readonly terrainId?: OnlineTerrainId;
+  readonly gridRows?: number;
+  readonly gridCols?: number;
+  readonly squareSizes?: SquareSizesConfig;
   readonly turnSeconds: 10 | 15 | 20;
   readonly targetScore: 0 | 3 | 5 | 10;
 }

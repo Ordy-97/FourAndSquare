@@ -1,7 +1,6 @@
 import { computeDailyStars, type DailyPuzzleEntry } from '@fourandsquare/game-core';
 import { analyticsService } from '../../../services/analyticsService.js';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
-import { refreshSanctuaryChapterContext } from '../../adventure/index.js';
 import { getDiscoveryService } from '../../discovery/index.js';
 import { useEconomyStore } from '../../economy/index.js';
 import { useSanctuaryStore } from '../../sanctuary/index.js';
@@ -35,6 +34,7 @@ async function awardDailyStonesAndDiscovery(params: {
   readonly freezeEarned: boolean;
 }): Promise<void> {
   if (params.stoneAmount > 0) {
+    const { refreshSanctuaryChapterContext } = await import('../../adventure/index.js');
     const ctx = await refreshSanctuaryChapterContext();
     await useSanctuaryStore.getState().awardStones(
       {

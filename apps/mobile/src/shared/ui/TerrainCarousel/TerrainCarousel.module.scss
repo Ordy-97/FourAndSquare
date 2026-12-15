@@ -1,0 +1,83 @@
+.carouselTrack {
+  display: flex;
+  gap: var(--mui-spacing-1_25, 10px);
+  overflow-x: auto;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.carouselTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.cardButton {
+  flex: 0 0 116px;
+  min-height: 128px;
+  padding: 10px 8px;
+  border-radius: var(--mui-shape-borderRadius);
+  border: 1.5px solid var(--mui-palette-divider);
+  background: var(--mui-palette-background-paper);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  scroll-snap-align: start;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.cardSelected {
+  transform: translateY(-4px);
+  border-width: 2px;
+  border-color: var(--mui-palette-primary-main);
+  background: color-mix(
+    in srgb,
+    var(--mui-palette-primary-main) 10%,
+    var(--mui-palette-background-paper)
+  );
+}
+
+.miniGridFrame {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.miniGridDots {
+  display: grid;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--mui-palette-text-primary) 5%, transparent);
+}
+
+.miniDot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--mui-palette-text-disabled);
+}
+
+.miniDotAccent {
+  background: var(--mui-palette-primary-main);
+}
+
+.customPanel {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--mui-shape-borderRadius);
+  border: 1px solid var(--mui-palette-divider);
+  background: color-mix(
+    in srgb,
+    var(--mui-palette-background-paper) 85%,
+    var(--mui-palette-primary-main) 5%
+  );
+}

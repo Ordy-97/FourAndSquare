@@ -25,6 +25,30 @@ const COLLAPSE_BTN_SX = {
   gap: 0.35,
 } as const;
 
+const CTA_BTN_SX = {
+  minHeight: 48,
+  fontWeight: 800,
+  fontSize: '0.95rem',
+  borderRadius: '14px',
+} as const;
+
+function StreakCollapseButton({ onClose }: { readonly onClose: () => void }): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Button
+      size="small"
+      color="inherit"
+      onClick={onClose}
+      endIcon={<KeyboardArrowUpRoundedIcon />}
+      data-testid="streak-page-collapse"
+      sx={COLLAPSE_BTN_SX}
+    >
+      <Box className={styles.gripBar} />
+      {t('daily.streakPage.collapseBtn')}
+    </Button>
+  );
+}
+
 export function StreakPanelFooter(p: {
   readonly unlocked: boolean;
   readonly solvedToday: boolean;
@@ -34,17 +58,16 @@ export function StreakPanelFooter(p: {
 }): ReactNode {
   const { t } = useTranslation();
   const isPrimaryPlay = p.unlocked && !p.solvedToday;
-  const variant = isPrimaryPlay ? 'contained' : 'outlined';
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
       <Button
         fullWidth
-        variant={variant}
+        variant={isPrimaryPlay ? 'contained' : 'outlined'}
         startIcon={isPrimaryPlay ? <PlayArrowRoundedIcon /> : undefined}
         onClick={p.onAction}
         data-testid="streak-page-cta"
         className={isPrimaryPlay ? styles.playButton3d : undefined}
-        sx={{ minHeight: 48, fontWeight: 800, fontSize: '0.95rem', borderRadius: '14px' }}
+        sx={CTA_BTN_SX}
       >
         {resolveCtaLabel(p.unlocked, p.solvedToday, t)}
       </Button>
@@ -57,17 +80,7 @@ export function StreakPanelFooter(p: {
           {t('daily.result.nextIn', { countdown: p.countdown })}
         </Typography>
       )}
-      <Button
-        size="small"
-        color="inherit"
-        onClick={p.onClose}
-        endIcon={<KeyboardArrowUpRoundedIcon />}
-        data-testid="streak-page-collapse"
-        sx={COLLAPSE_BTN_SX}
-      >
-        <Box className={styles.gripBar} />
-        {t('daily.streakPage.collapseBtn')}
-      </Button>
+      <StreakCollapseButton onClose={p.onClose} />
     </Box>
   );
 }

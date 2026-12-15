@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from 'react-i18next';
 import type { ArenaRoom } from '../model/index.js';
+import { formatArenaTerrainLabel } from './arenaTerrainDisplay.js';
 import { WaitingActions, WaitingBadges, WaitingFaceOffStrip } from './WaitingFaceOff.js';
 import styles from './ArenaStyles.module.scss';
 
@@ -74,6 +75,8 @@ export function ArenaWaitingLobby({ room, busy, onCancel }: ArenaWaitingLobbyPro
       <WaitingActions
         roomCode={room.code}
         stakeTier={room.stakeTier}
+        terrainId={room.terrainId}
+        terrainLabel={formatArenaTerrainLabel(room, t)}
         copied={copied}
         onCopy={onCopy}
       />

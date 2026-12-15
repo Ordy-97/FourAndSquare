@@ -17,3 +17,15 @@ export {
   type MascotAvatarProps,
   type MascotExpression,
 } from './MascotAvatar/index.js';
+export {
+  TerrainCarousel,
+  DEFAULT_TERRAIN_SELECTION,
+  ONLINE_TERRAIN_STORAGE_KEY,
+  clampCustomSelection,
+  getTerrainLabelKey,
+  loadLastTerrainSelection,
+  presetToSelection,
+  saveLastTerrainSelection,
+  type TerrainCarouselProps,
+  type TerrainSelectionValue,
+} from './TerrainCarousel/index.js';

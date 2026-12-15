@@ -48,6 +48,38 @@ function renderStreakDropdown(p: {
   );
 }
 
+const BAR_CONTAINER_SX = {
+  position: 'relative',
+  zIndex: 2,
+  bgcolor: 'background.default',
+  px: { xs: 0.5, sm: 2 },
+} as const;
+
+function TopBarShell(p: {
+  readonly isSettings: boolean;
+  readonly streakSlot: ReactNode;
+  readonly onHome: () => void;
+  readonly onShop: () => void;
+  readonly onSettings: () => void;
+  readonly settingsLabel: string;
+}): ReactNode {
+  return (
+    <Container maxWidth="md" disableGutters sx={BAR_CONTAINER_SX}>
+      <TopStatusBar>
+        <Box sx={TOP_BAR_INNER_SX}>
+          <TopBarBrand onNavigateHome={p.onHome} onOpenShop={p.onShop} />
+          <TopBarActions
+            isSettings={p.isSettings}
+            onOpenSettings={p.onSettings}
+            label={p.settingsLabel}
+            streakSlot={p.streakSlot}
+          />
+        </Box>
+      </TopStatusBar>
+    </Container>
+  );
+}
+
 export function StickyTopBar(): ReactNode {
   const navigate = useNavigate();
   const location = useLocation();
@@ -60,41 +92,24 @@ export function StickyTopBar(): ReactNode {
     setStreakOpen(false);
   }, [location.pathname]);
 
-  const streakButton = dailyPlus ? (
+  const streakSlot = dailyPlus ? (
     <DailyHeaderStreakButton
       vm={streakState.vm}
       open={streakOpen}
-      onToggle={() => setStreakOpen((prev) => !prev)}
+      onToggle={() => setStreakOpen((p) => !p)}
     />
   ) : null;
 
   return (
     <Box sx={{ ...STICKY_TOP_BOX_SX, zIndex: streakOpen ? 1200 : 1100 }}>
-      <Container
-        maxWidth="md"
-        disableGutters
-        sx={{
-          position: 'relative',
-          zIndex: 2,
-          bgcolor: 'background.default',
-          px: { xs: 0.5, sm: 2 },
-        }}
-      >
-        <TopStatusBar>
-          <Box sx={TOP_BAR_INNER_SX}>
-            <TopBarBrand
-              onNavigateHome={() => void navigate('/')}
-              onOpenShop={() => void navigate('/shop')}
-            />
-            <TopBarActions
-              isSettings={location.pathname === '/settings'}
-              onOpenSettings={() => void navigate('/settings')}
-              label={t('settings.title')}
-              streakSlot={streakButton}
-            />
-          </Box>
-        </TopStatusBar>
-      </Container>
+      <TopBarShell
+        isSettings={location.pathname === '/settings'}
+        streakSlot={streakSlot}
+        onHome={() => void navigate('/')}
+        onShop={() => void navigate('/shop')}
+        onSettings={() => void navigate('/settings')}
+        settingsLabel={t('settings.title')}
+      />
       {renderStreakDropdown({
         dailyPlus,
         streakOpen,

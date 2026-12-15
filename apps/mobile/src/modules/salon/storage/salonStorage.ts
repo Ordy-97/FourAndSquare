@@ -9,6 +9,7 @@ import {
   SALON_STORAGE_KEY,
   SALON_STORAGE_VERSION,
   salonConfigSchema,
+  salonMigrations,
   type SalonConfig,
 } from '../model/index.js';
 
@@ -16,6 +17,7 @@ let activeStorage: VersionedStorage<SalonConfig> = createVersionedStorage({
   key: SALON_STORAGE_KEY,
   currentVersion: SALON_STORAGE_VERSION,
   schema: salonConfigSchema,
+  migrations: salonMigrations,
   defaultData: DEFAULT_SALON_CONFIG,
   storage: createCapacitorStorage(),
 });
@@ -29,6 +31,7 @@ export function setSalonStoragePort(port: StoragePort): void {
     key: SALON_STORAGE_KEY,
     currentVersion: SALON_STORAGE_VERSION,
     schema: salonConfigSchema,
+    migrations: salonMigrations,
     defaultData: DEFAULT_SALON_CONFIG,
     storage: port,
   });

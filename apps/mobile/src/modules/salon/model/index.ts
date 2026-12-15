@@ -19,5 +19,6 @@ export {
   SALON_STORAGE_VERSION,
   salonConfigSchema,
 } from './schema.js';
+export { salonMigrations } from './migrations.js';
 
 export type { SalonAiLevel, SalonConfig, SalonLocalMode, SalonMatchType } from './types.js';

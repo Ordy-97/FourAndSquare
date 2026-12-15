@@ -9,6 +9,16 @@ import { CornerstoneIcon } from '../../sanctuary/index.js';
 import { DAILY_STREAK_CHESTS, type DailyStreakChestReward } from '../config/dailyConfig.js';
 import type { DailyStreakViewModel } from '../services/dailyStreakViewModel.js';
 
+const CHEST_CARD_BASE_SX = {
+  p: 0.85,
+  borderRadius: '12px',
+  border: 1.5,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: 0.25,
+} as const;
+
 function MilestoneChestCard({
   chest,
   reached,
@@ -21,15 +31,9 @@ function MilestoneChestCard({
   return (
     <Box
       sx={{
-        p: 0.85,
-        borderRadius: '12px',
-        border: 1.5,
+        ...CHEST_CARD_BASE_SX,
         borderColor: reached ? 'success.main' : 'divider',
         bgcolor: reached ? 'action.selected' : 'background.default',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 0.25,
       }}
     >
       {reached ? (

@@ -76,7 +76,7 @@ async function applyAndRecordMove(
     player_role: role,
     row_idx: move.row,
     col_idx: move.col,
-    new_squares_count: moved.newSquares.length,
+    new_squares_count: moved.newSquares.filter((sq) => sq.counted !== false).length,
   });
 
   const nextTimeouts = { ...room.consecutive_timeouts, [role]: 0 };

@@ -1,33 +1,19 @@
 import { z } from 'zod';
 import {
   ARENA_END_REASONS,
-  ARENA_QUICK_CHAT_IDS,
   ARENA_STAKE_TIER_IDS,
+  ONLINE_TERRAIN_IDS,
 } from '@fourandsquare/game-core';
-import type { ArenaLocalSession } from './types.js';
+import { arenaSettlementSchema, playerIdSchema } from './schemaBase.js';
+export {
+  ARENA_STORAGE_KEY,
+  ARENA_STORAGE_VERSION,
+  DEFAULT_ARENA_LOCAL_SESSION,
+  arenaChatRowSchema,
+  arenaLocalSessionSchema,
+  arenaSettlementSchema,
+} from './schemaBase.js';
 
-export const ARENA_STORAGE_KEY = 'fourandsquare_arena_v1';
-export const ARENA_STORAGE_VERSION = 1;
-
-export const arenaLocalSessionSchema = z.object({
-  sessionToken: z.string().nullable().default(null),
-  playerId: z.string().nullable().default(null),
-  pseudo: z.string().default(''),
-  avatarSeed: z.string().default('astra'),
-  activeRoomCode: z.string().nullable().default(null),
-  mutedOpponent: z.boolean().default(false),
-});
-
-export const DEFAULT_ARENA_LOCAL_SESSION: ArenaLocalSession = {
-  sessionToken: null,
-  playerId: null,
-  pseudo: '',
-  avatarSeed: 'astra',
-  activeRoomCode: null,
-  mutedOpponent: false,
-};
-
-const playerIdSchema = z.enum(['player1', 'player2']);
 const cellStateSchema = z.enum(['empty', 'player1', 'player2', 'inactive', 'neutral']);
 const pointSchema = z.object({ row: z.number().int(), col: z.number().int() });
 
@@ -38,22 +24,13 @@ const squareSchema = z.object({
   corners: z.tuple([pointSchema, pointSchema, pointSchema, pointSchema]),
   completedBy: playerIdSchema,
   isTilted: z.boolean().optional().default(false),
+  counted: z.boolean().optional(),
 });
 
-const playerSettlementSchema = z.object({
-  coinsPayout: z.number().int().nonnegative(),
-  coinsNet: z.number().int(),
-  xpGain: z.number().int().nonnegative(),
-});
-
-export const arenaSettlementSchema = z.object({
-  tierId: z.enum(ARENA_STAKE_TIER_IDS),
-  stakeAmount: z.number().int().nonnegative(),
-  potAmount: z.number().int().nonnegative(),
-  winner: z.enum(['player1', 'player2', 'draw']),
-  reason: z.enum(ARENA_END_REASONS),
-  player1: playerSettlementSchema,
-  player2: playerSettlementSchema,
+const arenaGridSizeSchema = z.union([z.literal(5), z.literal(6), z.literal(8), z.literal(9)]);
+const arenaSquareSizesSchema = z.object({
+  min: z.number().int().min(1).max(8).optional(),
+  max: z.number().int().min(1).max(8).optional(),
 });
 
 export const arenaPlayerRowSchema = z.object({
@@ -76,13 +53,22 @@ export const arenaRoomStatusSchema = z.enum([
   'cancelled',
 ]);
 
+const terrainFieldsSchema = {
+  grid_size: arenaGridSizeSchema,
+  terrain_id: z.enum(ONLINE_TERRAIN_IDS).nullable().optional(),
+  grid_rows: z.number().int().min(4).max(10).nullable().optional(),
+  grid_cols: z.number().int().min(4).max(9).nullable().optional(),
+  square_sizes: arenaSquareSizesSchema.nullable().optional(),
+  min_app_version: z.string().nullable().optional(),
+};
+
 export const arenaRoomPreviewRowSchema = z.object({
   code: z.string(),
   status: arenaRoomStatusSchema,
   stake_tier: z.enum(ARENA_STAKE_TIER_IDS),
   stake_amount: z.number().int().nonnegative(),
   pot_amount: z.number().int().nonnegative(),
-  grid_size: z.union([z.literal(5), z.literal(6), z.literal(8)]),
+  ...terrainFieldsSchema,
   turn_seconds: z.union([z.literal(10), z.literal(15), z.literal(20)]),
   target_score: z.union([z.literal(0), z.literal(3), z.literal(5), z.literal(10)]),
   host_pseudo: z.string(),
@@ -90,7 +76,10 @@ export const arenaRoomPreviewRowSchema = z.object({
 });
 
 export const arenaSerializedStateSchema = z.object({
-  gridSize: z.union([z.literal(5), z.literal(6), z.literal(8)]),
+  gridSize: arenaGridSizeSchema,
+  gridRows: z.number().int().min(4).max(10).optional(),
+  gridCols: z.number().int().min(4).max(9).optional(),
+  squareSizes: arenaSquareSizesSchema.optional(),
   turnSeconds: z.union([z.literal(10), z.literal(15), z.literal(20)]),
   targetScore: z.union([z.literal(0), z.literal(3), z.literal(5), z.literal(10)]),
   cells: z.array(z.array(cellStateSchema)),
@@ -110,7 +99,7 @@ export const arenaRoomRowSchema = z.object({
   stake_tier: z.enum(ARENA_STAKE_TIER_IDS),
   stake_amount: z.number().int().nonnegative(),
   pot_amount: z.number().int().nonnegative(),
-  grid_size: z.union([z.literal(5), z.literal(6), z.literal(8)]),
+  ...terrainFieldsSchema,
   turn_seconds: z.union([z.literal(10), z.literal(15), z.literal(20)]),
   target_score: z.union([z.literal(0), z.literal(3), z.literal(5), z.literal(10)]),
   host_id: z.string(),
@@ -135,13 +124,4 @@ export const arenaRoomRowSchema = z.object({
   rematch_host_ready: z.boolean().default(false),
   rematch_guest_ready: z.boolean().default(false),
   rematch_room_code: z.string().nullable().default(null),
-});
-
-export const arenaChatRowSchema = z.object({
-  id: z.string(),
-  room_id: z.string(),
-  sender_id: z.string(),
-  sender_role: playerIdSchema,
-  message_id: z.enum(ARENA_QUICK_CHAT_IDS),
-  created_at: z.string(),
 });

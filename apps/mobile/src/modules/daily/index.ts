@@ -68,7 +68,7 @@ export {
   DailyChallengeMapCard,
   type DailyChallengeMapCardProps,
 } from './components/DailyChallengeMapCard.js';
-export { DailyChallengeScreen } from './components/DailyChallengeScreen.js';
+export { DailyChallengeScreen } from './components/DailyChallengeScreenRoute.js';
 export {
   DailyHeaderStreakButton,
   type DailyHeaderStreakButtonProps,
