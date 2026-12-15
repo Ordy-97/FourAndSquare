@@ -89,6 +89,21 @@ describe('Board Geometry', () => {
     expect(pixelToNearestPoint(1000, 1000, layout)).toBeNull();
   });
 
+  it('guarantees >= 44px step on rectangular 10x6, 9x6 and 7x4 at 360px screen width', () => {
+    for (const [nbRow, nbCol] of [
+      [7, 4],
+      [9, 6],
+      [10, 6],
+    ] as const) {
+      const layout = calculateLayout(344, 420, nbRow, nbCol);
+      expect(layout.cellSize).toBeGreaterThanOrEqual(44);
+    }
+    // Tight vertical space on 360px mobile does NOT shrink 10x6 below 44px (container scrolls instead)
+    const tightLayout = calculateLayout(344, 340, 10, 6);
+    expect(tightLayout.cellSize).toBeGreaterThanOrEqual(44);
+    expect(tightLayout.height).toBeGreaterThan(340);
+  });
+
   it('adapts touch tolerance for dense grids', () => {
     expect(resolveTolerance(25)).toBeCloseTo(12, 0.5);
     expect(resolveTolerance(80)).toBe(22);

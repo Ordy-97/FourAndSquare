@@ -1,6 +1,7 @@
 import type { GameState, MoveResult, PlayerId, Point } from '@fourandsquare/game-core';
 import {
   classifyTacticalMove,
+  filterCountedSquares,
   getActiveGoldDots,
   squareContainsGoldDot,
 } from '@fourandsquare/game-core';
@@ -20,7 +21,7 @@ function emitSquareEvents(
   onEvent: (event: GameSessionEvent) => void,
   history?: GameSessionEvent[],
 ): number {
-  const squares = ctx.result.newSquares;
+  const squares = filterCountedSquares(ctx.result.newSquares);
   const first = squares[0];
   if (!first) return 0;
   const player = ctx.prev.activePlayer;

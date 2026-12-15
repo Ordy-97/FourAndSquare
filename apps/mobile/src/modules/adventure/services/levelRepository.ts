@@ -1,5 +1,7 @@
 import { ZodError } from 'zod';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { DEFAULT_CHAPTERS_RAW } from '../data/index.js';
+import { applyLot5OverridesToChapter } from '../data/lot5LevelOverrides.js';
 import { chapterSchema } from '../model/schema.js';
 import type { AdventureLevel, Chapter } from '../model/types.js';
 
@@ -32,6 +34,7 @@ export function validateChapterJson(raw: unknown): Chapter {
 
 export class LocalLevelRepository implements LevelRepository {
   private cache: readonly Chapter[] | null = null;
+  private cacheLot5Flag: boolean | null = null;
   private readonly rawSources: readonly unknown[];
 
   constructor(rawSources: readonly unknown[] = DEFAULT_CHAPTERS_RAW) {
@@ -39,9 +42,13 @@ export class LocalLevelRepository implements LevelRepository {
   }
 
   async getChapters(): Promise<readonly Chapter[]> {
-    if (this.cache) return this.cache;
-    const validated = this.rawSources.map((raw) => validateChapterJson(raw));
+    const lot5Enabled = isFeatureEnabled('squareSizes');
+    if (this.cache && this.cacheLot5Flag === lot5Enabled) return this.cache;
+    const validated = this.rawSources.map((raw) =>
+      applyLot5OverridesToChapter(validateChapterJson(raw), lot5Enabled),
+    );
     this.cache = Object.freeze(validated);
+    this.cacheLot5Flag = lot5Enabled;
     return this.cache;
   }
 

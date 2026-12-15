@@ -35,6 +35,12 @@
     font-size: 1.3rem;
   }
 
+  .rectangular {
+    width: 54px;
+    height: 64px;
+    border-radius: 22px !important;
+  }
+
   .locked {
     background-color: var(--mui-palette-action-disabledBackground) !important;
     color: var(--mui-palette-action-disabled) !important;

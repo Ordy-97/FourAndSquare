@@ -19,7 +19,9 @@ export type RuleVariantId =
   | 'no_concede'
   | 'obstacles'
   | 'nested_big_squares'
-  | 'move_limit';
+  | 'move_limit'
+  | 'rectangular_grid'
+  | 'square_sizes';
 
 export const ALL_RULE_VARIANT_IDS: readonly RuleVariantId[] = [
   'bonuses',
@@ -39,6 +41,8 @@ export const ALL_RULE_VARIANT_IDS: readonly RuleVariantId[] = [
   'obstacles',
   'nested_big_squares',
   'move_limit',
+  'rectangular_grid',
+  'square_sizes',
 ];
 
 const hasLen = (arr: readonly unknown[] | undefined): boolean => (arr?.length ?? 0) > 0;
@@ -59,6 +63,8 @@ function hasPreFormedBigSquare(lvl: AdventureLevel): boolean {
 }
 
 const VARIANT_RULES: ReadonlyArray<readonly [RuleVariantId, (l: AdventureLevel) => boolean]> = [
+  ['rectangular_grid', (l) => l.config.nbRow !== l.config.nbCol],
+  ['square_sizes', (l) => Boolean(l.config.squareSizes)],
   ['shape_tilted', (l) => hasShape(l, 'tilted')],
   ['shape_size3', (l) => hasShape(l, 'size3')],
   [

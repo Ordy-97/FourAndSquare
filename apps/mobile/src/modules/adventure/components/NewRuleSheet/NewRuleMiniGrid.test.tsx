@@ -23,10 +23,12 @@ const EXPECTED_SCENE_TESTIDS: Readonly<Record<RuleVariantId, string>> = {
   obstacles: 'minigrid-blocked-cross',
   nested_big_squares: 'new-rule-minigrid',
   move_limit: 'minigrid-move-counter',
+  square_sizes: 'minigrid-square-sizes',
+  rectangular_grid: 'minigrid-rectangular-grid',
 };
 
 describe('NewRuleMiniGrid', () => {
-  it('renders a dedicated animated SVG scene for every one of the 17 rule variants', () => {
+  it('renders a dedicated animated SVG scene for every one of the rule variants', () => {
     for (const variant of ALL_RULE_VARIANT_IDS) {
       const { getByTestId } = render(
         <ThemeProvider theme={theme}>

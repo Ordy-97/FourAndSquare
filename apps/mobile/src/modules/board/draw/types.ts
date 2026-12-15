@@ -17,6 +17,8 @@ export interface BoardPalette {
   readonly squareFill2: string;
   readonly squareBorder1: string;
   readonly squareBorder2: string;
+  readonly uncountedSquareBorder?: string;
+  readonly uncountedSquareFill?: string;
   readonly visualAids1: string;
   readonly visualAids2: string;
   readonly hintRing: string;

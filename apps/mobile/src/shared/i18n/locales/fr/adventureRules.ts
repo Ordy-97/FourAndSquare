@@ -79,6 +79,15 @@ export const frAdventureRules = {
         title: 'Bonus stratégiques',
         sentence: 'Utilise tes bonus sous la grille pour renverser la partie.',
       },
+      rectangular_grid: {
+        title: 'Grille rectangulaire',
+        sentence: 'Joue sur un couloir vertical : la tactique change d’angle !',
+      },
+      square_sizes: {
+        title: 'Tailles de carrés',
+        sentence:
+          'Seules les tailles autorisées comptent (ou valent plus de points) ; les autres restent grises.',
+      },
     },
   },
 } as const;

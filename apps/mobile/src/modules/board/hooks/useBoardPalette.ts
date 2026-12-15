@@ -38,6 +38,8 @@ export function buildBoardPalette(theme: Theme, mode?: 'light' | 'dark'): BoardP
     squareFill2: fill2,
     squareBorder1: p1,
     squareBorder2: p2,
+    uncountedSquareBorder: alpha(activePalette.text.secondary, 0.45),
+    uncountedSquareFill: alpha(activePalette.text.secondary, 0.08),
     visualAids1: alpha(p1, 0.65),
     visualAids2: alpha(p2, 0.65),
     hintRing: p2,

@@ -29,10 +29,30 @@ export interface DrawSquaresOptions {
   readonly animations?: readonly SquareAnimation[];
 }
 
+function strokeOrFillRect(
+  ctx: CanvasRenderingContext2D,
+  sq: Square,
+  layout: BoardLayout,
+  fillStyle?: string,
+): void {
+  const topLeft = pointToPixel(sq.topLeft, layout);
+  const sizePx = sq.size * layout.cellSize;
+  if (fillStyle) {
+    ctx.fillStyle = fillStyle;
+    ctx.fillRect(topLeft.x, topLeft.y, sizePx, sizePx);
+  }
+  ctx.strokeRect(topLeft.x, topLeft.y, sizePx, sizePx);
+}
+
 function renderSquareOutline(params: SquareRenderParams): void {
   const { ctx, sq, layout, palette, baseOpacity, anim } = params;
+  const counted = sq.counted !== false;
   const isP1 = sq.completedBy === 'player1';
-  const borderColor = isP1 ? palette.squareBorder1 : palette.squareBorder2;
+  const borderColor = !counted
+    ? (palette.uncountedSquareBorder ?? palette.dotInactive)
+    : isP1
+      ? palette.squareBorder1
+      : palette.squareBorder2;
 
   const isReduced = isReducedMotionPreferred();
   const progress = anim ? computeProgress(anim.startMs, Date.now(), anim.durationMs) : 1;
@@ -42,6 +62,7 @@ function renderSquareOutline(params: SquareRenderParams): void {
   ctx.globalAlpha = baseOpacity * alpha;
   ctx.strokeStyle = borderColor;
   ctx.lineWidth = SQUARE_OUTLINE_WIDTH;
+  if (!counted) ctx.setLineDash([4, 3]);
 
   if (sq.isTilted && sq.corners) {
     const [c0, c1, c2, c3] = sq.corners;
@@ -57,9 +78,7 @@ function renderSquareOutline(params: SquareRenderParams): void {
     ctx.closePath();
     ctx.stroke();
   } else {
-    const topLeft = pointToPixel(sq.topLeft, layout);
-    const sizePx = sq.size * layout.cellSize;
-    ctx.strokeRect(topLeft.x, topLeft.y, sizePx, sizePx);
+    strokeOrFillRect(ctx, sq, layout, !counted ? palette.uncountedSquareFill : undefined);
   }
   ctx.restore();
 }
