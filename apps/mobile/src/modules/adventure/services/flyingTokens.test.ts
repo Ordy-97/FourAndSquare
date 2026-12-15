@@ -75,8 +75,8 @@ describe('launchFlyingTokens', () => {
 
     launchFlyingTokens({ sourceElement: src, onLanded, onComplete });
 
-    // Fast-forward animation timers
-    await vi.advanceTimersByTimeAsync(1200);
+    // Fast-forward animation timers (including simultaneous reveal hold)
+    await vi.advanceTimersByTimeAsync(1400);
 
     expect(onLanded).toHaveBeenCalled();
     expect(onComplete).toHaveBeenCalled();

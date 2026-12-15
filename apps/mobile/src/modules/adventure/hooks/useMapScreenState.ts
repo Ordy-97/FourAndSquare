@@ -131,6 +131,7 @@ export function useMapScreenState() {
     handleMapClick: seq.handleMapClick,
     buildPhase: seq.buildPhase,
     stoneFillPhase: seq.stoneFillPhase,
+    flightContext: seq.flightContext,
     motifContext: seq.motifContext,
     isFlightBuildActive: seq.isFlightBuildActive,
     discovery,

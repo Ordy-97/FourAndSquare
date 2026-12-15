@@ -18,8 +18,8 @@ import { CardStatusFooter, formatUtcCountdown, MiniGrid3x3 } from './DailyChalle
 
 const CARD_CONTAINER_SX = {
   position: 'fixed' as const,
-  top: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 236px)',
-  right: { xs: 10, sm: 'calc(50% - 220px + 10px)' },
+  top: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 72px)',
+  left: { xs: 12, sm: 'calc(50% - 220px + 12px)' },
   zIndex: 990,
 };
 
@@ -93,23 +93,34 @@ function DailyCardFace(p: {
 }): ReactNode {
   const { unlocked, meta, showSavedAnim, label } = p;
   return (
-    <Box component="span" className={`${styles.cardFace} ${meta.animClass}`}>
-      {unlocked && meta.dailyPlus ? (
-        <DailyCardFlameRow
-          lit={meta.stars > 0}
-          streak={meta.streak}
-          freezes={meta.freezes}
-          showMelt={showSavedAnim}
-        />
-      ) : null}
-      <MiniGrid3x3 />
-      <Typography
-        variant="caption"
-        sx={{ fontWeight: 800, fontSize: '0.68rem', lineHeight: 1.1, color: 'text.primary' }}
-      >
-        {label}
-      </Typography>
-      <CardStatusFooter unlocked={unlocked} stars={meta.stars} countdown={meta.countdown} />
+    <Box
+      component="span"
+      className={`${styles.cardFace} ${!unlocked ? styles.locked : ''}`}
+      data-state={meta.state}
+    >
+      <Box component="span" className={styles.iconBadge}>
+        <MiniGrid3x3 />
+      </Box>
+      <Box component="span" className={styles.cardBody}>
+        <Box component="span" className={styles.titleRow}>
+          <Typography
+            component="span"
+            variant="caption"
+            sx={{ fontWeight: 800, fontSize: '0.76rem', lineHeight: 1.15, color: 'text.primary' }}
+          >
+            {label}
+          </Typography>
+          {unlocked && meta.dailyPlus ? (
+            <DailyCardFlameRow
+              lit={meta.stars > 0}
+              streak={meta.streak}
+              freezes={meta.freezes}
+              showMelt={showSavedAnim}
+            />
+          ) : null}
+        </Box>
+        <CardStatusFooter unlocked={unlocked} stars={meta.stars} countdown={meta.countdown} />
+      </Box>
     </Box>
   );
 }

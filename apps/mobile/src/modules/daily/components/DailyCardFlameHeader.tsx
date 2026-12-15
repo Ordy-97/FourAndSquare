@@ -54,9 +54,8 @@ export function StreakSavedBubble({ visible }: { readonly visible: boolean }): R
       data-testid="daily-streak-saved-bubble"
       sx={{
         position: 'absolute',
-        right: '100%',
-        top: 6,
-        mr: 1,
+        left: 0,
+        top: 'calc(100% + 6px)',
         px: 1.1,
         py: 0.45,
         borderRadius: '12px',

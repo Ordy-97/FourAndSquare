@@ -35,14 +35,6 @@ const getOutletSx = (isPlayScreen: boolean) => ({
   display: 'flex',
   flexDirection: 'column' as const,
   overflow: isPlayScreen ? 'hidden' : 'visible',
-  animation: 'screenFadeIn 200ms ease-out',
-  '@keyframes screenFadeIn': {
-    '0%': { opacity: 0 },
-    '100%': { opacity: 1 },
-  },
-  '@media (prefers-reduced-motion: reduce)': {
-    animation: 'none',
-  },
 });
 
 function AppOverlays({
@@ -114,7 +106,7 @@ export function AppLayout(): ReactNode {
       }}
     >
       <StickyTopBar />
-      <Box key={pathname} sx={getOutletSx(isPlayScreen)}>
+      <Box sx={getOutletSx(isPlayScreen)}>
         <Suspense fallback={<ScreenFallback />}>
           <Outlet />
         </Suspense>

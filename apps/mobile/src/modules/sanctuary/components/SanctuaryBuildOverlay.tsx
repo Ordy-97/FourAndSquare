@@ -58,7 +58,10 @@ function SkipBuildButton({ onSkip }: { readonly onSkip: () => void }): ReactNode
       variant="contained"
       color="inherit"
       endIcon={<FastForwardIcon />}
-      onClick={onSkip}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSkip();
+      }}
       sx={{
         position: 'fixed',
         top: 'calc(var(--safe-area-top, 0px) + 64px)',

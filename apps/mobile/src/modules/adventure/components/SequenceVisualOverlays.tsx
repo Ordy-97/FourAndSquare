@@ -1,9 +1,29 @@
 import type { ReactNode } from 'react';
 import { DiscoveryMapOverlay } from '../../discovery/index.js';
-import { SanctuaryBuildOverlay } from '../../sanctuary/index.js';
+import { SanctuaryBuildOverlay, SanctuaryFlyingStones } from '../../sanctuary/index.js';
 import type { useMapScreenState } from '../hooks/useMapScreenState.js';
+import { resolveSanctuaryPostFlight } from '../services/sanctuaryFlightResolver.js';
 import { SanctuaryStoneFillOverlay } from './SanctuaryStoneFillOverlay.js';
 import { SequenceMotifFlight } from './SequenceMotifFlight.js';
+
+function FlightStoneReveal({
+  flightContext,
+}: {
+  readonly flightContext: ReturnType<typeof useMapScreenState>['flightContext'];
+}): ReactNode {
+  if (!flightContext) return null;
+  const postFlight = resolveSanctuaryPostFlight(false);
+  const source = postFlight.build ?? postFlight.stoneFill;
+  if (!source || source.stonesGained <= 0) return null;
+  return (
+    <SanctuaryFlyingStones
+      chapterId={source.chapterId}
+      count={source.stonesGained}
+      fromLevelNumber={flightContext.fromLevelNumber}
+      holdOnly
+    />
+  );
+}
 
 export function SequenceVisualOverlays({
   state,
@@ -12,6 +32,7 @@ export function SequenceVisualOverlays({
 }): ReactNode {
   return (
     <>
+      <FlightStoneReveal flightContext={state.flightContext} />
       <SequenceMotifFlight
         active={Boolean(state.motifContext)}
         motifId={state.motifContext?.earnedMotifId}

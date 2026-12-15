@@ -12,12 +12,12 @@ export const SEQUENCE_DURATIONS = {
   motifAbsorbMs: 520,
   stoneFillHoldMs: 800,
   counterIncrementMs: 400,
-  mapReturnTotalMs: 1200,
-  pawnReturnScrollMs: 550,
-  pawnStepMs: 700,
-  objectiveDelayMs: 750,
-  postSkipObjectiveDelayMs: 1900,
-  pawnSettleDelayMs: 600,
+  mapReturnTotalMs: 850,
+  pawnReturnScrollMs: 450,
+  pawnStepMs: 550,
+  objectiveDelayMs: 450,
+  postSkipObjectiveDelayMs: 1200,
+  pawnSettleDelayMs: 350,
 } as const;
 
 export const SEQUENCE_EASING = {

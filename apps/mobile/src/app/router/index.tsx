@@ -1,4 +1,4 @@
-import { lazy, type ReactNode } from 'react';
+import { lazy, useEffect, type ReactNode } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router';
 import { isFeatureEnabled } from '../../shared/config/index.js';
 import { useEconomy } from '../../modules/economy/index.js';
@@ -79,7 +79,41 @@ function ArenaLegacyRedirect(): ReactNode {
   return <Navigate to={`/online${search}`} replace />;
 }
 
+function usePreloadSecondaryRoutes(): void {
+  useEffect(() => {
+    if (!import.meta.env.PROD) return;
+    const preload = () => {
+      void import('../../modules/daily/index.js');
+      void import('../../modules/arena/index.js');
+      void import('../../modules/salon/index.js');
+      void import('../../modules/shop/index.js');
+      void import('../../modules/settings/index.js');
+      void import('../../modules/motifs/index.js');
+      void import('./SanctuaryRoute.js');
+    };
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(preload, { timeout: 1500 });
+      return () => cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(preload, 400);
+    return () => window.clearTimeout(timer);
+  }, []);
+}
+
+function renderDevRoutes(): ReactNode {
+  if (!import.meta.env.DEV) return null;
+  return (
+    <>
+      <Route path="/dev/season" element={<SeasonScreen />} />
+      <Route path="/dev/shop" element={<ShopScreen isDevPreview />} />
+      <Route path="/dev/board" element={<BoardPlaygroundScreen />} />
+      <Route path="/dev/stats" element={<DevStatsScreen />} />
+    </>
+  );
+}
+
 export function AppRouter(): ReactNode {
+  usePreloadSecondaryRoutes();
   return (
     <HashRouter>
       <Routes>
@@ -105,14 +139,7 @@ export function AppRouter(): ReactNode {
           <Route path="/privacy" element={<PrivacyPolicyScreen />} />
           <Route path="/confidentialite" element={<Navigate to="/privacy" replace />} />
           <Route path="/theme" element={<ThemeDevScreen />} />
-          {import.meta.env.DEV ? (
-            <>
-              <Route path="/dev/season" element={<SeasonScreen />} />
-              <Route path="/dev/shop" element={<ShopScreen isDevPreview />} />
-              <Route path="/dev/board" element={<BoardPlaygroundScreen />} />
-              <Route path="/dev/stats" element={<DevStatsScreen />} />
-            </>
-          ) : null}
+          {renderDevRoutes()}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

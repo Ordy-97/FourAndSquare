@@ -23,7 +23,7 @@ export const SANCTUARY_BUILD_TIMINGS = {
   burstsMs: 1000,
   sheetAutoCloseMs: 4000,
   shortTotalMs: 1200,
-  shortSkipBubbleMs: 2600,
+  shortSkipBubbleMs: 3400,
 } as const;
 
 export const SANCTUARY_BUILD_EASING = {

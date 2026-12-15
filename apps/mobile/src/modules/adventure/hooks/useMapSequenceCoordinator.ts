@@ -109,6 +109,26 @@ function useAnchorAndActiveEffects(
   }, [isAnimating]);
 }
 
+function createMapClickHandler(phase: SequencePhase, skipBuild: () => void, skip: () => void) {
+  return () => {
+    if (phase === 'build') skipBuild();
+    else if (ANIMATED_PHASES.has(phase)) skip();
+  };
+}
+
+function buildPhaseContexts(
+  isReady: boolean,
+  phase: SequencePhase,
+  context: SequenceContext | null,
+) {
+  const isFlight = isReady && phase === 'flight';
+  return {
+    flightContext: isFlight ? context : null,
+    motifContext: phase === 'motif' ? context : null,
+    isFlightBuildActive: isFlight && Boolean(context?.build),
+  };
+}
+
 export function useMapSequenceCoordinator(params: MapCoordinatorParams) {
   const phase = useResultSequenceStore((s) => s.phase);
   const context = useResultSequenceStore((s) => s.context);
@@ -137,12 +157,9 @@ export function useMapSequenceCoordinator(params: MapCoordinatorParams) {
 
   return {
     phase,
-    motifContext: phase === 'motif' ? context : null,
+    ...buildPhaseContexts(isReady, phase, context),
     stoneFillPhase,
-    isFlightBuildActive: isReady && phase === 'flight' && Boolean(context?.build),
     buildPhase,
-    handleMapClick: () => {
-      if (ANIMATED_PHASES.has(phase)) skip();
-    },
+    handleMapClick: createMapClickHandler(phase, buildPhase.handleSkip, skip),
   };
 }
