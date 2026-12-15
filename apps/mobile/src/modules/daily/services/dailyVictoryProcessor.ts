@@ -1,6 +1,7 @@
 import { computeDailyStars, type DailyPuzzleEntry } from '@fourandsquare/game-core';
 import { analyticsService } from '../../../services/analyticsService.js';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
+import { useAccountStore } from '../../account/index.js';
 import { getDiscoveryService } from '../../discovery/index.js';
 import { useEconomyStore } from '../../economy/index.js';
 import { useSanctuaryStore } from '../../sanctuary/index.js';
@@ -32,21 +33,23 @@ async function awardDailyStonesAndDiscovery(params: {
   readonly dateKey: string;
   readonly stoneAmount: number;
   readonly freezeEarned: boolean;
+  readonly currentStreak: number;
 }): Promise<void> {
   if (params.stoneAmount > 0) {
     const { refreshSanctuaryChapterContext } = await import('../../adventure/index.js');
     const ctx = await refreshSanctuaryChapterContext();
-    await useSanctuaryStore.getState().awardStones(
-      {
-        amount: params.stoneAmount,
-        source: 'daily',
-        attemptId: `daily:${params.dateKey}`,
-      },
-      ctx,
-    );
+    await useSanctuaryStore
+      .getState()
+      .awardStones(
+        { amount: params.stoneAmount, source: 'daily', attemptId: `daily:${params.dateKey}` },
+        ctx,
+      );
   }
   if (params.freezeEarned && isFeatureEnabled('discovery') && isFeatureEnabled('dailyPlus')) {
     await getDiscoveryService().enqueueDiscovery('streakFreeze');
+  }
+  if (params.currentStreak >= 7) {
+    useAccountStore.getState().triggerReminder('streak7');
   }
 }
 
@@ -70,6 +73,7 @@ async function applyFirstWinSideEffects(params: {
     dateKey,
     stoneAmount,
     freezeEarned: outcome.freezeEarned,
+    currentStreak: outcome.nextData.currentStreak,
   });
   void submitDailyResult({
     dailyDate: dateKey,

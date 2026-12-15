@@ -1,5 +1,6 @@
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { releaseOverlaySlot, requestOverlaySlot } from '../../../shared/lib/overlaySlot.js';
+import { useAccountStore } from '../../account/index.js';
 import { useDiscoveryStore } from '../../discovery/index.js';
 import { SHOP_UNLOCK_LEVEL } from '../../economy/index.js';
 import { SEQUENCE_DURATIONS } from '../config/sequenceConfig.js';
@@ -56,6 +57,12 @@ function awaitEndGameDiscovery(context: SequenceContext, thenRun: () => void): (
  * Back on the map after "Next": shop unlock tour or end-game discovery runs first while
  * levelModal waits in overlaySlot, then levelModal opens once all side actions close.
  */
+function maybeTriggerChapter1Reminder(context: SequenceContext): void {
+  if (context.isVictory && context.fromLevelNumber === 6) {
+    useAccountStore.getState().triggerReminder('chapter1');
+  }
+}
+
 export function runMapReturnSequence(
   params: ObjectivePhaseParams,
   context: SequenceContext,
@@ -67,6 +74,7 @@ export function runMapReturnSequence(
   let cancelTour: (() => void) | null = null;
   let cancelDiscovery: (() => void) | null = null;
   const openModal = () => {
+    maybeTriggerChapter1Reminder(context);
     cancelModal = queueLevelModal(params, context, onOpened, timerRef);
   };
   const startNext = () => {

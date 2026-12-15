@@ -5,7 +5,8 @@ export type SessionPromptId =
   | 'arenaUnlock'
   | 'bossSurvey'
   | 'onlineReminder'
-  | 'discovery';
+  | 'discovery'
+  | 'accountLink';
 
 const shownPrompts = new Set<SessionPromptId>();
 

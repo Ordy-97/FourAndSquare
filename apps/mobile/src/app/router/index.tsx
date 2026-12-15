@@ -55,6 +55,9 @@ const CarnetScreen = lazy(() =>
 const SanctuaryRoute = lazy(() =>
   import('./SanctuaryRoute.js').then((m) => ({ default: m.SanctuaryRoute })),
 );
+const AuthCallbackScreen = lazy(() =>
+  import('../../modules/account/index.js').then((m) => ({ default: m.AuthCallbackScreen })),
+);
 
 function CarnetRoute(): ReactNode {
   return isFeatureEnabled('motifs') ? <CarnetScreen /> : <Navigate to="/" replace />;
@@ -118,6 +121,7 @@ export function AppRouter(): ReactNode {
     <HashRouter>
       <Routes>
         <Route path="/first-launch" element={<FirstLaunchSplashScreen />} />
+        <Route path="/auth/callback" element={<AuthCallbackScreen />} />
         <Route element={<AppLayout />}>
           <Route path="/" element={<MapScreen />} />
           <Route path="/map" element={<Navigate to="/" replace />} />

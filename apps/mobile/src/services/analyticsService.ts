@@ -28,6 +28,7 @@ interface AnalyticsRow {
   readonly session_id: string;
   readonly device_id: string;
   readonly user_id: string | null;
+  readonly auth_user_id: string | null;
   readonly platform: AppPlatform;
   readonly event_name: EventName;
   readonly properties: Record<string, unknown>;
@@ -103,6 +104,7 @@ export function track(options: TrackOptions): void {
         session_id: sessionId,
         device_id: deviceId,
         user_id: userId,
+        auth_user_id: userId,
         platform,
         event_name: options.eventName,
         properties: enrichedProperties,

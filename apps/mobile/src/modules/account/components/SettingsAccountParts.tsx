@@ -1,0 +1,110 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import CloudDone from '@mui/icons-material/CloudDone';
+import CloudOff from '@mui/icons-material/CloudOff';
+import ShieldOutlined from '@mui/icons-material/ShieldOutlined';
+import VerifiedUser from '@mui/icons-material/VerifiedUser';
+import type { AccountAuthStatus, AccountSessionSnapshot } from '../model/types.js';
+
+export function resolveAccountStatusLabel(
+  status: AccountAuthStatus,
+  session: AccountSessionSnapshot | null,
+  t: (key: string, opts?: Record<string, string>) => string,
+): string {
+  if (status === 'linked') {
+    return session?.email
+      ? t('account.status.linkedWithEmail', { email: session.email })
+      : t('account.status.linked');
+  }
+  return status === 'offline_pending'
+    ? t('account.status.offlinePending')
+    : t('account.status.anonymous');
+}
+
+export function AccountStatusIcon({ status }: { readonly status: AccountAuthStatus }): ReactNode {
+  if (status === 'linked') return <VerifiedUser color="success" fontSize="small" />;
+  if (status === 'offline_pending') return <CloudOff color="action" fontSize="small" />;
+  return <ShieldOutlined color="primary" fontSize="small" />;
+}
+
+export function AccountLastSyncRow({
+  lastSyncedAt,
+}: {
+  readonly lastSyncedAt: string | null;
+}): ReactNode {
+  const { t } = useTranslation();
+  if (!lastSyncedAt) return null;
+  return (
+    <Stack direction="row" spacing={0.75} alignItems="center">
+      <CloudDone fontSize="inherit" color="action" />
+      <Typography variant="caption" color="text.secondary">
+        {t('account.status.lastSync', { time: new Date(lastSyncedAt).toLocaleString() })}
+      </Typography>
+    </Stack>
+  );
+}
+
+export function AccountActionRow({
+  isLinked,
+  syncing,
+  onLinkGoogle,
+  onExistingAccount,
+  onSyncNow,
+  onSignOut,
+}: {
+  readonly isLinked: boolean;
+  readonly syncing: boolean;
+  readonly onLinkGoogle: () => void;
+  readonly onExistingAccount: () => void;
+  readonly onSyncNow: () => void;
+  readonly onSignOut: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  if (!isLinked) {
+    return (
+      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+        <Button
+          variant="contained"
+          size="small"
+          onClick={onLinkGoogle}
+          data-testid="settings-link-google"
+        >
+          {t('account.linkGoogle')}
+        </Button>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={onExistingAccount}
+          data-testid="settings-existing-account"
+        >
+          {t('account.alreadyHaveAccount')}
+        </Button>
+      </Stack>
+    );
+  }
+  return (
+    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+      <Button
+        variant="outlined"
+        size="small"
+        disabled={syncing}
+        onClick={onSyncNow}
+        data-testid="settings-account-sync"
+      >
+        {syncing ? t('account.status.syncing') : t('account.status.syncNow')}
+      </Button>
+      <Button
+        variant="text"
+        color="error"
+        size="small"
+        onClick={onSignOut}
+        data-testid="settings-account-signout"
+      >
+        {t('account.signOut')}
+      </Button>
+    </Stack>
+  );
+}

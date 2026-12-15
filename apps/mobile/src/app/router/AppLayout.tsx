@@ -14,6 +14,7 @@ import {
   generateSaveTransferCode,
   useSaveTransferBootstrap,
 } from '../../modules/save-transfer/index.js';
+import { AccountOverlays, useAccountStore } from '../../modules/account/index.js';
 import { AppNativeBridge } from '../native/AppNativeBridge.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { StickyTopBar } from './StickyTopBar.js';
@@ -62,6 +63,7 @@ function AppOverlays({
         transferCodeSlot={<InstallTransferCodeBox open={openGuide} />}
       />
       <SaveTransferOverlays />
+      <AccountOverlays />
       <PushNotificationPromptOverlay />
       <AppNativeBridge />
     </>
@@ -81,6 +83,9 @@ export function AppLayout(): ReactNode {
   useFeedbackQueueBootstrap();
   useSaveTransferBootstrap();
   usePendingInviteRedirect();
+  useEffect(() => {
+    void useAccountStore.getState().bootstrap();
+  }, []);
   const { pathname } = useLocation();
   const suppressPwa = isPwaSuppressedPath(pathname);
   const isPlayScreen =

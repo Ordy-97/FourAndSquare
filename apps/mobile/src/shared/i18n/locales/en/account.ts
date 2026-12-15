@@ -3,10 +3,43 @@ export const enAccount = {
   linkGoogle: 'Link with Google',
   alreadyHaveAccount: 'I already have an account',
   signOut: 'Sign out',
+  later: 'Later',
+  status: {
+    anonymous: 'Local account backed up automatically whenever online.',
+    offlinePending: 'Offline: your progress will sync automatically when back online.',
+    linked: 'Account linked with Google.',
+    linkedWithEmail: 'Account linked with Google ({{email}}).',
+    lastSync: 'Last cloud backup: {{time}}',
+    syncing: 'Backing up…',
+    syncNow: 'Back up now',
+  },
+  confirm: {
+    existingTitle: 'Sign in to an existing account?',
+    existingBody:
+      'You will sign in with Google. If that account already has a cloud save, you can choose which progress to keep.',
+    existingCta: 'Continue with Google',
+    signOutTitle: 'Sign out of Google?',
+    signOutBody:
+      'Local progress on this device will be cleared so a fresh anonymous account starts clean without mixing saves.',
+    signOutCta: 'Clear & sign out',
+    cancel: 'Cancel',
+  },
+  feedback: {
+    linkedSuccess: 'Account linked with Google! Your progress is safe.',
+    linkFailed: 'Google linking was cancelled or failed. Try again later.',
+    syncSuccess: 'Cloud backup updated.',
+    syncFailed: 'Cloud backup unavailable right now.',
+    signedOut: 'Signed out. A fresh local account is ready.',
+    callbackLoading: 'Completing Google sign-in…',
+    callbackError: 'Could not complete Google sign-in right now.',
+    backHome: 'Back to home',
+  },
   prompts: {
+    title: 'Protect your progress',
     chapter1: 'Your Observatory is growing. Protect it in one tap.',
     streak7: '7 days in a row! Do not lose your streak.',
     leaguePromotion: 'Keep your rank, even on another device.',
     arenaOpen: 'Your coins are at stake: secure your account.',
+    linkedShield: 'Shield locked!',
   },
 } as const;
