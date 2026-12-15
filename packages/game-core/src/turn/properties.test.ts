@@ -26,9 +26,11 @@ describe('property-based tests (fast-check)', () => {
           }),
         }),
         ({ nbRow, nbCol, only, mode, totalPoint, seedNumbers }) => {
+          const rows = Math.max(nbRow, nbCol);
+          const cols = Math.min(nbRow, nbCol);
           let state = createGame({
-            nbRow,
-            nbCol,
+            nbRow: rows,
+            nbCol: cols,
             only,
             mode,
             totalPoint,

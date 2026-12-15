@@ -54,7 +54,9 @@ export function hasNestedOwnSquare(
   existingSquares: readonly Square[],
   player: PlayerId,
 ): boolean {
-  const ownExisting = existingSquares.filter((sq) => sq.completedBy === player);
+  const ownExisting = existingSquares.filter(
+    (sq) => sq.completedBy === player && sq.counted !== false,
+  );
   if (ownExisting.length === 0) return false;
   return closedByPlayer.some((outer) =>
     ownExisting.some((inner) => isSquareStrictlyInside(inner, outer)),
@@ -72,6 +74,7 @@ export function countBlockedOpponentSquares(
     pointToHit: stateBefore.config.pointToHit,
     goldDots: getActiveGoldDots(stateBefore),
     allowTilted: isTiltedAllowed(stateBefore.config),
+    squareSizes: stateBefore.config.squareSizes,
   });
   return scanned.filter(
     (sq) =>

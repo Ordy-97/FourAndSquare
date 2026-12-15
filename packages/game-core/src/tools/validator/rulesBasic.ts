@@ -35,7 +35,10 @@ export function checkMinPoints(config: LevelConfig, meta?: LevelMetadata): Level
   const totalPoint = config.totalPoint ?? 0;
   if (totalPoint <= 0) return [];
   const preList = config.preList ?? [];
-  const minPoints = computeMinPointsForSquares(totalPoint, config.nbRow, config.nbCol);
+  const customPts = config.squareSizes?.points ? Object.values(config.squareSizes.points) : [];
+  const maxPerSquare = customPts.length > 0 ? Math.max(1, ...customPts) : 1;
+  const minSquaresNeeded = Math.ceil(totalPoint / maxPerSquare);
+  const minPoints = computeMinPointsForSquares(minSquaresNeeded, config.nbRow, config.nbCol);
   const p1Pre = preList.filter((p) => p.player === 'player1' || p.player === 'neutral').length;
   const minMoves = Math.max(0, minPoints - p1Pre);
 

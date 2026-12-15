@@ -1,11 +1,24 @@
+export { FAT_SQUARES_TO_WIN, MAX_GRID_COLS, MAX_GRID_ROWS } from './config/index.js';
 export {
-  FAT_SQUARES_TO_WIN,
   STAR_RATING_ZERO,
   STAR_RATING_ONE,
   STAR_RATING_TWO,
   STAR_RATING_THREE,
+} from './config/index.js';
+export {
   TODO_SPEC_POINT_TO_HIT,
   TODO_SPEC_MOTIF_SIM_MIN_RATE,
+  TODO_SPEC_TILTED_SQUARE_SIZES,
+} from './config/index.js';
+export {
+  squareSizesSchema,
+  isSquareSizeAllowed,
+  getSquareBasePoints,
+  isSquareCounted,
+  filterCountedSquares,
+  isValidSquareSizesForGrid,
+} from './config/index.js';
+export {
   MOTIF_IDS,
   motifIdSchema,
   MOTIF_TIER_THRESHOLDS,
@@ -13,6 +26,8 @@ export {
   starChallengeKindSchema,
   starChallengeSchema,
   starSlotsSchema,
+} from './config/index.js';
+export {
   pointSchema,
   prePlacedDotSchema,
   parseLevelConfig,
@@ -31,6 +46,7 @@ export type {
   VictoryCondition,
   LevelConfig,
   LevelConfigInput,
+  SquareSizesConfig,
   PrePlacedDot,
   StarMetric,
   StarCriteria,

@@ -1,3 +1,5 @@
+import type { SquareSizesConfig } from '../../config/index.js';
+import { getSquareBasePoints, isSquareCounted } from '../../config/index.js';
 import type { CellState, Grid, Point } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
 import { detectNewSquares, isSquareMatchingShape } from '../../squares/index.js';
@@ -16,6 +18,7 @@ export interface TargetEvalContext {
   readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
   readonly allowTilted?: boolean;
+  readonly squareSizes?: SquareSizesConfig;
 }
 
 function computeTotalScore(squares: readonly Square[], goldDots?: readonly Point[]): number {
@@ -51,11 +54,17 @@ interface EvalStepState {
   hadDouble: boolean;
 }
 
-function scoreNewlyFormed(squares: readonly Square[], goldDots?: readonly Point[]): number {
-  if (!goldDots || goldDots.length === 0) return squares.length;
+function scoreNewlyFormed(
+  squares: readonly Square[],
+  goldDots?: readonly Point[],
+  squareSizes?: SquareSizesConfig,
+): number {
   let pts = 0;
   for (const sq of squares) {
-    pts += squareContainsGoldDot(sq, goldDots) ? 2 : 1;
+    if (!isSquareCounted(sq)) continue;
+    const base = getSquareBasePoints(sq.size, squareSizes);
+    const hasGold = goldDots && goldDots.length > 0 && squareContainsGoldDot(sq, goldDots);
+    pts += hasGold ? base * 2 : base;
   }
   return pts;
 }
@@ -75,12 +84,14 @@ function applyEvalStep(
     existingSquares: state.squares,
     pointToHit: ctx.pointToHit ?? undefined,
     allowTilted: ctx.allowTilted,
+    squareSizes: ctx.squareSizes,
   });
-  if (newly.length >= 2) state.hadDouble = true;
+  const counted = newly.filter(isSquareCounted);
+  if (counted.length >= 2) state.hadDouble = true;
   state.squares.push(...newly);
-  state.score += scoreNewlyFormed(newly, ctx.goldDots);
-  if (newly.length > 0 && state.remainingIce.length > 0) {
-    state.remainingIce = thawIceList(newly, state.remainingIce);
+  state.score += scoreNewlyFormed(newly, ctx.goldDots, ctx.squareSizes);
+  if (counted.length > 0 && state.remainingIce.length > 0) {
+    state.remainingIce = thawIceList(counted, state.remainingIce);
   }
   return true;
 }

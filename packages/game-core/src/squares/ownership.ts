@@ -63,6 +63,7 @@ export function computeCellOwnership(state: CellOwnershipInput): CellOwnershipGr
 
   const dims: GridDimensions = { nbCellRows, nbCellCols };
   for (const sq of state.completedSquares) {
+    if (sq.counted === false) continue;
     const target = sq.completedBy === 'player1' ? hasP1 : hasP2;
     markSquareCells(sq, target, dims);
   }

@@ -1,6 +1,11 @@
 import type { Grid, PlayerId, Point } from '../../grid/index.js';
 import { createPoint, getCell } from '../../grid/index.js';
-import { MIN_SQUARE_SIZE } from '../../config/index.js';
+import {
+  getSquareBasePoints,
+  isSquareSizeAllowed,
+  MIN_SQUARE_SIZE,
+  type SquareSizesConfig,
+} from '../../config/index.js';
 import type { Square } from '../../squares/index.js';
 import { createSquareCorners, makeSquareKey, isPointInSquare } from '../../squares/index.js';
 import { scanTiltedSquares } from './scanTiltedSquares.js';
@@ -15,6 +20,7 @@ export interface ScannedSquare {
   readonly emptyCorners: readonly Point[];
   readonly inactiveCorners: readonly Point[];
   readonly containsGold?: boolean;
+  readonly points?: number;
 }
 
 export function scanCorners(
@@ -63,6 +69,7 @@ export interface ScanSquaresOptions {
   readonly pointToHit?: Point | null;
   readonly goldDots?: readonly Point[];
   readonly allowTilted?: boolean;
+  readonly squareSizes?: SquareSizesConfig;
 }
 
 interface ScanContext {
@@ -95,6 +102,7 @@ function scanAxisCandidate(
     emptyCorners: empty,
     inactiveCorners: inactive,
     containsGold: Boolean(gold?.some((g) => isPointInSquare({ topLeft, size: s }, g))),
+    points: getSquareBasePoints(s, ctx.options?.squareSizes),
   });
 }
 
@@ -113,6 +121,7 @@ export function scanGridSquares(
       const topLeft = createPoint(r, c);
       const maxSize = Math.min(grid.nbRow - 1 - r, grid.nbCol - 1 - c);
       for (let s = MIN_SQUARE_SIZE; s <= maxSize; s += 1) {
+        if (!isSquareSizeAllowed(s, options?.squareSizes)) continue;
         scanAxisCandidate(ctx, topLeft, s, results);
       }
     }

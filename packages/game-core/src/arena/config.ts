@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { squareSizesSchema } from '../config/index.js';
+import { onlineTerrainIdSchema } from './terrains.js';
 
 export const ARENA_STAKE_TIER_IDS = ['friendly', 'discovery', 'classic', 'elite'] as const;
 export const ARENA_STAKED_TIER_IDS = ['discovery', 'classic', 'elite'] as const;
@@ -65,9 +67,10 @@ export const ARENA_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ARENA_TURN_TIMER_OPTIONS = [10, 15, 20] as const;
 export const ARENA_DEFAULT_TURN_SECONDS = 15;
 
-// TODO(spec): Allowed grid sizes in private duel are not explicitly fixed in 11.2.B; using 5, 6, 8 (default 6).
-export const ARENA_GRID_SIZE_OPTIONS = [5, 6, 8] as const;
+// TODO(spec): Staked & private duel grids allow 5, 6, 8, and 9 (default 6).
+export const ARENA_GRID_SIZE_OPTIONS = [5, 6, 8, 9] as const;
 export const ARENA_DEFAULT_GRID_SIZE = 6;
+export type ArenaGridSize = (typeof ARENA_GRID_SIZE_OPTIONS)[number];
 
 export const ARENA_TARGET_SCORE_OPTIONS = [0, 3, 5, 10] as const;
 export const ARENA_DEFAULT_TARGET_SCORE = 0;
@@ -107,7 +110,13 @@ export const arenaEndReasonSchema = z.enum(ARENA_END_REASONS);
 
 export const arenaRoomConfigSchema = z.object({
   stakeTier: arenaStakeTierSchema.default('classic'),
-  gridSize: z.union([z.literal(5), z.literal(6), z.literal(8)]).default(ARENA_DEFAULT_GRID_SIZE),
+  gridSize: z
+    .union([z.literal(5), z.literal(6), z.literal(8), z.literal(9)])
+    .default(ARENA_DEFAULT_GRID_SIZE),
+  terrainId: onlineTerrainIdSchema.optional(),
+  gridRows: z.number().int().min(4).max(10).optional(),
+  gridCols: z.number().int().min(4).max(9).optional(),
+  squareSizes: squareSizesSchema.optional(),
   turnSeconds: z
     .union([z.literal(10), z.literal(15), z.literal(20)])
     .default(ARENA_DEFAULT_TURN_SECONDS),

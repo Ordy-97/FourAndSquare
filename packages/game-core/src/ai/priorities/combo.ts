@@ -1,3 +1,4 @@
+import type { SquareSizesConfig } from '../../config/index.js';
 import type { Grid, PlayerId, Point } from '../../grid/index.js';
 import { setCell } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
@@ -11,6 +12,7 @@ export interface ComboTarget {
   readonly player: PlayerId;
   readonly completedSquares: readonly Square[];
   readonly pointToHit?: Point | null;
+  readonly squareSizes?: SquareSizesConfig;
 }
 
 export function findComboMoves(
@@ -25,9 +27,13 @@ export function findComboMoves(
     const newSquares = detectNewSquares(nextGrid, move, target.player, {
       existingSquares: target.completedSquares,
       pointToHit: target.pointToHit,
+      squareSizes: target.squareSizes,
     });
     const allCompleted = [...target.completedSquares, ...newSquares];
-    const options = target.pointToHit ? { pointToHit: target.pointToHit } : undefined;
+    const options = {
+      ...(target.pointToHit ? { pointToHit: target.pointToHit } : {}),
+      ...(target.squareSizes ? { squareSizes: target.squareSizes } : {}),
+    };
     const nextScanned = scanGridSquares(nextGrid, target.player, allCompleted, options);
     const followUpWins = findWinningMoves(nextScanned);
 

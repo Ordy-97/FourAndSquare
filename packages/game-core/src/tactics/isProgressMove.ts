@@ -24,6 +24,7 @@ export function isProgressMove(stateBefore: GameState, move: Point, player: Play
     pointToHit: stateBefore.config.pointToHit,
     goldDots: getActiveGoldDots(stateBefore),
     allowTilted: isTiltedAllowed(stateBefore.config),
+    squareSizes: stateBefore.config.squareSizes,
   });
 
   if (findWinningMoves(scanned, false).some((p) => pointsEqual(p, move))) return true;

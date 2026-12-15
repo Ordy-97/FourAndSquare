@@ -38,9 +38,11 @@ function resolveMoveSquares(t: MotifTransition, localPlayer: PlayerId) {
     const prevCount = t.stateBefore.completedSquares.length;
     return t.stateAfter.completedSquares
       .slice(prevCount)
-      .filter((sq) => sq.completedBy === localPlayer);
+      .filter((sq) => sq.completedBy === localPlayer && sq.counted !== false);
   }
-  return applyMove(t.stateBefore, t.move).newSquares.filter((sq) => sq.completedBy === localPlayer);
+  return applyMove(t.stateBefore, t.move).newSquares.filter(
+    (sq) => sq.completedBy === localPlayer && sq.counted !== false,
+  );
 }
 
 function stepCounters(c: ReplayCounters, t: MotifTransition, localPlayer: PlayerId): void {

@@ -7,6 +7,7 @@ import { boardModifierSchema } from './modifiers.js';
 import { bonusPolicySchema } from './bonusPolicy.js';
 import { customObjectiveSchema } from './objectives.js';
 import { starSlotsSchema } from './motifs.js';
+import { squareSizesSchema, validateGridShapeAndSizes } from './squareSizes.js';
 
 export { pointSchema, prePlacedDotSchema } from './point.js';
 export type { PrePlacedDot } from './point.js';
@@ -89,10 +90,12 @@ const baseLevelConfigSchema = z.object({
   doubleSquare: z.object({ count: z.number().int().positive().default(1) }).optional(),
   survive: z.object({ turns: z.number().int().positive() }).optional(),
   allowTilted: z.boolean().optional(),
+  squareSizes: squareSizesSchema.optional(),
   starSlots: starSlotsSchema.optional(),
 });
 
 export const levelConfigSchema = baseLevelConfigSchema.superRefine((cfg, ctx) => {
+  validateGridShapeAndSizes(cfg, ctx);
   if (cfg.starSlots?.motif === 'gold') {
     const hasGold = cfg.modifiers.some((m) => m.type === 'gold');
     if (!hasGold) {

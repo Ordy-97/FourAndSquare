@@ -1,7 +1,7 @@
 import type { Grid, PlayerId, Point } from '../grid/index.js';
 import { createPoint, getCell, isPointInBounds } from '../grid/index.js';
 import type { LevelConfig } from '../config/index.js';
-import { MIN_SQUARE_SIZE } from '../config/index.js';
+import { isSquareSizeAllowed, MIN_SQUARE_SIZE } from '../config/index.js';
 import type { DetectSquaresOptions, Square } from './types.js';
 import {
   createSquare,
@@ -55,16 +55,17 @@ export function detectNewSquares(
 ): readonly Square[] {
   const existingKeys = new Set((options.existingSquares ?? []).map((sq) => sq.key));
   const newSquares: Square[] = [];
-  const maxSize = Math.max(grid.nbRow, grid.nbCol);
+  const maxSize = Math.min(grid.nbRow, grid.nbCol);
 
   for (let s = MIN_SQUARE_SIZE; s < maxSize; s += 1) {
+    const counted = isSquareSizeAllowed(s, options.squareSizes);
     const candidates = getCandidateTopLefts(placedPoint, s);
     for (const topLeft of candidates) {
       const key = makeSquareKey(topLeft, s);
       if (existingKeys.has(key)) continue;
       const corners = createSquareCorners(topLeft, s);
       if (areCornersCompleted(grid, corners, player)) {
-        const square = createSquare(topLeft, s, player);
+        const square = createSquare(topLeft, s, player, counted);
         if (!options.pointToHit || squareContainsCorner(square, options.pointToHit)) {
           existingKeys.add(key);
           newSquares.push(square);

@@ -18,6 +18,7 @@ export function classifyTacticalMove(
     pointToHit: stateBefore.config.pointToHit,
     goldDots: getActiveGoldDots(stateBefore),
     allowTilted: isTiltedAllowed(stateBefore.config),
+    squareSizes: stateBefore.config.squareSizes,
   });
 
   if (findForkMoves(scanned, false).some((p) => pointsEqual(p, move))) {

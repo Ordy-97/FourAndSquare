@@ -21,6 +21,7 @@ function scanClosableSquares(state: GameState, player: PlayerId) {
     pointToHit: state.config.pointToHit,
     goldDots: getActiveGoldDots(state),
     allowTilted: isTiltedAllowed(state.config),
+    squareSizes: state.config.squareSizes,
   });
   const closables = scanned.filter(
     (sq) => sq.ownedCorners.length === 3 && sq.emptyCorners.length === 1,
@@ -70,7 +71,8 @@ export function findMissedClosableSquare(
     existingSquares: stateBefore.completedSquares,
     pointToHit: stateBefore.config.pointToHit,
     allowTilted: isTiltedAllowed(stateBefore.config),
-  });
+    squareSizes: stateBefore.config.squareSizes,
+  }).filter((sq) => sq.counted !== false);
   if (closed.length > 0) return null;
 
   const { closables } = scanClosableSquares(stateBefore, player);

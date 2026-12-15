@@ -45,8 +45,10 @@ describe('AI robustness and performance', () => {
   });
 
   function generateRandomGameState(rng: { next: () => number }) {
-    const rows = 3 + Math.floor(rng.next() * 5);
-    const cols = 3 + Math.floor(rng.next() * 5);
+    const dimA = 3 + Math.floor(rng.next() * 5);
+    const dimB = 3 + Math.floor(rng.next() * 5);
+    const rows = Math.max(dimA, dimB);
+    const cols = Math.min(dimA, dimB);
     const totalCells = rows * cols;
     const numInactive = Math.floor(rng.next() * Math.min(3, totalCells));
     const inactives = Array.from({ length: numInactive }, () => ({

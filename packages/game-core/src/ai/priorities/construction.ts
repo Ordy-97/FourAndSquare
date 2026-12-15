@@ -35,10 +35,11 @@ function filterSimpleAlignment(scannedSquares: readonly ScannedSquare[]): Point[
 function filterSmallAdjacent(scannedSquares: readonly ScannedSquare[]): Point[] {
   const points: Point[] = [];
   const seen = new Set<string>();
+  const minSize = scannedSquares.reduce((m, sq) => Math.min(m, sq.size), Infinity);
 
   for (const sq of scannedSquares) {
     if (
-      sq.size === 1 &&
+      sq.size === minSize &&
       sq.ownedCorners.length === 1 &&
       sq.opponentCorners.length === 0 &&
       sq.inactiveCorners.length === 0
@@ -48,7 +49,7 @@ function filterSmallAdjacent(scannedSquares: readonly ScannedSquare[]): Point[] 
         continue;
       }
       for (const pt of sq.emptyCorners) {
-        const isAdjacent = Math.abs(pt.row - owned.row) + Math.abs(pt.col - owned.col) === 1;
+        const isAdjacent = Math.abs(pt.row - owned.row) + Math.abs(pt.col - owned.col) === minSize;
         if (isAdjacent) {
           const key = pointToKey(pt);
           if (!seen.has(key)) {

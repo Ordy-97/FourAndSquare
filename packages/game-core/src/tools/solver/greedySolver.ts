@@ -1,3 +1,5 @@
+import type { SquareSizesConfig } from '../../config/index.js';
+import { isSquareCounted } from '../../config/index.js';
 import type { Grid, Point } from '../../grid/index.js';
 import { setCell } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
@@ -15,6 +17,7 @@ export interface GreedySolverOptions {
   readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
   readonly allowTilted?: boolean;
+  readonly squareSizes?: SquareSizesConfig;
 }
 
 interface GreedyStep {
@@ -30,19 +33,21 @@ interface StepContext {
   readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
   readonly allowTilted?: boolean;
+  readonly squareSizes?: SquareSizesConfig;
 }
 
 function scoreNewly(newly: readonly Square[], ctx: StepContext): number {
+  const counted = newly.filter(isSquareCounted);
   if (ctx.shape) {
-    const matchCount = newly.filter((s) =>
+    const matchCount = counted.filter((s) =>
       isSquareMatchingShape(s, ctx.shape as 'tilted' | 'size3'),
     ).length;
-    return matchCount * 10 + newly.length;
+    return matchCount * 10 + counted.length;
   }
-  if (ctx.doubleSquare && newly.length >= 2) {
-    return newly.length * 10;
+  if (ctx.doubleSquare && counted.length >= 2) {
+    return counted.length * 10;
   }
-  return newly.length;
+  return counted.length;
 }
 
 function findBestGreedyStep(grid: Grid, remaining: readonly Point[], ctx: StepContext): GreedyStep {
@@ -59,6 +64,7 @@ function findBestGreedyStep(grid: Grid, remaining: readonly Point[], ctx: StepCo
       existingSquares: ctx.squares,
       pointToHit: ctx.pointToHit ?? undefined,
       allowTilted: ctx.allowTilted,
+      squareSizes: ctx.squareSizes,
     });
     const score = scoreNewly(newly, ctx);
     if (score > bestScore) {
@@ -91,8 +97,9 @@ function advanceGreedyState(state: GreedyState, step: GreedyStep): boolean {
   if (!chosen) return false;
   state.grid = setCell(state.grid, chosen, 'player1');
   state.squares.push(...step.bestNewSquares);
-  if (step.bestNewSquares.length > 0 && state.remainingIce.length > 0) {
-    state.remainingIce = thawIceList(step.bestNewSquares, state.remainingIce);
+  const counted = step.bestNewSquares.filter(isSquareCounted);
+  if (counted.length > 0 && state.remainingIce.length > 0) {
+    state.remainingIce = thawIceList(counted, state.remainingIce);
   }
   return true;
 }
@@ -103,14 +110,15 @@ function isGreedyTargetAchieved(
   hadDouble: boolean,
 ): boolean {
   if (options.doubleSquare && !hadDouble) return false;
+  const counted = state.squares.filter(isSquareCounted);
   if (options.shape) {
-    const matching = state.squares.filter((s) =>
+    const matching = counted.filter((s) =>
       isSquareMatchingShape(s, options.shape as 'tilted' | 'size3'),
     );
     const req = options.shapeCount ?? 1;
-    return matching.length >= req && state.squares.length >= options.targetSquares;
+    return matching.length >= req && counted.length >= options.targetSquares;
   }
-  return state.squares.length >= options.targetSquares;
+  return counted.length >= options.targetSquares;
 }
 
 export function solveGreedy(options: GreedySolverOptions): number {
@@ -136,8 +144,9 @@ export function solveGreedy(options: GreedySolverOptions): number {
       shape: options.shape,
       doubleSquare: options.doubleSquare,
       allowTilted: options.allowTilted,
+      squareSizes: options.squareSizes,
     });
-    if (step.bestNewSquares.length >= 2) hadDouble = true;
+    if (step.bestNewSquares.filter(isSquareCounted).length >= 2) hadDouble = true;
     if (!advanceGreedyState(state, step)) break;
     moves += 1;
   }

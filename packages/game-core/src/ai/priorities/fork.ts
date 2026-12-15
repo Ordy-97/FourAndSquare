@@ -6,9 +6,10 @@ export function findForkMoves(
   scannedSquares: readonly ScannedSquare[],
   smallSquaresOnly: boolean,
 ): readonly Point[] {
+  const minSize = scannedSquares.reduce((m, sq) => Math.min(m, sq.size), Infinity);
   const potentialSquares = scannedSquares.filter(
     (sq) =>
-      (!smallSquaresOnly || sq.size === 1) &&
+      (!smallSquaresOnly || sq.size === minSize) &&
       sq.ownedCorners.length === 2 &&
       sq.emptyCorners.length === 2 &&
       sq.opponentCorners.length === 0 &&

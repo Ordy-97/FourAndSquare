@@ -1,5 +1,6 @@
 import type { Point, PlayerId } from '../grid/index.js';
 import type { LevelConfig } from '../config/index.js';
+import { getSquareBasePoints, isSquareCounted } from '../config/index.js';
 import type { Square } from '../squares/index.js';
 import { isPointInSquare } from '../squares/index.js';
 
@@ -24,8 +25,10 @@ export function computeSquareScore(
   config: LevelConfig,
   goldDots?: readonly Point[],
 ): number {
+  if (!isSquareCounted(square)) return 0;
+  const base = getSquareBasePoints(square.size, config.squareSizes);
   const dots = goldDots ?? getGoldDots(config);
-  return squareContainsGoldDot(square, dots) ? 2 : 1;
+  return squareContainsGoldDot(square, dots) ? base * 2 : base;
 }
 
 export function computeCapturedGold(
@@ -36,6 +39,7 @@ export function computeCapturedGold(
   const capturedKeys = new Set<string>();
 
   for (const sq of completedSquares) {
+    if (!isSquareCounted(sq)) continue;
     for (const gold of goldDots) {
       const key = `${gold.row},${gold.col}`;
       if (!capturedKeys.has(key) && isPointInSquare(sq, gold)) {

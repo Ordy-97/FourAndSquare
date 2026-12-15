@@ -52,12 +52,10 @@ export function evaluateGameOver(params: EvaluateGameOverParams): GameEndResult 
   if (isGridFull(params.grid)) {
     reason = 'gridFull';
   } else if (
-    !canAnyPlayerFormSquare(
-      params.grid,
-      params.config.only,
-      params.completedSquares,
-      params.config.pointToHit,
-    )
+    !canAnyPlayerFormSquare(params.grid, params.config.only, params.completedSquares, {
+      pointToHit: params.config.pointToHit,
+      squareSizes: params.config.squareSizes,
+    })
   ) {
     reason = 'noPotentialSquares';
   }

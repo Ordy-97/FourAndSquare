@@ -21,8 +21,9 @@ function hasImmediateOpponentThreat(
         existingSquares: completedSquares,
         pointToHit: config.pointToHit ?? undefined,
         allowTilted,
+        squareSizes: config.squareSizes,
       });
-      if (created.length > 0) return true;
+      if (created.some((sq) => sq.counted !== false)) return true;
     }
   }
   return false;
