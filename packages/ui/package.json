@@ -12,8 +12,9 @@
     "./theme/*": "./src/theme/*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile typecheck.tsbuildinfo",
     "test": "vitest run",
+    "test:changed": "vitest run --changed --passWithNoTests",
     "build": "tsc"
   },
   "dependencies": {

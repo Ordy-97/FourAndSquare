@@ -11,8 +11,9 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile typecheck.tsbuildinfo",
     "test": "vitest run",
+    "test:changed": "vitest run --changed --passWithNoTests",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "sim": "tsx scripts/sim.ts",

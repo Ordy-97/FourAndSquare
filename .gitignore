@@ -19,6 +19,7 @@ yarn-error.log*
 pnpm-debug.log*
 .eslintcache
 *.eslintcache
+.stylelintcache
 
 # Editor / OS
 .DS_Store
@@ -52,3 +53,4 @@ supabase/.temp/
 FourAndSquare/
 /playtests/
 !docs/playtests/
+graphify-out/

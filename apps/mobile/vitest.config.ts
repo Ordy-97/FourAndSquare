@@ -9,6 +9,7 @@ const pkg = JSON.parse(
 ) as { readonly version: string };
 
 const TEST_THREADS = Math.max(2, Math.min(3, cpus().length - 1));
+const REPORTER = process.env.VITEST_REPORTER ?? 'dot';
 
 export default defineConfig({
   plugins: [react()],
@@ -21,15 +22,11 @@ export default defineConfig({
     },
   },
   test: {
-    environment: 'node',
-    environmentMatchGlobs: [
-      ['**/*.test.tsx', 'happy-dom'],
-      ['**/*.spec.tsx', 'happy-dom'],
-    ],
     globals: true,
     css: false,
+    silent: 'passed-only',
+    reporters: [REPORTER],
     setupFiles: ['./src/test/vitestSetup.ts'],
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
     pool: 'vmThreads',
     poolOptions: {
       vmThreads: {
@@ -38,5 +35,23 @@ export default defineConfig({
         memoryLimit: '1.2GB',
       },
     },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'mobile-node',
+          environment: 'node',
+          include: ['src/**/*.{test,spec}.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'mobile-dom',
+          environment: 'happy-dom',
+          include: ['src/**/*.{test,spec}.tsx'],
+        },
+      },
+    ],
   },
 });
