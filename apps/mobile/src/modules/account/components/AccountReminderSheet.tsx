@@ -57,6 +57,40 @@ function ShieldGraphic({
   );
 }
 
+function ReminderButtons({
+  shieldJustLinked,
+  onDismiss,
+  onLink,
+}: {
+  readonly shieldJustLinked: boolean;
+  readonly onDismiss: () => void;
+  readonly onLink: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Stack direction="row" spacing={1.5} width="100%" pt={1}>
+      <Button
+        variant="outlined"
+        fullWidth
+        onClick={onDismiss}
+        disabled={shieldJustLinked}
+        data-testid="account-reminder-dismiss"
+      >
+        {t('account.later')}
+      </Button>
+      <Button
+        variant="contained"
+        fullWidth
+        onClick={onLink}
+        disabled={shieldJustLinked}
+        data-testid="account-reminder-link"
+      >
+        {t('account.linkGoogle')}
+      </Button>
+    </Stack>
+  );
+}
+
 function ReminderShieldBody({
   trigger,
   shieldJustLinked,
@@ -78,26 +112,7 @@ function ReminderShieldBody({
       <Typography variant="body2" color="text.secondary">
         {t(`account.prompts.${trigger}`)}
       </Typography>
-      <Stack direction="row" spacing={1.5} width="100%" pt={1}>
-        <Button
-          variant="outlined"
-          fullWidth
-          onClick={onDismiss}
-          disabled={shieldJustLinked}
-          data-testid="account-reminder-dismiss"
-        >
-          {t('account.later')}
-        </Button>
-        <Button
-          variant="contained"
-          fullWidth
-          onClick={onLink}
-          disabled={shieldJustLinked}
-          data-testid="account-reminder-link"
-        >
-          {t('account.linkGoogle')}
-        </Button>
-      </Stack>
+      <ReminderButtons shieldJustLinked={shieldJustLinked} onDismiss={onDismiss} onLink={onLink} />
     </Stack>
   );
 }

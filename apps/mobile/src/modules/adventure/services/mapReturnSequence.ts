@@ -63,6 +63,21 @@ function maybeTriggerChapter1Reminder(context: SequenceContext): void {
   }
 }
 
+function runShopUnlockSequence(startNext: () => void, cancelAll: () => void): () => void {
+  let cancelTour: (() => void) | null = null;
+  const cancelSlot = requestOverlaySlot('shopTour', (release) => {
+    cancelTour = maybeRunShopUnlockTour(() => {
+      release();
+      startNext();
+    });
+  });
+  return () => {
+    cancelTour?.();
+    cancelSlot();
+    cancelAll();
+  };
+}
+
 export function runMapReturnSequence(
   params: ObjectivePhaseParams,
   context: SequenceContext,
@@ -71,7 +86,6 @@ export function runMapReturnSequence(
 ): () => void {
   const toLevel = context.toLevelNumber ?? 0;
   let cancelModal: (() => void) | null = null;
-  let cancelTour: (() => void) | null = null;
   let cancelDiscovery: (() => void) | null = null;
   const openModal = () => {
     maybeTriggerChapter1Reminder(context);
@@ -84,24 +98,14 @@ export function runMapReturnSequence(
     }
     openModal();
   };
-
-  if (context.isVictory && toLevel === SHOP_UNLOCK_LEVEL) {
-    const cancelSlot = requestOverlaySlot('shopTour', (release) => {
-      cancelTour = maybeRunShopUnlockTour(() => {
-        release();
-        startNext();
-      });
-    });
-    return () => {
-      cancelTour?.();
-      cancelDiscovery?.();
-      cancelSlot();
-      cancelModal?.();
-    };
-  }
-  startNext();
-  return () => {
+  const cancelAll = () => {
     cancelDiscovery?.();
     cancelModal?.();
   };
+
+  if (context.isVictory && toLevel === SHOP_UNLOCK_LEVEL) {
+    return runShopUnlockSequence(startNext, cancelAll);
+  }
+  startNext();
+  return cancelAll;
 }

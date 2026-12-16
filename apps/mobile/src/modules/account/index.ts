@@ -34,6 +34,7 @@ export {
   shouldPromptCloudMerge,
 } from './services/cloudSaveSummary.js';
 export { useAccountStore } from './store/accountStore.js';
+export { exchangeOAuthCode } from './services/accountOAuthExchange.js';
 export { AccountOverlays } from './components/AccountOverlays.js';
 export { AuthCallbackScreen } from './components/AuthCallbackScreen.js';
 export { SettingsAccountSection } from './components/SettingsAccountSection.js';

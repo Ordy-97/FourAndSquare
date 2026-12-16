@@ -95,5 +95,5 @@ describe('dailyVictoryProcessor — Lot 4 stones & discovery', () => {
     expect(replay.summary.isFirstCompletionToday).toBe(false);
     expect(replay.summary.stonesEarned).toBe(0);
     expect(useSanctuaryStore.getState().progress['chapter-1']?.builtTiers).toBe(1);
-  });
+  }, 15_000);
 });

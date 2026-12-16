@@ -47,44 +47,46 @@ export function AccountLastSyncRow({
   );
 }
 
-export function AccountActionRow({
-  isLinked,
-  syncing,
+function UnlinkedAccountActions({
   onLinkGoogle,
   onExistingAccount,
+}: {
+  readonly onLinkGoogle: () => void;
+  readonly onExistingAccount: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+      <Button
+        variant="contained"
+        size="small"
+        onClick={onLinkGoogle}
+        data-testid="settings-link-google"
+      >
+        {t('account.linkGoogle')}
+      </Button>
+      <Button
+        variant="outlined"
+        size="small"
+        onClick={onExistingAccount}
+        data-testid="settings-existing-account"
+      >
+        {t('account.alreadyHaveAccount')}
+      </Button>
+    </Stack>
+  );
+}
+
+function LinkedAccountActions({
+  syncing,
   onSyncNow,
   onSignOut,
 }: {
-  readonly isLinked: boolean;
   readonly syncing: boolean;
-  readonly onLinkGoogle: () => void;
-  readonly onExistingAccount: () => void;
   readonly onSyncNow: () => void;
   readonly onSignOut: () => void;
 }): ReactNode {
   const { t } = useTranslation();
-  if (!isLinked) {
-    return (
-      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-        <Button
-          variant="contained"
-          size="small"
-          onClick={onLinkGoogle}
-          data-testid="settings-link-google"
-        >
-          {t('account.linkGoogle')}
-        </Button>
-        <Button
-          variant="outlined"
-          size="small"
-          onClick={onExistingAccount}
-          data-testid="settings-existing-account"
-        >
-          {t('account.alreadyHaveAccount')}
-        </Button>
-      </Stack>
-    );
-  }
   return (
     <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
       <Button
@@ -107,4 +109,27 @@ export function AccountActionRow({
       </Button>
     </Stack>
   );
+}
+
+export function AccountActionRow({
+  isLinked,
+  syncing,
+  onLinkGoogle,
+  onExistingAccount,
+  onSyncNow,
+  onSignOut,
+}: {
+  readonly isLinked: boolean;
+  readonly syncing: boolean;
+  readonly onLinkGoogle: () => void;
+  readonly onExistingAccount: () => void;
+  readonly onSyncNow: () => void;
+  readonly onSignOut: () => void;
+}): ReactNode {
+  if (!isLinked) {
+    return (
+      <UnlinkedAccountActions onLinkGoogle={onLinkGoogle} onExistingAccount={onExistingAccount} />
+    );
+  }
+  return <LinkedAccountActions syncing={syncing} onSyncNow={onSyncNow} onSignOut={onSignOut} />;
 }

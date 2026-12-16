@@ -1,96 +1,18 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { setMapAnimationActive } from '../../../shared/lib/overlaySlot.js';
 import type { SequenceContext, SequencePhase } from '../model/sequenceTypes.js';
-import type { AdventureLevel, Chapter } from '../model/types.js';
-import { launchFlyingTokens } from '../services/flyingTokens.js';
-import { anchorToPreviousLevel, scrollTargetIntoViewIfNeeded } from '../services/mapScrollUtils.js';
-import { runMapReturnSequence } from '../services/mapReturnSequence.js';
-import { resolveSanctuaryPostFlight } from '../services/sanctuaryFlightResolver.js';
+import { anchorToPreviousLevel } from '../services/mapScrollUtils.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
-import { runPawnAfterReturnScroll } from './pawnPhaseRunner.js';
 import { useBuildPhase } from './useBuildPhase.js';
+import {
+  useFlightPhase,
+  useObjectivePhase,
+  usePawnPhase,
+  type MapCoordinatorParams,
+} from './useMapPhaseRunners.js';
 import { useMotifPhase, useStoneFillPhase } from './useStoneFillPhase.js';
 
-interface MapCoordinatorParams {
-  readonly chapters: readonly Chapter[];
-  readonly allLevels: readonly AdventureLevel[];
-  readonly isChapterUnlocked: (chapter: Chapter) => boolean;
-  readonly openObjective: (level: AdventureLevel) => void;
-  readonly isReady?: boolean;
-}
-
-type Dispatch = ReturnType<typeof useResultSequenceStore.getState>['dispatch'];
 const ANIMATED_PHASES = new Set<SequencePhase>(['flight', 'motif', 'stoneFill', 'build', 'pawn']);
-
-function useFlightPhase(
-  isReady: boolean,
-  phase: SequencePhase,
-  fromLevel: number | undefined,
-  dispatch: Dispatch,
-) {
-  useEffect(() => {
-    if (!isReady || phase !== 'flight') return;
-    const src = fromLevel
-      ? document.querySelector(`[data-testid="level-node-${fromLevel}"]`)
-      : null;
-    if (src) scrollTargetIntoViewIfNeeded(src, false);
-    return launchFlyingTokens({
-      sourceElement: src,
-      onLanded: () => dispatch({ type: 'TOKENS_LANDED' }),
-      onComplete: () => dispatch({ type: 'FINISH_FLIGHT', ...resolveSanctuaryPostFlight(true) }),
-    });
-  }, [isReady, phase, fromLevel, dispatch]);
-}
-
-function usePawnPhase(
-  params: MapCoordinatorParams,
-  phase: SequencePhase,
-  context: SequenceContext | null,
-  dispatch: Dispatch,
-) {
-  useEffect(() => {
-    if (!params.isReady) return;
-    if (phase !== 'pawn' || !context?.toLevelNumber) {
-      if (phase === 'pawn') dispatch({ type: 'FINISH_PAWN' });
-      return;
-    }
-    return runPawnAfterReturnScroll(params.chapters, params.isChapterUnlocked, context, dispatch);
-  }, [params, phase, context, dispatch]);
-}
-
-function useObjectivePhase(
-  params: MapCoordinatorParams,
-  phase: SequencePhase,
-  context: SequenceContext | null,
-  dispatch: Dispatch,
-) {
-  const handledIdRef = useRef<string | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cancelTourRef = useRef<(() => void) | null>(null);
-  useEffect(
-    () => () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      cancelTourRef.current?.();
-    },
-    [],
-  );
-  useEffect(() => {
-    if (!params.isReady || phase !== 'objective') return;
-    if (!context?.toLevelNumber || !context.autoOpenNext) {
-      dispatch({ type: 'OBJECTIVE_OPENED' });
-      return;
-    }
-    const seqId = context.sequenceId || 'handled';
-    if (handledIdRef.current === seqId) return;
-    handledIdRef.current = seqId;
-    cancelTourRef.current = runMapReturnSequence(
-      params,
-      context,
-      () => dispatch({ type: 'OBJECTIVE_OPENED' }),
-      timerRef,
-    );
-  }, [params, phase, context, dispatch]);
-}
 
 function useAnchorAndActiveEffects(
   isReady: boolean,
