@@ -42,11 +42,13 @@ export async function reloadAllStoresAfterRestore(): Promise<void> {
     { getDailyStorage },
     { useSanctuaryStore },
     { useDiscoveryStore },
+    { useLeagueStore },
   ] = await Promise.all([
     import('../../adventure/index.js'),
     import('../../daily/index.js'),
     import('../../sanctuary/index.js'),
     import('../../discovery/index.js'),
+    import('../../league/index.js'),
   ]);
   await Promise.all([
     useEconomyStore.getState().load(),
@@ -58,6 +60,7 @@ export async function reloadAllStoresAfterRestore(): Promise<void> {
     getDailyStorage().load(),
     useSanctuaryStore.getState().load(),
     useDiscoveryStore.getState().load(),
+    useLeagueStore.getState().load(),
   ]);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(SAVE_TRANSFER_CONFIG.restoredEventName));

@@ -1,8 +1,9 @@
-import { lazy, useEffect, type ReactNode } from 'react';
+import { lazy, type ReactNode } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router';
 import { isFeatureEnabled } from '../../shared/config/index.js';
 import { useEconomy } from '../../modules/economy/index.js';
 import { AppLayout } from './AppLayout.js';
+import { usePreloadSecondaryRoutes } from './usePreloadSecondaryRoutes.js';
 
 const MapScreen = lazy(() =>
   import('../../modules/adventure/index.js').then((m) => ({ default: m.MapScreen })),
@@ -55,12 +56,19 @@ const CarnetScreen = lazy(() =>
 const SanctuaryRoute = lazy(() =>
   import('./SanctuaryRoute.js').then((m) => ({ default: m.SanctuaryRoute })),
 );
+const LeagueScreen = lazy(() =>
+  import('../../modules/league/index.js').then((m) => ({ default: m.LeagueScreen })),
+);
 const AuthCallbackScreen = lazy(() =>
   import('../../modules/account/index.js').then((m) => ({ default: m.AuthCallbackScreen })),
 );
 
 function CarnetRoute(): ReactNode {
   return isFeatureEnabled('motifs') ? <CarnetScreen /> : <Navigate to="/" replace />;
+}
+
+function LeagueRoute(): ReactNode {
+  return isFeatureEnabled('league') ? <LeagueScreen /> : <Navigate to="/" replace />;
 }
 
 function ShopRoute(): ReactNode {
@@ -80,27 +88,6 @@ function ArenaLegacyRedirect(): ReactNode {
     return <Navigate to={`/online?${params.toString()}`} replace />;
   }
   return <Navigate to={`/online${search}`} replace />;
-}
-
-function usePreloadSecondaryRoutes(): void {
-  useEffect(() => {
-    if (!import.meta.env.PROD) return;
-    const preload = () => {
-      void import('../../modules/daily/index.js');
-      void import('../../modules/arena/index.js');
-      void import('../../modules/salon/index.js');
-      void import('../../modules/shop/index.js');
-      void import('../../modules/settings/index.js');
-      void import('../../modules/motifs/index.js');
-      void import('./SanctuaryRoute.js');
-    };
-    if (typeof requestIdleCallback === 'function') {
-      const id = requestIdleCallback(preload, { timeout: 1500 });
-      return () => cancelIdleCallback(id);
-    }
-    const timer = window.setTimeout(preload, 400);
-    return () => window.clearTimeout(timer);
-  }, []);
 }
 
 function renderDevRoutes(): ReactNode {
@@ -129,6 +116,7 @@ export function AppRouter(): ReactNode {
           <Route path="/adventure/play/:levelId" element={<AdventurePlayScreen />} />
           <Route path="/daily" element={<DailyChallengeScreen />} />
           <Route path="/carnet" element={<CarnetRoute />} />
+          <Route path="/league" element={<LeagueRoute />} />
           <Route path="/sanctuary/:chapterId" element={<SanctuaryRoute />} />
           <Route path="/online" element={<ArenaScreen />} />
           <Route path="/arena" element={<ArenaLegacyRedirect />} />

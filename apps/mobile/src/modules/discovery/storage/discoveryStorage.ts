@@ -21,6 +21,10 @@ function getActiveStoragePort(): StoragePort {
   return activeStoragePort;
 }
 
+export function setDiscoveryStoragePort(port: StoragePort | null): void {
+  activeStoragePort = port;
+}
+
 export function getDiscoveryStorage(): VersionedStorage<DiscoveryData> {
   return createVersionedStorage<DiscoveryData>({
     storage: getActiveStoragePort(),

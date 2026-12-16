@@ -107,7 +107,7 @@ function useSalonBackHandler(game: ReturnType<typeof useSalonGame>): void {
 function SalonPlayView({ game }: { readonly game: ReturnType<typeof useSalonGame> }): ReactNode {
   const { session, config } = game;
   const isOver = session.state.endResult.isGameOver;
-  useSalonMotifRecording(session, game.gameKey, isOver);
+  useSalonMotifRecording(session, game.gameKey, isOver, config.matchType === 'ai');
   const { illumination, isModalReady } = useEndGameIllumination(
     resolveSalonIlluminationParams(game, isOver),
   );

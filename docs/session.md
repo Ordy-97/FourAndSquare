@@ -4,10 +4,10 @@
 
 ## État actuel
 
-- Branche en cours : `feat/l6-account`
-- Dernier commit : `21f2ed6` (base `feat/l5-terrains` à `af6b33a` ; Lot 6 : `21f2ed6`)
-- Dernier `pnpm check` : partiel (`eslint`, `stylelint`, `typecheck`, `game-core` `305/305`, `ui` `10/10`, `build:bundle` `240 entrées` verts ; `mobile` `812/814` en parallèle + 2 tests timeout verts isolément `3/3`, 16 décembre 2026)
-- Dernier `pnpm e2e` : `e2e/account.spec.ts` `1/1` + `pnpm e2e:smoke` `19/20` (`E2E_WORKERS=1`, 16 décembre 2026 ; seul `saveTransfer` test 3 timeout sous `vite dev`)
+- Branche en cours : `feat/l7-league`
+- Dernier commit : `05afa84` (Lot 6 finalisé ; Lot 7 : à renseigner après commit)
+- Dernier `pnpm check` : partiel (`eslint`, `stylelint`, `typecheck`, `game-core` `312/312`, `ui` `10/10`, `build:bundle` `254` entrées / `7241.67 KiB` verts ; `mobile` `820/822` en parallèle + 2 tests timeout isolés verts `3/3`, 16 décembre 2026)
+- Dernier `pnpm e2e` : `e2e/account.spec.ts` `1/1`, `e2e/league.spec.ts` `2/2`, `pnpm e2e:smoke` `18/20` (`E2E_WORKERS=1`, 16 décembre 2026 ; `saveTransfer` tests 1–3 timeout sous `vite dev`)
 - Mis à jour le : 16 décembre 2026
 
 ## Reprise rapide
@@ -16,7 +16,7 @@
 
 ## Prochaines étapes
 
-1. Lot 7 à 9 (`specification-realisation.md`, après validation Lot 6 par l'utilisateur)
+1. Finaliser la config Auth Supabase Lot 6 (connexions anonymes, captcha invisible, liaison manuelle, OAuth Google & Redirect URLs dans le Dashboard), puis Lots 8 à 9 (`specification-realisation.md`)
 2. P10 iOS & validation finale sur téléphone Android 10+ (avec `google-services.json` & Play App Signing)
 
 ## Historique condensé
@@ -57,9 +57,12 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | TOOL-GRAPHIFY-TEST | Installation CLI Graphify (règle update post-commit) + optimisations tests/tokens (`check:fast`, `e2e:smoke`, caches)             | Validé  | `904ac72`                        |
 | L5-TERRAINS-POLISH | TerrainCarousel gaming compact, retrait presets 5×5/6×6, migration SQL `grid_size=9` et propagation Amical/Arène/Salon            | Validé  | `dba3ad3`                        |
 | UX-PERF-POLISH     | Fluidité routage/transitions, skip build tooltip + stopPropagation, apparition simultanée pièces/pierres, Défi du jour compact    | Validé  | `837e3e9`                        |
-| L6-COMPTE          | Compte invisible (`signInAnonymously`), sauvegarde en ligne (`player_saves`), liaison Google (`linkIdentity`), rappels & ADR 0014 | Validé  | `21f2ed6`                        |
+| L6-COMPTE          | Compte invisible (`signInAnonymously`), sauvegarde en ligne (`player_saves`), liaison Google (`linkIdentity`), rappels & ADR 0014 | Validé  | `21f2ed6`, `05afa84`             |
+| L7-LIGUE           | Ligue hebdomadaire en divisions (SQL + RLS + `pg_cron`, Edge `league-submit` & `send-push`, `game-core`, `modules/league`, UI)    | Validé  | [lots.md](history/lots.md)       |
 
 ## Questions ouvertes
+
+- Lot 7 `TODO(spec)` : `TODO_SPEC_LEAGUE_SCORING_SCALE` (barème après 2 semaines de mesure), `TODO_SPEC_LEAGUE_SMALL_GROUP_PROMOTION_POINTS = 100` (seuil petits groupes `< 8`), `TODO_SPEC_LEAGUE_TOP3_COINS = [150, 100, 60]` et `TODO_SPEC_LEAGUE_HOURLY_CAPS` (`150 pts / 30 events/h`).
 
 - Lot 6 `TODO(spec)` : `TODO_SPEC_ANON_CAPTCHA_PROVIDER` (fournisseur de captcha invisible Turnstile/hCaptcha à activer dans Supabase Auth pour les connexions anonymes).
 - Lot 5 `TODO(spec)` : `TODO_SPEC_TILTED_SQUARE_SIZES` (carrés penchés avec `min > 1`), `TODO_SPEC_LOT5_REPLACED_LEVELS` (`[14, 20, 44, 51, 63, 67]` sur ch. 3/6/8) et `TODO_SPEC_TERRAIN_DURATION_MINUTES` (durées indicatives des terrains en ligne).

@@ -4,6 +4,7 @@ import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { systemClockPort, type ClockPort } from '../../../shared/lib/ports/index.js';
 import type { VersionedStorage } from '../../../shared/storage/index.js';
 import { getDiscoveryService } from '../../discovery/index.js';
+import { useLeagueStore } from '../../league/index.js';
 import { useSanctuaryStore } from '../../sanctuary/index.js';
 import type { MotifsData } from '../model/schema.js';
 import { getMotifsStorage } from '../storage/motifsStorage.js';
@@ -66,15 +67,19 @@ async function maybeEnqueueFirstMotif(
 }
 
 async function awardCarnetTierStones(outcome: RecordGameMotifsOutcome): Promise<void> {
-  if (!isFeatureEnabled('sanctuaries') || outcome.tierUps.length === 0) return;
-  const sanctuary = useSanctuaryStore.getState();
+  if (outcome.tierUps.length === 0) return;
+  const sanctuaryOn = isFeatureEnabled('sanctuaries');
+  const sanctuary = sanctuaryOn ? useSanctuaryStore.getState() : null;
   for (const tu of outcome.tierUps) {
     for (let tier = tu.fromTier + 1; tier <= tu.toTier; tier += 1) {
-      await sanctuary.awardStones({
-        amount: 1,
-        source: 'carnet',
-        attemptId: `carnet:${tu.motifId}:t${tier}`,
-      });
+      if (sanctuary) {
+        await sanctuary.awardStones({
+          amount: 1,
+          source: 'carnet',
+          attemptId: `carnet:${tu.motifId}:t${tier}`,
+        });
+      }
+      void useLeagueStore.getState().recordAction('carnet_tier', `carnet:${tu.motifId}:t${tier}`);
     }
   }
 }

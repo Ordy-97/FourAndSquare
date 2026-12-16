@@ -19,6 +19,7 @@ import {
   getDiscoveryService,
   resetDiscoveryServiceForTest,
 } from './services/discoveryService.js';
+import { setDiscoveryStoragePort } from './storage/discoveryStorage.js';
 import {
   enqueueDiscoveryInState,
   isDiscoveryEligible,
@@ -45,6 +46,7 @@ export {
   isDiscoveryEligible,
   markDiscoveriesSeenInState,
   resetDiscoveryServiceForTest,
+  setDiscoveryStoragePort,
   takeNextDiscoveryInState,
   useDiscoveryStore,
 };

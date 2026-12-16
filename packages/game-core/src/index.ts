@@ -94,4 +94,5 @@ export { searchPerceptionPuzzle } from './tools/puzzleSearch/index.js';
 export type { PerceptionPuzzleResult } from './tools/puzzleSearch/index.js';
 export * from './tools/daily/index.js';
 export * from './arena/index.js';
+export * from './league/index.js';
 export type { RandomPort, ClockPort } from './types.js';

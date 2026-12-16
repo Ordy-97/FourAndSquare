@@ -4,6 +4,7 @@ import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { useAccountStore } from '../../account/index.js';
 import { getDiscoveryService } from '../../discovery/index.js';
 import { useEconomyStore } from '../../economy/index.js';
+import { useLeagueStore } from '../../league/index.js';
 import { useSanctuaryStore } from '../../sanctuary/index.js';
 import type { DailyStorageData } from '../model/schema.js';
 import { getDailyClock } from '../services/dailyClock.js';
@@ -39,6 +40,7 @@ async function awardDailyStonesAndDiscovery(params: {
   if (params.currentStreak >= 7) {
     useAccountStore.getState().triggerReminder('streak7');
   }
+  void useLeagueStore.getState().recordAction('daily_win', `daily:${params.dateKey}`);
 }
 
 async function applyFirstWinSideEffects(params: {

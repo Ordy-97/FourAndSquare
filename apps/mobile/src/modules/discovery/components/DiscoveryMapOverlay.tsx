@@ -58,6 +58,10 @@ function resolveLabel(
   if (discovery.id === 'firstMotif' && discovery.meta?.motifId) {
     return t(`motifs.names.${discovery.meta.motifId}`);
   }
+  if (discovery.id === 'league') {
+    const div = typeof discovery.meta?.division === 'string' ? discovery.meta.division : 'point';
+    return t(`league.divisions.${div}`);
+  }
   return null;
 }
 

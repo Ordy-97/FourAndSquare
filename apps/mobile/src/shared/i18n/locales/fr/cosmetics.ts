@@ -65,5 +65,12 @@ export const frCosmetics = {
     title_ch8_summit: 'Maître du Sommet',
     badge_ch8_temple: 'Sceau du Temple',
     acc_ch8_flame: 'Couronne de flamme',
+    frame_league_point: 'Ligue Point',
+    frame_league_segment: 'Ligue Segment',
+    frame_league_coin: 'Ligue Coin',
+    frame_league_carre: 'Ligue Carré',
+    frame_league_grille: 'Ligue Grille',
+    frame_league_maitre: 'Ligue Maître',
+    badge_league_maitre: 'Insigne de Maître',
   },
 } as const;

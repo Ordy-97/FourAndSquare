@@ -69,7 +69,7 @@ describe('cosmeticsService', () => {
   it('parses catalog via Zod and writes nothing when cosmetics and sanctuaries flags are off', async () => {
     expect(isFeatureEnabled('cosmetics')).toBe(false);
     expect(isFeatureEnabled('sanctuaries')).toBe(false);
-    expect(getCosmeticCatalog()).toHaveLength(40);
+    expect(getCosmeticCatalog()).toHaveLength(47);
     const { service, memory } = makeService();
     expect(await service.listOwned()).toEqual([]);
     expect(await memory.getItem(COSMETICS_STORAGE_KEY)).toBeNull();

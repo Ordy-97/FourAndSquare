@@ -16,6 +16,7 @@ export const discoveryMetaSchema = z.object({
   motifId: z.string().min(1).optional(),
   tierNumber: z.number().int().positive().optional(),
   itemId: z.string().min(1).optional(),
+  division: z.string().min(1).optional(),
 });
 
 export type DiscoveryMeta = z.infer<typeof discoveryMetaSchema>;

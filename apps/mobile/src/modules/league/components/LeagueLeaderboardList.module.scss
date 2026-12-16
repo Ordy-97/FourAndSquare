@@ -1,0 +1,47 @@
+.listRoot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fas-space-1);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--fas-space-1-5);
+  padding: var(--fas-space-1) var(--fas-space-1-5);
+  border-radius: 12px;
+  border: 1px solid var(--mui-palette-divider);
+  background: var(--mui-palette-background-paper);
+}
+
+.promoRow {
+  background: var(--fas-league-promo-bg);
+  border-color: var(--fas-league-promo-border);
+  border-left-width: 4px;
+}
+
+.promoIcon {
+  color: var(--fas-league-promo-text);
+  display: inline-flex;
+}
+
+.relegRow {
+  background: var(--fas-league-releg-bg);
+  border-color: var(--fas-league-releg-border);
+  border-left-width: 4px;
+}
+
+.relegIcon {
+  color: var(--fas-league-releg-text);
+  display: inline-flex;
+}
+
+.selfRow {
+  background: var(--fas-league-self-bg);
+  border-color: var(--fas-league-self-border);
+  border-width: 2px;
+}
+
+.frameBadge {
+  border: 2px solid var(--mui-palette-primary-main);
+}

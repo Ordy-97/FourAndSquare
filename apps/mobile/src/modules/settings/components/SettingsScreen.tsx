@@ -10,6 +10,7 @@ import { SettingsAccessibilitySection } from './SettingsAccessibilitySection.js'
 import { SettingsWalkthroughSection } from './SettingsWalkthroughSection.js';
 import { SettingsPwaSection } from './SettingsPwaSection.js';
 import { SettingsInviteSection } from './SettingsInviteSection.js';
+import { LeagueAccessCard } from '../../league/index.js';
 import { SettingsAccountSection } from '../../account/index.js';
 import { SettingsSaveTransferSection } from '../../save-transfer/index.js';
 import { SettingsNotificationsSection } from './SettingsNotificationsSection.js';
@@ -28,6 +29,7 @@ function SettingsSectionsContainer(): ReactNode {
       <SettingsWalkthroughSection />
       <SettingsPwaSection />
       <SettingsInviteSection />
+      <LeagueAccessCard />
       <SettingsAccountSection />
       <SettingsSaveTransferSection />
       <SettingsNotificationsSection />

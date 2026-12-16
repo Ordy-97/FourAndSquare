@@ -5,6 +5,7 @@ import { COSMETICS_STORAGE_KEY } from '../../cosmetics/index.js';
 import { DAILY_SCHEMA_VERSION, DAILY_STORAGE_KEY } from '../../daily/index.js';
 import { DISCOVERY_STORAGE_KEY } from '../../discovery/index.js';
 import { ECONOMY_STORAGE_KEY } from '../../economy/index.js';
+import { LEAGUE_STORAGE_KEY } from '../../league/index.js';
 import { FEEDBACK_STORAGE_KEY } from '../../feedback/index.js';
 import { MOTIFS_STORAGE_KEY } from '../../motifs/index.js';
 import { SALON_STORAGE_KEY } from '../../salon/index.js';
@@ -30,6 +31,7 @@ const EXPECTED_VERSIONED_KEYS = [
   MOTIFS_STORAGE_KEY,
   SANCTUARY_STORAGE_KEY,
   DISCOVERY_STORAGE_KEY,
+  LEAGUE_STORAGE_KEY,
 ] as const;
 
 describe('TRANSFERABLE_STORAGE_KEYS completeness (Lot 6)', () => {

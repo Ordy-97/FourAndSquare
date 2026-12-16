@@ -325,5 +325,61 @@
     "nameKey": "cosmetics.items.acc_ch8_flame",
     "asset": "cosmetics/ch8-accessory.svg",
     "source": "sanctuary"
+  },
+  {
+    "id": "frame_league_point",
+    "type": "frame",
+    "rarity": "common",
+    "nameKey": "cosmetics.items.frame_league_point",
+    "asset": "cosmetics/league-point-frame.svg",
+    "source": "league"
+  },
+  {
+    "id": "frame_league_segment",
+    "type": "frame",
+    "rarity": "common",
+    "nameKey": "cosmetics.items.frame_league_segment",
+    "asset": "cosmetics/league-segment-frame.svg",
+    "source": "league"
+  },
+  {
+    "id": "frame_league_coin",
+    "type": "frame",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.frame_league_coin",
+    "asset": "cosmetics/league-coin-frame.svg",
+    "source": "league"
+  },
+  {
+    "id": "frame_league_carre",
+    "type": "frame",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.frame_league_carre",
+    "asset": "cosmetics/league-carre-frame.svg",
+    "source": "league"
+  },
+  {
+    "id": "frame_league_grille",
+    "type": "frame",
+    "rarity": "rare",
+    "nameKey": "cosmetics.items.frame_league_grille",
+    "asset": "cosmetics/league-grille-frame.svg",
+    "source": "league"
+  },
+  {
+    "id": "frame_league_maitre",
+    "type": "frame",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.frame_league_maitre",
+    "asset": "cosmetics/league-maitre-frame.svg",
+    "source": "league"
+  },
+  {
+    "id": "badge_league_maitre",
+    "type": "badge",
+    "rarity": "legendary",
+    "nameKey": "cosmetics.items.badge_league_maitre",
+    "asset": "cosmetics/league-maitre-badge.svg",
+    "source": "league"
   }
 ]

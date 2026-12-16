@@ -65,5 +65,12 @@ export const enCosmetics = {
     title_ch8_summit: 'Summit Master',
     badge_ch8_temple: 'Temple Seal',
     acc_ch8_flame: 'Flame Crown',
+    frame_league_point: 'Dot League',
+    frame_league_segment: 'Segment League',
+    frame_league_coin: 'Corner League',
+    frame_league_carre: 'Square League',
+    frame_league_grille: 'Grid League',
+    frame_league_maitre: 'Master League',
+    badge_league_maitre: 'Master Seal',
   },
 } as const;

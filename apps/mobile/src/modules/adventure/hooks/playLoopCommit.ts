@@ -3,6 +3,7 @@ import { analyticsService } from '../../../services/analyticsService.js';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { getShopIntroStage, setShopIntroStage } from '../../../shared/tutorial/index.js';
 import { useDiscoveryStore } from '../../discovery/index.js';
+import { useLeagueStore } from '../../league/index.js';
 import { useMotifsStore } from '../../motifs/index.js';
 import {
   ONLINE_UNLOCK_LEVEL,
@@ -73,6 +74,9 @@ export function commitPlayResult(
   void recordAdventureStones(level, res, prev).then(() => {
     recordAdventureMotifsAndSlots(level, res);
   });
+  if (res.isVictory && !res.isDuplicate) {
+    void useLeagueStore.getState().recordAction('adventure_win', `adv:${res.attemptId}`);
+  }
   maybeInitShopIntro(res.isVictory, level.number, prev.shopUnlocked);
   const byLevel = level.number === ONLINE_UNLOCK_LEVEL && res.isVictory;
   const byXp = prev.xp < ONLINE_UNLOCK_XP && res.nextEconomy.xp >= ONLINE_UNLOCK_XP;

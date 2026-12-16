@@ -1,6 +1,7 @@
 import webpush from 'npm:web-push@3.6.7';
 import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { CORS_HEADERS, handleTestPush, jsonRes, sendOne, type RequestPayload } from './handlers.ts';
+import { dispatchSundayLeagueAlerts } from './leagueAlert.ts';
 import { pickContextualMessage } from './messages.ts';
 import { computeDaysInactive, isSubscriptionEligible } from './schedule.ts';
 import type { PushScenario, PushSubscriptionRow } from './types.ts';
@@ -79,11 +80,13 @@ async function handleScheduledPush(
       if (res.pruned) pruned += 1;
     }
   }
+  const leagueSent = await dispatchSundayLeagueAlerts(supabase, rows, now);
   return jsonRes({
     mode: 'scheduled',
     checked: rows.length,
     eligible: eligible.length,
     sent,
+    leagueSent,
     failed,
     pruned,
   });

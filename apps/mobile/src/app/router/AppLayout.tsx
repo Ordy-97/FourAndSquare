@@ -15,6 +15,7 @@ import {
   useSaveTransferBootstrap,
 } from '../../modules/save-transfer/index.js';
 import { AccountOverlays, useAccountStore } from '../../modules/account/index.js';
+import { LeagueWeekResultDialog, useLeagueStore } from '../../modules/league/index.js';
 import { AppNativeBridge } from '../native/AppNativeBridge.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { StickyTopBar } from './StickyTopBar.js';
@@ -64,6 +65,7 @@ function AppOverlays({
       />
       <SaveTransferOverlays />
       <AccountOverlays />
+      <LeagueWeekResultDialog />
       <PushNotificationPromptOverlay />
       <AppNativeBridge />
     </>
@@ -79,13 +81,21 @@ function isPwaSuppressedPath(pathname: string): boolean {
   );
 }
 
+function useAccountAndLeagueBootstrap(): void {
+  const accountUserId = useAccountStore((s) => s.session?.userId ?? null);
+  useEffect(() => {
+    void useAccountStore.getState().bootstrap();
+  }, []);
+  useEffect(() => {
+    void useLeagueStore.getState().load();
+  }, [accountUserId]);
+}
+
 export function AppLayout(): ReactNode {
   useFeedbackQueueBootstrap();
   useSaveTransferBootstrap();
   usePendingInviteRedirect();
-  useEffect(() => {
-    void useAccountStore.getState().bootstrap();
-  }, []);
+  useAccountAndLeagueBootstrap();
   const { pathname } = useLocation();
   const suppressPwa = isPwaSuppressedPath(pathname);
   const isPlayScreen =

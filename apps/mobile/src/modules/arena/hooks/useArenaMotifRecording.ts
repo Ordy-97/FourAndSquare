@@ -1,8 +1,34 @@
 import { useEffect, useRef } from 'react';
 import { detectMotifs, type GameState, type PlayerId } from '@fourandsquare/game-core';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
+import { useLeagueStore } from '../../league/index.js';
 import { useMotifsStore } from '../../motifs/index.js';
 import { roomToGameState, type ArenaRoom } from '../model/index.js';
+
+export function useArenaLeagueRecording(
+  confirmedRoom: ArenaRoom | null,
+  myRole: PlayerId | null,
+): void {
+  const sentRoomRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!confirmedRoom || confirmedRoom.status !== 'finished' || !myRole) return;
+    if (confirmedRoom.winner !== 'player1' && confirmedRoom.winner !== 'player2') return;
+    if (sentRoomRef.current === confirmedRoom.id) return;
+    sentRoomRef.current = confirmedRoom.id;
+    const isWin = confirmedRoom.winner === myRole;
+    const actionType =
+      confirmedRoom.stakeTier === 'friendly'
+        ? isWin
+          ? 'friendly_win'
+          : 'friendly_loss'
+        : isWin
+          ? 'arena_win'
+          : 'arena_loss';
+    void useLeagueStore
+      .getState()
+      .recordAction(actionType, `match:${confirmedRoom.id}:${myRole}`, confirmedRoom.id);
+  }, [confirmedRoom, myRole]);
+}
 
 export function useArenaMotifRecording(
   confirmedRoom: ArenaRoom | null,

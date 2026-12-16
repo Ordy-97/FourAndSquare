@@ -21,11 +21,12 @@ export function makeDescriptor(
 export async function buildRetentionDescriptors(): Promise<
   Partial<Record<TransferableStorageKey, StorageDescriptor>>
 > {
-  const [cosmetics, motifs, sanctuary, discovery] = await Promise.all([
+  const [cosmetics, motifs, sanctuary, discovery, league] = await Promise.all([
     import('../../cosmetics/index.js'),
     import('../../motifs/index.js'),
     import('../../sanctuary/index.js'),
     import('../../discovery/index.js'),
+    import('../../league/index.js'),
   ]);
   return {
     [cosmetics.COSMETICS_STORAGE_KEY]: makeDescriptor(
@@ -47,6 +48,12 @@ export async function buildRetentionDescriptors(): Promise<
       discovery.DISCOVERY_STORAGE_KEY,
       discovery.DISCOVERY_SCHEMA_VERSION,
       discovery.discoveryDataSchema,
+    ),
+    [league.LEAGUE_STORAGE_KEY]: makeDescriptor(
+      league.LEAGUE_STORAGE_KEY,
+      league.LEAGUE_SCHEMA_VERSION,
+      league.leagueLocalDataSchema,
+      league.leagueMigrations,
     ),
   };
 }
