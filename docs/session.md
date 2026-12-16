@@ -5,7 +5,7 @@
 ## État actuel
 
 - Branche en cours : `feat/l7-league`
-- Dernier commit : `05afa84` (Lot 6 finalisé ; Lot 7 : à renseigner après commit)
+- Dernier commit : `a73f4a9` (Lot 7 `feat/l7-league` ; Lot 6 finalisé `05afa84`)
 - Dernier `pnpm check` : partiel (`eslint`, `stylelint`, `typecheck`, `game-core` `312/312`, `ui` `10/10`, `build:bundle` `254` entrées / `7241.67 KiB` verts ; `mobile` `820/822` en parallèle + 2 tests timeout isolés verts `3/3`, 16 décembre 2026)
 - Dernier `pnpm e2e` : `e2e/account.spec.ts` `1/1`, `e2e/league.spec.ts` `2/2`, `pnpm e2e:smoke` `18/20` (`E2E_WORKERS=1`, 16 décembre 2026 ; `saveTransfer` tests 1–3 timeout sous `vite dev`)
 - Mis à jour le : 16 décembre 2026
