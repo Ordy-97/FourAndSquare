@@ -1,5 +1,5 @@
 import { isFeatureEnabled } from '../../../shared/config/index.js';
-import { SHIELD_CLOSE_ANIMATION_MS } from '../config/accountConfig.js';
+import { ACCOUNT_ANONYMOUS_ENABLED, SHIELD_CLOSE_ANIMATION_MS } from '../config/accountConfig.js';
 import type { AccountPort } from '../services/accountPort.js';
 import {
   resolveOAuthRedirectUrl,
@@ -49,7 +49,9 @@ export async function runBootstrap(port: AccountPort, set: StoreSet, get: StoreG
   const { session, status } = await ensureAccountSession(activePort);
   if (!session) {
     set({ status });
-    scheduleBootstrapRetry(() => void get().bootstrap(activePort));
+    if (ACCOUNT_ANONYMOUS_ENABLED) {
+      scheduleBootstrapRetry(() => void get().bootstrap(activePort));
+    }
     return;
   }
   retryIndex = 0;

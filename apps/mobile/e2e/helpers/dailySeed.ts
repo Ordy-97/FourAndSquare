@@ -6,6 +6,7 @@ export interface DailySeedOptions {
 }
 
 const STATIC_SEED_ENTRIES: Record<string, unknown> = {
+  fas_dev_feature_flags: { sanctuaries: false, dailyPlus: false },
   fas_tutorial_v1: {
     version: 1,
     data: { completedStepIds: [], seenIntroKeys: ['level1'], firstLaunchDone: true },

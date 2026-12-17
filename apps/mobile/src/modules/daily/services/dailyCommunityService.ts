@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { supabase } from '../../../services/supabaseClient.js';
 import { getOrCreateDeviceId } from '../../../shared/device/index.js';
 
@@ -7,18 +8,52 @@ export interface SubmitDailyResultInput {
   readonly moves: number;
   readonly stars: number;
   readonly attempts: number;
+  readonly totalTimeMs?: number;
+}
+
+export const dailyLeaderboardEntrySchema = z.object({
+  rank: z.number().int().positive(),
+  pseudo: z.string().nullable().default(null),
+  avatarSeed: z.string().nullable().default(null),
+  attempts: z.number().int().positive(),
+  totalTimeMs: z.number().int().nonnegative(),
+  moves: z.number().int().positive(),
+  stars: z.number().int().min(1).max(3),
+  isMe: z.boolean().default(false),
+});
+
+export const dailyLeaderboardResultSchema = z.object({
+  date: z.string().min(1),
+  totalCount: z.number().int().nonnegative(),
+  entries: z.array(dailyLeaderboardEntrySchema),
+  me: dailyLeaderboardEntrySchema.nullable().default(null),
+  signedIn: z.boolean().default(false),
+  hasPseudo: z.boolean().default(false),
+  serverNow: z.string().optional(),
+});
+
+export type DailyLeaderboardEntry = z.infer<typeof dailyLeaderboardEntrySchema>;
+export type DailyLeaderboardResult = z.infer<typeof dailyLeaderboardResultSchema>;
+
+export function formatDailyDuration(ms: number): string {
+  const totalSec = Math.max(1, Math.round(ms / 1000));
+  if (totalSec < 60) return `${totalSec} s`;
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins}m ${String(secs).padStart(2, '0')}s`;
 }
 
 export async function submitDailyResult(input: SubmitDailyResultInput): Promise<void> {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  if (!input.solved || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+  const totalTimeMs = Math.max(1, Math.round(input.totalTimeMs ?? 1000));
   try {
-    await supabase.from('daily_results').insert({
-      daily_date: input.dailyDate,
-      device_id: getOrCreateDeviceId(),
-      solved: input.solved,
-      moves: input.moves,
-      stars: input.stars,
-      attempts: input.attempts,
+    await supabase.rpc('daily_submit_result', {
+      p_date: input.dailyDate,
+      p_device_id: getOrCreateDeviceId(),
+      p_moves: input.moves,
+      p_stars: input.stars,
+      p_attempts: input.attempts,
+      p_total_time_ms: totalTimeMs,
     });
   } catch {
     // Offline-safe: ignore community sync errors
@@ -32,6 +67,24 @@ export async function fetchDailySolveRate(dailyDate: string): Promise<number | n
     if (error || !Array.isArray(data) || data.length === 0) return null;
     const row = data[0] as { readonly solve_rate_pct?: number | null };
     return typeof row?.solve_rate_pct === 'number' ? row.solve_rate_pct : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchDailyLeaderboard(
+  dailyDate?: string,
+  limit = 50,
+): Promise<DailyLeaderboardResult | null> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+  try {
+    const { data, error } = await supabase.rpc('daily_get_leaderboard', {
+      p_date: dailyDate ?? null,
+      p_limit: limit,
+    });
+    if (error || !data) return null;
+    const parsed = dailyLeaderboardResultSchema.safeParse(data);
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }

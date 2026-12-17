@@ -13,6 +13,7 @@ const REPORTER = process.env.VITEST_REPORTER ?? 'dot';
 
 export default defineConfig({
   plugins: [react()],
+  envDir: './src/test',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },

@@ -1,10 +1,13 @@
 export const frAccount = {
   title: 'Compte et sauvegarde',
   linkGoogle: 'Lier avec Google',
+  signInWithGoogle: 'Se connecter avec Google',
   alreadyHaveAccount: 'J’ai déjà un compte',
   signOut: 'Se déconnecter',
   later: 'Plus tard',
   status: {
+    signedOut:
+      'Non connecté · Connecte-toi avec Google pour sauvegarder et participer aux classements.',
     anonymous: 'Compte local protégé automatiquement dès qu’un réseau est disponible.',
     offlinePending: 'Hors ligne : ta progression sera synchronisée automatiquement.',
     linked: 'Compte lié à Google.',

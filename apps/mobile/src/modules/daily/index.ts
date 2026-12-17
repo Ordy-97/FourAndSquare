@@ -41,6 +41,7 @@ export {
   getTodayAttemptCount,
   isDailyUnlocked,
   recordDailyAttempt,
+  recordDailyAttemptElapsed,
   recordDailyCompletion,
   type DailyCompletionInput,
   type DailyCompletionOutcome,
@@ -58,7 +59,16 @@ export {
   shareDailyChallengeResult,
   type DailyShareInput,
 } from './services/dailyShareService.js';
-export { fetchDailySolveRate, submitDailyResult } from './services/dailyCommunityService.js';
+export {
+  dailyLeaderboardEntrySchema,
+  dailyLeaderboardResultSchema,
+  fetchDailyLeaderboard,
+  fetchDailySolveRate,
+  formatDailyDuration,
+  submitDailyResult,
+  type DailyLeaderboardEntry,
+  type DailyLeaderboardResult,
+} from './services/dailyCommunityService.js';
 export {
   buildDailyAdventureLevel,
   formatDailyHeaderDate,

@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { getDailyClock } from '../services/dailyClock.js';
 import { formatUtcHmsCountdown } from '../services/dailyLevelAdapter.js';
 import { shareDailyChallengeResult } from '../services/dailyShareService.js';
+import type { DailyLeaderboardResult } from '../services/dailyCommunityService.js';
 import type { DailyOutcomeSummary } from '../services/dailyVictoryProcessor.js';
 import { DailyResultStats } from './DailyResultStats.js';
 
@@ -103,6 +104,7 @@ export interface DailyResultBodyProps {
   readonly outcome: DailyOutcomeSummary;
   readonly countdownMs: number;
   readonly solveRatePct: number | null;
+  readonly leaderboard?: DailyLeaderboardResult | null;
   readonly copied: boolean;
   readonly onShare: () => void;
   readonly onRetry: () => void;
@@ -146,7 +148,11 @@ export function DailyResultBody(props: DailyResultBodyProps): ReactNode {
           {t('daily.result.defeatBody')}
         </Typography>
       )}
-      <DailyResultStats outcome={outcome} solveRatePct={props.solveRatePct} />
+      <DailyResultStats
+        outcome={outcome}
+        solveRatePct={props.solveRatePct}
+        leaderboard={props.leaderboard}
+      />
       <Typography variant="caption" color="text.secondary" data-testid="daily-utc-countdown">
         {t('daily.result.nextIn', { countdown: formatUtcHmsCountdown(props.countdownMs) })}
       </Typography>

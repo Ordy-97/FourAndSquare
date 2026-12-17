@@ -12,5 +12,7 @@ export const AUTH_CALLBACK_PATH = '/auth/callback' as const;
 export const APP_LINK_ORIGIN = 'https://fourandsquare.fr' as const;
 export const SHIELD_CLOSE_ANIMATION_MS = 700;
 
+export const ACCOUNT_ANONYMOUS_ENABLED = false as const;
+
 export const TODO_SPEC_ANON_CAPTCHA_PROVIDER =
-  'TODO(spec): configure invisible captcha (Turnstile/hCaptcha) in Supabase Auth' as const;
+  'TODO(spec): anonymous sign-ins and hCaptcha disabled in Supabase; using Google OAuth only' as const;

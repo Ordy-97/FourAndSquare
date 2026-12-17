@@ -4,6 +4,7 @@ import {
   getEffectiveStreak,
   isDailyUnlocked,
   recordDailyAttempt,
+  recordDailyAttemptElapsed,
   recordDailyCompletion,
 } from './dailyStreakService.js';
 
@@ -84,5 +85,22 @@ describe('dailyStreakService', () => {
     });
     expect(dayAfterSkip.nextData.currentStreak).toBe(1);
     expect(dayAfterSkip.nextData.bestStreak).toBe(1);
+  });
+
+  it('accumulates elapsed ms across defeated attempts until first completion', () => {
+    let data = recordDailyAttemptElapsed(DEFAULT_DAILY_STORAGE_DATA, '2026-12-18', 12_000);
+    data = recordDailyAttemptElapsed(data, '2026-12-18', 8_000);
+    expect(data.activeAttemptElapsedMs).toBe(20_000);
+
+    const win = recordDailyCompletion(data, {
+      dateKey: '2026-12-18',
+      puzzleId: 'daily-018',
+      stars: 3,
+      moves: 4,
+      nowMs: 1000,
+      attemptElapsedMs: 15_000,
+    });
+    expect(win.todayRecord.totalTimeMs).toBe(35_000);
+    expect(win.nextData.activeAttemptElapsedMs).toBe(0);
   });
 });

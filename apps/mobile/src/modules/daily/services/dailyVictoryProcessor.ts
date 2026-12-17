@@ -8,7 +8,12 @@ import { useLeagueStore } from '../../league/index.js';
 import { useSanctuaryStore } from '../../sanctuary/index.js';
 import type { DailyStorageData } from '../model/schema.js';
 import { getDailyClock } from '../services/dailyClock.js';
-import { fetchDailySolveRate, submitDailyResult } from '../services/dailyCommunityService.js';
+import {
+  fetchDailyLeaderboard,
+  fetchDailySolveRate,
+  submitDailyResult,
+  type DailyLeaderboardResult,
+} from '../services/dailyCommunityService.js';
 import {
   recordDailyCompletion,
   type DailyCompletionOutcome,
@@ -43,6 +48,37 @@ async function awardDailyStonesAndDiscovery(params: {
   void useLeagueStore.getState().recordAction('daily_win', `daily:${params.dateKey}`);
 }
 
+async function submitAndTrackFirstWin(p: {
+  readonly dateKey: string;
+  readonly moves: number;
+  readonly stars: 1 | 2 | 3;
+  readonly outcome: DailyCompletionOutcome;
+}): Promise<void> {
+  await submitDailyResult({
+    dailyDate: p.dateKey,
+    solved: true,
+    moves: p.moves,
+    stars: p.stars,
+    attempts: p.outcome.todayRecord.attemptsToWin,
+    totalTimeMs: p.outcome.todayRecord.totalTimeMs,
+  });
+  analyticsService.track({
+    eventName: 'daily_completed',
+    properties: {
+      date: p.dateKey,
+      moves: p.moves,
+      stars: p.stars,
+      attempts: p.outcome.todayRecord.attemptsToWin,
+    },
+  });
+  if (p.outcome.streakChanged) {
+    analyticsService.track({
+      eventName: 'daily_streak',
+      properties: { length: p.outcome.nextData.currentStreak },
+    });
+  }
+}
+
 async function applyFirstWinSideEffects(params: {
   readonly dateKey: string;
   readonly moves: number;
@@ -50,38 +86,21 @@ async function applyFirstWinSideEffects(params: {
   readonly stoneAmount: number;
   readonly outcome: DailyCompletionOutcome;
 }): Promise<void> {
-  const { dateKey, moves, stars, stoneAmount, outcome } = params;
-  await getDailyStorage().save(outcome.nextData);
+  await getDailyStorage().save(params.outcome.nextData);
   await useEconomyStore
     .getState()
     .creditDailyReward(
-      outcome.coinsEarned,
-      outcome.streakChest?.bonusId,
-      outcome.streakChest?.bonusCount ?? 0,
+      params.outcome.coinsEarned,
+      params.outcome.streakChest?.bonusId,
+      params.outcome.streakChest?.bonusCount ?? 0,
     );
   await awardDailyStonesAndDiscovery({
-    dateKey,
-    stoneAmount,
-    freezeEarned: outcome.freezeEarned,
-    currentStreak: outcome.nextData.currentStreak,
+    dateKey: params.dateKey,
+    stoneAmount: params.stoneAmount,
+    freezeEarned: params.outcome.freezeEarned,
+    currentStreak: params.outcome.nextData.currentStreak,
   });
-  void submitDailyResult({
-    dailyDate: dateKey,
-    solved: true,
-    moves,
-    stars,
-    attempts: outcome.todayRecord.attemptsToWin,
-  });
-  analyticsService.track({
-    eventName: 'daily_completed',
-    properties: { date: dateKey, moves, stars, attempts: outcome.todayRecord.attemptsToWin },
-  });
-  if (outcome.streakChanged) {
-    analyticsService.track({
-      eventName: 'daily_streak',
-      properties: { length: outcome.nextData.currentStreak },
-    });
-  }
+  await submitAndTrackFirstWin(params);
 }
 
 export async function finalizeDailyVictory(input: {
@@ -89,7 +108,9 @@ export async function finalizeDailyVictory(input: {
   readonly puzzle: DailyPuzzleEntry;
   readonly moves: number;
   readonly latestStorage: DailyStorageData;
+  readonly attemptElapsedMs?: number;
   readonly onSolveRateLoaded: (pct: number | null) => void;
+  readonly onLeaderboardLoaded?: (lb: DailyLeaderboardResult | null) => void;
 }): Promise<{ readonly nextData: DailyStorageData; readonly summary: DailyOutcomeSummary }> {
   const rawStars = computeDailyStars(input.moves, input.puzzle.optimum, input.puzzle.coups);
   const stars = (rawStars > 0 ? rawStars : 1) as 1 | 2 | 3;
@@ -100,11 +121,11 @@ export async function finalizeDailyVictory(input: {
     stars,
     moves: input.moves,
     nowMs: getDailyClock().now(),
+    attemptElapsedMs: input.attemptElapsedMs,
     enableFreezes: dailyPlusOn,
   });
   const awardsStones = dailyPlusOn && isFeatureEnabled('sanctuaries');
   const stonesEarned = outcome.isFirstCompletionToday && awardsStones && stars === 3 ? 1 : 0;
-
   if (outcome.isFirstCompletionToday) {
     await applyFirstWinSideEffects({
       dateKey: input.dateKey,
@@ -115,6 +136,8 @@ export async function finalizeDailyVictory(input: {
     });
   }
   void fetchDailySolveRate(input.dateKey).then(input.onSolveRateLoaded);
+  if (input.onLeaderboardLoaded)
+    void fetchDailyLeaderboard(input.dateKey).then(input.onLeaderboardLoaded);
   const summary = buildDailySummary({
     outcome,
     stars,

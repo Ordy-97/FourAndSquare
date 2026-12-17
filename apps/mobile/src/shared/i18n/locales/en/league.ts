@@ -1,8 +1,14 @@
 export const enLeague = {
   title: 'League',
+  rankingsTitle: 'Rankings',
+  paveLabel: 'Ranks',
   subtitle: 'Weekly division ranking',
   backAria: 'Back',
   openButton: 'View league',
+  tabs: {
+    daily: 'Daily Challenge',
+    league: 'Weekly League',
+  },
   cardSubtitle: '{{division}} division · {{points}} pts',
   cardSubtitleNoPoints: '{{division}} division · Ready to play',
   divisions: {
@@ -22,16 +28,38 @@ export const enLeague = {
   countdownHoursMinutes: '{{hours}}h {{minutes}}m',
   countdownMinutes: '{{minutes}}m',
   pointsValue: '{{points}} pts',
-  emptyGroupTitle: 'Join this week’s league',
-  emptyGroupHint: 'Win a match to enter a 20-player division group.',
+  emptyGroupTitle: 'League ranking coming soon',
+  emptyGroupHint:
+    'The weekly league will fill up as more players join this week. Meanwhile, check the global Daily Challenge ranking!',
   friendsTitle: 'Friends ranking (30d)',
-  friendsHint: 'Full division group unlocks once 8 players join.',
+  friendsHint:
+    'Full division group will unlock soon once 8 players join. Meanwhile, check the Daily Challenge ranking!',
   smallGroupNotice: 'Small group: no relegation, promotion at {{points}} pts.',
+  signInForLeagueTitle: 'Sign in with Google',
+  signInForLeagueHint:
+    'Link your Google account in Settings to join weekly leagues. You can already explore the global Daily Challenge ranking!',
+  signInCta: 'Sign in',
+  viewDailyLeaderboardCta: 'View Daily Challenge ranking',
   youBadge: 'You',
   offlineHint: 'Offline: your points are queued and will sync when back online.',
   loading: 'Loading league…',
   loadError: 'Unable to load league right now.',
   retry: 'Retry',
+  dailyTab: {
+    subtitle: 'Global ranking for {{date}} · {{count}} players',
+    emptyTitle: 'No scores recorded today',
+    emptyHint: 'Solve today’s Daily Challenge to enter the global leaderboard!',
+    playDailyCta: 'Play Daily Challenge',
+    loadError: 'Unable to load today’s ranking right now.',
+    attemptsShort: '{{count}} try',
+    attemptsShortPlural: '{{count}} tries',
+    myRankSummary: 'Your rank: #{{rank}} / {{total}} · {{attempts}} · {{time}}',
+    anonymousPlayer: 'Player',
+    reminderSignInHint:
+      'Connect your Google account and set an online nickname to show your name on the leaderboard.',
+    reminderPseudoHint: 'Set your nickname in Online mode to show your name on this leaderboard.',
+    goOnlineCta: 'Set nickname',
+  },
   result: {
     title: 'Weekly league result',
     promoted: 'Promoted to {{division}} division!',

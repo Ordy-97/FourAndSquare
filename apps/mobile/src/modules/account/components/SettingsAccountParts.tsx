@@ -7,6 +7,7 @@ import CloudDone from '@mui/icons-material/CloudDone';
 import CloudOff from '@mui/icons-material/CloudOff';
 import ShieldOutlined from '@mui/icons-material/ShieldOutlined';
 import VerifiedUser from '@mui/icons-material/VerifiedUser';
+import { ACCOUNT_ANONYMOUS_ENABLED } from '../config/accountConfig.js';
 import type { AccountAuthStatus, AccountSessionSnapshot } from '../model/types.js';
 
 export function resolveAccountStatusLabel(
@@ -19,9 +20,9 @@ export function resolveAccountStatusLabel(
       ? t('account.status.linkedWithEmail', { email: session.email })
       : t('account.status.linked');
   }
-  return status === 'offline_pending'
-    ? t('account.status.offlinePending')
-    : t('account.status.anonymous');
+  if (status === 'offline_pending') return t('account.status.offlinePending');
+  if (status === 'anonymous') return t('account.status.anonymous');
+  return t('account.status.signedOut');
 }
 
 export function AccountStatusIcon({ status }: { readonly status: AccountAuthStatus }): ReactNode {
@@ -63,16 +64,18 @@ function UnlinkedAccountActions({
         onClick={onLinkGoogle}
         data-testid="settings-link-google"
       >
-        {t('account.linkGoogle')}
+        {ACCOUNT_ANONYMOUS_ENABLED ? t('account.linkGoogle') : t('account.signInWithGoogle')}
       </Button>
-      <Button
-        variant="outlined"
-        size="small"
-        onClick={onExistingAccount}
-        data-testid="settings-existing-account"
-      >
-        {t('account.alreadyHaveAccount')}
-      </Button>
+      {ACCOUNT_ANONYMOUS_ENABLED && (
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={onExistingAccount}
+          data-testid="settings-existing-account"
+        >
+          {t('account.alreadyHaveAccount')}
+        </Button>
+      )}
     </Stack>
   );
 }

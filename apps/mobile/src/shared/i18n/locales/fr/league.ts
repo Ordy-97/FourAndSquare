@@ -1,8 +1,14 @@
 export const frLeague = {
   title: 'Ligue',
+  rankingsTitle: 'Classements',
+  paveLabel: 'Podium',
   subtitle: 'Classement hebdomadaire',
   backAria: 'Retour',
   openButton: 'Voir la ligue',
+  tabs: {
+    daily: 'Défi du jour',
+    league: 'Ligue hebdo',
+  },
   cardSubtitle: 'Division {{division}} · {{points}} pts',
   cardSubtitleNoPoints: 'Division {{division}} · Prêt à jouer',
   divisions: {
@@ -22,16 +28,39 @@ export const frLeague = {
   countdownHoursMinutes: '{{hours}}h {{minutes}}m',
   countdownMinutes: '{{minutes}} min',
   pointsValue: '{{points}} pts',
-  emptyGroupTitle: 'Entre dans la ligue cette semaine',
-  emptyGroupHint: 'Gagne une partie pour rejoindre un groupe de 20 joueurs.',
+  emptyGroupTitle: 'Classement de ligue bientôt complet',
+  emptyGroupHint:
+    'Le classement hebdomadaire sera disponible dès que d’autres joueurs auront joué cette semaine. Consulte en attendant le classement du Défi du jour !',
   friendsTitle: 'Classement entre amis (30 j)',
-  friendsHint: 'Le groupe complet s’affiche dès 8 joueurs inscrits.',
+  friendsHint:
+    'Le groupe complet de division sera bientôt disponible dès 8 joueurs inscrits. Tu peux aussi voir le classement du Défi du jour !',
   smallGroupNotice: 'Petit groupe : pas de descente, montée à {{points}} pts.',
+  signInForLeagueTitle: 'Connecte-toi avec Google',
+  signInForLeagueHint:
+    'Connecte ton compte Google dans les réglages pour participer aux ligues hebdomadaires. En attendant, consulte le classement du Défi du jour !',
+  signInCta: 'Se connecter',
+  viewDailyLeaderboardCta: 'Voir le classement du Défi du jour',
   youBadge: 'Toi',
   offlineHint: 'Hors ligne : tes points seront envoyés automatiquement au retour du réseau.',
   loading: 'Chargement de la ligue…',
   loadError: 'Impossible de charger la ligue pour le moment.',
   retry: 'Réessayer',
+  dailyTab: {
+    subtitle: 'Classement mondial du {{date}} · {{count}} joueurs',
+    emptyTitle: 'Aucun score enregistré aujourd’hui',
+    emptyHint: 'Résous le Défi du jour pour apparaître dans le classement mondial !',
+    playDailyCta: 'Jouer le Défi du jour',
+    loadError: 'Impossible de charger le classement du jour pour le moment.',
+    attemptsShort: '{{count}} essai',
+    attemptsShortPlural: '{{count}} essais',
+    myRankSummary: 'Ton rang : #{{rank}} / {{total}} · {{attempts}} · {{time}}',
+    anonymousPlayer: 'Joueur',
+    reminderSignInHint:
+      'Connecte ton compte Google et définis ton pseudo en ligne pour afficher ton nom au classement.',
+    reminderPseudoHint:
+      'Définis ton pseudo dans le mode En ligne pour afficher ton nom au classement.',
+    goOnlineCta: 'Définir mon pseudo',
+  },
   result: {
     title: 'Résultat de la semaine',
     promoted: 'Promotion en division {{division}} !',

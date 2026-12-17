@@ -141,6 +141,13 @@
   --fas-league-releg-text: #881337;
   --fas-league-self-bg: #eef2ff;
   --fas-league-self-border: #2e3192;
+  --fas-league-pave-bg: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  --fas-league-pave-border: #d97706;
+  --fas-league-pave-accent: #b45309;
+  --fas-league-pave-footer-bg: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  --fas-league-pave-footer-text: #fff;
+  --fas-league-pave-shadow: 0 4px 0 #b45309, 0 8px 18px rgb(15 23 42 / 14%);
+  --fas-league-pave-shadow-active: 0 1px 0 #b45309, 0 4px 10px rgb(15 23 42 / 12%);
 }
 
 [data-theme='dark'] {
@@ -277,4 +284,11 @@
   --fas-league-releg-text: #fecdd3;
   --fas-league-self-bg: #1e264d;
   --fas-league-self-border: #818cf8;
+  --fas-league-pave-bg: linear-gradient(180deg, #2d210b 0%, #1f1709 100%);
+  --fas-league-pave-border: #f59e0b;
+  --fas-league-pave-accent: #fbbf24;
+  --fas-league-pave-footer-bg: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+  --fas-league-pave-footer-text: #fffbeb;
+  --fas-league-pave-shadow: 0 4px 0 #78350f, 0 8px 18px rgb(0 0 0 / 45%);
+  --fas-league-pave-shadow-active: 0 1px 0 #78350f, 0 4px 10px rgb(0 0 0 / 35%);
 }

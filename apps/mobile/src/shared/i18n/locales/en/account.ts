@@ -1,10 +1,12 @@
 export const enAccount = {
   title: 'Account & Backup',
   linkGoogle: 'Link with Google',
+  signInWithGoogle: 'Sign in with Google',
   alreadyHaveAccount: 'I already have an account',
   signOut: 'Sign out',
   later: 'Later',
   status: {
+    signedOut: 'Not signed in · Sign in with Google to back up online and join rankings.',
     anonymous: 'Local account backed up automatically whenever online.',
     offlinePending: 'Offline: your progress will sync automatically when back online.',
     linked: 'Account linked with Google.',

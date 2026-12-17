@@ -10,11 +10,17 @@ import AcUnitIcon from '@mui/icons-material/AcUnit';
 import { StreakBadge } from '@fourandsquare/ui';
 import { useTranslation } from 'react-i18next';
 import { CornerstoneIcon } from '../../sanctuary/index.js';
+import {
+  formatDailyDuration,
+  type DailyLeaderboardResult,
+} from '../services/dailyCommunityService.js';
 import type { DailyOutcomeSummary } from '../services/dailyVictoryProcessor.js';
+import { DailyResultLeaderboardCard } from './DailyResultLeaderboardCard.js';
 
 export interface DailyResultStatsProps {
   readonly outcome: DailyOutcomeSummary;
   readonly solveRatePct: number | null;
+  readonly leaderboard?: DailyLeaderboardResult | null;
 }
 
 function ExtraDailyChips({ outcome }: { readonly outcome: DailyOutcomeSummary }): ReactNode {
@@ -88,7 +94,23 @@ function DailyChestAlert({ outcome }: { readonly outcome: DailyOutcomeSummary })
   );
 }
 
-export function DailyResultStats({ outcome, solveRatePct }: DailyResultStatsProps): ReactNode {
+function AttemptsAndTimeLine({ outcome }: { readonly outcome: DailyOutcomeSummary }): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Typography variant="body2" color="text.secondary" data-testid="daily-attempts-summary">
+      {t('daily.result.attemptsCount', { count: outcome.attempts })}
+      {outcome.totalTimeMs > 0
+        ? ` · ${t('daily.result.totalTime', { time: formatDailyDuration(outcome.totalTimeMs) })}`
+        : ''}
+    </Typography>
+  );
+}
+
+export function DailyResultStats({
+  outcome,
+  solveRatePct,
+  leaderboard = null,
+}: DailyResultStatsProps): ReactNode {
   const { t } = useTranslation();
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, width: '100%' }}>
@@ -105,10 +127,9 @@ export function DailyResultStats({ outcome, solveRatePct }: DailyResultStatsProp
       <Typography variant="body2" color="text.secondary" data-testid="daily-moves-summary">
         {t('daily.result.movesUsed', { moves: outcome.moves, optimum: outcome.optimum })}
       </Typography>
-      <Typography variant="body2" color="text.secondary" data-testid="daily-attempts-summary">
-        {t('daily.result.attemptsCount', { count: outcome.attempts })}
-      </Typography>
+      <AttemptsAndTimeLine outcome={outcome} />
       {outcome.isVictory && <VictoryRewardBadges outcome={outcome} />}
+      {outcome.isVictory && <DailyResultLeaderboardCard leaderboard={leaderboard} />}
       <DailyChestAlert outcome={outcome} />
       {outcome.isVictory && !outcome.isFirstCompletionToday && (
         <Typography variant="caption" color="text.secondary">

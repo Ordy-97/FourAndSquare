@@ -1,7 +1,7 @@
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { createCapacitorStorage } from '../../../shared/storage/index.js';
 import { applySaveTransferPacket, TRANSFERABLE_STORAGE_KEYS } from '../../save-transfer/index.js';
-import { ACCOUNT_RETRY_DELAYS_MS } from '../config/accountConfig.js';
+import { ACCOUNT_ANONYMOUS_ENABLED, ACCOUNT_RETRY_DELAYS_MS } from '../config/accountConfig.js';
 import type {
   AccountAuthStatus,
   AccountLocalState,
@@ -44,6 +44,7 @@ export async function ensureAccountSession(port: AccountPort): Promise<{
     return { session: existing, status };
   }
   if (!isNavigatorOnline()) return { session: null, status: 'offline_pending' };
+  if (!ACCOUNT_ANONYMOUS_ENABLED) return { session: null, status: 'idle' };
   const anon = await port.signInAnonymously();
   if (!anon) return { session: null, status: 'offline_pending' };
   return { session: anon, status: 'anonymous' };
@@ -54,6 +55,10 @@ export async function linkGoogleWithSession(
   existingSession: AccountSessionSnapshot | null,
   redirectTo: string,
 ) {
+  if (!existingSession && !ACCOUNT_ANONYMOUS_ENABLED) {
+    const result = await port.signInWithGoogle(redirectTo);
+    return { ensuredStatus: null, ensuredSession: null, result };
+  }
   let activeSession = existingSession;
   if (!activeSession) {
     const ensured = await ensureAccountSession(port);

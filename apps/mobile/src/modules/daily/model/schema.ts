@@ -6,6 +6,7 @@ export const dailyDayRecordSchema = z.object({
   stars: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   moves: z.number().int().positive(),
   attemptsToWin: z.number().int().positive(),
+  totalTimeMs: z.number().int().nonnegative().optional(),
   completedAtMs: z.number().nonnegative(),
 });
 
@@ -29,6 +30,7 @@ export const dailyStorageDataSchema = z.object({
   hasSeenCoachIntro: z.boolean().default(false),
   activeAttemptDate: z.string().nullable().default(null),
   activeAttemptCount: z.number().int().nonnegative().default(0),
+  activeAttemptElapsedMs: z.number().int().nonnegative().default(0),
   history: z.record(z.string(), dailyDayRecordSchema).default({}),
 });
 
@@ -44,5 +46,6 @@ export const DEFAULT_DAILY_STORAGE_DATA: DailyStorageData = {
   hasSeenCoachIntro: false,
   activeAttemptDate: null,
   activeAttemptCount: 0,
+  activeAttemptElapsedMs: 0,
   history: {},
 };

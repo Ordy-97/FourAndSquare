@@ -6,7 +6,7 @@ export const LEFT_RAIL_SX = {
   display: 'flex',
   flexDirection: 'column' as const,
   alignItems: 'flex-start',
-  gap: 1.25,
+  gap: 2.5,
   maxWidth: 78,
 } as const;
 

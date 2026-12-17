@@ -7,6 +7,7 @@ export interface DailyOutcomeSummary {
   readonly moves: number;
   readonly optimum: number;
   readonly attempts: number;
+  readonly totalTimeMs: number;
   readonly streak: number;
   readonly coinsEarned: number;
   readonly stonesEarned: number;
@@ -29,6 +30,7 @@ export function buildDailySummary(params: {
     moves,
     optimum,
     attempts: outcome.todayRecord.attemptsToWin,
+    totalTimeMs: outcome.todayRecord.totalTimeMs ?? 0,
     streak: outcome.nextData.currentStreak,
     coinsEarned: outcome.coinsEarned,
     stonesEarned,

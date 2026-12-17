@@ -11,6 +11,7 @@ import LocalFireDepartment from '@mui/icons-material/LocalFireDepartment';
 import MonetizationOn from '@mui/icons-material/MonetizationOn';
 import ShieldOutlined from '@mui/icons-material/ShieldOutlined';
 import VerifiedUser from '@mui/icons-material/VerifiedUser';
+import { ACCOUNT_ANONYMOUS_ENABLED } from '../config/accountConfig.js';
 import type { AccountReminderTrigger } from '../model/types.js';
 import { useAccountStore } from '../store/accountStore.js';
 import styles from './AccountReminderSheet.module.scss';
@@ -85,7 +86,7 @@ function ReminderButtons({
         disabled={shieldJustLinked}
         data-testid="account-reminder-link"
       >
-        {t('account.linkGoogle')}
+        {ACCOUNT_ANONYMOUS_ENABLED ? t('account.linkGoogle') : t('account.signInWithGoogle')}
       </Button>
     </Stack>
   );

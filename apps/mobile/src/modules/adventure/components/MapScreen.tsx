@@ -110,13 +110,17 @@ function computeMapCardFlags(state: ReturnType<typeof useMapScreenState>) {
   const tourReady = isMapTourReady(state, hideCard);
   const firstChapter = state.adventure.chapters[0];
   const activeChapterId = state.adventure.activeLevel?.chapterId ?? firstChapter?.id ?? null;
-  return { hideCard, tourReady, activeChapterId };
+  const activeChapter =
+    state.adventure.chapters.find((c) => c.id === activeChapterId) ?? firstChapter;
+  const activeChapterColorKey = activeChapter?.colorKey ?? activeChapterId;
+  return { hideCard, tourReady, activeChapterId, activeChapterColorKey };
 }
 
 export function MapScreen(): ReactNode {
   useTrackScreen('map');
   const state = useMapScreenState();
-  const { hideCard, tourReady, activeChapterId } = computeMapCardFlags(state);
+  const { hideCard, tourReady, activeChapterId, activeChapterColorKey } =
+    computeMapCardFlags(state);
   useMapWidgetTours(tourReady);
   if (!state.isReady) return <MapLoading />;
 
@@ -127,7 +131,11 @@ export function MapScreen(): ReactNode {
       onClick={state.handleMapClick}
     >
       <MapBanners state={state} />
-      <MapSidebar hidden={hideCard} activeChapterId={activeChapterId} />
+      <MapSidebar
+        hidden={hideCard}
+        activeChapterId={activeChapterId}
+        activeChapterColorKey={activeChapterColorKey}
+      />
       <MapLeftWidgets hidden={hideCard} />
       <MapChaptersList
         adventure={state.adventure}

@@ -8,12 +8,7 @@ import { useAccountStore } from './accountStore.js';
 function createMockPort(overrides: Partial<AccountPort> = {}): AccountPort {
   return {
     getSession: vi.fn().mockResolvedValue(null),
-    signInAnonymously: vi.fn().mockResolvedValue({
-      userId: '11111111-1111-4111-8111-111111111111',
-      isAnonymous: true,
-      linkedProvider: null,
-      email: null,
-    }),
+    signInAnonymously: vi.fn().mockResolvedValue(null),
     linkGoogle: vi.fn().mockResolvedValue({ ok: true, redirected: false, session: null }),
     signInWithGoogle: vi.fn().mockResolvedValue({ ok: true, redirected: true, session: null }),
     signOut: vi.fn().mockResolvedValue(undefined),
@@ -24,7 +19,7 @@ function createMockPort(overrides: Partial<AccountPort> = {}): AccountPort {
   };
 }
 
-describe('accountStore', () => {
+describe('accountStore (Google-only mode)', () => {
   beforeEach(() => {
     window.localStorage.clear();
     resetSessionPrompts();
@@ -40,33 +35,32 @@ describe('accountStore', () => {
     });
   });
 
-  it('signs in anonymously on bootstrap and uploads initial save', async () => {
+  it('stays signed out (idle) on bootstrap without calling signInAnonymously when disabled', async () => {
     const port = createMockPort();
     await useAccountStore.getState().bootstrap(port);
 
     const state = useAccountStore.getState();
-    expect(state.status).toBe('anonymous');
-    expect(state.session?.userId).toBe('11111111-1111-4111-8111-111111111111');
-    expect(port.signInAnonymously).toHaveBeenCalledTimes(1);
-    expect(port.upsertPlayerProfile).toHaveBeenCalledTimes(1);
-    expect(port.upsertCloudSave).toHaveBeenCalledTimes(1);
+    expect(state.status).toBe('idle');
+    expect(state.session).toBeNull();
+    expect(port.signInAnonymously).not.toHaveBeenCalled();
+    expect(port.upsertPlayerProfile).not.toHaveBeenCalled();
   });
 
-  it('signs out, clears local storage, and creates a new anonymous account', async () => {
+  it('uses signInWithGoogle directly when clicking Google connect without a session', async () => {
+    const port = createMockPort();
+    await useAccountStore.getState().bootstrap(port);
+
+    const ok = await useAccountStore.getState().linkWithGoogle();
+    expect(ok).toBe(true);
+    expect(port.signInWithGoogle).toHaveBeenCalledTimes(1);
+    expect(port.linkGoogle).not.toHaveBeenCalled();
+  });
+
+  it('restores linked Google session on bootstrap, syncs save, and clears local storage on signOut', async () => {
     window.localStorage.setItem(
       'fourandsquare_economy_v1',
       JSON.stringify({ version: 3, data: {} }),
     );
-    const port = createMockPort();
-    await useAccountStore.getState().bootstrap(port);
-    await useAccountStore.getState().signOutAndReset();
-
-    expect(port.signOut).toHaveBeenCalledTimes(1);
-    expect(window.localStorage.getItem('fourandsquare_economy_v1')).toBeNull();
-    expect(useAccountStore.getState().status).toBe('anonymous');
-  });
-
-  it('links Google and transitions shield state when non-redirected', async () => {
     const linkedSession = {
       userId: '11111111-1111-4111-8111-111111111111',
       isAnonymous: false,
@@ -74,13 +68,17 @@ describe('accountStore', () => {
       email: 'player@example.com',
     };
     const port = createMockPort({
-      getSession: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(linkedSession),
+      getSession: vi.fn().mockResolvedValueOnce(linkedSession).mockResolvedValueOnce(null),
     });
 
     await useAccountStore.getState().bootstrap(port);
-    const ok = await useAccountStore.getState().linkWithGoogle();
-    expect(ok).toBe(true);
     expect(useAccountStore.getState().status).toBe('linked');
-    expect(useAccountStore.getState().shieldJustLinked).toBe(true);
+    expect(port.upsertPlayerProfile).toHaveBeenCalledTimes(1);
+    expect(port.upsertCloudSave).toHaveBeenCalledTimes(1);
+
+    await useAccountStore.getState().signOutAndReset();
+    expect(port.signOut).toHaveBeenCalledTimes(1);
+    expect(window.localStorage.getItem('fourandsquare_economy_v1')).toBeNull();
+    expect(useAccountStore.getState().status).toBe('idle');
   });
 });

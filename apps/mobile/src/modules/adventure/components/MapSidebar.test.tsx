@@ -37,13 +37,23 @@ describe('MapSidebar Component', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <Routes>
-          <Route path="/" element={<MapSidebar activeChapterId="chapter-1" isShopUnlocked />} />
+          <Route
+            path="/"
+            element={
+              <MapSidebar
+                activeChapterId="chapter-1"
+                activeChapterColorKey="chapter-3"
+                isShopUnlocked
+              />
+            }
+          />
           <Route path="/sanctuary/:id" element={<div data-testid="sanctuary-dest" />} />
         </Routes>
       </MemoryRouter>,
     );
 
     const btn = screen.getByTestId('map-sanctuary-button');
+    expect(btn.getAttribute('data-chapter-color')).toBe('chapter-3');
     expect(btn.textContent).toContain('+3');
     expect(screen.getByTestId('map-shop-button')).toBeDefined();
     expect(screen.queryByRole('button', { name: /missions|cadeau|gift/i })).toBeNull();

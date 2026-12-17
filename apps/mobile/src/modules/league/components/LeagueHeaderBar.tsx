@@ -45,7 +45,7 @@ export function LeagueHeaderBar({
         </IconButton>
         <Box>
           <Typography variant="h6" fontWeight={800}>
-            {t('league.title')}
+            {t('league.rankingsTitle')}
           </Typography>
           <Typography variant="caption" color="text.secondary">
             {formatCountdown(endsAt, t)}

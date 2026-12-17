@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
@@ -24,12 +23,32 @@ function formatSanctuaryBadge(builtTiers: number, stones: number): string {
   return `${builtTiers}/${SANCTUARY_TIER_COUNT}`;
 }
 
-export function MapSanctuarySidebarItem({ chapterId }: { readonly chapterId: string }): ReactNode {
+function buildSanctuaryBtnSx(colorKey?: string | null) {
+  const accentColor = colorKey
+    ? `var(--mui-palette-chapters-${colorKey}-accent, var(--mui-palette-primary-main))`
+    : undefined;
+  return {
+    ...SIDEBAR_ICON_BTN_SX,
+    ...(accentColor ? { color: accentColor } : {}),
+    flexDirection: 'column' as const,
+    gap: 0.15,
+    py: 0.5,
+  };
+}
+
+export function MapSanctuarySidebarItem({
+  chapterId,
+  colorKey,
+}: {
+  readonly chapterId: string;
+  readonly colorKey?: string | null;
+}): ReactNode {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { progress } = useSanctuary();
   const chapProg = progress[chapterId];
   const badge = formatSanctuaryBadge(chapProg?.builtTiers ?? 0, chapProg?.stones ?? 0);
+  const resolvedColorKey = colorKey ?? chapterId;
 
   return (
     <Tooltip title={t('sanctuary.viewSanctuary')} placement="left" arrow>
@@ -42,18 +61,17 @@ export function MapSanctuarySidebarItem({ chapterId }: { readonly chapterId: str
         }}
         data-testid="map-sanctuary-button"
         data-tour="map-sanctuary-card"
-        sx={{ ...SIDEBAR_ICON_BTN_SX, flexDirection: 'column', gap: 0.15, py: 0.5 }}
+        data-chapter-color={resolvedColorKey}
+        sx={buildSanctuaryBtnSx(resolvedColorKey)}
       >
         <AccountBalanceOutlinedIcon fontSize="small" />
-        <Box component="span" sx={{ lineHeight: 1 }}>
-          <Typography
-            component="span"
-            variant="caption"
-            sx={{ fontSize: '0.62rem', fontWeight: 800, color: 'text.secondary', lineHeight: 1 }}
-          >
-            {badge}
-          </Typography>
-        </Box>
+        <Typography
+          component="span"
+          variant="caption"
+          sx={{ fontSize: '0.62rem', fontWeight: 800, color: 'text.secondary', lineHeight: 1 }}
+        >
+          {badge}
+        </Typography>
       </IconButton>
     </Tooltip>
   );

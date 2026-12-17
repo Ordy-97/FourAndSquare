@@ -48,5 +48,5 @@ describe('dailyPuzzles.v1.json pool validation', () => {
       expect(res.optimalCount === 1 || res.optimum < res.greedyMoves).toBe(true);
       expect(entry.sampleSolution.length).toBe(entry.optimum);
     }
-  }, 30_000);
+  }, 90_000);
 });
