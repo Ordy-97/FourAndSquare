@@ -1,63 +1,61 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
-import Fade from '@mui/material/Fade';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import Typography from '@mui/material/Typography';
+import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useDiscoveryStore } from '../../discovery/index.js';
+import { SANCTUARY_TIER_COUNT, useSanctuary } from '../../sanctuary/index.js';
 import { useResultSequenceStore } from '../store/resultSequenceStore.js';
-import { CHIP_CONTAINER_SX, SOON_CHIP_SX } from './mapSidebarStyles.js';
 
-export function SidebarItem({
-  title,
-  icon,
-  onClick,
-}: {
-  readonly title: string;
-  readonly icon: ReactNode;
-  readonly onClick: () => void;
-}): ReactNode {
-  return (
-    <Tooltip title={`${title} (Release 2)`} placement="left" arrow>
-      <IconButton
-        size="small"
-        aria-label={title}
-        aria-disabled="true"
-        onClick={onClick}
-        sx={{ opacity: 0.55, '&:hover': { opacity: 0.85 }, minWidth: 32, minHeight: 32 }}
-      >
-        {icon}
-      </IconButton>
-    </Tooltip>
-  );
+const SIDEBAR_ICON_BTN_SX = {
+  color: 'primary.main',
+  minWidth: 40,
+  minHeight: 40,
+  borderRadius: '10px',
+} as const;
+
+function formatSanctuaryBadge(builtTiers: number, stones: number): string {
+  if (builtTiers >= SANCTUARY_TIER_COUNT && stones > 0) return `+${stones}`;
+  return `${builtTiers}/${SANCTUARY_TIER_COUNT}`;
 }
 
-export function SidebarSoonChip({
-  showSoon,
-  label,
-}: {
-  readonly showSoon: boolean;
-  readonly label: string;
-}): ReactNode {
-  if (!showSoon) return null;
+export function MapSanctuarySidebarItem({ chapterId }: { readonly chapterId: string }): ReactNode {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { progress } = useSanctuary();
+  const chapProg = progress[chapterId];
+  const badge = formatSanctuaryBadge(chapProg?.builtTiers ?? 0, chapProg?.stones ?? 0);
+
   return (
-    <Fade in={showSoon}>
-      <Box sx={CHIP_CONTAINER_SX}>
-        <Chip
-          variant="outlined"
-          icon={<AccessTimeIcon sx={{ fontSize: 13, color: 'text.disabled' }} />}
-          label={label}
-          size="small"
-          data-testid="map-sidebar-soon-chip"
-          sx={SOON_CHIP_SX}
-        />
-      </Box>
-    </Fade>
+    <Tooltip title={t('sanctuary.viewSanctuary')} placement="left" arrow>
+      <IconButton
+        size="small"
+        aria-label={t('sanctuary.viewSanctuary')}
+        onClick={(e) => {
+          e.stopPropagation();
+          void navigate(`/sanctuary/${chapterId}`);
+        }}
+        data-testid="map-sanctuary-button"
+        data-tour="map-sanctuary-card"
+        sx={{ ...SIDEBAR_ICON_BTN_SX, flexDirection: 'column', gap: 0.15, py: 0.5 }}
+      >
+        <AccountBalanceOutlinedIcon fontSize="small" />
+        <Box component="span" sx={{ lineHeight: 1 }}>
+          <Typography
+            component="span"
+            variant="caption"
+            sx={{ fontSize: '0.62rem', fontWeight: 800, color: 'text.secondary', lineHeight: 1 }}
+          >
+            {badge}
+          </Typography>
+        </Box>
+      </IconButton>
+    </Tooltip>
   );
 }
 
@@ -74,7 +72,8 @@ export function MapShopSidebarItem(): ReactNode {
           void navigate('/shop');
         }}
         data-testid="map-shop-button"
-        sx={{ color: 'primary.main', minWidth: 32, minHeight: 32 }}
+        data-tour="map-shop-card"
+        sx={SIDEBAR_ICON_BTN_SX}
       >
         <StorefrontOutlinedIcon fontSize="small" />
       </IconButton>
@@ -99,12 +98,11 @@ export function MapCarnetSidebarItem(): ReactNode {
           void navigate('/carnet');
         }}
         data-testid="map-carnet-button"
+        data-tour="map-carnet-card"
         data-discovery-bounce={isFirstMotif ? 'firstMotif' : undefined}
         data-motif-absorb={swell ? 'true' : undefined}
         sx={{
-          color: 'primary.main',
-          minWidth: 32,
-          minHeight: 32,
+          ...SIDEBAR_ICON_BTN_SX,
           '@keyframes carnetAbsorbSwell': {
             '0%': { transform: 'scale(1)' },
             '38%': { transform: 'scale(1.38)' },

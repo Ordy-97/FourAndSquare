@@ -1,45 +1,54 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { afterEach, describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { resetFeatureFlagOverrides, setFeatureFlagOverride } from '../../../shared/config/index.js';
 import '../../../shared/i18n/index.js';
+import { useEconomyStore } from '../../economy/index.js';
+import { DEFAULT_MOTIFS_DATA, useMotifsStore } from '../../motifs/index.js';
+import { useSanctuaryStore } from '../../sanctuary/index.js';
 import { MapSidebar } from './MapSidebar.js';
 
 describe('MapSidebar Component', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
   afterEach(() => {
-    vi.useRealTimers();
+    resetFeatureFlagOverrides();
   });
 
-  it('renders sidebar container and 3 action items', () => {
+  it('returns null when no real map shortcuts are active', () => {
+    setFeatureFlagOverride('sanctuaries', false);
+    useEconomyStore.setState({ isShopUnlocked: false });
+    useMotifsStore.setState({ data: DEFAULT_MOTIFS_DATA });
+
     render(
       <MemoryRouter>
-        <MapSidebar />
+        <MapSidebar isShopUnlocked={false} />
       </MemoryRouter>,
     );
-    expect(screen.getByTestId('map-sidebar')).toBeDefined();
+    expect(screen.queryByTestId('map-sidebar')).toBeNull();
     expect(screen.queryByTestId('map-sidebar-soon-chip')).toBeNull();
   });
 
-  it('displays "Disponible prochainement" chip on item click and dismisses after delay', () => {
-    render(
-      <MemoryRouter>
-        <MapSidebar />
-      </MemoryRouter>,
-    );
-    const chestButton = screen.getByRole('button', { name: /coffre d'étoiles|star chest/i });
-    fireEvent.click(chestButton);
-
-    const chip = screen.getByTestId('map-sidebar-soon-chip');
-    expect(chip).toBeDefined();
-    expect(chip.textContent).toMatch(/disponible prochainement|coming soon/i);
-
-    act(() => {
-      vi.advanceTimersByTime(2500);
+  it('renders Sanctuary shortcut with tier/surplus badge and navigates to active sanctuary', () => {
+    setFeatureFlagOverride('sanctuaries', true);
+    useSanctuaryStore.setState({
+      isLoaded: true,
+      progress: { 'chapter-1': { builtTiers: 4, stones: 3 } },
     });
 
-    expect(screen.queryByTestId('map-sidebar-soon-chip')).toBeNull();
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path="/" element={<MapSidebar activeChapterId="chapter-1" isShopUnlocked />} />
+          <Route path="/sanctuary/:id" element={<div data-testid="sanctuary-dest" />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const btn = screen.getByTestId('map-sanctuary-button');
+    expect(btn.textContent).toContain('+3');
+    expect(screen.getByTestId('map-shop-button')).toBeDefined();
+    expect(screen.queryByRole('button', { name: /missions|cadeau|gift/i })).toBeNull();
+
+    fireEvent.click(btn);
+    expect(screen.getByTestId('sanctuary-dest')).toBeDefined();
   });
 });

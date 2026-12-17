@@ -43,40 +43,53 @@ describe('sanctuaryCredits — pure creditStones & catchup', () => {
     ]);
   });
 
-  it('overflows excess stones across unlocked chapters and includes tier-4 badge + accessory', async () => {
+  it('stores excess stones as surplus on the source chapter instead of overflowing into the next chapter', async () => {
     const ctx = await makeContext(2);
-    // 18 stones on chapter 1 -> builds all 4 tiers (cost 14) and overflows 4 stones into chapter 2 (cost 2 -> tier 1 + 2 left)
+    // 18 stones on chapter 1 -> builds all 4 tiers (cost 14) and keeps 4 surplus stones on chapter 1
     const res = creditStones(
       DEFAULT_SANCTUARY_DATA,
       { amount: 18, source: 'catchup', levelChapterId: 'chapter-1', attemptId: 'mig-1' },
       ctx,
     );
 
-    expect(res.nextState.progress['chapter-1']).toEqual({ builtTiers: 4, stones: 0 });
-    expect(res.nextState.progress['chapter-2']).toEqual({ builtTiers: 1, stones: 2 });
+    expect(res.nextState.progress['chapter-1']).toEqual({ builtTiers: 4, stones: 4 });
+    expect(res.nextState.progress['chapter-2']).toBeUndefined();
     expect(res.wentToReserve).toBe(0);
-    expect(res.nextState.pendingBuilds).toHaveLength(2);
+    expect(res.nextState.pendingBuilds).toHaveLength(1);
     expect(res.nextState.pendingBuilds[0]?.rewardIds).toContain('badge_ch1_observatoire');
     expect(res.nextState.pendingBuilds[0]?.rewardIds).toContain('acc_ch1_spyglass');
+
+    // Subsequent adventure stones on chapter 1 also add to chapter 1 surplus
+    const extra = creditStones(
+      res.nextState,
+      { amount: 1, source: 'adventure', levelChapterId: 'chapter-1', attemptId: 'adv-opt-1' },
+      ctx,
+    );
+    expect(extra.nextState.progress['chapter-1']).toEqual({ builtTiers: 4, stones: 5 });
+    expect(extra.nextState.progress['chapter-2']).toBeUndefined();
   });
 
-  it('routes non-adventure stones to activeChapterId and pours surplus into reserve when all open chapters are finished', async () => {
-    const ctx = await makeContext(1);
+  it('routes non-adventure stones to activeChapterId and keeps surplus on that sanctuary', async () => {
+    const ctx = await makeContext(2);
     const first = creditStones(
       DEFAULT_SANCTUARY_DATA,
-      { amount: 16, source: 'daily', attemptId: 'daily:2026-12-13' },
+      { amount: 15, source: 'daily', attemptId: 'daily:2026-12-13' },
       { ...ctx, activeChapterId: 'chapter-1' },
     );
 
-    expect(first.nextState.progress['chapter-1']).toEqual({ builtTiers: 4, stones: 0 });
-    expect(first.wentToReserve).toBe(2);
-    expect(first.nextState.reserve).toBe(2);
+    expect(first.nextState.progress['chapter-1']).toEqual({ builtTiers: 4, stones: 1 });
+    expect(first.nextState.progress['chapter-2']).toBeUndefined();
+    expect(first.wentToReserve).toBe(0);
 
-    const expandedCtx = await makeContext(2);
-    const catchup = applyReserveCatchup(first.nextState, expandedCtx);
+    // Legacy reserve stones are absorbed by catchup without spilling to next chapters
+    const legacy = { ...DEFAULT_SANCTUARY_DATA, reserve: 2 };
+    const catchup = applyReserveCatchup(legacy, {
+      chapters: ctx.chapters,
+      activeChapterId: 'chapter-2',
+    });
     expect(catchup.stonesCredited).toBe(2);
     expect(catchup.nextState.reserve).toBe(0);
-    expect(catchup.nextState.progress['chapter-2']).toEqual({ builtTiers: 1, stones: 0 });
+    expect(catchup.nextState.progress['chapter-1']).toEqual({ builtTiers: 1, stones: 0 });
   });
 
   it('blocks stones for a locked chapter and ignores duplicate attemptId', async () => {

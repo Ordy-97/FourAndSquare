@@ -16,7 +16,8 @@ const STICKY_TOP_BOX_SX = {
   position: 'sticky' as const,
   top: 0,
   bgcolor: 'background.default',
-  pt: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 6px)',
+  pt: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 10px)',
+  pb: 0.25,
 };
 
 const TOP_BAR_INNER_SX = {

@@ -16,6 +16,19 @@ test.describe('Lot 4 — Défi du jour enrichi (dailyPlus) E2E', () => {
         'fas_dev_feature_flags',
         JSON.stringify({ sanctuaries: true, dailyPlus: true }),
       );
+      const sanctuaryRaw = JSON.stringify({
+        version: 1,
+        data: {
+          progress: { 'chapter-1': { builtTiers: 0, stones: 1 } },
+          reserve: 0,
+          pendingBuilds: [],
+          buildsWatched: 0,
+          lastBuild: null,
+          creditedAttemptIds: [],
+        },
+      });
+      window.localStorage.setItem('fourandsquare:sanctuary:v1', sanctuaryRaw);
+      window.localStorage.setItem('CapacitorStorage.fourandsquare:sanctuary:v1', sanctuaryRaw);
     });
 
     await page.goto('/#/daily');
@@ -40,7 +53,7 @@ test.describe('Lot 4 — Défi du jour enrichi (dailyPlus) E2E', () => {
 
     const modal = page.getByTestId('daily-result-modal');
     await expect(modal).toBeVisible({ timeout: 5000 });
-    await expect(modal.getByTestId('daily-stones-earned')).toContainText('+2 pierres');
+    await expect(modal.getByTestId('daily-stones-earned')).toContainText('+1 pierre');
 
     await modal.getByTestId('daily-back-to-map-btn').click();
     await expect(page.getByTestId('adventure-map')).toBeVisible();

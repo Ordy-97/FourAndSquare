@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import StarIcon from '@mui/icons-material/Star';
@@ -46,19 +45,19 @@ function SolvedStarsFooter({
   readonly countdown: string;
 }): ReactNode {
   return (
-    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1px' }}>
       <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: '1px' }}>
         {[1, 2, 3].map((n) => (
           <StarIcon
             key={n}
-            sx={{ fontSize: 11, color: n <= stars ? 'warning.main' : 'action.disabled' }}
+            sx={{ fontSize: 10, color: n <= stars ? 'warning.main' : 'action.disabled' }}
           />
         ))}
       </Box>
       <Typography
         variant="caption"
         color="text.secondary"
-        sx={{ fontSize: '0.62rem', fontWeight: 700, lineHeight: 1 }}
+        sx={{ fontSize: '0.6rem', fontWeight: 800, lineHeight: 1 }}
       >
         {countdown}
       </Typography>
@@ -78,9 +77,11 @@ export function CardStatusFooter({
   const { t } = useTranslation();
   if (!unlocked) {
     return (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, color: 'text.secondary' }}>
-        <LockOutlinedIcon sx={{ fontSize: 12 }} />
-        <Typography variant="caption" sx={{ fontSize: '0.6rem', fontWeight: 700, lineHeight: 1.1 }}>
+      <Box
+        sx={{ display: 'inline-flex', alignItems: 'center', gap: '2px', color: 'text.secondary' }}
+      >
+        <LockOutlinedIcon sx={{ fontSize: 11 }} />
+        <Typography variant="caption" sx={{ fontSize: '0.6rem', fontWeight: 800, lineHeight: 1.1 }}>
           {t('daily.card.lockedSub')}
         </Typography>
       </Box>
@@ -88,12 +89,19 @@ export function CardStatusFooter({
   }
   if (stars !== 0) return <SolvedStarsFooter stars={stars} countdown={countdown} />;
   return (
-    <Chip
-      size="small"
-      color="secondary"
-      label={t('daily.card.newBadge')}
+    <Typography
+      component="span"
+      variant="caption"
       data-testid="daily-card-new-badge"
-      sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800, '& .MuiChip-label': { px: 0.75 } }}
-    />
+      sx={{
+        fontSize: '0.66rem',
+        fontWeight: 800,
+        lineHeight: 1.2,
+        color: 'inherit',
+        letterSpacing: 0.2,
+      }}
+    >
+      {t('daily.card.newBadge')}
+    </Typography>
   );
 }

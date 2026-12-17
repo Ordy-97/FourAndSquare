@@ -23,6 +23,7 @@ export {
 export { setLeagueStoragePort } from './storage/leagueStorage.js';
 export { setLeaguePortForTest, useLeagueStore } from './store/leagueStore.js';
 export { LeagueAccessCard } from './components/LeagueAccessCard.js';
+export { LeagueMapCard } from './components/LeagueMapCard.js';
 export { LeagueDivisionBadge } from './components/LeagueDivisionBadge.js';
 export { LeagueLeaderboardList } from './components/LeagueLeaderboardList.js';
 export { LeagueScreen } from './components/LeagueScreen.js';

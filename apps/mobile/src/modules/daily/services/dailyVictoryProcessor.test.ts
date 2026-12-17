@@ -59,10 +59,21 @@ describe('dailyVictoryProcessor — Lot 4 stones & discovery', () => {
     expect(out.summary.freezeEarned).toBe(false);
   });
 
-  it('awards 2 stones on 3 stars and 0 on same-day replay, and enqueues streakFreeze on day 7', async () => {
+  it('awards 1 stone only on 3 stars, 0 on 2 stars or replay, and enqueues streakFreeze on day 7', async () => {
     setFeatureFlagOverride('sanctuaries', true);
     setFeatureFlagOverride('dailyPlus', true);
     setFeatureFlagOverride('discovery', true);
+
+    const twoStars = await finalizeDailyVictory({
+      dateKey: '2026-12-07',
+      puzzle: SAMPLE_PUZZLE,
+      moves: 3,
+      latestStorage: DEFAULT_DAILY_STORAGE_DATA,
+      onSolveRateLoaded: () => {},
+    });
+    expect(twoStars.summary.stars).toBe(2);
+    expect(twoStars.summary.stonesEarned).toBe(0);
+    expect(useSanctuaryStore.getState().progress['chapter-1']?.stones ?? 0).toBe(0);
 
     const day6 = {
       ...DEFAULT_DAILY_STORAGE_DATA,
@@ -78,9 +89,9 @@ describe('dailyVictoryProcessor — Lot 4 stones & discovery', () => {
       onSolveRateLoaded: () => {},
     });
     expect(first.summary.stars).toBe(3);
-    expect(first.summary.stonesEarned).toBe(2);
+    expect(first.summary.stonesEarned).toBe(1);
     expect(first.summary.freezeEarned).toBe(true);
-    expect(useSanctuaryStore.getState().progress['chapter-1']?.builtTiers).toBe(1);
+    expect(useSanctuaryStore.getState().progress['chapter-1']?.stones).toBe(1);
 
     const disc = await useDiscoveryStore.getState().load();
     expect(disc.queue.includes('streakFreeze')).toBe(true);
@@ -94,6 +105,6 @@ describe('dailyVictoryProcessor — Lot 4 stones & discovery', () => {
     });
     expect(replay.summary.isFirstCompletionToday).toBe(false);
     expect(replay.summary.stonesEarned).toBe(0);
-    expect(useSanctuaryStore.getState().progress['chapter-1']?.builtTiers).toBe(1);
+    expect(useSanctuaryStore.getState().progress['chapter-1']?.stones).toBe(1);
   }, 15_000);
 });

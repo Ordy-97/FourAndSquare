@@ -6,7 +6,7 @@ import Switch from '@mui/material/Switch';
 
 export interface SettingsSwitchItemProps {
   readonly title: string;
-  readonly description: string;
+  readonly description?: string;
   readonly checked: boolean;
   readonly icon: ReactNode;
   readonly testId: string;

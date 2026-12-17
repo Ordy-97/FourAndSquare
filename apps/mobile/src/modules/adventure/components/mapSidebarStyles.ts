@@ -1,38 +1,28 @@
+export const LEFT_RAIL_SX = {
+  position: 'fixed' as const,
+  top: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 82px)',
+  left: { xs: 10, sm: 'calc(50% - 220px + 10px)' },
+  zIndex: 990,
+  display: 'flex',
+  flexDirection: 'column' as const,
+  alignItems: 'flex-start',
+  gap: 1.25,
+  maxWidth: 78,
+} as const;
+
 export const SIDEBAR_SX = {
   position: 'fixed' as const,
-  top: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 72px)',
-  right: { xs: 12, sm: 'calc(50% - 220px + 12px)' },
+  top: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 82px)',
+  right: { xs: 10, sm: 'calc(50% - 220px + 10px)' },
   zIndex: 1000,
   display: 'flex',
   flexDirection: 'column' as const,
-  gap: 0.5,
-  p: 0.5,
-  borderRadius: 3,
+  alignItems: 'center',
+  gap: 0.75,
+  p: 0.65,
+  borderRadius: '14px',
   bgcolor: 'background.paper',
-  border: '1px solid',
+  border: '1.5px solid',
   borderColor: 'divider',
-};
-
-export const CHIP_CONTAINER_SX = {
-  position: 'absolute' as const,
-  right: 'calc(100% + 8px)',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  pointerEvents: 'none' as const,
-  zIndex: 10,
-};
-
-export const SOON_CHIP_SX = {
-  height: 22,
-  px: 0.5,
-  fontSize: '0.68rem',
-  fontWeight: 500,
-  color: 'text.secondary',
-  bgcolor: 'background.paper',
-  borderColor: 'divider',
-  opacity: 0.9,
-  boxShadow: 'none',
-  whiteSpace: 'nowrap',
-  '& .MuiChip-label': { px: 0.75 },
-  '& .MuiChip-icon': { ml: 0.5, mr: -0.25 },
-};
+  boxShadow: 2,
+} as const;

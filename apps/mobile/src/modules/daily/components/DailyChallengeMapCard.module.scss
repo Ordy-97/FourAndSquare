@@ -1,45 +1,49 @@
 .cardFace {
-  min-height: 46px;
-  padding: 6px 10px 6px 8px;
+  width: 70px;
   border-radius: 14px;
   background-color: var(--fas-daily-card-bg);
   border: 1.5px solid var(--mui-palette-divider);
+  border-bottom-width: 3.5px;
   box-shadow: var(--fas-daily-card-shadow);
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
+  overflow: hidden;
   transition:
     transform 120ms ease,
     box-shadow 120ms ease;
 }
 
 .iconBadge {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background-color: var(--mui-palette-action-hover);
-  display: inline-flex;
+  width: 100%;
+  padding: 7px 6px 5px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  gap: 3px;
 }
 
 .cardBody {
+  width: 100%;
+  padding: 3px 4px 4px;
+  background-color: var(--mui-palette-action-hover);
+  border-top: 1px solid var(--mui-palette-divider);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
 }
 
-.titleRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
+.cardBodyNew {
+  background-color: var(--mui-palette-primary-main);
+  color: var(--mui-palette-primary-contrastText);
+  border-top-color: transparent;
 }
 
 .cardButton {
+  min-width: 44px;
   min-height: 44px;
   padding: 0;
   border-radius: 14px;

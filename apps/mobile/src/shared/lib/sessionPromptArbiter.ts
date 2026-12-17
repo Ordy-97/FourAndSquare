@@ -6,7 +6,8 @@ export type SessionPromptId =
   | 'bossSurvey'
   | 'onlineReminder'
   | 'discovery'
-  | 'accountLink';
+  | 'accountLink'
+  | 'mapWidgetTour';
 
 const shownPrompts = new Set<SessionPromptId>();
 

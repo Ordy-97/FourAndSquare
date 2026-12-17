@@ -40,6 +40,11 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
         'level1-reminder-v1',
         'level1-aids-v1',
         'level1-hint-v1',
+        'map-sanctuary-v1',
+        'map-daily-v1',
+        'map-league-v1',
+        'map-carnet-v1',
+        'map-shop-v1',
       ],
       skippedTourIds: [],
       completedStepIds: [

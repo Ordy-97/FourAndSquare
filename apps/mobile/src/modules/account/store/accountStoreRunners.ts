@@ -1,12 +1,5 @@
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { SHIELD_CLOSE_ANIMATION_MS } from '../config/accountConfig.js';
-import type {
-  AccountAuthStatus,
-  AccountLocalState,
-  AccountReminderTrigger,
-  AccountSessionSnapshot,
-  CloudSaveConflict,
-} from '../model/types.js';
 import type { AccountPort } from '../services/accountPort.js';
 import {
   resolveOAuthRedirectUrl,
@@ -22,31 +15,12 @@ import {
   ensureAccountSession,
   getRetryDelayMs,
   isNavigatorOnline,
+  linkGoogleWithSession,
   syncAfterSessionReady,
 } from './accountStoreActions.js';
+import type { AccountStoreState, StoreGet, StoreSet } from './accountStoreTypes.js';
 
-export interface AccountStoreState {
-  readonly status: AccountAuthStatus;
-  readonly session: AccountSessionSnapshot | null;
-  readonly localState: AccountLocalState;
-  readonly syncing: boolean;
-  readonly conflict: CloudSaveConflict | null;
-  readonly activeReminder: AccountReminderTrigger | null;
-  readonly shieldJustLinked: boolean;
-  readonly feedbackKey: string | null;
-  bootstrap: (port?: AccountPort) => Promise<void>;
-  syncNow: () => Promise<boolean>;
-  linkWithGoogle: () => Promise<boolean>;
-  signInExistingGoogle: () => Promise<boolean>;
-  signOutAndReset: () => Promise<void>;
-  resolveConflict: (choice: 'local' | 'remote') => Promise<void>;
-  triggerReminder: (trigger: AccountReminderTrigger) => boolean;
-  dismissReminder: () => Promise<void>;
-  clearFeedback: () => void;
-}
-
-export type StoreSet = (p: Partial<AccountStoreState>) => void;
-export type StoreGet = () => AccountStoreState;
+export type { AccountStoreState, StoreGet, StoreSet };
 
 let activePort: AccountPort = supabaseAccountAdapter;
 let retryIndex = 0;
@@ -58,7 +32,7 @@ export function getActiveAccountPort(): AccountPort {
 }
 
 function scheduleBootstrapRetry(fn: () => void): void {
-  if (retryTimer) return;
+  if (retryTimer || retryIndex >= 5) return;
   const delay = getRetryDelayMs(retryIndex);
   retryIndex += 1;
   retryTimer = setTimeout(() => {
@@ -109,7 +83,17 @@ export async function runSyncNow(set: StoreSet, get: StoreGet): Promise<boolean>
 }
 
 export async function runLinkGoogle(set: StoreSet, get: StoreGet): Promise<boolean> {
-  const result = await activePort.linkGoogle(resolveOAuthRedirectUrl());
+  const { ensuredStatus, ensuredSession, result } = await linkGoogleWithSession(
+    activePort,
+    get().session,
+    resolveOAuthRedirectUrl(),
+  );
+  if (ensuredStatus) {
+    trackAccountEvent('account_link_failed', { reason: 'no_session' });
+    set({ status: ensuredStatus, feedbackKey: 'account.feedback.linkFailed' });
+    return false;
+  }
+  if (!get().session && ensuredSession) set({ session: ensuredSession, status: 'anonymous' });
   if (!result.ok) {
     trackAccountEvent('account_link_failed', { reason: result.reason });
     set({ feedbackKey: 'account.feedback.linkFailed' });

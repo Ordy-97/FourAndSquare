@@ -112,4 +112,49 @@ describe('Sanctuary UI views', () => {
     expect(screen.getByTestId('sanctuary-tier-row-3').getAttribute('data-state')).toBe('locked');
     expect(screen.getByTestId('sanctuary-replay-button')).toBeTruthy();
   });
+
+  it('displays stored surplus stones on completed sanctuary card and screen', async () => {
+    setFeatureFlagOverride('sanctuaries', true);
+    const chapters = await new LocalLevelRepository().getChapters();
+    const ch1 = chapters[0];
+    if (!ch1) throw new Error('Expected ch1');
+    useSanctuaryStore.setState({
+      isLoaded: true,
+      progress: { 'chapter-1': { builtTiers: 4, stones: 3 } },
+      reserve: 0,
+      pendingBuilds: [],
+      buildsWatched: 4,
+      lastBuild: null,
+      creditedAttemptIds: [],
+    });
+
+    const pageChap = {
+      id: ch1.id,
+      number: ch1.number,
+      colorKey: ch1.colorKey,
+      unlocked: true,
+      sanctuary: ch1.sanctuary,
+    };
+    render(
+      <MemoryRouter>
+        <ThemeProvider theme={theme}>
+          <ChapterSanctuary
+            chapterId={ch1.id}
+            chapterNumber={1}
+            colorKey={ch1.colorKey}
+            sanctuary={ch1.sanctuary}
+            builtTiers={4}
+            stones={3}
+            isUnlocked={true}
+            lastLevelXPercent={50}
+            onOpen={vi.fn()}
+          />
+          <SanctuaryScreen chapterId="chapter-1" chapters={[pageChap]} />
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId('chapter-sanctuary-gauge-1').textContent).toContain('+3');
+    expect(screen.getByTestId('sanctuary-surplus-notice').textContent).toContain('3');
+  });
 });

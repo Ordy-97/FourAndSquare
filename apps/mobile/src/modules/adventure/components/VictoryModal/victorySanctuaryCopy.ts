@@ -45,20 +45,17 @@ export function buildPendingSummary(
 
 export function buildCompletedSummary(
   chMeta: SanctuaryChapterMeta,
-  chapters: readonly SanctuaryChapterMeta[],
+  _chapters: readonly SanctuaryChapterMeta[],
   progress: Readonly<Record<string, ChapterSanctuaryProgress>>,
   stonesGained: number,
 ): VictorySanctuarySummary {
-  const target = chapters
-    .filter((c) => c.unlocked && c.id !== chMeta.id && (progress[c.id]?.builtTiers ?? 0) < 4)
-    .sort((a, b) => a.number - b.number)[0];
+  const storedSurplus = progress[chMeta.id]?.stones ?? stonesGained;
   return {
     kind: 'completed',
     colorKey: chMeta.id,
     monumentNameKey: chMeta.sanctuary.nameKey,
-    currentStones: 0,
+    currentStones: storedSurplus,
     tierCost: 0,
-    targetMonumentNameKey: target?.sanctuary.nameKey,
     stonesGained,
   };
 }
@@ -115,12 +112,10 @@ export function resolveVictoryCardCopy(
   if (s.kind === 'completed') {
     return {
       title: t('sanctuary.victorySanctuaryDoneTitle', { name: t(s.monumentNameKey) }),
-      sub: s.targetMonumentNameKey
-        ? t('sanctuary.victoryOverflowChapterSub', {
-            count: s.stonesGained,
-            targetName: t(s.targetMonumentNameKey),
-          })
-        : t('sanctuary.victoryReserveSub', { count: s.stonesGained }),
+      sub: t('sanctuary.victorySurplusStoredSub', {
+        count: s.stonesGained,
+        total: s.currentStones,
+      }),
       bgcolor: `var(--mui-palette-chapters-${s.colorKey}-bg)`,
       borderColor: `var(--mui-palette-chapters-${s.colorKey}-border)`,
     };

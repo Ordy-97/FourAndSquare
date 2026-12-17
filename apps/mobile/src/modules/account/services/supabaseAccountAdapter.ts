@@ -1,5 +1,7 @@
+import { Browser } from '@capacitor/browser';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../../../services/supabaseClient.js';
+import { isNativePlatform } from '../../../shared/platform/index.js';
 import { cloudSaveRowSchema } from '../model/schema.js';
 import type { AccountSessionSnapshot, CloudSaveRecord } from '../model/types.js';
 import type {
@@ -37,6 +39,12 @@ function classifyOAuthError(message: string): GoogleLinkOutcome {
   return { ok: false, reason: 'error', message };
 }
 
+async function openOAuthInCustomTabIfNative(url?: string | null): Promise<boolean> {
+  if (!isNativePlatform() || !url) return false;
+  await Browser.open({ url, presentationStyle: 'popover' });
+  return true;
+}
+
 export const supabaseAccountAdapter: AccountPort = {
   async getSession() {
     const { data, error } = await supabase.auth.getSession();
@@ -51,20 +59,24 @@ export const supabaseAccountAdapter: AccountPort = {
   },
 
   async linkGoogle(redirectTo: string) {
+    const native = isNativePlatform();
     const { data, error } = await supabase.auth.linkIdentity({
       provider: 'google',
-      options: { redirectTo },
+      options: { redirectTo, skipBrowserRedirect: native },
     });
     if (error) return classifyOAuthError(error.message);
+    await openOAuthInCustomTabIfNative(data?.url);
     return { ok: true, redirected: Boolean(data?.url), session: null };
   },
 
   async signInWithGoogle(redirectTo: string) {
+    const native = isNativePlatform();
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo },
+      options: { redirectTo, skipBrowserRedirect: native },
     });
     if (error) return classifyOAuthError(error.message);
+    await openOAuthInCustomTabIfNative(data?.url);
     return { ok: true, redirected: Boolean(data?.url), session: null };
   },
 

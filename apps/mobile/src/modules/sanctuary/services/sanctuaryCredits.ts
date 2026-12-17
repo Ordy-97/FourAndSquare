@@ -3,12 +3,10 @@ import {
   MAX_CREDITED_ATTEMPT_IDS,
   recordClaimedAttempt,
 } from '../../../shared/storage/index.js';
-import { SANCTUARY_TIER_COUNT } from '../config/sanctuaryConfig.js';
 import type { SanctuaryData } from '../model/schema.js';
 import {
   distributeStones,
   findFirstUnfinishedUnlocked,
-  getProgress,
   type CreditChapterContext,
   type CreditStonesInput,
   type SanctuaryChapterMeta,
@@ -33,16 +31,12 @@ export interface CreditStonesResult {
 }
 
 function resolveLevelChapterTarget(
-  state: SanctuaryData,
   chapterId: string,
   ctx: CreditChapterContext,
 ): { readonly blocked: boolean; readonly chapter: SanctuaryChapterMeta | null } {
   const levelChap = ctx.chapters.find((ch) => ch.id === chapterId);
   if (!levelChap || !levelChap.unlocked) return { blocked: true, chapter: null };
-  if (getProgress(state, levelChap.id).builtTiers < SANCTUARY_TIER_COUNT) {
-    return { blocked: false, chapter: levelChap };
-  }
-  return { blocked: false, chapter: findFirstUnfinishedUnlocked(state, ctx.chapters) };
+  return { blocked: false, chapter: levelChap };
 }
 
 function resolveInitialTarget(
@@ -52,12 +46,12 @@ function resolveInitialTarget(
 ): { readonly blocked: boolean; readonly chapter: SanctuaryChapterMeta | null } {
   const fromLevel = input.source === 'adventure' || input.source === 'catchup';
   if (fromLevel && input.levelChapterId) {
-    return resolveLevelChapterTarget(state, input.levelChapterId, ctx);
+    return resolveLevelChapterTarget(input.levelChapterId, ctx);
   }
   const activeChap = ctx.activeChapterId
     ? ctx.chapters.find((ch) => ch.id === ctx.activeChapterId)
     : undefined;
-  if (activeChap?.unlocked && getProgress(state, activeChap.id).builtTiers < SANCTUARY_TIER_COUNT) {
+  if (activeChap?.unlocked) {
     return { blocked: false, chapter: activeChap };
   }
   return { blocked: false, chapter: findFirstUnfinishedUnlocked(state, ctx.chapters) };

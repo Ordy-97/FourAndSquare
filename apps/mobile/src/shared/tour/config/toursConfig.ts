@@ -1,4 +1,22 @@
 import type { TourDefinition, TourStepConfig } from '../model/types.js';
+import {
+  MAP_CARNET_TOUR_ID,
+  MAP_DAILY_TOUR_ID,
+  MAP_LEAGUE_TOUR_ID,
+  MAP_SANCTUARY_TOUR_ID,
+  MAP_SHOP_TOUR_ID,
+  MAP_WIDGET_TOURS_REGISTRY,
+  MAP_WIDGET_TOUR_IDS,
+} from './mapWidgetToursConfig.js';
+
+export {
+  MAP_CARNET_TOUR_ID,
+  MAP_DAILY_TOUR_ID,
+  MAP_LEAGUE_TOUR_ID,
+  MAP_SANCTUARY_TOUR_ID,
+  MAP_SHOP_TOUR_ID,
+  MAP_WIDGET_TOUR_IDS,
+};
 
 export const LEVEL1_ONBOARDING_TOUR_ID = 'level1-onboarding-v1';
 export const LEVEL1_STEP1_TOUR_ID = 'level1-reminder-v1';
@@ -53,14 +71,6 @@ export const SHOP_UNLOCK_STEP: TourStepConfig = {
   stageRadius: 12,
 };
 
-/**
- * HOW TO ADD A NEW TOUR:
- * 1. Define a unique ID: e.g. export const MY_NEW_TOUR_ID = 'feature-xyz-v1';
- * 2. Define steps with data-tour attributes: targetSelector: '[data-tour="my-target"]';
- * 3. Add localization keys in fr/tour.ts and en/tour.ts;
- * 4. Register the TourDefinition in TOURS_REGISTRY below;
- * 5. In your component/page, call: useProductTour(MY_NEW_TOUR_ID, { autoStart: true });
- */
 export const TOURS_REGISTRY: Record<string, TourDefinition> = {
   [LEVEL1_ONBOARDING_TOUR_ID]: {
     id: LEVEL1_ONBOARDING_TOUR_ID,
@@ -92,6 +102,7 @@ export const TOURS_REGISTRY: Record<string, TourDefinition> = {
     showProgress: false,
     allowClose: true,
   },
+  ...MAP_WIDGET_TOURS_REGISTRY,
 };
 
 export function getTourConfig(tourId: string): TourDefinition | undefined {

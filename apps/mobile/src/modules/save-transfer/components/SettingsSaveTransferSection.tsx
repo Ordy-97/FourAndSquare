@@ -124,9 +124,6 @@ export function SettingsSaveTransferSection(): ReactNode {
         >
           {t('saveTransfer.settings.title')}
         </Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
-          {t('saveTransfer.settings.desc')}
-        </Typography>
         <SaveTransferButtons
           isGenerating={isGenerating}
           onGenerate={() => void generateSaveTransferCode('settings', false)}

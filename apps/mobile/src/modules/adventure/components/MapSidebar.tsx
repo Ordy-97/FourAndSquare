@@ -1,72 +1,56 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Paper from '@mui/material/Paper';
-import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
-import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
-import CardGiftcardOutlinedIcon from '@mui/icons-material/CardGiftcardOutlined';
-import { useTranslation } from 'react-i18next';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { useEconomy } from '../../economy/index.js';
 import { useMotifs } from '../../motifs/index.js';
 import {
   MapCarnetSidebarItem,
+  MapSanctuarySidebarItem,
   MapShopSidebarItem,
-  SidebarItem,
-  SidebarSoonChip,
 } from './MapSidebarItems.js';
 import { SIDEBAR_SX } from './mapSidebarStyles.js';
 
-function useComingSoonChip(delayMs = 2400) {
-  const [showSoon, setShowSoon] = useState(false);
-  const timeoutRef = useRef<number | null>(null);
-
-  const trigger = useCallback(() => {
-    setShowSoon(true);
-    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-    timeoutRef.current = window.setTimeout(() => {
-      setShowSoon(false);
-      timeoutRef.current = null;
-    }, delayMs);
-  }, [delayMs]);
-
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-    };
-  }, []);
-
-  return { showSoon, trigger };
-}
-
 export interface MapSidebarProps {
   readonly isShopUnlocked?: boolean;
+  readonly activeChapterId?: string | null;
+  readonly hidden?: boolean;
 }
 
-export function MapSidebar({ isShopUnlocked }: MapSidebarProps): ReactNode {
-  const { t } = useTranslation();
+function buildSidebarChildren(params: {
+  readonly sanctuaryChapter: string | null;
+  readonly hasDiscoveredAny: boolean;
+  readonly shopActive: boolean;
+}): readonly ReactNode[] {
+  const items: ReactNode[] = [];
+  if (params.sanctuaryChapter) {
+    items.push(<MapSanctuarySidebarItem key="sanctuary" chapterId={params.sanctuaryChapter} />);
+  }
+  if (params.hasDiscoveredAny) {
+    items.push(<MapCarnetSidebarItem key="carnet" />);
+  }
+  if (params.shopActive) {
+    items.push(<MapShopSidebarItem key="shop" />);
+  }
+  return items;
+}
+
+export function MapSidebar({
+  isShopUnlocked,
+  activeChapterId = 'chapter-1',
+  hidden = false,
+}: MapSidebarProps): ReactNode {
   const economy = useEconomy();
   const { hasDiscoveredAny } = useMotifs();
-  const { showSoon, trigger } = useComingSoonChip();
+  if (hidden) return null;
+
+  const sanctuaryChapter = isFeatureEnabled('sanctuaries') ? activeChapterId : null;
   const shopActive = isShopUnlocked ?? economy.isShopUnlocked;
+  const items = buildSidebarChildren({ sanctuaryChapter, hasDiscoveredAny, shopActive });
+  if (items.length === 0) return null;
 
   return (
-    <Paper elevation={2} sx={SIDEBAR_SX} onClick={trigger} data-testid="map-sidebar">
-      <SidebarSoonChip showSoon={showSoon} label={t('adventure.sidebar.availableSoon')} />
-      {hasDiscoveredAny && <MapCarnetSidebarItem />}
-      {shopActive && <MapShopSidebarItem />}
-      <SidebarItem
-        title={t('adventure.sidebar.starChest')}
-        icon={<Inventory2OutlinedIcon fontSize="small" />}
-        onClick={trigger}
-      />
-      <SidebarItem
-        title={t('adventure.sidebar.missions')}
-        icon={<AssignmentOutlinedIcon fontSize="small" />}
-        onClick={trigger}
-      />
-      <SidebarItem
-        title={t('adventure.sidebar.dailyGift')}
-        icon={<CardGiftcardOutlinedIcon fontSize="small" />}
-        onClick={trigger}
-      />
+    <Paper elevation={0} sx={SIDEBAR_SX} data-testid="map-sidebar">
+      {items}
     </Paper>
   );
 }

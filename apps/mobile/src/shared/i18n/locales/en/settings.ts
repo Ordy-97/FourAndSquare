@@ -1,5 +1,11 @@
 export const enSettings = {
   title: 'Settings',
+  groups: {
+    account: 'Account & Backup',
+    preferences: 'Game & Preferences',
+    community: 'Notifications & Sharing',
+    application: 'App & About',
+  },
   audio: {
     title: 'Audio & Haptics',
     sound: 'Sound effects',

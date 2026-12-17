@@ -53,7 +53,35 @@ test.describe('Lot 7 — League', () => {
         'fourandsquare:league:v1',
         JSON.stringify({ version: 1, data: leagueData }),
       );
+      const tourSeed = JSON.stringify({
+        version: 1,
+        data: {
+          completedTourIds: [
+            'level1-onboarding-v1',
+            'map-sanctuary-v1',
+            'map-daily-v1',
+            'map-league-v1',
+            'map-carnet-v1',
+            'map-shop-v1',
+          ],
+          skippedTourIds: [],
+          completedStepIds: [],
+        },
+      });
+      window.localStorage.setItem('fourandsquare:tour:v1', tourSeed);
+      window.localStorage.setItem('CapacitorStorage.fourandsquare:tour:v1', tourSeed);
+      const tutSeed = JSON.stringify({
+        version: 1,
+        data: { completedStepIds: [], seenIntroKeys: ['level1'], firstLaunchDone: true },
+      });
+      window.localStorage.setItem('fas_tutorial_v1', tutSeed);
+      window.localStorage.setItem('CapacitorStorage.fas_tutorial_v1', tutSeed);
     }, MOCK_DASHBOARD);
+
+    await page.goto('/#/');
+    await expect(page.getByTestId('league-access-card')).toBeVisible({ timeout: 15000 });
+    await page.getByTestId('league-open-btn').click();
+    await expect(page.getByTestId('league-screen')).toBeVisible();
 
     await page.goto('/#/online');
     await expect(page.getByTestId('league-access-card')).toBeVisible({ timeout: 15000 });
@@ -64,9 +92,6 @@ test.describe('Lot 7 — League', () => {
     await expect(page.getByTestId('league-row-9')).toHaveAttribute('data-zone', 'relegation');
     await expect(page.getByTestId('league-zone-arrow-up').first()).toBeVisible();
     await expect(page.getByTestId('league-zone-arrow-down').first()).toBeVisible();
-
-    await page.goto('/#/settings');
-    await expect(page.getByTestId('league-access-card')).toBeVisible({ timeout: 15000 });
   });
 
   test('shows Monday week result dialog with division & rewards and closes on continue', async ({

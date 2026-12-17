@@ -34,9 +34,7 @@ export async function wipeTransferableLocalStorage(): Promise<void> {
   await clearAccountLocalState();
 }
 
-export async function ensureAccountSession(
-  port: AccountPort,
-): Promise<{
+export async function ensureAccountSession(port: AccountPort): Promise<{
   readonly session: AccountSessionSnapshot | null;
   readonly status: AccountAuthStatus;
 }> {
@@ -49,6 +47,27 @@ export async function ensureAccountSession(
   const anon = await port.signInAnonymously();
   if (!anon) return { session: null, status: 'offline_pending' };
   return { session: anon, status: 'anonymous' };
+}
+
+export async function linkGoogleWithSession(
+  port: AccountPort,
+  existingSession: AccountSessionSnapshot | null,
+  redirectTo: string,
+) {
+  let activeSession = existingSession;
+  if (!activeSession) {
+    const ensured = await ensureAccountSession(port);
+    if (!ensured.session) {
+      return {
+        ensuredStatus: ensured.status,
+        ensuredSession: null,
+        result: { ok: false as const, reason: 'error' as const, message: 'No active session' },
+      };
+    }
+    activeSession = ensured.session;
+  }
+  const result = await port.linkGoogle(redirectTo);
+  return { ensuredStatus: null, ensuredSession: activeSession, result };
 }
 
 export async function syncAfterSessionReady(

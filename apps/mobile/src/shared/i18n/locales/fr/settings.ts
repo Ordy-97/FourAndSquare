@@ -1,5 +1,11 @@
 export const frSettings = {
   title: 'Paramètres',
+  groups: {
+    account: 'Compte & Sauvegarde',
+    preferences: 'Jeu & Préférences',
+    community: 'Notifications & Partage',
+    application: 'Application & À propos',
+  },
   audio: {
     title: 'Audio et vibrations',
     sound: 'Effets sonores',

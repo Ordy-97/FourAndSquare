@@ -14,7 +14,7 @@ import type { LeagueLocalData } from '../model/schema.js';
 import { useLeagueStore } from '../store/leagueStore.js';
 import { LeagueDivisionBadge } from './LeagueDivisionBadge.js';
 
-function isLeagueCardVisible(data: LeagueLocalData): boolean {
+export function isLeagueCardVisible(data: LeagueLocalData): boolean {
   if (!isFeatureEnabled('league') || !isFeatureEnabled('account')) return false;
   const dash = data.cachedDashboard;
   return data.hasPlayedWeek || Boolean(dash?.hasPlayedWeek) || Boolean(dash?.pendingResult);

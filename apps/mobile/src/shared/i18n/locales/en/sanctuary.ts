@@ -25,8 +25,12 @@ export const enSanctuary = {
   victoryOverflowChapterSub: '+{{count}} stones added to {{targetName}}.',
   victoryReserveSub_one: '+{{count}} stone stored in reserve.',
   victoryReserveSub_other: '+{{count}} stones stored in reserve.',
+  victorySurplusStoredSub_one:
+    '+{{count}} surplus stone stored on this sanctuary (total: {{total}}).',
+  victorySurplusStoredSub_other:
+    '+{{count}} surplus stones stored on this sanctuary (total: {{total}}).',
   victoryReserveTooltip:
-    'This sanctuary is complete. Extra stones are saved for the next unlocked chapter.',
+    'This sanctuary is complete. Extra stones are stored on this sanctuary as surplus for later.',
   reserveToast_one: 'Sanctuary complete · +{{count}} stone in reserve',
   reserveToast_other: 'Sanctuary complete · +{{count}} stones in reserve',
   stoneFillToast_one: '+{{count}} stone · {{current}}/{{cost}}',
@@ -37,6 +41,10 @@ export const enSanctuary = {
   skipBubble: '{{tierName}} built · {{reward}} unlocked',
   reserveLabel_one: 'Reserve: {{count}} stone',
   reserveLabel_other: 'Reserve: {{count}} stones',
+  surplusInline_one: '+{{count}} surplus',
+  surplusInline_other: '+{{count}} surplus',
+  surplusNotice_one: 'Stored surplus: {{count}} stone (reusable later)',
+  surplusNotice_other: 'Stored surplus: {{count}} stones (reusable later)',
   replayLastBuild: 'Replay last build',
   pageFooter: 'Every victory awards cornerstones. They place themselves automatically.',
   lockedAriaLabel: '{{name}}, hidden under the clouds',

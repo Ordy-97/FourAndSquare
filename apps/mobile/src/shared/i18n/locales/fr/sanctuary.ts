@@ -25,8 +25,12 @@ export const frSanctuary = {
   victoryOverflowChapterSub: '+{{count}} pierres vers {{targetName}}.',
   victoryReserveSub_one: '+{{count}} pierre mise en réserve.',
   victoryReserveSub_other: '+{{count}} pierres mises en réserve.',
+  victorySurplusStoredSub_one:
+    '+{{count}} pierre en surplus sur ce sanctuaire (stock : {{total}}).',
+  victorySurplusStoredSub_other:
+    '+{{count}} pierres en surplus sur ce sanctuaire (stock : {{total}}).',
   victoryReserveTooltip:
-    'Ce sanctuaire est terminé. Les pierres en surplus attendent le prochain chapitre ouvert.',
+    'Ce sanctuaire est terminé. Les pierres obtenues en plus sont stockées en surplus sur ce sanctuaire pour plus tard.',
   reserveToast_one: 'Sanctuaire terminé · +{{count}} pierre en réserve',
   reserveToast_other: 'Sanctuaire terminé · +{{count}} pierres en réserve',
   stoneFillToast_one: '+{{count}} pierre · {{current}}/{{cost}}',
@@ -37,6 +41,10 @@ export const frSanctuary = {
   skipBubble: '{{tierName}} bâti · {{reward}} débloqué',
   reserveLabel_one: 'Réserve : {{count}} pierre',
   reserveLabel_other: 'Réserve : {{count}} pierres',
+  surplusInline_one: '+{{count}} en surplus',
+  surplusInline_other: '+{{count}} en surplus',
+  surplusNotice_one: 'Surplus stocké : {{count}} pierre (réutilisable plus tard)',
+  surplusNotice_other: 'Surplus stocké : {{count}} pierres (réutilisables plus tard)',
   replayLastBuild: 'Revoir la dernière construction',
   pageFooter: 'Chaque victoire rapporte des pierres d’angle. Elles se posent toutes seules.',
   lockedAriaLabel: '{{name}}, sous les nuages',

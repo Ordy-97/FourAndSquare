@@ -28,4 +28,28 @@ export const enTour = {
     description:
       'Well done on clearing level 17! Visit The Counter here to buy tactical bonuses and refill your lives.',
   },
+  mapWidgets: {
+    sanctuary: {
+      title: 'Quick Sanctuary Access',
+      description:
+        'Track your active chapter monument progress and view any stored surplus cornerstones.',
+    },
+    daily: {
+      title: 'Daily Challenge',
+      description:
+        'A fresh daily puzzle every UTC day: earn 3 stars for a cornerstone and keep your streak alive.',
+    },
+    league: {
+      title: 'Weekly League',
+      description: 'Check your current division, weekly leaderboard standing, and promotion zone.',
+    },
+    carnet: {
+      title: 'Pattern Notebook',
+      description: 'Browse discovered geometric patterns and earn additional cornerstones.',
+    },
+    shop: {
+      title: 'The Counter',
+      description: 'Open the shop anytime to grab tactical bonuses and refill your lives.',
+    },
+  },
 } as const;

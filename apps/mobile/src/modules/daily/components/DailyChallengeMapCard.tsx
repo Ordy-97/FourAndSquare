@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
-import Typography from '@mui/material/Typography';
 import { getMsUntilNextUtcMidnight, toUtcDateKey } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -83,15 +82,16 @@ function buildCardMeta(
 
 export interface DailyChallengeMapCardProps {
   readonly hidden?: boolean;
+  readonly inline?: boolean;
 }
 
 function DailyCardFace(p: {
   readonly unlocked: boolean;
   readonly meta: ReturnType<typeof buildCardMeta>;
   readonly showSavedAnim: boolean;
-  readonly label: string;
 }): ReactNode {
-  const { unlocked, meta, showSavedAnim, label } = p;
+  const { unlocked, meta, showSavedAnim } = p;
+  const isNew = unlocked && meta.stars === 0;
   return (
     <Box
       component="span"
@@ -100,32 +100,26 @@ function DailyCardFace(p: {
     >
       <Box component="span" className={styles.iconBadge}>
         <MiniGrid3x3 />
+        {unlocked && meta.dailyPlus ? (
+          <DailyCardFlameRow
+            lit={meta.stars > 0}
+            streak={meta.streak}
+            freezes={meta.freezes}
+            showMelt={showSavedAnim}
+          />
+        ) : null}
       </Box>
-      <Box component="span" className={styles.cardBody}>
-        <Box component="span" className={styles.titleRow}>
-          <Typography
-            component="span"
-            variant="caption"
-            sx={{ fontWeight: 800, fontSize: '0.76rem', lineHeight: 1.15, color: 'text.primary' }}
-          >
-            {label}
-          </Typography>
-          {unlocked && meta.dailyPlus ? (
-            <DailyCardFlameRow
-              lit={meta.stars > 0}
-              streak={meta.streak}
-              freezes={meta.freezes}
-              showMelt={showSavedAnim}
-            />
-          ) : null}
-        </Box>
+      <Box component="span" className={`${styles.cardBody} ${isNew ? styles.cardBodyNew : ''}`}>
         <CardStatusFooter unlocked={unlocked} stars={meta.stars} countdown={meta.countdown} />
       </Box>
     </Box>
   );
 }
 
-export function DailyChallengeMapCard({ hidden = false }: DailyChallengeMapCardProps): ReactNode {
+export function DailyChallengeMapCard({
+  hidden = false,
+  inline = false,
+}: DailyChallengeMapCardProps): ReactNode {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { completedLevels } = useEconomy();
@@ -136,7 +130,10 @@ export function DailyChallengeMapCard({ hidden = false }: DailyChallengeMapCardP
   const meta = buildCardMeta(unlocked, dailyData, nowMs, t);
 
   return (
-    <Box sx={CARD_CONTAINER_SX}>
+    <Box
+      sx={inline ? { position: 'relative' } : CARD_CONTAINER_SX}
+      data-tour={unlocked ? 'map-daily-card' : undefined}
+    >
       <StreakSavedBubble visible={unlocked && meta.dailyPlus && showSavedAnim} />
       <ButtonBase
         onClick={() => unlocked && void navigate('/daily')}
@@ -148,12 +145,7 @@ export function DailyChallengeMapCard({ hidden = false }: DailyChallengeMapCardP
         data-freezes={meta.freezes}
         className={styles.cardButton}
       >
-        <DailyCardFace
-          unlocked={unlocked}
-          meta={meta}
-          showSavedAnim={showSavedAnim}
-          label={t('daily.card.label')}
-        />
+        <DailyCardFace unlocked={unlocked} meta={meta} showSavedAnim={showSavedAnim} />
       </ButtonBase>
     </Box>
   );

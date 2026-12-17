@@ -89,6 +89,17 @@ export function SanctuaryGauge({
   );
 }
 
+function formatTierSuffix(
+  builtTiers: number,
+  stones: number,
+  nextCost: number,
+  t: (k: string, o?: Record<string, unknown>) => string,
+): string {
+  if (stones <= 0) return '';
+  if (builtTiers >= 4) return ` · ${t('sanctuary.surplusInline', { count: stones })}`;
+  return nextCost > 0 ? ` · ${stones}/${nextCost}` : '';
+}
+
 export function formatChapterTierMeta(
   opts: {
     readonly sanctuary: ChapterSanctuaryModel;
@@ -101,9 +112,6 @@ export function formatChapterTierMeta(
   const stones = opts.stones ?? 0;
   const nextCost = opts.builtTiers < 4 ? (opts.sanctuary.tiers[opts.builtTiers]?.cost ?? 0) : 0;
   const baseLabel = `${tierObj ? t(tierObj.nameKey) : t('sanctuary.ruinState')} · ${t('sanctuary.tierProgress', { tier: opts.builtTiers })}`;
-  return {
-    stones,
-    nextCost,
-    tierLabel: stones > 0 && nextCost > 0 ? `${baseLabel} · ${stones}/${nextCost}` : baseLabel,
-  };
+  const suffix = formatTierSuffix(opts.builtTiers, stones, nextCost, t);
+  return { stones, nextCost, tierLabel: `${baseLabel}${suffix}` };
 }

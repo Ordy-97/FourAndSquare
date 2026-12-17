@@ -72,9 +72,9 @@ export function advanceChapterStones(
     rewardIds.push(...rewards);
     tierEvents.push({ chapterId: chapter.id, tierNumber: built, rewardIds: rewards, trigger });
   }
-  const overflow = built >= SANCTUARY_TIER_COUNT ? stones : 0;
+  const overflow = 0;
   return {
-    nextProgress: { builtTiers: built, stones: built >= SANCTUARY_TIER_COUNT ? 0 : stones },
+    nextProgress: { builtTiers: built, stones },
     overflow,
     rewardIds,
     tierEvents,
@@ -89,38 +89,37 @@ export interface DistributeStonesParams {
   readonly trigger: 'auto' | 'catchup';
 }
 
-export function distributeStones({
-  state,
-  amount,
-  firstTarget,
-  ctx,
-  trigger,
-}: DistributeStonesParams) {
+export function distributeStones({ state, amount, firstTarget, trigger }: DistributeStonesParams) {
   const progress = { ...state.progress };
-  const builtTiers: TierBuiltEvent[] = [];
-  const addedBuilds: PendingBuild[] = [];
-  let primaryChapterId: string | null = null;
-  let remaining = amount;
-  let target = firstTarget;
-
-  while (remaining > 0 && target) {
-    primaryChapterId ??= target.id;
-    const prev = progress[target.id] ?? { builtTiers: 0, stones: 0 };
-    const step = advanceChapterStones(target, prev, remaining, trigger);
-    progress[target.id] = step.nextProgress;
-    builtTiers.push(...step.tierEvents);
-    if (step.nextProgress.builtTiers > prev.builtTiers) {
-      addedBuilds.push({
-        chapterId: target.id,
-        fromTier: prev.builtTiers,
-        toTier: step.nextProgress.builtTiers,
-        rewardIds: step.rewardIds,
-        stonesGained: remaining - step.overflow,
-      });
-    }
-    remaining = step.overflow;
-    target =
-      remaining > 0 ? findFirstUnfinishedUnlocked({ ...state, progress }, ctx.chapters) : null;
+  if (!firstTarget) {
+    return {
+      progress,
+      builtTiers: [] as TierBuiltEvent[],
+      addedBuilds: [] as PendingBuild[],
+      reserveDelta: amount,
+      primaryChapterId: null,
+    };
   }
-  return { progress, builtTiers, addedBuilds, reserveDelta: remaining, primaryChapterId };
+  const prev = progress[firstTarget.id] ?? { builtTiers: 0, stones: 0 };
+  const step = advanceChapterStones(firstTarget, prev, amount, trigger);
+  progress[firstTarget.id] = step.nextProgress;
+  const addedBuilds: PendingBuild[] =
+    step.nextProgress.builtTiers > prev.builtTiers
+      ? [
+          {
+            chapterId: firstTarget.id,
+            fromTier: prev.builtTiers,
+            toTier: step.nextProgress.builtTiers,
+            rewardIds: step.rewardIds,
+            stonesGained: amount,
+          },
+        ]
+      : [];
+  return {
+    progress,
+    builtTiers: step.tierEvents,
+    addedBuilds,
+    reserveDelta: 0,
+    primaryChapterId: firstTarget.id,
+  };
 }

@@ -1,13 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import { useTranslation } from 'react-i18next';
 import { analyticsService } from '../../../services/analyticsService.js';
 import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
 import { getBoardAudio } from '../../board/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import { useSanctuary } from '../hooks/useSanctuary.js';
+import { ReserveNotice, SurplusNotice } from './SanctuaryNotices.js';
 import { SanctuaryTierList } from './SanctuaryTierList.js';
 import {
   SanctuaryHeader,
@@ -30,28 +29,9 @@ function resolveNavNeighbors(unlocked: readonly SanctuaryPageChapter[], currentI
   return { prevId, nextId };
 }
 
-function ReserveNotice({ reserve }: { readonly reserve: number }): ReactNode {
-  const { t } = useTranslation();
-  if (reserve <= 0) return null;
-  return (
-    <Typography
-      variant="caption"
-      sx={{
-        display: 'block',
-        textAlign: 'center',
-        fontWeight: 800,
-        color: 'primary.main',
-        mb: 1.5,
-      }}
-    >
-      {t('sanctuary.reserveLabel', { count: reserve })}
-    </Typography>
-  );
-}
-
 const SCREEN_ROOT_SX = { minHeight: '100dvh', px: 2, pt: 2, pb: 10 } as const;
 
-function SanctuaryContent(props: {
+function SanctuaryContent(p: {
   readonly current: SanctuaryPageChapter;
   readonly prevId: string | null;
   readonly nextId: string | null;
@@ -63,8 +43,7 @@ function SanctuaryContent(props: {
   readonly onReplay: () => void;
 }): ReactNode {
   const navigate = useNavigate();
-  const { current, prevId, nextId, builtTiers, stones, reserve, replayCount, canReplay, onReplay } =
-    props;
+  const { current, builtTiers, stones, reserve } = p;
   return (
     <Box
       data-testid="sanctuary-screen"
@@ -73,12 +52,13 @@ function SanctuaryContent(props: {
       <Box sx={{ maxWidth: 480, mx: 'auto' }}>
         <SanctuaryHeader
           chapter={current}
-          prevId={prevId}
-          nextId={nextId}
+          prevId={p.prevId}
+          nextId={p.nextId}
           onBack={() => void navigate('/')}
           onNavigateChapter={(id) => void navigate(`/sanctuary/${id}`)}
         />
-        <SanctuaryHeroCard chapter={current} builtTiers={builtTiers} replayCount={replayCount} />
+        <SanctuaryHeroCard chapter={current} builtTiers={builtTiers} replayCount={p.replayCount} />
+        <SurplusNotice builtTiers={builtTiers} stones={stones} />
         <ReserveNotice reserve={reserve} />
         <SanctuaryTierList
           sanctuary={current.sanctuary}
@@ -86,7 +66,7 @@ function SanctuaryContent(props: {
           stones={stones}
           colorKey={current.colorKey}
         />
-        <SanctuaryPageFooter canReplay={canReplay} onReplay={onReplay} />
+        <SanctuaryPageFooter canReplay={p.canReplay} onReplay={p.onReplay} />
       </Box>
     </Box>
   );

@@ -103,7 +103,7 @@ export async function finalizeDailyVictory(input: {
     enableFreezes: dailyPlusOn,
   });
   const awardsStones = dailyPlusOn && isFeatureEnabled('sanctuaries');
-  const stonesEarned = outcome.isFirstCompletionToday && awardsStones ? (stars === 3 ? 2 : 1) : 0;
+  const stonesEarned = outcome.isFirstCompletionToday && awardsStones && stars === 3 ? 1 : 0;
 
   if (outcome.isFirstCompletionToday) {
     await applyFirstWinSideEffects({

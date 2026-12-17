@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
-import { DailyChallengeMapCard } from '../../daily/index.js';
 import { useMapScreenState } from '../hooks/useMapScreenState.js';
+import { useMapWidgetTours } from '../hooks/useMapWidgetTours.js';
 import { ComingSoonBanner } from './ComingSoonBanner/index.js';
 import { MapActionOverlays } from './MapActionOverlays.js';
 import { MapChaptersList } from './MapChaptersList.js';
 import { MapCloudHorizon } from './MapCloudHorizon.js';
+import { MapLeftWidgets } from './MapLeftWidgets.js';
 import { MapSidebar } from './MapSidebar.js';
 import { SequenceVisualOverlays } from './SequenceVisualOverlays.js';
 import { isNativePlatform } from '../../../shared/platform/index.js';
@@ -89,15 +90,36 @@ function MapBanners({
   );
 }
 
-export function MapScreen(): ReactNode {
-  useTrackScreen('map');
-  const state = useMapScreenState();
-  if (!state.isReady) return <MapLoading />;
-  const hideCard =
+function shouldHideMapCards(state: ReturnType<typeof useMapScreenState>): boolean {
+  return (
     state.adventure.isObjectiveOpen ||
     Boolean(state.buildPhase.presentation) ||
     Boolean(state.stoneFillPhase.stoneFillState) ||
-    state.discovery.mapDiscovery?.id === 'sanctuaryGhost';
+    state.discovery.mapDiscovery?.id === 'sanctuaryGhost'
+  );
+}
+
+function isMapTourReady(state: ReturnType<typeof useMapScreenState>, hideCard: boolean): boolean {
+  if (!state.isReady || hideCard || state.flightContext || state.motifContext) return false;
+  if (state.discovery.mapDiscovery) return false;
+  return Object.keys(state.adventure.completedLevels).length > 0;
+}
+
+function computeMapCardFlags(state: ReturnType<typeof useMapScreenState>) {
+  const hideCard = shouldHideMapCards(state);
+  const tourReady = isMapTourReady(state, hideCard);
+  const firstChapter = state.adventure.chapters[0];
+  const activeChapterId = state.adventure.activeLevel?.chapterId ?? firstChapter?.id ?? null;
+  return { hideCard, tourReady, activeChapterId };
+}
+
+export function MapScreen(): ReactNode {
+  useTrackScreen('map');
+  const state = useMapScreenState();
+  const { hideCard, tourReady, activeChapterId } = computeMapCardFlags(state);
+  useMapWidgetTours(tourReady);
+  if (!state.isReady) return <MapLoading />;
+
   return (
     <Box
       data-testid="adventure-map"
@@ -105,8 +127,8 @@ export function MapScreen(): ReactNode {
       onClick={state.handleMapClick}
     >
       <MapBanners state={state} />
-      <MapSidebar />
-      <DailyChallengeMapCard hidden={hideCard} />
+      <MapSidebar hidden={hideCard} activeChapterId={activeChapterId} />
+      <MapLeftWidgets hidden={hideCard} />
       <MapChaptersList
         adventure={state.adventure}
         visibleChapters={state.chapterVisibility.visibleChapters}

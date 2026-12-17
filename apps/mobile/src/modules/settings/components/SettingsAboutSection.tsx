@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import PrivacyTipOutlinedIcon from '@mui/icons-material/PrivacyTipOutlined';
 import { useTranslation } from 'react-i18next';
+import { InviteFriendButton } from '../../../features/invite/index.js';
 import { SettingsFeedbackEntry } from '../../feedback/index.js';
 import { APP_VERSION, SUPPORT_EMAIL } from '../../../shared/config/index.js';
 import {
@@ -88,18 +89,28 @@ const ABOUT_BOX_SX = {
   gap: 0.75,
 } as const;
 
+const ABOUT_LINKS_ROW_SX = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: 0.5,
+} as const;
+
 export function SettingsAboutSection(): ReactNode {
   const { t } = useTranslation();
 
   return (
     <Box sx={ABOUT_BOX_SX}>
-      <SettingsFeedbackEntry />
-      <SettingsPrivacyAndDeleteLinks />
-      <Typography variant="body2" color="text.secondary">
+      <Box sx={ABOUT_LINKS_ROW_SX}>
+        <InviteFriendButton context="settings" testId="settings-invite-friend-btn" />
+        <SettingsFeedbackEntry />
+      </Box>
+      <Box sx={ABOUT_LINKS_ROW_SX}>
+        <SettingsPrivacyAndDeleteLinks />
+      </Box>
+      <Typography variant="caption" color="text.secondary">
         {t('settings.about.versionValue', { version: APP_VERSION })}
-      </Typography>
-      <Typography variant="caption" color="text.disabled">
-        {t('settings.about.license')}
       </Typography>
     </Box>
   );
