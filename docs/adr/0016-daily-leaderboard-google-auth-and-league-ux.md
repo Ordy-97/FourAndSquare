@@ -42,3 +42,12 @@
 - **Icône Sanctuaire (`MapSanctuarySidebarItem`)** : couleur dynamique accordée au chapitre actif (`--mui-palette-chapters-${colorKey}-accent`).
 - **Rail gauche (`MapLeftWidgets`)** : espacement vertical élargi (`gap: 2.5`) entre le pavé Défi du jour et le pavé Classements.
 - **Pavé Classements (`LeagueMapCard`)** : design doré/ambré distinct (`--fas-league-pave-*` clair/sombre dans `arenaTokens.scss`), libellé court (`Podium` / `Ranks` ou points de la semaine), visible en permanence dès que le drapeau `league` est actif.
+- **Début de page automatique (`useScrollToTopExceptMap`)** : réinitialisation de la position de défilement à `(0, 0)` dans `AppLayout` lors de tout changement de route hors carte Aventure (`/`).
+
+---
+
+## 5. Correctifs classement Défi du jour & Profil Cosmétiques (Lot 9 — `#/profile`)
+
+- **Visibilité universelle du classement Défi du jour (`20261218010000_daily_leaderboard_open_visibility.sql`)** : `daily_get_leaderboard(p_date, p_limit, p_device_id)` inclut toutes les victoires du jour (`solved = true`), même sans compte Google ou sans chrono legacy, reconnaît `isMe` via `auth_user_id` ou `p_device_id`, et expose `equippedCosmetics`. Côté client, `syncReplayDailyResult` et `syncTodayLocalDailyResult` synchronisent automatiquement un score local déjà validé au rejeu ou à l'ouverture de l'onglet.
+- **Message Ligue neutre** : suppression de toute mention du nombre ou du manque de joueurs dans les messages d'attente de la ligue.
+- **Lot 9 — Profil & Récompenses (`#/profile`)** : `ProfileScreen`, `ProfileHeaderCard` et `CosmeticCollectionGrid` permettent de consulter les 47 récompenses SVG (`Sanctuaire` + `Ligue`) et d'équiper cadres, titres, badges (≤ 3), thèmes de grille et accessoires mascotte via `useCosmeticsStore`, avec synchro vers `players.equipped_cosmetics`, accessibles depuis `MapProfileSidebarItem` et `XpIndicator`.

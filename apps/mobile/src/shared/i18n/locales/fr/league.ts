@@ -28,13 +28,13 @@ export const frLeague = {
   countdownHoursMinutes: '{{hours}}h {{minutes}}m',
   countdownMinutes: '{{minutes}} min',
   pointsValue: '{{points}} pts',
-  emptyGroupTitle: 'Classement de ligue bientôt complet',
+  emptyGroupTitle: 'Ligue hebdomadaire bientôt disponible',
   emptyGroupHint:
-    'Le classement hebdomadaire sera disponible dès que d’autres joueurs auront joué cette semaine. Consulte en attendant le classement du Défi du jour !',
+    'Le classement hebdomadaire de ta division sera bientôt disponible. En attendant, consulte le classement du Défi du jour !',
   friendsTitle: 'Classement entre amis (30 j)',
   friendsHint:
-    'Le groupe complet de division sera bientôt disponible dès 8 joueurs inscrits. Tu peux aussi voir le classement du Défi du jour !',
-  smallGroupNotice: 'Petit groupe : pas de descente, montée à {{points}} pts.',
+    'Le classement complet de ta division sera bientôt disponible. Tu peux aussi voir le classement du Défi du jour !',
+  smallGroupNotice: 'Montée en division supérieure à {{points}} pts.',
   signInForLeagueTitle: 'Connecte-toi avec Google',
   signInForLeagueHint:
     'Connecte ton compte Google dans les réglages pour participer aux ligues hebdomadaires. En attendant, consulte le classement du Défi du jour !',
@@ -53,6 +53,7 @@ export const frLeague = {
     loadError: 'Impossible de charger le classement du jour pour le moment.',
     attemptsShort: '{{count}} essai',
     attemptsShortPlural: '{{count}} essais',
+    movesShort: 'coups',
     myRankSummary: 'Ton rang : #{{rank}} / {{total}} · {{attempts}} · {{time}}',
     anonymousPlayer: 'Joueur',
     reminderSignInHint:

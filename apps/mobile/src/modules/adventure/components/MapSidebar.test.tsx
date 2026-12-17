@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { resetFeatureFlagOverrides, setFeatureFlagOverride } from '../../../shared/config/index.js';
+import {
+  resetFeatureFlagOverrides,
+  setFeatureFlagOverride,
+  setFeatureFlagOverrides,
+} from '../../../shared/config/index.js';
 import '../../../shared/i18n/index.js';
 import { useEconomyStore } from '../../economy/index.js';
 import { DEFAULT_MOTIFS_DATA, useMotifsStore } from '../../motifs/index.js';
@@ -60,5 +64,24 @@ describe('MapSidebar Component', () => {
 
     fireEvent.click(btn);
     expect(screen.getByTestId('sanctuary-dest')).toBeDefined();
+  });
+
+  it('renders Profile/Rewards shortcut when cosmetics flag is enabled and navigates to /profile', () => {
+    setFeatureFlagOverrides({ sanctuaries: false, cosmetics: true });
+    useEconomyStore.setState({ isShopUnlocked: false });
+    useMotifsStore.setState({ data: DEFAULT_MOTIFS_DATA });
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path="/" element={<MapSidebar isShopUnlocked={false} />} />
+          <Route path="/profile" element={<div data-testid="profile-dest" />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const profileBtn = screen.getByTestId('map-profile-button');
+    fireEvent.click(profileBtn);
+    expect(screen.getByTestId('profile-dest')).toBeDefined();
   });
 });

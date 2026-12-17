@@ -1,7 +1,11 @@
 import { getDaysSinceEpoch } from '@fourandsquare/game-core';
 import type { DailyStreakChestReward } from '../config/dailyConfig.js';
 import type { DailyDayRecord, DailyStorageData } from '../model/schema.js';
-import { computeNextStreak, resolveMilestonesAndFreeze } from './dailyCompletionHelpers.js';
+import {
+  computeCumulatedTimeMs,
+  computeNextStreak,
+  resolveMilestonesAndFreeze,
+} from './dailyCompletionHelpers.js';
 import { reconcileStreakFreezeInState, resolveStreakAnchor } from './dailyStreakFreeze.js';
 
 export interface DailyCompletionInput {
@@ -77,19 +81,12 @@ function applyFirstCompletion(
 ): DailyCompletionOutcome {
   const enableFreezes = input.enableFreezes ?? true;
   const reconciled = reconcileStreakFreezeInState(data, input.dateKey, enableFreezes).nextData;
-  const attemptsToWin = Math.max(1, getTodayAttemptCount(reconciled, input.dateKey));
-  const prevElapsed =
-    reconciled.activeAttemptDate === input.dateKey ? (reconciled.activeAttemptElapsedMs ?? 0) : 0;
-  const totalTimeMs = Math.max(
-    1,
-    prevElapsed + Math.max(0, Math.round(input.attemptElapsedMs ?? 0)),
-  );
   const record: DailyDayRecord = {
     puzzleId: input.puzzleId,
     stars: input.stars,
     moves: input.moves,
-    attemptsToWin,
-    totalTimeMs,
+    attemptsToWin: Math.max(1, getTodayAttemptCount(reconciled, input.dateKey)),
+    totalTimeMs: computeCumulatedTimeMs(reconciled, input.dateKey, input.attemptElapsedMs),
     completedAtMs: input.nowMs,
   };
   const { nextStreak, nextLastCompleted } = computeNextStreak(reconciled, input.dateKey);

@@ -51,3 +51,13 @@ export function resolveMilestonesAndFreeze(
   const coinsEarned = DAILY_COINS_BY_STARS[stars] + (streakChest?.coins ?? 0);
   return { ...freezeRes, streakChest, claimedMilestones, coinsEarned };
 }
+
+export function computeCumulatedTimeMs(
+  reconciled: DailyStorageData,
+  dateKey: string,
+  attemptElapsedMs?: number,
+): number {
+  const prevElapsed =
+    reconciled.activeAttemptDate === dateKey ? (reconciled.activeAttemptElapsedMs ?? 0) : 0;
+  return Math.max(1, prevElapsed + Math.max(0, Math.round(attemptElapsedMs ?? 0)));
+}

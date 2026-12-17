@@ -27,8 +27,11 @@ export type {
   CosmeticsData,
   OwnedCatalogItem,
 } from './model/schema.js';
-export { parseCosmeticCatalog, getCosmeticCatalog, findCatalogItem } from './data/catalogLoader.js';
+export { getCosmeticCatalog, findCatalogItem, parseCosmeticCatalog } from './data/catalogLoader.js';
+export { getCosmeticArtUrl } from './data/cosmeticAssets.js';
 export { setCosmeticsStoragePort, getCosmeticsStorage } from './storage/cosmeticsStorage.js';
+export { isItemEquipped, useCosmeticsStore } from './store/cosmeticsStore.js';
+export { ProfileScreen } from './components/ProfileScreen.js';
 export {
   SLOT_TO_COSMETIC_TYPE,
   grantCosmeticInState,

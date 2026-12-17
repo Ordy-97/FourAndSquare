@@ -13,12 +13,14 @@ export interface EconomyBarProps {
   readonly overrideCoins?: number;
   readonly overrideStars?: number;
   readonly onCoinsClick?: () => void;
+  readonly onXpClick?: () => void;
 }
 
 export function EconomyBar({
   overrideCoins,
   overrideStars,
   onCoinsClick,
+  onXpClick,
 }: EconomyBarProps = {}): ReactNode {
   const { xp, coins, totalStars } = useEconomy();
   const { lives, maxLives, formattedCountdown } = useLives();
@@ -38,7 +40,7 @@ export function EconomyBar({
         gap: { xs: 0.25, sm: 0.75 },
       }}
     >
-      <XpIndicator xp={xp} />
+      <XpIndicator xp={xp} onClick={onXpClick} />
       <Box
         sx={{
           display: 'flex',

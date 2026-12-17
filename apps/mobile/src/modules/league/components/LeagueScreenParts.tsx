@@ -12,31 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { LeagueDashboard } from '../model/schema.js';
 import { LeagueLeaderboardList } from './LeagueLeaderboardList.js';
-
-export function LeagueStatusAlerts(p: {
-  readonly offline: boolean;
-  readonly showLoadError: boolean;
-  readonly onRetry: () => void;
-}): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <>
-      {p.offline && <Alert severity="info">{t('league.offlineHint')}</Alert>}
-      {p.showLoadError && (
-        <Alert
-          severity="warning"
-          action={
-            <Button size="small" onClick={p.onRetry}>
-              {t('league.retry')}
-            </Button>
-          }
-        >
-          {t('league.loadError')}
-        </Alert>
-      )}
-    </>
-  );
-}
+export { LeagueStatusAlerts } from './LeagueStatusAlerts.js';
 
 function LeagueNoticeCard(p: {
   readonly testId: string;
@@ -76,6 +52,9 @@ function LeagueSmallGroupSection(p: {
   readonly onSwitchToDaily?: () => void;
 }): ReactNode {
   const { t } = useTranslation();
+  const pointsHint = p.dashboard.group
+    ? ` ${t('league.smallGroupNotice', { points: LEAGUE_SMALL_GROUP_PROMOTION_POINTS })}`
+    : '';
   return (
     <Stack spacing={1.5} data-testid="league-soon-notice">
       <Alert
@@ -88,10 +67,8 @@ function LeagueSmallGroupSection(p: {
           )
         }
       >
-        {t('league.friendsHint')}{' '}
-        {p.dashboard.group
-          ? t('league.smallGroupNotice', { points: LEAGUE_SMALL_GROUP_PROMOTION_POINTS })
-          : ''}
+        {t('league.friendsHint')}
+        {pointsHint}
       </Alert>
       <Typography variant="subtitle2" fontWeight={800}>
         {t('league.friendsTitle')}
@@ -106,28 +83,32 @@ function LeagueSmallGroupSection(p: {
   );
 }
 
+function UnlinkedLeagueNotice({ onSwitchToDaily }: { readonly onSwitchToDaily?: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  return (
+    <LeagueNoticeCard
+      testId="league-unlinked-state"
+      title={t('league.signInForLeagueTitle')}
+      hint={t('league.signInForLeagueHint')}
+      primaryAction={
+        <Button variant="contained" onClick={() => void navigate('/settings')}>
+          {t('league.signInCta')}
+        </Button>
+      }
+      onSwitchToDaily={onSwitchToDaily}
+    />
+  );
+}
+
 export function LeagueBody(p: {
   readonly dashboard: LeagueDashboard | null;
   readonly sessionId: string | null;
   readonly onSwitchToDaily?: () => void;
 }): ReactNode {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   if (!p.dashboard) {
-    if (p.sessionId) return null;
-    return (
-      <LeagueNoticeCard
-        testId="league-unlinked-state"
-        title={t('league.signInForLeagueTitle')}
-        hint={t('league.signInForLeagueHint')}
-        primaryAction={
-          <Button variant="contained" onClick={() => void navigate('/settings')}>
-            {t('league.signInCta')}
-          </Button>
-        }
-        onSwitchToDaily={p.onSwitchToDaily}
-      />
-    );
+    return p.sessionId ? null : <UnlinkedLeagueNotice onSwitchToDaily={p.onSwitchToDaily} />;
   }
   const group = p.dashboard.group;
   if (!group && p.dashboard.friendsLeaderboard.length <= 1) {

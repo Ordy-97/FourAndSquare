@@ -1,6 +1,21 @@
 export const enCosmetics = {
-  profileTitle: 'Profile',
+  profileTitle: 'Profile & Rewards',
+  openProfileAria: 'Open profile and rewards',
+  mapShortcutTooltip: 'Rewards & Profile',
+  defaultPlayerName: 'Player',
   none: 'None',
+  unlockedCounter: '{{owned}} / {{total}} unlocked',
+  equippedBadge: 'Equipped',
+  tapToEquip: 'Tap any unlocked reward to equip it.',
+  badgesFullHint: 'Maximum 3 badges equipped. Unequip one first.',
+  lockedHint: 'Unlocked from: {{source}}',
+  emptyCategory: 'No rewards in this category.',
+  sources: {
+    sanctuary: 'Sanctuary',
+    league: 'Weekly League',
+    adventure: 'Adventure',
+    daily: 'Daily Challenge',
+  },
   rarities: {
     common: 'Common',
     rare: 'Rare',

@@ -7,10 +7,14 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { toUtcDateKey } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
 import {
   fetchDailyLeaderboard,
   formatDailyDuration,
+  getDailyClock,
+  getDailyStorage,
+  submitDailyResult,
   type DailyLeaderboardResult,
 } from '../../daily/index.js';
 import {
@@ -19,6 +23,21 @@ import {
   formatAttemptsLabel,
 } from './DailyLeaderboardParts.js';
 import styles from './LeagueLeaderboardList.module.scss';
+
+async function syncTodayLocalDailyResult(): Promise<void> {
+  const todayKey = toUtcDateKey(getDailyClock().now());
+  const local = await getDailyStorage().load();
+  const rec = local.history[todayKey];
+  if (!rec) return;
+  await submitDailyResult({
+    dailyDate: todayKey,
+    solved: true,
+    moves: rec.moves,
+    stars: rec.stars as 1 | 2 | 3,
+    attempts: rec.attemptsToWin,
+    totalTimeMs: rec.totalTimeMs ?? 1000,
+  });
+}
 
 function DailyEmptyCard({ onPlayDaily }: { readonly onPlayDaily: () => void }): ReactNode {
   const { t } = useTranslation();
@@ -57,7 +76,10 @@ function DailyLeaderboardContent({
             rank: result.me.rank,
             total: result.totalCount,
             attempts: formatAttemptsLabel(result.me.attempts, t),
-            time: formatDailyDuration(result.me.totalTimeMs),
+            time:
+              result.me.totalTimeMs > 0
+                ? formatDailyDuration(result.me.totalTimeMs)
+                : `${result.me.moves} ${t('league.dailyTab.movesShort')}`,
           })}
         </Alert>
       )}
@@ -74,9 +96,7 @@ function DailyLeaderboardContent({
   );
 }
 
-export function DailyLeaderboardTab(): ReactNode {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
+function useDailyLeaderboardState() {
   const [state, setState] = useState<{
     readonly status: 'loading' | 'loaded' | 'error';
     readonly result: DailyLeaderboardResult | null;
@@ -84,6 +104,7 @@ export function DailyLeaderboardTab(): ReactNode {
 
   const loadBoard = useCallback(async () => {
     setState((prev) => ({ status: 'loading', result: prev.result }));
+    await syncTodayLocalDailyResult();
     const result = await fetchDailyLeaderboard();
     setState(result ? { status: 'loaded', result } : { status: 'error', result: null });
   }, []);
@@ -91,6 +112,14 @@ export function DailyLeaderboardTab(): ReactNode {
   useEffect(() => {
     void loadBoard();
   }, [loadBoard]);
+
+  return { state, loadBoard };
+}
+
+export function DailyLeaderboardTab(): ReactNode {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { state, loadBoard } = useDailyLeaderboardState();
 
   if (state.status === 'loading' && !state.result) {
     return (

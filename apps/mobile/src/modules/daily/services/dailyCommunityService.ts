@@ -15,6 +15,14 @@ export const dailyLeaderboardEntrySchema = z.object({
   rank: z.number().int().positive(),
   pseudo: z.string().nullable().default(null),
   avatarSeed: z.string().nullable().default(null),
+  equippedCosmetics: z
+    .object({
+      frame: z.string().nullable().optional(),
+      title: z.string().nullable().optional(),
+      badges: z.array(z.string()).optional(),
+    })
+    .optional()
+    .default({}),
   attempts: z.number().int().positive(),
   totalTimeMs: z.number().int().nonnegative(),
   moves: z.number().int().positive(),
@@ -36,6 +44,7 @@ export type DailyLeaderboardEntry = z.infer<typeof dailyLeaderboardEntrySchema>;
 export type DailyLeaderboardResult = z.infer<typeof dailyLeaderboardResultSchema>;
 
 export function formatDailyDuration(ms: number): string {
+  if (ms <= 0) return '';
   const totalSec = Math.max(1, Math.round(ms / 1000));
   if (totalSec < 60) return `${totalSec} s`;
   const mins = Math.floor(totalSec / 60);
@@ -81,6 +90,7 @@ export async function fetchDailyLeaderboard(
     const { data, error } = await supabase.rpc('daily_get_leaderboard', {
       p_date: dailyDate ?? null,
       p_limit: limit,
+      p_device_id: getOrCreateDeviceId(),
     });
     if (error || !data) return null;
     const parsed = dailyLeaderboardResultSchema.safeParse(data);

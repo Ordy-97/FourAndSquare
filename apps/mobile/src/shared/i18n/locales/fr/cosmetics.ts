@@ -1,6 +1,21 @@
 export const frCosmetics = {
-  profileTitle: 'Profil',
+  profileTitle: 'Profil & Récompenses',
+  openProfileAria: 'Ouvrir le profil et les récompenses',
+  mapShortcutTooltip: 'Récompenses & Profil',
+  defaultPlayerName: 'Joueur',
   none: 'Aucun',
+  unlockedCounter: '{{owned}} / {{total}} débloqués',
+  equippedBadge: 'Équipé',
+  tapToEquip: 'Appuie sur une récompense débloquée pour l’équiper.',
+  badgesFullHint: 'Maximum 3 badges équipés. Retire un badge avant d’en ajouter un autre.',
+  lockedHint: 'Obtenu via : {{source}}',
+  emptyCategory: 'Aucune récompense dans cette catégorie.',
+  sources: {
+    sanctuary: 'Sanctuaire',
+    league: 'Ligue hebdo',
+    adventure: 'Aventure',
+    daily: 'Défi du jour',
+  },
   rarities: {
     common: 'Commun',
     rare: 'Rare',

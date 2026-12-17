@@ -61,6 +61,7 @@ function TopBarShell(p: {
   readonly streakSlot: ReactNode;
   readonly onHome: () => void;
   readonly onShop: () => void;
+  readonly onProfile?: () => void;
   readonly onSettings: () => void;
   readonly settingsLabel: string;
 }): ReactNode {
@@ -68,7 +69,11 @@ function TopBarShell(p: {
     <Container maxWidth="md" disableGutters sx={BAR_CONTAINER_SX}>
       <TopStatusBar>
         <Box sx={TOP_BAR_INNER_SX}>
-          <TopBarBrand onNavigateHome={p.onHome} onOpenShop={p.onShop} />
+          <TopBarBrand
+            onNavigateHome={p.onHome}
+            onOpenShop={p.onShop}
+            onOpenProfile={p.onProfile}
+          />
           <TopBarActions
             isSettings={p.isSettings}
             onOpenSettings={p.onSettings}
@@ -108,6 +113,7 @@ export function StickyTopBar(): ReactNode {
         streakSlot={streakSlot}
         onHome={() => void navigate('/')}
         onShop={() => void navigate('/shop')}
+        onProfile={isFeatureEnabled('cosmetics') ? () => void navigate('/profile') : undefined}
         onSettings={() => void navigate('/settings')}
         settingsLabel={t('settings.title')}
       />

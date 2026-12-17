@@ -3,6 +3,7 @@ import Paper from '@mui/material/Paper';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { useEconomy } from '../../economy/index.js';
 import { useMotifs } from '../../motifs/index.js';
+import { MapProfileSidebarItem } from './MapProfileSidebarItem.js';
 import {
   MapCarnetSidebarItem,
   MapSanctuarySidebarItem,
@@ -22,6 +23,7 @@ function buildSidebarChildren(params: {
   readonly sanctuaryColorKey: string | null;
   readonly hasDiscoveredAny: boolean;
   readonly shopActive: boolean;
+  readonly profileActive: boolean;
 }): readonly ReactNode[] {
   const items: ReactNode[] = [];
   if (params.sanctuaryChapter) {
@@ -39,6 +41,9 @@ function buildSidebarChildren(params: {
   if (params.shopActive) {
     items.push(<MapShopSidebarItem key="shop" />);
   }
+  if (params.profileActive) {
+    items.push(<MapProfileSidebarItem key="profile" />);
+  }
   return items;
 }
 
@@ -55,11 +60,13 @@ export function MapSidebar({
   const sanctuaryChapter = isFeatureEnabled('sanctuaries') ? activeChapterId : null;
   const sanctuaryColorKey = activeChapterColorKey ?? sanctuaryChapter;
   const shopActive = isShopUnlocked ?? economy.isShopUnlocked;
+  const profileActive = isFeatureEnabled('cosmetics');
   const items = buildSidebarChildren({
     sanctuaryChapter,
     sanctuaryColorKey,
     hasDiscoveredAny,
     shopActive,
+    profileActive,
   });
   if (items.length === 0) return null;
 

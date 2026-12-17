@@ -51,9 +51,11 @@ export function TopBarActions({
 export function TopBarBrand({
   onNavigateHome,
   onOpenShop,
+  onOpenProfile,
 }: {
   readonly onNavigateHome: () => void;
   readonly onOpenShop: () => void;
+  readonly onOpenProfile?: () => void;
 }): ReactNode {
   return (
     <Box
@@ -79,7 +81,7 @@ export function TopBarBrand({
       >
         <Logo size={24} />
       </IconButton>
-      <EconomyBar onCoinsClick={onOpenShop} />
+      <EconomyBar onCoinsClick={onOpenShop} onXpClick={onOpenProfile} />
     </Box>
   );
 }

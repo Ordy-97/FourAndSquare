@@ -28,13 +28,13 @@ export const enLeague = {
   countdownHoursMinutes: '{{hours}}h {{minutes}}m',
   countdownMinutes: '{{minutes}}m',
   pointsValue: '{{points}} pts',
-  emptyGroupTitle: 'League ranking coming soon',
+  emptyGroupTitle: 'Weekly league coming soon',
   emptyGroupHint:
-    'The weekly league will fill up as more players join this week. Meanwhile, check the global Daily Challenge ranking!',
+    'Your weekly division ranking will be available soon. Meanwhile, check the global Daily Challenge ranking!',
   friendsTitle: 'Friends ranking (30d)',
   friendsHint:
-    'Full division group will unlock soon once 8 players join. Meanwhile, check the Daily Challenge ranking!',
-  smallGroupNotice: 'Small group: no relegation, promotion at {{points}} pts.',
+    'Your full division ranking will be available soon. Meanwhile, check the Daily Challenge ranking!',
+  smallGroupNotice: 'Promotion at {{points}} pts.',
   signInForLeagueTitle: 'Sign in with Google',
   signInForLeagueHint:
     'Link your Google account in Settings to join weekly leagues. You can already explore the global Daily Challenge ranking!',
@@ -53,6 +53,7 @@ export const enLeague = {
     loadError: 'Unable to load today’s ranking right now.',
     attemptsShort: '{{count}} try',
     attemptsShortPlural: '{{count}} tries',
+    movesShort: 'moves',
     myRankSummary: 'Your rank: #{{rank}} / {{total}} · {{attempts}} · {{time}}',
     anonymousPlayer: 'Player',
     reminderSignInHint:

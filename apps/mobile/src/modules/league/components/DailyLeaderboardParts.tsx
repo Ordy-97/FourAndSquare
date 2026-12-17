@@ -63,11 +63,33 @@ export function DailyIdentityReminders({
   );
 }
 
+function DailyRowTrailing({ entry }: { readonly entry: DailyLeaderboardEntry }): ReactNode {
+  const { t } = useTranslation();
+  const attemptsLabel = formatAttemptsLabel(entry.attempts, t);
+  const tail =
+    entry.totalTimeMs > 0
+      ? formatDailyDuration(entry.totalTimeMs)
+      : `${entry.moves} ${t('league.dailyTab.movesShort')}`;
+  return (
+    <Stack alignItems="flex-end" spacing={0.1} sx={{ flexShrink: 0 }}>
+      <Typography variant="caption" fontWeight={800}>
+        {attemptsLabel} · {tail}
+      </Typography>
+      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.25 }}>
+        <StarRoundedIcon sx={{ fontSize: 14, color: 'warning.main' }} />
+        <Typography variant="caption" color="text.secondary" fontWeight={700}>
+          {entry.stars}/3
+        </Typography>
+      </Box>
+    </Stack>
+  );
+}
+
 export function DailyEntryRow({ entry }: { readonly entry: DailyLeaderboardEntry }): ReactNode {
   const { t } = useTranslation();
   const displayName =
     entry.pseudo?.trim() || `${t('league.dailyTab.anonymousPlayer')} #${entry.rank}`;
-  const attemptsLabel = formatAttemptsLabel(entry.attempts, t);
+  const avatarClass = entry.equippedCosmetics?.frame ? styles.frameBadge : undefined;
   return (
     <Box
       className={entry.isMe ? `${styles.row} ${styles.selfRow}` : styles.row}
@@ -80,6 +102,7 @@ export function DailyEntryRow({ entry }: { readonly entry: DailyLeaderboardEntry
       <Avatar
         src={getArenaAvatarDataUri(entry.avatarSeed ?? `daily-${entry.rank}`)}
         alt={displayName}
+        className={avatarClass}
         sx={{ width: 34, height: 34 }}
       />
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 0.75 }}>
@@ -88,17 +111,7 @@ export function DailyEntryRow({ entry }: { readonly entry: DailyLeaderboardEntry
         </Typography>
         {entry.isMe && <Chip size="small" color="primary" label={t('league.youBadge')} />}
       </Box>
-      <Stack alignItems="flex-end" spacing={0.1} sx={{ flexShrink: 0 }}>
-        <Typography variant="caption" fontWeight={800}>
-          {attemptsLabel} · {formatDailyDuration(entry.totalTimeMs)}
-        </Typography>
-        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.25 }}>
-          <StarRoundedIcon sx={{ fontSize: 14, color: 'warning.main' }} />
-          <Typography variant="caption" color="text.secondary" fontWeight={700}>
-            {entry.stars}/3
-          </Typography>
-        </Box>
-      </Stack>
+      <DailyRowTrailing entry={entry} />
     </Box>
   );
 }

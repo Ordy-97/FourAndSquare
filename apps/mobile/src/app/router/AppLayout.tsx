@@ -91,12 +91,26 @@ function useAccountAndLeagueBootstrap(): void {
   }, [accountUserId]);
 }
 
+function useScrollToTopExceptMap(pathname: string): void {
+  useEffect(() => {
+    if (pathname === '/') return;
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }, [pathname]);
+}
+
 export function AppLayout(): ReactNode {
   useFeedbackQueueBootstrap();
   useSaveTransferBootstrap();
   usePendingInviteRedirect();
   useAccountAndLeagueBootstrap();
   const { pathname } = useLocation();
+  useScrollToTopExceptMap(pathname);
   const suppressPwa = isPwaSuppressedPath(pathname);
   const isPlayScreen =
     pathname.startsWith('/adventure/play') ||

@@ -62,6 +62,9 @@ const LeagueScreen = lazy(() =>
 const AuthCallbackScreen = lazy(() =>
   import('../../modules/account/index.js').then((m) => ({ default: m.AuthCallbackScreen })),
 );
+const ProfileScreen = lazy(() =>
+  import('../../modules/cosmetics/index.js').then((m) => ({ default: m.ProfileScreen })),
+);
 
 function CarnetRoute(): ReactNode {
   return isFeatureEnabled('motifs') ? <CarnetScreen /> : <Navigate to="/" replace />;
@@ -69,6 +72,10 @@ function CarnetRoute(): ReactNode {
 
 function LeagueRoute(): ReactNode {
   return isFeatureEnabled('league') ? <LeagueScreen /> : <Navigate to="/" replace />;
+}
+
+function ProfileRoute(): ReactNode {
+  return isFeatureEnabled('cosmetics') ? <ProfileScreen /> : <Navigate to="/" replace />;
 }
 
 function ShopRoute(): ReactNode {
@@ -117,6 +124,7 @@ export function AppRouter(): ReactNode {
           <Route path="/daily" element={<DailyChallengeScreen />} />
           <Route path="/carnet" element={<CarnetRoute />} />
           <Route path="/league" element={<LeagueRoute />} />
+          <Route path="/profile" element={<ProfileRoute />} />
           <Route path="/sanctuary/:chapterId" element={<SanctuaryRoute />} />
           <Route path="/online" element={<ArenaScreen />} />
           <Route path="/arena" element={<ArenaLegacyRedirect />} />

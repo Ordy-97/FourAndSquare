@@ -6,8 +6,8 @@
 
 - Branche en cours : `feat/l7-league`
 - Dernier commit : `07b51e1` (`feat/l7-league` ; précédent `22259f2`)
-- Dernier `pnpm check` : vert (`eslint`, `stylelint`, `typecheck`, `312` game-core + `10` ui + `828` mobile sur `240` fichiers, build PWA `252` entrées / `7282.30 KiB`, 18 décembre 2026)
-- Dernier `pnpm e2e` : `13/13` ciblés verts (`league`, `dailyLeaderboard`, `account`, `dailyChallenge`, `dailyPlus`, `settings`, `E2E_WORKERS=1`, 18 décembre 2026)
+- Dernier `pnpm check` : vert (`eslint`, `stylelint`, `typecheck`, `312` game-core + `10` ui + `831` mobile sur `242` fichiers, build PWA `258` entrées / `7298.08 KiB`, 18 décembre 2026)
+- Dernier `pnpm e2e` : `14/14` ciblés verts (`profileCosmetics`, `league`, `dailyLeaderboard`, `account`, `dailyChallenge`, `dailyPlus`, `settings`, `E2E_WORKERS=1`, 18 décembre 2026)
 - Mis à jour le : 18 décembre 2026
 
 ## Reprise rapide
@@ -17,7 +17,7 @@
 ## Prochaines étapes
 
 1. Finaliser la checklist physique Android (`google-services.json`, Play App Signing SHA-256 dans `assetlinks.json`, licences audio dans `docs/ASSETS.md`), puis build Play Store (`android:bundle`)
-2. Après lancement : Lots 8 & 9 (`expeditions`, `cosmetics` / `#/profile`), éventuel système de quêtes/notifications de quêtes, et P10 iOS (`docs/playstore-readiness.md`)
+2. Après lancement : Lot 8 (`expeditions`), éventuel système de quêtes/notifications de quêtes, et P10 iOS (`docs/playstore-readiness.md`)
 
 ## Historique condensé
 
@@ -61,6 +61,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | L7-LIGUE           | Ligue hebdomadaire en divisions (SQL + RLS + `pg_cron`, Edge `league-submit` & `send-push`, `game-core`, `modules/league`, UI)                         | Validé  | [lots.md](history/lots.md)                                                      |
 | PRE-STORE-POLISH   | Sanctuaires sans débordement + surplus, Défi 1 pierre (3★), pavés Carte + Tours, Paramètres épurés, Custom Tab OAuth & ADR 0015                        | Validé  | `22259f2` · [playstore-readiness.md](playstore-readiness.md)                    |
 | DAILY-LB-OAUTH     | Auth Google uniquement (`ACCOUNT_ANONYMOUS_ENABLED=false`), classement mondial Défi du jour (`player_identity`), fix Ligue (`500`/CORS) & design Carte | Validé  | `07b51e1` · [ADR 0016](adr/0016-daily-leaderboard-google-auth-and-league-ux.md) |
+| L9-COSMETICS-UX    | Classement Défi ouvert + backfill, messages Ligue neutres, scroll début de page hors Carte et Profil/Cosmétiques Lot 9 (`#/profile`)                   | Validé  | [ADR 0016](adr/0016-daily-leaderboard-google-auth-and-league-ux.md)             |
 
 ## Questions ouvertes
 
