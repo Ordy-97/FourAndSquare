@@ -27,10 +27,7 @@ export function VictoryBodyContent(props: VictoryBodyContentProps): ReactNode {
   const showSlotStars = Boolean(isFeatureEnabled('motifs') && starSlotsConfig && earnedSlots);
   return (
     <>
-      <Box
-        data-testid="result-stars-row"
-        sx={{ display: 'flex', justifyContent: 'center', mb: 1.5 }}
-      >
+      <Box data-testid="result-stars-row" sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
         {showSlotStars && starSlotsConfig && earnedSlots ? (
           <VictoryStarSlots
             starSlots={starSlotsConfig}
@@ -52,7 +49,7 @@ export function VictoryBodyContent(props: VictoryBodyContentProps): ReactNode {
       {streak > 0 ? (
         <Box
           data-testid="result-streak-chip"
-          sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}
+          sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}
         >
           <StreakBadge count={streak} label={t('adventure.result.winsUnit', { count: streak })} />
         </Box>

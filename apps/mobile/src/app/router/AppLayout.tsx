@@ -6,6 +6,7 @@ import { hasValidPendingInviteRoom } from '../../shared/invite/index.js';
 import { holdOverlaySlotIfFree, releaseOverlaySlot } from '../../shared/lib/overlaySlot.js';
 import { isNativePlatform } from '../../shared/platform/index.js';
 import { PwaInstallDialog, usePwaInstall } from '../../shared/pwa/index.js';
+import { PostVictoryPwaInstallOverlay } from '../../features/onboarding/index.js';
 import { PushNotificationPromptOverlay } from '../../modules/notifications/index.js';
 import { useFeedbackQueueBootstrap } from '../../modules/feedback/index.js';
 import {
@@ -14,13 +15,13 @@ import {
   generateSaveTransferCode,
   useSaveTransferBootstrap,
 } from '../../modules/save-transfer/index.js';
-import { AccountOverlays, useAccountStore } from '../../modules/account/index.js';
-import { useCosmeticsStore } from '../../modules/cosmetics/index.js';
-import { LeagueWeekResultDialog, useLeagueStore } from '../../modules/league/index.js';
-import { isFeatureEnabled } from '../../shared/config/index.js';
+import { AccountOverlays } from '../../modules/account/index.js';
+import { useEconomyStore } from '../../modules/economy/index.js';
+import { LeagueWeekResultDialog } from '../../modules/league/index.js';
 import { AppNativeBridge } from '../native/AppNativeBridge.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { StickyTopBar } from './StickyTopBar.js';
+import { useAccountAndLeagueBootstrap, useScrollToTopExceptMap } from './useAppLayoutEffects.js';
 import { usePendingInviteRedirect } from './usePendingInviteRedirect.js';
 
 function ScreenFallback(): ReactNode {
@@ -41,14 +42,17 @@ const getOutletSx = (isPlayScreen: boolean) => ({
   overflow: isPlayScreen ? 'hidden' : 'visible',
 });
 
-function AppOverlays({
+function PwaAppOverlays({
   pwa,
   suppressPwa,
+  pathname,
 }: {
   readonly pwa: ReturnType<typeof usePwaInstall>;
   readonly suppressPwa: boolean;
+  readonly pathname: string;
 }): ReactNode {
   const openGuide = pwa.isGuideOpen && !suppressPwa;
+  const completedLevelsCount = useEconomyStore((s) => Object.keys(s.completedLevels).length);
   useEffect(() => {
     if (openGuide) return holdOverlaySlotIfFree('pwaInstall');
     releaseOverlaySlot('pwaInstall');
@@ -56,7 +60,15 @@ function AppOverlays({
   }, [openGuide]);
   return (
     <>
-      <BottomNavBar />
+      <PostVictoryPwaInstallOverlay
+        completedLevelsCount={completedLevelsCount}
+        suppressed={suppressPwa || openGuide}
+        isMapScreen={pathname === '/'}
+        onOpenGuide={pwa.openGuide}
+        onInstallAccepted={async () => {
+          await generateSaveTransferCode('install', true);
+        }}
+      />
       <PwaInstallDialog
         open={openGuide}
         onClose={pwa.closeGuide}
@@ -65,6 +77,23 @@ function AppOverlays({
         onPromptNative={() => void pwa.promptInstall()}
         transferCodeSlot={<InstallTransferCodeBox open={openGuide} />}
       />
+    </>
+  );
+}
+
+function AppOverlays({
+  pwa,
+  suppressPwa,
+  pathname,
+}: {
+  readonly pwa: ReturnType<typeof usePwaInstall>;
+  readonly suppressPwa: boolean;
+  readonly pathname: string;
+}): ReactNode {
+  return (
+    <>
+      <BottomNavBar />
+      <PwaAppOverlays pwa={pwa} suppressPwa={suppressPwa} pathname={pathname} />
       <SaveTransferOverlays />
       <AccountOverlays />
       <LeagueWeekResultDialog />
@@ -81,32 +110,6 @@ function isPwaSuppressedPath(pathname: string): boolean {
     pathname.startsWith('/online') ||
     pathname.startsWith('/arena')
   );
-}
-
-function useAccountAndLeagueBootstrap(): void {
-  const accountUserId = useAccountStore((s) => s.session?.userId ?? null);
-  useEffect(() => {
-    void useAccountStore.getState().bootstrap();
-    if (isFeatureEnabled('cosmetics')) {
-      void useCosmeticsStore.getState().load();
-    }
-  }, []);
-  useEffect(() => {
-    void useLeagueStore.getState().load();
-  }, [accountUserId]);
-}
-
-function useScrollToTopExceptMap(pathname: string): void {
-  useEffect(() => {
-    if (pathname === '/') return;
-    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    }
-    if (typeof document !== 'undefined') {
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    }
-  }, [pathname]);
 }
 
 export function AppLayout(): ReactNode {
@@ -145,7 +148,7 @@ export function AppLayout(): ReactNode {
           <Outlet />
         </Suspense>
       </Box>
-      <AppOverlays pwa={pwa} suppressPwa={suppressPwa} />
+      <AppOverlays pwa={pwa} suppressPwa={suppressPwa} pathname={pathname} />
     </Box>
   );
 }

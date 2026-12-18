@@ -1,5 +1,6 @@
 export const SANCTUARY_STORAGE_KEY = 'fourandsquare:sanctuary:v1' as const;
 export const SANCTUARY_SCHEMA_VERSION = 1 as const;
+export const SANCTUARY_CATCHUP_KEY = 'sanctuaryCatchup_v1' as const;
 
 export const SANCTUARY_ZONE_HEIGHT = 280;
 export const SANCTUARY_CARD_ART_WIDTH = 250;

@@ -60,7 +60,6 @@ export function MapSanctuarySidebarItem({
           void navigate(`/sanctuary/${chapterId}`);
         }}
         data-testid="map-sanctuary-button"
-        data-tour="map-sanctuary-card"
         data-chapter-color={resolvedColorKey}
         sx={buildSanctuaryBtnSx(resolvedColorKey)}
       >

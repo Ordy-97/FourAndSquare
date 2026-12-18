@@ -50,6 +50,9 @@ export {
   computePawnPath,
   interpolatePawnPosition,
   refreshSanctuaryChapterContext,
+  computeCatchupStonesByChapter,
+  resetSanctuaryCatchupForTest,
+  runSanctuaryCatchupMigration,
 } from './services/index.js';
 export type {
   LevelRepository,

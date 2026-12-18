@@ -48,6 +48,7 @@ export const pendingBuildSchema = z.object({
 export const sanctuaryDataSchema = z.object({
   progress: z.record(z.string().min(1), chapterProgressSchema).default({}),
   reserve: z.number().int().nonnegative().default(0),
+  chapterReserves: z.record(z.string().min(1), z.number().int().nonnegative()).default({}),
   pendingBuilds: z.array(pendingBuildSchema).default([]),
   buildsWatched: z.number().int().nonnegative().default(0),
   lastBuild: pendingBuildSchema.nullable().default(null),
@@ -63,6 +64,7 @@ export type SanctuaryData = z.infer<typeof sanctuaryDataSchema>;
 export const DEFAULT_SANCTUARY_DATA: SanctuaryData = {
   progress: {},
   reserve: 0,
+  chapterReserves: {},
   pendingBuilds: [],
   buildsWatched: 0,
   lastBuild: null,

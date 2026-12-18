@@ -2,37 +2,11 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { Logo } from '../../../shared/ui/index.js';
-import { PwaInstallModal } from '../../../features/onboarding/components/PwaInstallModal/index.js';
-import { PwaInstallDialog } from '../../../shared/pwa/index.js';
-import { InstallTransferCodeBox } from '../../save-transfer/index.js';
 import { CONTAINER_SX, TITLE_SX } from './FirstLaunchSplashScreenStyles.js';
 import { useFirstLaunchSplashController } from './useFirstLaunchSplashController.js';
 
 export interface FirstLaunchSplashScreenProps {
   readonly targetRoute?: string;
-}
-
-function SplashInstallOverlays({
-  c,
-}: {
-  readonly c: ReturnType<typeof useFirstLaunchSplashController>;
-}): ReactNode {
-  return (
-    <>
-      <PwaInstallModal
-        open={c.showInstall}
-        onInstall={c.handleInstall}
-        onDismiss={c.handleDismiss}
-      />
-      <PwaInstallDialog
-        open={c.showGuide}
-        onClose={c.handleGuideClose}
-        platform={c.platform}
-        canPromptNative={false}
-        transferCodeSlot={<InstallTransferCodeBox open={c.showGuide} />}
-      />
-    </>
-  );
 }
 
 export function FirstLaunchSplashScreen({
@@ -47,7 +21,6 @@ export function FirstLaunchSplashScreen({
       <Typography variant="h3" component="h1" sx={TITLE_SX}>
         FourAndSquare
       </Typography>
-      <SplashInstallOverlays c={c} />
     </Box>
   );
 }

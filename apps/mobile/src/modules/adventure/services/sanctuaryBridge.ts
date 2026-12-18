@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { calculateTotalStars, useEconomyStore, type LevelRecord } from '../../economy/index.js';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import {
+  hasPendingChapterReserve,
   setSanctuaryChapterResolver,
   useSanctuaryStore,
   type CreditChapterContext,
@@ -10,6 +11,7 @@ import {
 import type { Chapter } from '../model/types.js';
 import { getLevelRepository } from './levelRepository.js';
 import { getActiveLevel, isChapterUnlocked } from './progression.js';
+import { runSanctuaryCatchupMigration } from './sanctuaryCatchupMigration.js';
 import { getAdventureStorage } from '../storage/adventureStorage.js';
 
 export function buildCreditContext(params: {
@@ -63,6 +65,7 @@ export function useSyncSanctuaryContext(
   isReady: boolean,
 ): void {
   const reserve = useSanctuaryStore((s) => s.reserve);
+  const chapterReserves = useSanctuaryStore((s) => s.chapterReserves);
   const isLoaded = useSanctuaryStore((s) => s.isLoaded);
 
   useEffect(() => {
@@ -70,9 +73,9 @@ export function useSyncSanctuaryContext(
     const ctx = buildCreditContext({ chapters, boughtChapters, completedLevels });
     setSanctuaryChapterResolver(() => ctx);
     if (!isLoaded) {
-      void useSanctuaryStore.getState().load();
-    } else if (reserve > 0) {
+      void runSanctuaryCatchupMigration().then(() => useSanctuaryStore.getState().load());
+    } else if (hasPendingChapterReserve({ reserve, chapterReserves }, ctx)) {
       void useSanctuaryStore.getState().syncReserve(ctx);
     }
-  }, [isReady, chapters, boughtChapters, completedLevels, reserve, isLoaded]);
+  }, [isReady, chapters, boughtChapters, completedLevels, reserve, chapterReserves, isLoaded]);
 }

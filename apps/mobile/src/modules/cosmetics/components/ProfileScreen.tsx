@@ -73,6 +73,23 @@ function useProfileController() {
   };
 }
 
+function SlotFullSnackbar({
+  open,
+  onClose,
+}: {
+  readonly open: boolean;
+  readonly onClose: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <Snackbar open={open} autoHideDuration={3000} onClose={onClose}>
+      <Alert severity="info" onClose={onClose}>
+        {t('cosmetics.badgesFullHint')}
+      </Alert>
+    </Snackbar>
+  );
+}
+
 export function ProfileScreen({
   arenaPseudo = null,
   arenaAvatarSeed = null,
@@ -110,11 +127,7 @@ export function ProfileScreen({
           onToggle={handleToggle}
         />
       </Stack>
-      <Snackbar open={slotFullOpen} autoHideDuration={3000} onClose={closeSlotFull}>
-        <Alert severity="info" onClose={closeSlotFull}>
-          {t('cosmetics.badgesFullHint')}
-        </Alert>
-      </Snackbar>
+      <SlotFullSnackbar open={slotFullOpen} onClose={closeSlotFull} />
     </AppScreen>
   );
 }

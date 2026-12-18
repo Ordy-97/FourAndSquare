@@ -3,7 +3,11 @@ import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { releaseOverlaySlot, requestOverlaySlot } from '../../../shared/lib/overlaySlot.js';
 import { getBoardAudio } from '../../board/index.js';
 import { useDiscoveryStore, type DiscoveryId } from '../../discovery/index.js';
-import { useSanctuaryStore } from '../../sanctuary/index.js';
+import {
+  getSanctuaryChapterContext,
+  hasPendingChapterReserve,
+  useSanctuaryStore,
+} from '../../sanctuary/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import type { SequenceContext, SequencePhase } from '../model/sequenceTypes.js';
 import type { AdventureLevel, Chapter } from '../model/types.js';
@@ -57,9 +61,9 @@ async function runMapOpenDiscovery(params: {
   await store.takeNext({ surface: 'map', opensNewObjectiveSheet: opensNewRule });
 }
 
-function canRunDiscoveryCheck(isReady: boolean, loaded: boolean, reserve: number): boolean {
+function canRunDiscoveryCheck(isReady: boolean, loaded: boolean, hasReserve: boolean): boolean {
   if (!isReady || !isFeatureEnabled('discovery')) return false;
-  return !isFeatureEnabled('sanctuaries') || (loaded && reserve === 0);
+  return !isFeatureEnabled('sanctuaries') || (loaded && !hasReserve);
 }
 
 function useDiscoveryTriggerEffect(params: {
@@ -73,11 +77,16 @@ function useDiscoveryTriggerEffect(params: {
 }) {
   const sanctuaryLoaded = useSanctuaryStore((s) => s.isLoaded);
   const reserve = useSanctuaryStore((s) => s.reserve);
+  const chapterReserves = useSanctuaryStore((s) => s.chapterReserves);
   const lastSeqRef = useRef<string | null>(null);
   const mapCheckedRef = useRef(false);
 
   useEffect(() => {
-    if (!canRunDiscoveryCheck(params.isReady, sanctuaryLoaded, reserve)) return;
+    const hasReserve = hasPendingChapterReserve(
+      { reserve, chapterReserves },
+      getSanctuaryChapterContext(),
+    );
+    if (!canRunDiscoveryCheck(params.isReady, sanctuaryLoaded, hasReserve)) return;
     const isEndGame = params.phase === 'objective' || params.phase === 'done';
     const seqId = params.context?.sequenceId;
     if (isEndGame && seqId) {
@@ -93,7 +102,7 @@ function useDiscoveryTriggerEffect(params: {
     if (params.phase !== 'idle' || mapCheckedRef.current) return;
     mapCheckedRef.current = true;
     void runMapOpenDiscovery(params);
-  }, [params, sanctuaryLoaded, reserve]);
+  }, [params, sanctuaryLoaded, reserve, chapterReserves]);
 }
 
 function useDiscoverySlotBridge(activeId: DiscoveryId | undefined) {

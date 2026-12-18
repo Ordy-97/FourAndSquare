@@ -69,6 +69,9 @@ export function setupLocalStorage(ecoOverrides: Record<string, unknown> = {}): v
       localStorage.setItem(k, s);
       localStorage.setItem(`CapacitorStorage.${k}`, s);
     }
+    localStorage.setItem('sanctuaryCatchup_v1', '1');
+    localStorage.setItem('CapacitorStorage.sanctuaryCatchup_v1', '1');
+    localStorage.setItem('pwa_install_dismissed', '1');
   } catch (err) {
     console.error('setupLocalStorage error', err);
   }
@@ -140,6 +143,9 @@ export function setupUnlockedLevels(options?: SetupUnlockedOptions | number): vo
       localStorage.setItem(k, s);
       localStorage.setItem(`CapacitorStorage.${k}`, s);
     }
+    localStorage.setItem('sanctuaryCatchup_v1', '1');
+    localStorage.setItem('CapacitorStorage.sanctuaryCatchup_v1', '1');
+    localStorage.setItem('pwa_install_dismissed', '1');
   } catch (err) {
     console.error('setupUnlockedLevels error', err);
   }

@@ -1,11 +1,16 @@
 export * from './config/sanctuaryConfig.js';
 export * from './model/schema.js';
-export { setSanctuaryStoragePort, getSanctuaryStorage } from './storage/sanctuaryStorage.js';
+export {
+  setSanctuaryStoragePort,
+  getSanctuaryStorage,
+  getSanctuaryStoragePort,
+} from './storage/sanctuaryStorage.js';
 export {
   creditStones,
   applyReserveCatchup,
   consumeNextPendingBuild,
 } from './services/sanctuaryCredits.js';
+export { hasPendingChapterReserve } from './services/sanctuaryCatchupHelpers.js';
 export type {
   StoneSource,
   SanctuaryChapterMeta,
@@ -13,6 +18,7 @@ export type {
   CreditChapterContext,
   TierBuiltEvent,
   CreditStonesResult,
+  ApplyReserveCatchupOptions,
 } from './services/sanctuaryCredits.js';
 export {
   setSanctuaryChapterResolver,

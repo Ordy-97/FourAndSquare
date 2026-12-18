@@ -29,11 +29,6 @@ export const enTour = {
       'Well done on clearing level 17! Visit The Counter here to buy tactical bonuses and refill your lives.',
   },
   mapWidgets: {
-    sanctuary: {
-      title: 'Quick Sanctuary Access',
-      description:
-        'Track your active chapter monument progress and view any stored surplus cornerstones.',
-    },
     daily: {
       title: 'Daily Challenge',
       description:

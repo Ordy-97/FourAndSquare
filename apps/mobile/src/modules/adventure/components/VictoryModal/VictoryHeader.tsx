@@ -12,7 +12,7 @@ export interface VictoryHeaderProps {
 }
 
 const TROPHY_SX = {
-  fontSize: 56,
+  fontSize: 40,
   color: '#F5C518',
   animation: 'fasBounceIn 400ms ease forwards',
 };
@@ -38,14 +38,14 @@ export function VictoryHeader({ onClose, closeTestId }: VictoryHeaderProps): Rea
       >
         <CloseIcon fontSize="small" />
       </IconButton>
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1, mb: 1 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 0.25, mb: 0.25 }}>
         <EmojiEventsIcon data-testid="victory-modal-trophy" sx={TROPHY_SX} />
       </Box>
       <Typography
         variant="h5"
         component="h2"
         data-testid="victory-modal-title"
-        sx={{ fontWeight: 'bold', color: 'success.main', textAlign: 'center', mb: 1.5 }}
+        sx={{ fontWeight: 'bold', color: 'success.main', textAlign: 'center', mb: 1 }}
       >
         {t('adventure.result.victoryTitle', 'Victory!')}
       </Typography>
