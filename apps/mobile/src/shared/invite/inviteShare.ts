@@ -28,11 +28,14 @@ export function buildInviteUrl(
   roomCode?: string,
   context?: InviteContext,
   baseUrl?: string,
+  terrainId?: string,
 ): string {
   if (roomCode && context === 'friendly_lobby') {
-    return buildFriendlyInviteUrl(roomCode, baseUrl);
+    return buildFriendlyInviteUrl(roomCode, baseUrl, terrainId);
   }
-  return roomCode ? `${INVITE_BASE_URL}#/arena?join=${roomCode}` : INVITE_BASE_URL;
+  if (!roomCode) return INVITE_BASE_URL;
+  const terrainQ = terrainId ? `&terrain=${encodeURIComponent(terrainId)}` : '';
+  return `${INVITE_BASE_URL}#/arena?join=${roomCode}${terrainQ}`;
 }
 
 export function buildWhatsAppUrl(fullText: string): string {

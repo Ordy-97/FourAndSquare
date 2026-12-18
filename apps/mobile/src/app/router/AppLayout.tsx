@@ -14,6 +14,10 @@ import {
   generateSaveTransferCode,
   useSaveTransferBootstrap,
 } from '../../modules/save-transfer/index.js';
+import { AccountOverlays, useAccountStore } from '../../modules/account/index.js';
+import { useCosmeticsStore } from '../../modules/cosmetics/index.js';
+import { LeagueWeekResultDialog, useLeagueStore } from '../../modules/league/index.js';
+import { isFeatureEnabled } from '../../shared/config/index.js';
 import { AppNativeBridge } from '../native/AppNativeBridge.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { StickyTopBar } from './StickyTopBar.js';
@@ -35,14 +39,6 @@ const getOutletSx = (isPlayScreen: boolean) => ({
   display: 'flex',
   flexDirection: 'column' as const,
   overflow: isPlayScreen ? 'hidden' : 'visible',
-  animation: 'screenFadeIn 200ms ease-out',
-  '@keyframes screenFadeIn': {
-    '0%': { opacity: 0 },
-    '100%': { opacity: 1 },
-  },
-  '@media (prefers-reduced-motion: reduce)': {
-    animation: 'none',
-  },
 });
 
 function AppOverlays({
@@ -70,6 +66,8 @@ function AppOverlays({
         transferCodeSlot={<InstallTransferCodeBox open={openGuide} />}
       />
       <SaveTransferOverlays />
+      <AccountOverlays />
+      <LeagueWeekResultDialog />
       <PushNotificationPromptOverlay />
       <AppNativeBridge />
     </>
@@ -85,11 +83,39 @@ function isPwaSuppressedPath(pathname: string): boolean {
   );
 }
 
+function useAccountAndLeagueBootstrap(): void {
+  const accountUserId = useAccountStore((s) => s.session?.userId ?? null);
+  useEffect(() => {
+    void useAccountStore.getState().bootstrap();
+    if (isFeatureEnabled('cosmetics')) {
+      void useCosmeticsStore.getState().load();
+    }
+  }, []);
+  useEffect(() => {
+    void useLeagueStore.getState().load();
+  }, [accountUserId]);
+}
+
+function useScrollToTopExceptMap(pathname: string): void {
+  useEffect(() => {
+    if (pathname === '/') return;
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }, [pathname]);
+}
+
 export function AppLayout(): ReactNode {
   useFeedbackQueueBootstrap();
   useSaveTransferBootstrap();
   usePendingInviteRedirect();
+  useAccountAndLeagueBootstrap();
   const { pathname } = useLocation();
+  useScrollToTopExceptMap(pathname);
   const suppressPwa = isPwaSuppressedPath(pathname);
   const isPlayScreen =
     pathname.startsWith('/adventure/play') ||
@@ -114,7 +140,7 @@ export function AppLayout(): ReactNode {
       }}
     >
       <StickyTopBar />
-      <Box key={pathname} sx={getOutletSx(isPlayScreen)}>
+      <Box sx={getOutletSx(isPlayScreen)}>
         <Suspense fallback={<ScreenFallback />}>
           <Outlet />
         </Suspense>

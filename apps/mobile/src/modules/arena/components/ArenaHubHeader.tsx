@@ -7,6 +7,12 @@ import Typography from '@mui/material/Typography';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import MonetizationOnOutlinedIcon from '@mui/icons-material/MonetizationOnOutlined';
 import { useTranslation } from 'react-i18next';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
+import {
+  CosmeticAvatarFrame,
+  EquippedTitleAndBadges,
+  useCosmeticsStore,
+} from '../../cosmetics/index.js';
 import type { ArenaPlayerProfile } from '../model/index.js';
 import { getArenaAvatarDataUri } from '../services/avatarService.js';
 import type { OnlineMode } from './OnlineModeTabs.js';
@@ -100,9 +106,24 @@ function HeroIdentity({
   readonly onEditProfile?: () => void;
 }): ReactNode {
   const { t } = useTranslation();
+  const cosmeticsOn = isFeatureEnabled('cosmetics');
+  const equipped = useCosmeticsStore((s) => s.data.equipped);
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
-      <Avatar src={getArenaAvatarDataUri(profile.avatarSeed)} alt={profile.pseudo} sx={AVATAR_SX} />
+      {cosmeticsOn ? (
+        <CosmeticAvatarFrame
+          avatarSeed={profile.avatarSeed}
+          frameId={equipped.frame}
+          displayName={profile.pseudo}
+          size={44}
+        />
+      ) : (
+        <Avatar
+          src={getArenaAvatarDataUri(profile.avatarSeed)}
+          alt={profile.pseudo}
+          sx={AVATAR_SX}
+        />
+      )}
       <Box sx={{ minWidth: 0 }}>
         <Typography
           variant="subtitle1"
@@ -113,6 +134,7 @@ function HeroIdentity({
           {mode === 'friendly' ? t('arena.friendlyTitle') : t('arena.title')}
         </Typography>
         <HeroPseudoRow profile={profile} onEditProfile={onEditProfile} />
+        {cosmeticsOn && <EquippedTitleAndBadges equipped={equipped} inverted />}
       </Box>
     </Box>
   );

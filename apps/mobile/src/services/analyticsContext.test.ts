@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEVICE_ID_STORAGE_KEY } from '../shared/device/index.js';
 import { ACQ_SRC_STORAGE_KEY } from './acquisitionSource.js';

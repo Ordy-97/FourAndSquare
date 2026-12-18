@@ -1,0 +1,62 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, transparent 20%, var(--fas-mascot-scrim) 80%);
+  opacity: 0.78;
+  transition: opacity 250ms ease;
+}
+
+.stoneToken {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1405;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.skipToast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bottom-nav-actual-height, 68px) + 74px);
+  transform: translateX(-50%);
+  z-index: 1400;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--mui-palette-text-primary);
+  color: var(--mui-palette-background-paper);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  box-shadow: var(--fas-arena-card-shadow);
+  animation: toastFade 250ms ease both;
+}
+
+@keyframes toastFade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stoneToken {
+    display: none;
+  }
+}

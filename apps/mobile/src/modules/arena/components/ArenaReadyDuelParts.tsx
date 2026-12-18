@@ -10,6 +10,8 @@ import type { PlayerId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
 import type { ArenaRoom } from '../model/index.js';
 import { getArenaAvatarDataUri } from '../services/avatarService.js';
+import { formatArenaTerrainLabel } from './arenaTerrainDisplay.js';
+import { TerrainUpdateBanner } from './TerrainUpdateBanner.js';
 import duelStyles from './ArenaDuelStyles.module.scss';
 
 export interface DuelFighterSlot {
@@ -47,7 +49,8 @@ export function DuelRulesHeader({ room }: { readonly room: ArenaRoom }): ReactNo
     room.targetScore === 0
       ? t('arena.targetOpenGrid')
       : t('arena.targetPoints', { count: room.targetScore });
-  const rulesText = `${room.gridSize}×${room.gridSize} · ${room.turnSeconds} s · ${target}`;
+  const terrainText = formatArenaTerrainLabel(room, t);
+  const rulesText = `${terrainText} · ${room.turnSeconds} s · ${target}`;
   return (
     <Box sx={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
       <Typography variant="h6" sx={{ fontWeight: 900, lineHeight: 1.1 }}>
@@ -57,7 +60,13 @@ export function DuelRulesHeader({ room }: { readonly room: ArenaRoom }): ReactNo
         {t('arena.duelReadySubtitle')}
       </Typography>
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.75, flexWrap: 'wrap' }}>
-        <Chip size="small" variant="outlined" label={rulesText} sx={{ fontWeight: 800 }} />
+        <Chip
+          size="small"
+          variant="outlined"
+          data-testid="arena-terrain-chip"
+          label={rulesText}
+          sx={{ fontWeight: 800 }}
+        />
         {room.potAmount > 0 && (
           <Chip
             size="small"
@@ -68,6 +77,7 @@ export function DuelRulesHeader({ room }: { readonly room: ArenaRoom }): ReactNo
           />
         )}
       </Box>
+      <TerrainUpdateBanner minAppVersion={room.minAppVersion} />
     </Box>
   );
 }

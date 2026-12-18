@@ -92,6 +92,7 @@ function DailyBoardSession({ data }: { readonly data: LoadedDailyState }): React
         dateKey={data.dateKey}
         outcome={vm.outcome}
         solveRatePct={vm.solveRatePct}
+        leaderboard={vm.leaderboard}
         onRetry={vm.handleRestart}
         onBackToMap={vm.goBack}
       />

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_SALON_CONFIG, type SalonConfig } from '../model/index.js';
-import { loadSalonConfig, saveSalonConfig } from '../storage/index.js';
+import { type SalonConfig } from '../model/index.js';
+import { loadSalonConfig, resolveDefaultSalonConfig, saveSalonConfig } from '../storage/index.js';
 
 export function useSalonStorage() {
-  const [config, setConfigState] = useState<SalonConfig>(DEFAULT_SALON_CONFIG);
+  const [config, setConfigState] = useState<SalonConfig>(() => resolveDefaultSalonConfig());
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {

@@ -14,8 +14,9 @@ export interface ArenaTimeoutResult {
 export function buildArenaLevelConfig(roomConfig: ArenaRoomConfig): LevelConfig {
   const hasTarget = roomConfig.targetScore > 0;
   return parseLevelConfig({
-    nbCol: roomConfig.gridSize,
-    nbRow: roomConfig.gridSize,
+    nbCol: roomConfig.gridCols ?? roomConfig.gridSize,
+    nbRow: roomConfig.gridRows ?? roomConfig.gridSize,
+    squareSizes: roomConfig.squareSizes,
     only: false,
     iaLevel: 0,
     turnTimer: roomConfig.turnSeconds,

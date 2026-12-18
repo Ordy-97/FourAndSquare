@@ -11,6 +11,16 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
   readonly VITE_SUPABASE_ANON_KEY?: string;
   readonly VITE_VAPID_PUBLIC_KEY?: string;
+  readonly VITE_FEATURE_MOTIFS?: string;
+  readonly VITE_FEATURE_SANCTUARIES?: string;
+  readonly VITE_FEATURE_DISCOVERY?: string;
+  readonly VITE_FEATURE_DAILY_PLUS?: string;
+  readonly VITE_FEATURE_SQUARE_SIZES?: string;
+  readonly VITE_FEATURE_ONLINE_TERRAINS?: string;
+  readonly VITE_FEATURE_ACCOUNT?: string;
+  readonly VITE_FEATURE_LEAGUE?: string;
+  readonly VITE_FEATURE_EXPEDITIONS?: string;
+  readonly VITE_FEATURE_COSMETICS?: string;
 }
 
 interface ImportMeta {

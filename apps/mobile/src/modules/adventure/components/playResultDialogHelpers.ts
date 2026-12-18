@@ -5,11 +5,13 @@ import type { AdventureLevel } from '../model/types.js';
 import { getBoardAudio } from '../../board/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import { extractResultStats, resolveBonusesOffered } from './PlayResultFeedback.js';
+import type { VictorySanctuarySummary } from './VictoryModal/VictorySanctuaryCard.js';
 
 export const NON_DIALOG_PHASES = new Set([
   'illuminate',
   'idle',
   'flight',
+  'build',
   'pawn',
   'objective',
   'done',
@@ -23,7 +25,11 @@ export function usePostResultExitEffect(
 ): void {
   useEffect(() => {
     const isPostResult =
-      phase === 'flight' || phase === 'pawn' || phase === 'objective' || phase === 'done';
+      phase === 'flight' ||
+      phase === 'build' ||
+      phase === 'pawn' ||
+      phase === 'objective' ||
+      phase === 'done';
     if (!isSheetOpen && isPostResult && loop.playResult) {
       if (loop.showArenaUnlock) loop.dismissResultDialog();
       else if (!loop.isResultDismissed) onExit();
@@ -68,11 +74,21 @@ export function usePlayResultDialogHandlers(
   };
 }
 
-export function useDefeatAudioEffect(isDialogOpen: boolean, isVictory: boolean): void {
+export function useResultModalAudioLifecycle(isDialogOpen: boolean, isVictory: boolean): void {
   useEffect(() => {
-    if (isDialogOpen && !isVictory && useSettingsStore.getState().soundEnabled) {
-      getBoardAudio().play('lose');
+    const audio = getBoardAudio();
+    if (!isDialogOpen) return;
+    audio.stop?.('win');
+    if (!isVictory && useSettingsStore.getState().soundEnabled) {
+      audio.stop?.('lose');
+      audio.play('lose');
     }
+    return () => {
+      audio.stop?.('victoryModal');
+      audio.stop?.('star');
+      audio.stop?.('lose');
+      audio.stop?.('win');
+    };
   }, [isDialogOpen, isVictory]);
 }
 
@@ -88,6 +104,7 @@ export function buildResultDialogProps(
     readonly isShopUnlocked: boolean;
     readonly feedbackSlot: ReactNode;
     readonly disableEscapeOrClose: boolean;
+    readonly sanctuarySummary?: VictorySanctuarySummary;
   },
 ) {
   const { loop, level, sequence } = props;
@@ -95,6 +112,7 @@ export function buildResultDialogProps(
     levelId: level.id,
     onboardingMetrics: loop.onboardingMetrics,
     ...extractResultStats(loop.playResult),
+    starSlotsConfig: level.config.starSlots,
     bonusesOffered: resolveBonusesOffered(level),
     animatedStars: sequence.displayedStars,
     animatedXp: sequence.displayedXp,

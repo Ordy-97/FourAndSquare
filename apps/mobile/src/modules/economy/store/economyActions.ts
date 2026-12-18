@@ -8,10 +8,11 @@ import {
 import {
   applyDefeatLifeLoss,
   calculateCoinsGain,
-  calculateLevelStars,
   calculateRegeneratedLives,
   calculateTotalStars,
   calculateXpGain,
+  resolveNextLevelRecord,
+  type VictoryOutcomeInput,
 } from '../services/index.js';
 import { getEconomyClock } from './economyClock.js';
 import { getEconomyStorage } from './economyStorage.js';
@@ -33,19 +34,16 @@ export function computeRegen(
 export function buildVictoryState(
   state: EconomyData,
   levelNumber: number,
-  starsEarned: number,
+  outcome: VictoryOutcomeInput,
   now: number,
 ): { data: EconomyData; nextLevels: Record<string, LevelRecord> } {
   const levelKey = String(levelNumber);
   const isFirstWin = !state.completedLevels[levelKey];
-  const prevStars = state.completedLevels[levelKey]?.stars;
-
   const xpGain = calculateXpGain(levelNumber, isFirstWin);
   const coinsGain = calculateCoinsGain(isFirstWin);
-  const nextStars = calculateLevelStars(prevStars, starsEarned);
   const nextLevels: Record<string, LevelRecord> = {
     ...state.completedLevels,
-    [levelKey]: { stars: nextStars },
+    [levelKey]: resolveNextLevelRecord(state.completedLevels[levelKey], outcome),
   };
 
   const current: EconomyData = {

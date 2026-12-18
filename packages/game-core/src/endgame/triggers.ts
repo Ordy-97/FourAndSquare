@@ -104,42 +104,37 @@ export function checkCaptureTrigger(params: EvaluateGameOverParams): GameEndResu
   return null;
 }
 
-function getShapeTargetConfig(
-  config: LevelConfig,
-): { readonly shape: 'tilted' | 'size3'; readonly count: number } | null {
-  if (config.objective?.type === 'shape') {
-    return config.objective;
-  }
-  return config.shape ?? null;
+function getShapeTargetConfig(config: LevelConfig) {
+  return config.objective?.type === 'shape' ? config.objective : (config.shape ?? null);
 }
 
 function getDoubleSquareTarget(config: LevelConfig): number | null {
-  if (config.objective?.type === 'doubleSquare') {
-    return config.objective.count;
-  }
-  return config.doubleSquare?.count ?? null;
+  return config.objective?.type === 'doubleSquare'
+    ? config.objective.count
+    : (config.doubleSquare?.count ?? null);
+}
+
+function countMatchingPlayerSquares(
+  completedSquares: readonly EvaluateGameOverParams['completedSquares'][number][],
+  player: PlayerId,
+  shape: 'tilted' | 'size3',
+): number {
+  return completedSquares.filter(
+    (s) => s.completedBy === player && s.counted !== false && isSquareMatchingShape(s, shape),
+  ).length;
 }
 
 export function checkShapeTrigger(params: EvaluateGameOverParams): GameEndResult | null {
   const shapeConfig = getShapeTargetConfig(params.config);
   if (!shapeConfig) return null;
-  const p1Squares = params.completedSquares.filter((s) => s.completedBy === 'player1');
-  const p1Count = p1Squares.filter((s) => isSquareMatchingShape(s, shapeConfig.shape)).length;
-  const totalPointReq = params.config.totalPoint > 0 ? params.config.totalPoint : shapeConfig.count;
-  if (p1Count >= shapeConfig.count && params.scores.player1 >= totalPointReq) {
+  const reqPts = params.config.totalPoint > 0 ? params.config.totalPoint : shapeConfig.count;
+  const p1Hits = countMatchingPlayerSquares(params.completedSquares, 'player1', shapeConfig.shape);
+  if (p1Hits >= shapeConfig.count && params.scores.player1 >= reqPts) {
     return { isGameOver: true, reason: 'targetScoreReached', winner: 'player1', isVictory: true };
   }
-  if (!params.config.only) {
-    const p2Squares = params.completedSquares.filter((s) => s.completedBy === 'player2');
-    const p2Count = p2Squares.filter((s) => isSquareMatchingShape(s, shapeConfig.shape)).length;
-    if (p2Count >= shapeConfig.count && params.scores.player2 >= totalPointReq) {
-      return {
-        isGameOver: true,
-        reason: 'targetScoreReached',
-        winner: 'player2',
-        isVictory: false,
-      };
-    }
+  const p2Hits = countMatchingPlayerSquares(params.completedSquares, 'player2', shapeConfig.shape);
+  if (!params.config.only && p2Hits >= shapeConfig.count && params.scores.player2 >= reqPts) {
+    return { isGameOver: true, reason: 'targetScoreReached', winner: 'player2', isVictory: false };
   }
   return null;
 }

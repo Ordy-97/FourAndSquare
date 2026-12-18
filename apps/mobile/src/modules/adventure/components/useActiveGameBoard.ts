@@ -1,55 +1,27 @@
 import { useCallback, useState } from 'react';
 import type { GameState, Point } from '@fourandsquare/game-core';
-import { applyMove } from '@fourandsquare/game-core';
 import { useAnimationEngine, useGameSession } from '../../board/index.js';
 import { useNewRulePrompt } from '../hooks/useNewRulePrompt.js';
 import { useVictoryGridReaction } from '../hooks/useVictoryGridReaction.js';
-import type { useInGameReactions } from '../hooks/useInGameReactions.js';
 import {
   clearInteractiveCoach,
-  evaluateAndTrackMove,
   usePostSessionOnboarding,
   usePreSessionOnboarding,
 } from './useActiveBoardOnboarding.js';
 import { useActiveGameBoardBonuses } from './useActiveGameBoardBonuses.js';
 import { useDebugGameOver, useGameOverEffect } from './useActiveGameBoardGameOver.js';
 import {
-  buildGuidedProgress,
   buildSessionOpts,
+  executeValidatedPlay,
   isSessionGameplayPaused,
   useAdventureBoardReactions,
   useBoardEffects,
   useEquippedBonuses,
+  type BoardPlayDeps,
   type UseActiveGameBoardProps,
 } from './useActiveGameBoardHelpers.js';
+import { buildGuidedProgress } from './useActiveGameBoardTypes.js';
 import { useBoardInteractiveGuides } from './useBoardInteractiveGuides.js';
-
-interface BoardPlayDeps {
-  readonly session: ReturnType<typeof useGameSession>;
-  readonly bonuses: ReturnType<typeof useActiveGameBoardBonuses>;
-  readonly pre: ReturnType<typeof usePreSessionOnboarding>;
-  readonly post: ReturnType<typeof usePostSessionOnboarding>;
-  readonly guides: ReturnType<typeof useBoardInteractiveGuides>;
-  readonly onMoveReaction: ReturnType<typeof useInGameReactions>['onHumanMoveReaction'];
-}
-
-function executeValidatedPlay(point: Point, deps: BoardPlayDeps): void {
-  const { session, pre, post, guides, onMoveReaction } = deps;
-  const stateBefore = session.state;
-  const res = applyMove(stateBefore, point);
-  post.coach.handleMovePlayed({
-    move: point,
-    stateBefore,
-    newSquares: res.newSquares,
-    isHuman: true,
-  });
-  evaluateAndTrackMove({ pre, post, stateBefore, newSquaresCount: res.newSquares.length, point });
-  if (!(res.state.endResult.isGameOver && res.state.endResult.isVictory)) {
-    onMoveReaction(stateBefore, res.state, point, res.newSquares);
-  }
-  guides.mascot.evaluateHumanMove(stateBefore, point, res.newSquares);
-  session.play(point);
-}
 
 function useBoardPlayHandler(deps: BoardPlayDeps) {
   const { bonuses, pre, post, guides } = deps;
@@ -70,14 +42,33 @@ function useBoardPlayHandler(deps: BoardPlayDeps) {
   );
 }
 
-function useActiveBoardLifecycle(
-  input: BoardPlayDeps & { readonly props: UseActiveGameBoardProps },
+function useBoardEndHandler(
+  props: UseActiveGameBoardProps,
+  session: ReturnType<typeof useGameSession>,
+  pre: ReturnType<typeof usePreSessionOnboarding>,
+  openedNewObjective: boolean,
 ) {
-  const { props, session, pre } = input;
-  const forwardGameOver = useCallback(
-    (s: GameState) => props.onGameOver(s, pre.metrics.getAttemptMetrics()),
-    [props, pre.metrics],
+  return useCallback(
+    (s: GameState) => {
+      const ctx = {
+        history: session.history,
+        bonusUsed: session.bonusState.bonusUsed,
+        openedNewObjective,
+      };
+      props.onGameOver(s, pre.metrics.getAttemptMetrics(), ctx);
+    },
+    [props, pre.metrics, session.history, session.bonusState.bonusUsed, openedNewObjective],
   );
+}
+
+function useActiveBoardLifecycle(
+  input: BoardPlayDeps & {
+    readonly props: UseActiveGameBoardProps;
+    readonly openedNewObjective: boolean;
+  },
+) {
+  const { props, session, pre, openedNewObjective } = input;
+  const forwardGameOver = useBoardEndHandler(props, session, pre, openedNewObjective);
   useGameOverEffect(session.state, forwardGameOver, pre.guided.isFinalStage, pre.guided.stageKey);
   useDebugGameOver(session.state, forwardGameOver);
   return useBoardPlayHandler(input);
@@ -137,6 +128,7 @@ export function useActiveGameBoard(props: UseActiveGameBoardProps) {
     post,
     guides,
     onMoveReaction: onHumanMoveReaction,
+    openedNewObjective: newRule.openedInAttempt,
   });
   return {
     session,

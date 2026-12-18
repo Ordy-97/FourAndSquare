@@ -40,10 +40,13 @@ export function buildSalonLevelConfig(config: SalonConfig): LevelConfigInput {
   const chronoSec = resolveChronoSeconds(config);
   const isChrono = chronoSec !== undefined;
   const targetScore = isFat ? DEFAULT_FAT_TARGET : (config.targetScore ?? 0);
+  const nbRow = config.gridRows ?? config.gridSize;
+  const nbCol = config.gridCols ?? config.gridSize;
 
   return {
-    nbRow: config.gridSize,
-    nbCol: config.gridSize,
+    nbRow,
+    nbCol,
+    ...(config.squareSizes ? { squareSizes: config.squareSizes } : {}),
     only: false,
     mode: resolveSalonMode(isFat, isChrono, targetScore),
     victoryCondition: resolveVictoryCondition(isFat, targetScore),

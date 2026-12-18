@@ -16,6 +16,8 @@ import {
 export interface InviteFriendButtonProps {
   readonly context: InviteContext;
   readonly roomCode?: string;
+  readonly terrainId?: string;
+  readonly terrainLabel?: string;
   readonly variant?: 'outlined' | 'contained' | 'text';
   readonly size?: 'small' | 'medium';
   readonly fullWidth?: boolean;
@@ -47,10 +49,35 @@ function CopiedSnackbar({
   );
 }
 
+function formatInviteMessage(
+  t: (k: string, o?: Record<string, unknown>) => string,
+  opts: {
+    readonly context: InviteContext;
+    readonly roomCode?: string;
+    readonly terrainLabel?: string;
+  },
+): string {
+  if (!opts.roomCode) return t('invite.messageSettings');
+  if (opts.terrainLabel) {
+    const key =
+      opts.context === 'friendly_lobby'
+        ? 'invite.messageFriendlyLobbyTerrain'
+        : 'invite.messageArenaLobbyTerrain';
+    return t(key, { code: opts.roomCode, terrain: opts.terrainLabel });
+  }
+  return t(
+    opts.context === 'friendly_lobby' ? 'invite.messageFriendlyLobby' : 'invite.messageArenaLobby',
+    {
+      code: opts.roomCode,
+    },
+  );
+}
+
 function useInviteHandler(
-  context: InviteContext,
-  roomCode: string | undefined,
-  shareEnv: InviteShareEnv | undefined,
+  p: Pick<
+    InviteFriendButtonProps,
+    'context' | 'roomCode' | 'terrainId' | 'terrainLabel' | 'shareEnv'
+  >,
 ) {
   const { t } = useTranslation();
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -60,24 +87,19 @@ function useInviteHandler(
       import.meta.env.DEV &&
       !import.meta.env.VITEST &&
       typeof window !== 'undefined' &&
-      context === 'friendly_lobby'
+      p.context === 'friendly_lobby'
         ? `${window.location.origin}/`
         : undefined;
-    const url = buildInviteUrl(roomCode, context, devBaseUrl);
-    const text = roomCode
-      ? t(
-          context === 'friendly_lobby' ? 'invite.messageFriendlyLobby' : 'invite.messageArenaLobby',
-          { code: roomCode },
-        )
-      : t('invite.messageSettings');
+    const url = buildInviteUrl(p.roomCode, p.context, devBaseUrl, p.terrainId);
+    const text = formatInviteMessage(t, p);
     const result = await triggerFriendInvite(
       { title: t('invite.shareTitle'), text, url },
-      shareEnv,
+      p.shareEnv,
     );
     if (!result.shared) return;
     analyticsService.track({
       eventName: 'friend_invite_sent',
-      properties: { channel: result.channel, context },
+      properties: { channel: result.channel, context: p.context },
     });
     if (result.channel === 'copy') setSnackbarOpen(true);
   };
@@ -88,6 +110,8 @@ function useInviteHandler(
 export function InviteFriendButton({
   context,
   roomCode,
+  terrainId,
+  terrainLabel,
   variant = 'outlined',
   size = 'small',
   fullWidth = false,
@@ -96,11 +120,13 @@ export function InviteFriendButton({
   shareEnv,
 }: InviteFriendButtonProps): ReactNode {
   const { t } = useTranslation();
-  const { snackbarOpen, closeSnackbar, handleInvite } = useInviteHandler(
+  const { snackbarOpen, closeSnackbar, handleInvite } = useInviteHandler({
     context,
     roomCode,
+    terrainId,
+    terrainLabel,
     shareEnv,
-  );
+  });
 
   return (
     <>

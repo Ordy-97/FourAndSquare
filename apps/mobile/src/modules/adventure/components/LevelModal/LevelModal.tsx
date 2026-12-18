@@ -98,9 +98,15 @@ function useLevelModalEffects(
   isShopUnlocked: boolean,
 ): void {
   useEffect(() => {
-    if (open && useSettingsStore.getState().soundEnabled) {
-      getBoardAudio().play('dialogOpen');
+    const audio = getBoardAudio();
+    if (!open) return;
+    if (useSettingsStore.getState().soundEnabled) {
+      audio.stop?.('dialogOpen');
+      audio.play('dialogOpen');
     }
+    return () => {
+      audio.stop?.('dialogOpen');
+    };
   }, [open]);
 
   useEffect(() => {
@@ -133,7 +139,7 @@ export function LevelModal(props: LevelModalProps): ReactNode {
     >
       <LevelModalHeader level={level} onClose={onClose} />
       <LevelModalObjectiveBox level={level} />
-      <LevelModalStarsBlock level={level} />
+      <LevelModalStarsBlock level={level} open={open} />
       <LevelModalBonusSection level={level} />
       <LevelModalFooter
         level={level}

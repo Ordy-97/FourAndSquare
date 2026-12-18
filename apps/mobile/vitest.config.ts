@@ -8,11 +8,12 @@ const pkg = JSON.parse(
   readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'),
 ) as { readonly version: string };
 
-// Cap at 2 workers: happy-dom environments are RAM-heavy and more workers add contention.
-const TEST_THREADS = Math.max(1, Math.min(2, Math.floor(cpus().length / 2)));
+const TEST_THREADS = Math.max(2, Math.min(3, cpus().length - 1));
+const REPORTER = process.env.VITEST_REPORTER ?? 'dot';
 
 export default defineConfig({
   plugins: [react()],
+  envDir: './src/test',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -22,16 +23,36 @@ export default defineConfig({
     },
   },
   test: {
-    environment: 'happy-dom',
     globals: true,
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
-    pool: 'threads',
+    css: false,
+    silent: 'passed-only',
+    reporters: [REPORTER],
+    setupFiles: ['./src/test/vitestSetup.ts'],
+    pool: 'vmThreads',
     poolOptions: {
-      threads: {
+      vmThreads: {
         minThreads: 1,
         maxThreads: TEST_THREADS,
+        memoryLimit: '1.2GB',
       },
     },
-    isolate: true,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'mobile-node',
+          environment: 'node',
+          include: ['src/**/*.{test,spec}.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'mobile-dom',
+          environment: 'happy-dom',
+          include: ['src/**/*.{test,spec}.tsx'],
+        },
+      },
+    ],
   },
 });

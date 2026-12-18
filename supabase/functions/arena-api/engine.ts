@@ -1,25 +1,40 @@
-import { canAnyPlayerFormSquare, detectNewSquares, isGridFull } from './engineEndgame.ts';
 import {
-  STAKE_TIERS,
+  canAnyPlayerFormSquare,
+  detectNewSquares,
+  getSquarePoints,
+  isGridFull,
+} from './engineEndgame.ts';
+import {
   type ArenaEndReason,
   type ArenaGameState,
-  type ArenaStakeTierId,
   type CellState,
   type PlayerId,
   type Point,
   type Square,
+  type SquareSizesConfig,
 } from './types.ts';
+export { computeSettlement } from './settlement.ts';
 
 export function createArenaGameState(
   gridSize: number,
   turnSeconds: number,
   targetScore: number,
+  terrainOpts?: {
+    readonly gridRows?: number;
+    readonly gridCols?: number;
+    readonly squareSizes?: SquareSizesConfig;
+  },
 ): ArenaGameState {
-  const cells: CellState[][] = Array.from({ length: gridSize }, () =>
-    Array.from({ length: gridSize }, () => 'empty' as CellState),
+  const rows = terrainOpts?.gridRows ?? gridSize;
+  const cols = terrainOpts?.gridCols ?? gridSize;
+  const cells: CellState[][] = Array.from({ length: rows }, () =>
+    Array.from({ length: cols }, () => 'empty' as CellState),
   );
   return {
     gridSize,
+    ...(rows !== gridSize ? { gridRows: rows } : {}),
+    ...(cols !== gridSize ? { gridCols: cols } : {}),
+    ...(terrainOpts?.squareSizes ? { squareSizes: terrainOpts.squareSizes } : {}),
     turnSeconds,
     targetScore,
     cells,
@@ -39,28 +54,26 @@ function resolveScoreWinner(scores: Readonly<Record<PlayerId, number>>): PlayerI
   return 'draw';
 }
 
-function evaluateEndState(
-  cells: readonly (readonly CellState[])[],
-  scores: Readonly<Record<PlayerId, number>>,
-  completedSquares: readonly Square[],
-  targetScore: number,
-): { isGameOver: boolean; endReason: ArenaEndReason | null; winner: PlayerId | 'draw' | null } {
-  if (targetScore > 0) {
-    if (scores.player1 >= targetScore) {
+function evaluateEndState(p: {
+  readonly cells: readonly (readonly CellState[])[];
+  readonly scores: Readonly<Record<PlayerId, number>>;
+  readonly completedSquares: readonly Square[];
+  readonly targetScore: number;
+  readonly squareSizes?: SquareSizesConfig;
+}): { isGameOver: boolean; endReason: ArenaEndReason | null; winner: PlayerId | 'draw' | null } {
+  if (p.targetScore > 0) {
+    if (p.scores.player1 >= p.targetScore)
       return { isGameOver: true, endReason: 'targetScoreReached', winner: 'player1' };
-    }
-    if (scores.player2 >= targetScore) {
+    if (p.scores.player2 >= p.targetScore)
       return { isGameOver: true, endReason: 'targetScoreReached', winner: 'player2' };
-    }
   }
-  if (isGridFull(cells)) {
-    return { isGameOver: true, endReason: 'gridFull', winner: resolveScoreWinner(scores) };
-  }
-  if (!canAnyPlayerFormSquare(cells, completedSquares)) {
+  if (isGridFull(p.cells))
+    return { isGameOver: true, endReason: 'gridFull', winner: resolveScoreWinner(p.scores) };
+  if (!canAnyPlayerFormSquare(p.cells, p.completedSquares, p.squareSizes)) {
     return {
       isGameOver: true,
       endReason: 'noPotentialSquares',
-      winner: resolveScoreWinner(scores),
+      winner: resolveScoreWinner(p.scores),
     };
   }
   return { isGameOver: false, endReason: null, winner: null };
@@ -81,14 +94,24 @@ export function applyArenaMove(
 
   const player = state.activePlayer;
   const nextCells = buildNextCells(state.cells, move, player);
-  const newSquares = detectNewSquares(nextCells, move, player, state.completedSquares);
-  const extraTurn = newSquares.length > 0;
+  const newSquares = detectNewSquares(nextCells, move, player, {
+    existingSquares: state.completedSquares,
+    squareSizes: state.squareSizes,
+  });
+  const counted = newSquares.filter((sq) => sq.counted !== false);
+  const extraTurn = counted.length > 0;
+  const addedScore = counted.reduce((sum, sq) => sum + getSquarePoints(sq, state.squareSizes), 0);
   const nextPlayer: PlayerId = extraTurn ? player : player === 'player1' ? 'player2' : 'player1';
-  const nextScores = { ...state.scores, [player]: state.scores[player] + newSquares.length };
+  const nextScores = { ...state.scores, [player]: state.scores[player] + addedScore };
   const nextCompleted = [...state.completedSquares, ...newSquares];
   const nextMovesCount = player === 'player1' ? state.movesCount + 1 : state.movesCount;
-  const end = evaluateEndState(nextCells, nextScores, nextCompleted, state.targetScore);
-
+  const end = evaluateEndState({
+    cells: nextCells,
+    scores: nextScores,
+    completedSquares: nextCompleted,
+    targetScore: state.targetScore,
+    squareSizes: state.squareSizes,
+  });
   return {
     state: {
       ...state,
@@ -109,44 +132,4 @@ export function skipArenaTurn(state: ArenaGameState): ArenaGameState {
   const nextPlayer: PlayerId = state.activePlayer === 'player1' ? 'player2' : 'player1';
   const nextMovesCount = state.activePlayer === 'player1' ? state.movesCount + 1 : state.movesCount;
   return { ...state, activePlayer: nextPlayer, movesCount: nextMovesCount };
-}
-
-export function computeSettlement(
-  tierId: ArenaStakeTierId,
-  winner: PlayerId | 'draw',
-  scores: Readonly<Record<PlayerId, number>>,
-  reason: ArenaEndReason,
-) {
-  const tier = STAKE_TIERS[tierId];
-  const s1 = scores.player1;
-  const s2 = scores.player2;
-  if (winner === 'draw') {
-    return {
-      tierId,
-      stakeAmount: tier.stake,
-      potAmount: tier.pot,
-      winner: 'draw' as const,
-      reason,
-      player1: { coinsPayout: tier.stake, coinsNet: 0, xpGain: s1 * tier.drawXpFactor },
-      player2: { coinsPayout: tier.stake, coinsNet: 0, xpGain: s2 * tier.drawXpFactor },
-    };
-  }
-  const p1Won = winner === 'player1';
-  return {
-    tierId,
-    stakeAmount: tier.stake,
-    potAmount: tier.pot,
-    winner,
-    reason,
-    player1: {
-      coinsPayout: p1Won ? tier.pot : 0,
-      coinsNet: (p1Won ? tier.pot : 0) - tier.stake,
-      xpGain: s1 * (p1Won ? tier.winXpFactor : tier.lossXpFactor),
-    },
-    player2: {
-      coinsPayout: p1Won ? 0 : tier.pot,
-      coinsNet: (p1Won ? 0 : tier.pot) - tier.stake,
-      xpGain: s2 * (p1Won ? tier.lossXpFactor : tier.winXpFactor),
-    },
-  };
 }

@@ -1,6 +1,4 @@
 import type { ReactNode } from 'react';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
@@ -11,12 +9,8 @@ import SettingsBrightnessOutlinedIcon from '@mui/icons-material/SettingsBrightne
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '../store/settingsStore.js';
 import type { ThemeMode } from '../model/types.js';
-import {
-  SETTINGS_CARD_STACK_SX,
-  SETTINGS_CARD_SX,
-  SETTINGS_DESC_SX,
-  SETTINGS_TITLE_SX,
-} from './settingsLayoutSx.js';
+import { SettingsSectionFrame } from './SettingsSectionFrame.js';
+import { SETTINGS_DESC_SX, SETTINGS_TITLE_SX } from './settingsLayoutSx.js';
 
 const TOGGLE_BTN_SX = {
   minHeight: 44,
@@ -63,7 +57,11 @@ function ThemeModeToggleGroup({
   );
 }
 
-export function SettingsAppearanceSection(): ReactNode {
+export function SettingsAppearanceSection({
+  plain = false,
+}: {
+  readonly plain?: boolean;
+} = {}): ReactNode {
   const { t } = useTranslation();
   const themeMode = useSettingsStore((s) => s.themeMode);
   const setThemeMode = useSettingsStore((s) => s.setThemeMode);
@@ -73,23 +71,23 @@ export function SettingsAppearanceSection(): ReactNode {
   };
 
   return (
-    <Card variant="outlined" sx={SETTINGS_CARD_SX}>
-      <CardContent sx={SETTINGS_CARD_STACK_SX}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <DarkModeOutlinedIcon color="primary" fontSize="small" />
-          <Typography variant="subtitle1" sx={SETTINGS_TITLE_SX}>
-            {t('settings.appearance.title')}
-          </Typography>
-        </Box>
+    <SettingsSectionFrame plain={plain} stack>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <DarkModeOutlinedIcon color="primary" fontSize="small" />
+        <Typography variant="subtitle1" sx={SETTINGS_TITLE_SX}>
+          {t('settings.appearance.title')}
+        </Typography>
+      </Box>
+      {!plain && (
         <Typography variant="caption" color="text.secondary" sx={SETTINGS_DESC_SX}>
           {t('settings.appearance.select')}
         </Typography>
-        <ThemeModeToggleGroup
-          themeMode={themeMode}
-          label={t('settings.appearance.title')}
-          onChange={handleChange}
-        />
-      </CardContent>
-    </Card>
+      )}
+      <ThemeModeToggleGroup
+        themeMode={themeMode}
+        label={t('settings.appearance.title')}
+        onChange={handleChange}
+      />
+    </SettingsSectionFrame>
   );
 }

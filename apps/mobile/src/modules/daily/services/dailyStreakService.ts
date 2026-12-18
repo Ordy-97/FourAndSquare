@@ -1,10 +1,12 @@
 import { getDaysSinceEpoch } from '@fourandsquare/game-core';
-import {
-  DAILY_COINS_BY_STARS,
-  DAILY_STREAK_CHESTS,
-  type DailyStreakChestReward,
-} from '../config/dailyConfig.js';
+import type { DailyStreakChestReward } from '../config/dailyConfig.js';
 import type { DailyDayRecord, DailyStorageData } from '../model/schema.js';
+import {
+  computeCumulatedTimeMs,
+  computeNextStreak,
+  resolveMilestonesAndFreeze,
+} from './dailyCompletionHelpers.js';
+import { reconcileStreakFreezeInState, resolveStreakAnchor } from './dailyStreakFreeze.js';
 
 export interface DailyCompletionInput {
   readonly dateKey: string;
@@ -12,6 +14,8 @@ export interface DailyCompletionInput {
   readonly stars: 1 | 2 | 3;
   readonly moves: number;
   readonly nowMs: number;
+  readonly attemptElapsedMs?: number;
+  readonly enableFreezes?: boolean;
 }
 
 export interface DailyCompletionOutcome {
@@ -20,6 +24,7 @@ export interface DailyCompletionOutcome {
   readonly coinsEarned: number;
   readonly streakChest: DailyStreakChestReward | null;
   readonly streakChanged: boolean;
+  readonly freezeEarned: boolean;
   readonly todayRecord: DailyDayRecord;
 }
 
@@ -27,11 +32,16 @@ export function isDailyUnlocked(completedLevels: Readonly<Record<string, unknown
   return Boolean(completedLevels['3']);
 }
 
-export function getEffectiveStreak(data: DailyStorageData, todayKey: string): number {
-  if (!data.lastCompletedDate || data.currentStreak <= 0) return 0;
-  const gap = getDaysSinceEpoch(todayKey, data.lastCompletedDate);
-  if (gap === 0 || gap === 1) return data.currentStreak;
-  return 0;
+export function getEffectiveStreak(
+  data: DailyStorageData,
+  todayKey: string,
+  enableFreezes = false,
+): number {
+  const anchor = resolveStreakAnchor(data);
+  if (!anchor || data.currentStreak <= 0) return 0;
+  const gap = getDaysSinceEpoch(todayKey, anchor);
+  if (gap <= 1) return data.currentStreak;
+  return enableFreezes && gap - 1 <= data.freezes ? data.currentStreak : 0;
 }
 
 export function getTodayAttemptCount(data: DailyStorageData, todayKey: string): number {
@@ -42,65 +52,61 @@ export function getTodayAttemptCount(data: DailyStorageData, todayKey: string): 
 
 export function recordDailyAttempt(data: DailyStorageData, todayKey: string): DailyStorageData {
   if (data.history[todayKey]) return data;
-  const prev = data.activeAttemptDate === todayKey ? data.activeAttemptCount : 0;
+  const sameDay = data.activeAttemptDate === todayKey;
   return {
     ...data,
     activeAttemptDate: todayKey,
-    activeAttemptCount: prev + 1,
+    activeAttemptCount: (sameDay ? data.activeAttemptCount : 0) + 1,
+    activeAttemptElapsedMs: sameDay ? (data.activeAttemptElapsedMs ?? 0) : 0,
   };
 }
 
-function findMilestoneChest(
-  nextStreak: number,
-  claimedMilestones: readonly number[],
-): DailyStreakChestReward | null {
-  return (
-    DAILY_STREAK_CHESTS.find(
-      (c) => c.milestoneDays === nextStreak && !claimedMilestones.includes(c.milestoneDays),
-    ) ?? null
-  );
-}
-
-function computeNextStreak(data: DailyStorageData, dateKey: string): number {
-  if (!data.lastCompletedDate) return 1;
-  const gap = getDaysSinceEpoch(dateKey, data.lastCompletedDate);
-  if (gap === 1) return data.currentStreak + 1;
-  if (gap === 0) return Math.max(1, data.currentStreak);
-  return 1;
+export function recordDailyAttemptElapsed(
+  data: DailyStorageData,
+  todayKey: string,
+  elapsedMs: number,
+): DailyStorageData {
+  if (data.history[todayKey] || elapsedMs <= 0) return data;
+  const base = data.activeAttemptDate === todayKey ? (data.activeAttemptElapsedMs ?? 0) : 0;
+  return {
+    ...data,
+    activeAttemptDate: todayKey,
+    activeAttemptElapsedMs: base + Math.max(0, Math.round(elapsedMs)),
+  };
 }
 
 function applyFirstCompletion(
   data: DailyStorageData,
   input: DailyCompletionInput,
 ): DailyCompletionOutcome {
-  const attemptsToWin = Math.max(1, getTodayAttemptCount(data, input.dateKey));
+  const enableFreezes = input.enableFreezes ?? true;
+  const reconciled = reconcileStreakFreezeInState(data, input.dateKey, enableFreezes).nextData;
   const record: DailyDayRecord = {
     puzzleId: input.puzzleId,
     stars: input.stars,
     moves: input.moves,
-    attemptsToWin,
+    attemptsToWin: Math.max(1, getTodayAttemptCount(reconciled, input.dateKey)),
+    totalTimeMs: computeCumulatedTimeMs(reconciled, input.dateKey, input.attemptElapsedMs),
     completedAtMs: input.nowMs,
   };
-  const nextStreak = computeNextStreak(data, input.dateKey);
-  const streakChest = findMilestoneChest(nextStreak, data.claimedMilestones);
-  const claimedMilestones = streakChest
-    ? [...data.claimedMilestones, streakChest.milestoneDays]
-    : data.claimedMilestones;
-  const coinsEarned = DAILY_COINS_BY_STARS[input.stars] + (streakChest?.coins ?? 0);
-
+  const { nextStreak, nextLastCompleted } = computeNextStreak(reconciled, input.dateKey);
+  const rewards = resolveMilestonesAndFreeze(reconciled, nextStreak, enableFreezes, input.stars);
   return {
     nextData: {
-      ...data,
+      ...reconciled,
       currentStreak: nextStreak,
-      bestStreak: Math.max(data.bestStreak, nextStreak),
-      lastCompletedDate: input.dateKey,
-      claimedMilestones,
-      history: { ...data.history, [input.dateKey]: record },
+      bestStreak: Math.max(reconciled.bestStreak, nextStreak),
+      lastCompletedDate: nextLastCompleted,
+      freezes: rewards.freezes,
+      claimedMilestones: rewards.claimedMilestones,
+      activeAttemptElapsedMs: 0,
+      history: { ...reconciled.history, [input.dateKey]: record },
     },
     isFirstCompletionToday: true,
-    coinsEarned,
-    streakChest,
+    coinsEarned: rewards.coinsEarned,
+    streakChest: rewards.streakChest,
     streakChanged: true,
+    freezeEarned: rewards.freezeEarned,
     todayRecord: record,
   };
 }
@@ -117,6 +123,7 @@ export function recordDailyCompletion(
       coinsEarned: 0,
       streakChest: null,
       streakChanged: false,
+      freezeEarned: false,
       todayRecord: existing,
     };
   }

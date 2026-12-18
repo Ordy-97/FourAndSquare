@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import type { GameState, Point } from '@fourandsquare/game-core';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
+import { useCosmeticsStore } from '../../cosmetics/index.js';
 import type { BoardAnimation, BoardEntranceAnimation } from '../animations/index.js';
 import type { BoardIllumination } from '../draw/index.js';
 import type { BoardLayout } from '../geometry/index.js';
@@ -28,18 +30,22 @@ export interface BoardCanvasProps {
   readonly suppressCanvasTacticalLabel?: boolean;
 }
 
-const CONTAINER_SX = {
+const BASE_CONTAINER_SX = {
   width: '100%',
   height: '100%',
   flex: 1,
   minHeight: 0,
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
   position: 'relative',
-  touchAction: 'none',
   userSelect: 'none',
 } as const;
+
+function resolveContainerTouchAction(overflowX: boolean, overflowY: boolean): string {
+  if (overflowX && overflowY) return 'pan-x pan-y';
+  if (overflowY) return 'pan-y';
+  if (overflowX) return 'pan-x';
+  return 'none';
+}
 
 function resolveBorderColor(isBonusTurn?: boolean, activePlayer?: string): string {
   if (!isBonusTurn) return 'transparent';
@@ -52,6 +58,16 @@ interface BoardWrapperProps {
   readonly borderColor: string;
   readonly children: ReactNode;
 }
+
+const WRAPPER_BOX_SX = {
+  border: '2px solid',
+  borderRadius: 1,
+  p: 0.25,
+  display: 'inline-flex',
+  position: 'relative',
+  margin: 'auto',
+  flexShrink: 0,
+} as const;
 
 function BoardWrapper({
   entranceAnimation,
@@ -67,14 +83,7 @@ function BoardWrapper({
       data-testid="board-wrapper"
       data-entrance-animation={entranceAnimation}
       className={wrapperClass || undefined}
-      sx={{
-        border: '2px solid',
-        borderColor,
-        borderRadius: 1,
-        p: 0.25,
-        display: 'inline-flex',
-        position: 'relative',
-      }}
+      sx={{ ...WRAPPER_BOX_SX, borderColor }}
     >
       {children}
     </Box>
@@ -88,13 +97,52 @@ const canvasStyle = (layout: BoardLayout, disabled?: boolean) => ({
   cursor: disabled ? 'not-allowed' : 'pointer',
 });
 
-export function BoardCanvas(props: BoardCanvasProps): ReactNode {
-  const { containerRef, canvasRef, layout, pointer, aids } = useBoardCanvasController(props);
-  const borderColor = resolveBorderColor(props.isBonusTurn, props.state.activePlayer);
+function computeContainerMeta(w: number, h: number, layout: BoardLayout) {
+  const overflowX = w > 0 && layout.width > w;
+  const overflowY = h > 0 && layout.height > h;
+  const scrollable = overflowX || overflowY;
+  return { scrollable, touchAction: resolveContainerTouchAction(overflowX, overflowY) };
+}
+
+function buildCanvasDataAttrs(layout: BoardLayout, props: BoardCanvasProps) {
   const attrs = resolveCanvasAttrs(props);
+  return {
+    'data-testid': 'board-canvas',
+    'data-cell-size': Math.round(layout.cellSize),
+    'data-combo-indicator': attrs.comboText,
+    'data-square-size-label': attrs.squareSizeText,
+    'data-tactical-label': attrs.tacticalText,
+    'data-reaction-kind': attrs.reactionKind,
+    'data-reaction-label': attrs.reactionLabel,
+    'data-pulsing-cells': attrs.pulsingAttr,
+    'data-pending-points': attrs.pendingAttr,
+    'data-last-ai-move': attrs.lastAiMoveAttr,
+    'data-show-aids': props.showAids ? 'true' : 'false',
+    'data-hint-ring': props.hintPoint ? 'true' : undefined,
+    'data-hint-point': attrs.hintCoord,
+    'data-hint-square': attrs.hintSquareAttr,
+  };
+}
+
+export function BoardCanvas(props: BoardCanvasProps): ReactNode {
+  const { containerRef, canvasRef, layout, containerSize, pointer, aids } =
+    useBoardCanvasController(props);
+  const gridThemeId = useCosmeticsStore((s) => s.data.equipped.gridTheme);
+  const borderColor = resolveBorderColor(props.isBonusTurn, props.state.activePlayer);
+  const meta = computeContainerMeta(containerSize.width, containerSize.height, layout);
+  const dataAttrs = buildCanvasDataAttrs(layout, props);
 
   return (
-    <Box ref={containerRef} sx={CONTAINER_SX}>
+    <Box
+      ref={containerRef}
+      data-board-scrollable={meta.scrollable ? 'true' : undefined}
+      data-grid-theme={isFeatureEnabled('cosmetics') ? (gridThemeId ?? undefined) : undefined}
+      sx={{
+        ...BASE_CONTAINER_SX,
+        overflow: meta.scrollable ? 'auto' : 'visible',
+        touchAction: meta.touchAction,
+      }}
+    >
       <BoardWrapper
         entranceAnimation={props.entranceAnimation}
         stageFading={props.stageFading}
@@ -104,19 +152,7 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
           ref={canvasRef}
           role="application"
           aria-label="Plateau FourAndSquare"
-          data-testid="board-canvas"
-          data-combo-indicator={attrs.comboText}
-          data-square-size-label={attrs.squareSizeText}
-          data-tactical-label={attrs.tacticalText}
-          data-reaction-kind={attrs.reactionKind}
-          data-reaction-label={attrs.reactionLabel}
-          data-pulsing-cells={attrs.pulsingAttr}
-          data-pending-points={attrs.pendingAttr}
-          data-last-ai-move={attrs.lastAiMoveAttr}
-          data-show-aids={props.showAids ? 'true' : 'false'}
-          data-hint-ring={props.hintPoint ? 'true' : undefined}
-          data-hint-point={attrs.hintCoord}
-          data-hint-square={attrs.hintSquareAttr}
+          {...dataAttrs}
           style={canvasStyle(layout, props.disabled)}
           onPointerDown={pointer.onDown}
           onPointerMove={pointer.onMove}

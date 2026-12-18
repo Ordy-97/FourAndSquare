@@ -128,6 +128,39 @@
   --fas-daily-card-shadow: 0 4px 0 #d6d3c8, 0 8px 18px rgb(15 23 42 / 12%);
   --fas-daily-card-shadow-active: 0 1px 0 #d6d3c8, 0 4px 10px rgb(15 23 42 / 10%);
   --fas-daily-card-dot: #94a3b8;
+  --fas-terrain-card-bg: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+  --fas-terrain-card-selected-bg: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%);
+  --fas-terrain-square-accent: #2e3192;
+  --fas-terrain-rule-pill-bg: #2e3192;
+  --fas-terrain-rule-pill-text: #fff;
+  --fas-league-promo-bg: #ecfdf5;
+  --fas-league-promo-border: #16a34a;
+  --fas-league-promo-text: #14532d;
+  --fas-league-releg-bg: #fff1f2;
+  --fas-league-releg-border: #e11d48;
+  --fas-league-releg-text: #881337;
+  --fas-league-self-bg: #eef2ff;
+  --fas-league-self-border: #2e3192;
+  --fas-league-pave-bg: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  --fas-league-pave-border: #d97706;
+  --fas-league-pave-accent: #b45309;
+  --fas-league-pave-footer-bg: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  --fas-league-pave-footer-text: #fff;
+  --fas-league-pave-shadow: 0 4px 0 #b45309, 0 8px 18px rgb(15 23 42 / 14%);
+  --fas-league-pave-shadow-active: 0 1px 0 #b45309, 0 4px 10px rgb(15 23 42 / 12%);
+  --fas-gaming-stat-bg: rgb(255 255 255 / 14%);
+  --fas-gaming-stat-border: rgb(255 255 255 / 24%);
+  --fas-gaming-tray-bg: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  --fas-gaming-tray-border: rgb(46 49 146 / 18%);
+  --fas-gaming-socket-bg: rgb(15 23 42 / 4%);
+  --fas-gaming-pedestal-bg: radial-gradient(
+    circle,
+    rgb(46 49 146 / 12%) 0%,
+    rgb(46 49 146 / 2%) 72%
+  );
+  --fas-cosmetic-rare-accent: #0284c7;
+  --fas-cosmetic-legendary-accent: #d97706;
+  --fas-cosmetic-legendary-bg: linear-gradient(180deg, #fffdf4 0%, #fef3c7 100%);
 }
 
 [data-theme='dark'] {
@@ -251,4 +284,37 @@
   --fas-daily-card-shadow: 0 4px 0 #090c14, 0 8px 18px rgb(0 0 0 / 42%);
   --fas-daily-card-shadow-active: 0 1px 0 #090c14, 0 4px 10px rgb(0 0 0 / 32%);
   --fas-daily-card-dot: #64748b;
+  --fas-terrain-card-bg: linear-gradient(180deg, #1b2234 0%, #151b2b 100%);
+  --fas-terrain-card-selected-bg: linear-gradient(180deg, #242d52 0%, #1c2342 100%);
+  --fas-terrain-square-accent: #818cf8;
+  --fas-terrain-rule-pill-bg: #4b54cc;
+  --fas-terrain-rule-pill-text: #fff;
+  --fas-league-promo-bg: #0c291b;
+  --fas-league-promo-border: #22c55e;
+  --fas-league-promo-text: #bbf7d0;
+  --fas-league-releg-bg: #2f1219;
+  --fas-league-releg-border: #fb7185;
+  --fas-league-releg-text: #fecdd3;
+  --fas-league-self-bg: #1e264d;
+  --fas-league-self-border: #818cf8;
+  --fas-league-pave-bg: linear-gradient(180deg, #2d210b 0%, #1f1709 100%);
+  --fas-league-pave-border: #f59e0b;
+  --fas-league-pave-accent: #fbbf24;
+  --fas-league-pave-footer-bg: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+  --fas-league-pave-footer-text: #fffbeb;
+  --fas-league-pave-shadow: 0 4px 0 #78350f, 0 8px 18px rgb(0 0 0 / 45%);
+  --fas-league-pave-shadow-active: 0 1px 0 #78350f, 0 4px 10px rgb(0 0 0 / 35%);
+  --fas-gaming-stat-bg: rgb(255 255 255 / 10%);
+  --fas-gaming-stat-border: rgb(255 255 255 / 20%);
+  --fas-gaming-tray-bg: linear-gradient(180deg, #1b2234 0%, #141a29 100%);
+  --fas-gaming-tray-border: rgb(129 140 248 / 25%);
+  --fas-gaming-socket-bg: rgb(255 255 255 / 4%);
+  --fas-gaming-pedestal-bg: radial-gradient(
+    circle,
+    rgb(129 140 248 / 18%) 0%,
+    rgb(129 140 248 / 3%) 72%
+  );
+  --fas-cosmetic-rare-accent: #38bdf8;
+  --fas-cosmetic-legendary-accent: #fbbf24;
+  --fas-cosmetic-legendary-bg: linear-gradient(180deg, #2b210d 0%, #1c1609 100%);
 }

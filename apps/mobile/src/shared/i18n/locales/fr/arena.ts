@@ -128,6 +128,7 @@ export const frArena = {
     INSUFFICIENT_COINS: 'Solde de pièces insuffisant.',
     INSUFFICIENT_XP: 'XP insuffisante pour cette salle.',
     INVALID_PSEUDO: 'Le pseudo doit contenir entre 2 et 20 caractères.',
+    INVALID_TERRAIN: 'Ce terrain n’est pas disponible dans ce mode.',
     NETWORK_ERROR: 'Erreur réseau. Vérifiez votre connexion.',
     GENERIC: 'Une erreur est survenue.',
   },

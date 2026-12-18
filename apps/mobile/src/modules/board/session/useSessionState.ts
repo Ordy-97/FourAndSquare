@@ -94,7 +94,8 @@ export function useSessionState(
     [config, turnDurationMs, equippedBonuses],
   );
   const core = useSessionCoreState(init);
-  const configKey = `${config.nbRow}x${config.nbCol}:${config.mode}:${stageKey ?? ''}`;
+  const sizeKey = `${config.squareSizes?.min ?? 1}-${config.squareSizes?.max ?? ''}`;
+  const configKey = `${config.nbRow}x${config.nbCol}:${sizeKey}:${config.mode}:${config.totalPoint ?? ''}:${config.turnTimer ?? ''}:${config.iaLevel ?? ''}:${stageKey ?? ''}`;
   const setters = useMemo(
     () => ({
       setState: core.setState,

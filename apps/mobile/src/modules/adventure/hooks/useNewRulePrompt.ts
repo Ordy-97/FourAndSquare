@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEconomyStore } from '../../economy/index.js';
 import type { AdventureLevel } from '../model/types.js';
 import { getLevelRepository } from '../services/levelRepository.js';
@@ -53,6 +53,8 @@ export function useNewRulePrompt(level: AdventureLevel) {
     completedLevels,
   );
   const [reviewVariants, setReviewVariants] = useState<readonly RuleVariantId[]>([]);
+  const openedInAttemptRef = useRef(false);
+  if (autoVariants.length > 0) openedInAttemptRef.current = true;
   const primaryVariants = getPrimaryRuleVariantsForLevel(level);
 
   const dismiss = useCallback(() => {
@@ -73,6 +75,7 @@ export function useNewRulePrompt(level: AdventureLevel) {
     isPending: hasVariants && (!loaded || autoVariants.length > 0),
     isOpen: activeVariants.length > 0,
     hasPrimaryRule: primaryVariants.length > 0,
+    openedInAttempt: openedInAttemptRef.current || autoVariants.length > 0,
     dismiss,
     openReview,
   };

@@ -1,3 +1,4 @@
+import { useAccountStore } from '../../account/index.js';
 import { useEconomyStore } from '../../economy/index.js';
 import type { ArenaPlayerProfile } from '../model/index.js';
 import { resolveArenaTransport } from '../services/resolveTransport.js';
@@ -68,7 +69,12 @@ export async function loadProfileSession(isOnline: boolean) {
   const transport = resolveArenaTransport();
   const res = await transport.getProfile(local.sessionToken);
   const eco = useEconomyStore.getState();
-  const needsSync = (eco.isArenaUnlocked && !res.player.isArenaUnlocked) || eco.xp > res.player.xp;
+  const hasAuth = Boolean(useAccountStore.getState().session);
+  const needsAuthBackfill = hasAuth && !res.player.authUserId;
+  const needsSync =
+    (eco.isArenaUnlocked && !res.player.isArenaUnlocked) ||
+    eco.xp > res.player.xp ||
+    needsAuthBackfill;
   const latestPlayer = needsSync
     ? (
         await transport.syncWallet({

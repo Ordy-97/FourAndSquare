@@ -6,19 +6,22 @@ export interface ParsedIncomingAppUrl {
   readonly roomCode: string | null;
   readonly src: string | null;
   readonly restoreCode: string | null;
+  readonly authCode: string | null;
   readonly targetRoute: string | null;
   readonly search: string;
 }
 
-function resolveTargetRoute(
-  roomCode: string | null,
-  hash: string,
-  src: string | null,
-): string | null {
-  if (roomCode) return `/online?join=${roomCode}&invite=1`;
-  const hashPath = hash.startsWith('#') ? hash.slice(1) : '';
+function resolveTargetRoute(params: {
+  readonly roomCode: string | null;
+  readonly pathname: string;
+  readonly hash: string;
+  readonly src: string | null;
+}): string | null {
+  if (params.roomCode) return `/online?join=${params.roomCode}&invite=1`;
+  if (params.pathname === '/auth/callback') return '/auth/callback';
+  const hashPath = params.hash.startsWith('#') ? params.hash.slice(1) : '';
   if (hashPath.startsWith('/')) return hashPath;
-  if (src === 'daily') return '/daily';
+  if (params.src === 'daily') return '/daily';
   return null;
 }
 
@@ -28,11 +31,20 @@ export function parseIncomingAppUrl(rawUrl: string): ParsedIncomingAppUrl | null
     const { roomCode, src: rawSrc } = parseInviteQueryParams(parsed.search);
     const src = rawSrc && isValidAcqSrc(rawSrc) ? rawSrc : null;
     const restoreCode = readRestoreCodeFromUrl(parsed.search);
-    const targetRoute = resolveTargetRoute(roomCode, parsed.hash, src);
+    const rawAuthCode =
+      parsed.pathname === '/auth/callback' ? parsed.searchParams.get('code')?.trim() : '';
+    const authCode = rawAuthCode && rawAuthCode.length > 0 ? rawAuthCode : null;
+    const targetRoute = resolveTargetRoute({
+      roomCode,
+      pathname: parsed.pathname,
+      hash: parsed.hash,
+      src,
+    });
     return {
       roomCode,
       src,
       restoreCode,
+      authCode,
       targetRoute,
       search: parsed.search,
     };

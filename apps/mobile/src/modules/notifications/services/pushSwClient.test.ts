@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ensurePushServiceWorker, urlBase64ToUint8Array } from './pushSwClient.js';
 import { subscribeAndSyncPush } from './pushSubscriptionService.js';

@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:vite": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile typecheck.tsbuildinfo",
     "test": "vitest run",
+    "test:changed": "vitest run --changed --passWithNoTests",
     "e2e": "playwright test",
+    "e2e:smoke": "playwright test e2e/adventure.spec.ts e2e/salon.spec.ts e2e/dailyPlus.spec.ts e2e/arenaFriendDuel.spec.ts e2e/friendlyInviteFlow.spec.ts e2e/onlineTerrains.spec.ts e2e/saveTransfer.spec.ts e2e/darkMode.spec.ts",
     "stats:report": "tsx scripts/statsReport.ts",
     "android:version:sync": "tsx scripts/syncAndroidVersion.ts",
     "android:bump": "tsx scripts/syncAndroidVersion.ts --bump=patch",
@@ -20,6 +23,7 @@
   "dependencies": {
     "@capacitor/android": "^8.6.3",
     "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.5.3",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/preferences": "^8.0.1",

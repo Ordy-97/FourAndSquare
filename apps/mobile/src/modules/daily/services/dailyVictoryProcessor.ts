@@ -1,59 +1,46 @@
 import { computeDailyStars, type DailyPuzzleEntry } from '@fourandsquare/game-core';
-import { analyticsService } from '../../../services/analyticsService.js';
-import { useEconomyStore } from '../../economy/index.js';
-import type { DailyStreakChestReward } from '../config/dailyConfig.js';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
 import type { DailyStorageData } from '../model/schema.js';
 import { getDailyClock } from '../services/dailyClock.js';
-import { fetchDailySolveRate, submitDailyResult } from '../services/dailyCommunityService.js';
 import {
-  recordDailyCompletion,
-  type DailyCompletionOutcome,
-} from '../services/dailyStreakService.js';
-import { getDailyStorage } from '../storage/dailyStorage.js';
+  fetchDailyLeaderboard,
+  fetchDailySolveRate,
+  submitDailyResult,
+  type DailyLeaderboardResult,
+} from '../services/dailyCommunityService.js';
+import { recordDailyCompletion } from '../services/dailyStreakService.js';
+import { buildDailySummary, type DailyOutcomeSummary } from './dailyOutcomeSummary.js';
+import { applyFirstWinSideEffects } from './dailyVictorySideEffects.js';
 
-export interface DailyOutcomeSummary {
-  readonly isVictory: boolean;
-  readonly stars: 0 | 1 | 2 | 3;
+export type { DailyOutcomeSummary } from './dailyOutcomeSummary.js';
+
+async function syncDailyOutcomeToServer(p: {
+  readonly dateKey: string;
   readonly moves: number;
-  readonly optimum: number;
-  readonly attempts: number;
-  readonly streak: number;
-  readonly coinsEarned: number;
-  readonly streakChest: DailyStreakChestReward | null;
-  readonly isFirstCompletionToday: boolean;
-}
-
-async function applyFirstWinSideEffects(
-  dateKey: string,
-  moves: number,
-  stars: 1 | 2 | 3,
-  outcome: DailyCompletionOutcome,
-): Promise<void> {
-  await getDailyStorage().save(outcome.nextData);
-  await useEconomyStore
-    .getState()
-    .creditDailyReward(
-      outcome.coinsEarned,
-      outcome.streakChest?.bonusId,
-      outcome.streakChest?.bonusCount ?? 0,
-    );
-  void submitDailyResult({
-    dailyDate: dateKey,
-    solved: true,
-    moves,
-    stars,
-    attempts: outcome.todayRecord.attemptsToWin,
-  });
-  analyticsService.track({
-    eventName: 'daily_completed',
-    properties: { date: dateKey, moves, stars, attempts: outcome.todayRecord.attemptsToWin },
-  });
-  if (outcome.streakChanged) {
-    analyticsService.track({
-      eventName: 'daily_streak',
-      properties: { length: outcome.nextData.currentStreak },
+  readonly stars: 1 | 2 | 3;
+  readonly stonesEarned: number;
+  readonly attemptElapsedMs?: number;
+  readonly outcome: ReturnType<typeof recordDailyCompletion>;
+}): Promise<void> {
+  if (p.outcome.isFirstCompletionToday) {
+    await applyFirstWinSideEffects({
+      dateKey: p.dateKey,
+      moves: p.moves,
+      stars: p.stars,
+      stoneAmount: p.stonesEarned,
+      outcome: p.outcome,
     });
+    return;
   }
+  await submitDailyResult({
+    dailyDate: p.dateKey,
+    solved: true,
+    moves: p.outcome.todayRecord.moves,
+    stars: p.outcome.todayRecord.stars as 1 | 2 | 3,
+    attempts: p.outcome.todayRecord.attemptsToWin,
+    totalTimeMs:
+      p.outcome.todayRecord.totalTimeMs ?? Math.max(1, Math.round(p.attemptElapsedMs ?? 1000)),
+  });
 }
 
 export async function finalizeDailyVictory(input: {
@@ -61,35 +48,41 @@ export async function finalizeDailyVictory(input: {
   readonly puzzle: DailyPuzzleEntry;
   readonly moves: number;
   readonly latestStorage: DailyStorageData;
+  readonly attemptElapsedMs?: number;
   readonly onSolveRateLoaded: (pct: number | null) => void;
+  readonly onLeaderboardLoaded?: (lb: DailyLeaderboardResult | null) => void;
 }): Promise<{ readonly nextData: DailyStorageData; readonly summary: DailyOutcomeSummary }> {
   const rawStars = computeDailyStars(input.moves, input.puzzle.optimum, input.puzzle.coups);
   const stars = (rawStars > 0 ? rawStars : 1) as 1 | 2 | 3;
+  const dailyPlusOn = isFeatureEnabled('dailyPlus');
   const outcome = recordDailyCompletion(input.latestStorage, {
     dateKey: input.dateKey,
     puzzleId: input.puzzle.id,
     stars,
     moves: input.moves,
     nowMs: getDailyClock().now(),
+    attemptElapsedMs: input.attemptElapsedMs,
+    enableFreezes: dailyPlusOn,
   });
-
-  if (outcome.isFirstCompletionToday) {
-    await applyFirstWinSideEffects(input.dateKey, input.moves, stars, outcome);
-  }
+  const awardsStones = dailyPlusOn && isFeatureEnabled('sanctuaries');
+  const stonesEarned = outcome.isFirstCompletionToday && awardsStones && stars === 3 ? 1 : 0;
+  await syncDailyOutcomeToServer({
+    dateKey: input.dateKey,
+    moves: input.moves,
+    stars,
+    stonesEarned,
+    attemptElapsedMs: input.attemptElapsedMs,
+    outcome,
+  });
   void fetchDailySolveRate(input.dateKey).then(input.onSolveRateLoaded);
-
-  return {
-    nextData: outcome.nextData,
-    summary: {
-      isVictory: true,
-      stars,
-      moves: input.moves,
-      optimum: input.puzzle.optimum,
-      attempts: outcome.todayRecord.attemptsToWin,
-      streak: outcome.nextData.currentStreak,
-      coinsEarned: outcome.coinsEarned,
-      streakChest: outcome.streakChest,
-      isFirstCompletionToday: outcome.isFirstCompletionToday,
-    },
-  };
+  if (input.onLeaderboardLoaded)
+    void fetchDailyLeaderboard(input.dateKey).then(input.onLeaderboardLoaded);
+  const summary = buildDailySummary({
+    outcome,
+    stars,
+    moves: input.moves,
+    optimum: input.puzzle.optimum,
+    stonesEarned,
+  });
+  return { nextData: outcome.nextData, summary };
 }

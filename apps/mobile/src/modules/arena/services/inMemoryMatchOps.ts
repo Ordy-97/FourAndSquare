@@ -61,6 +61,9 @@ export function executeInMemoryMove(params: {
   const cfg = {
     stakeTier: room.stakeTier,
     gridSize: room.gridSize,
+    gridRows: room.gridRows,
+    gridCols: room.gridCols,
+    squareSizes: room.squareSizes,
     turnSeconds: room.turnSeconds,
     targetScore: room.targetScore,
   };

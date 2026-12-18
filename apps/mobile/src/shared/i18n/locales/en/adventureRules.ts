@@ -79,6 +79,15 @@ export const enAdventureRules = {
         title: 'Strategic Bonuses',
         sentence: 'Tap a bonus below the board to turn the tide.',
       },
+      rectangular_grid: {
+        title: 'Rectangular Grid',
+        sentence: 'Battle across a tall corridor grid with tighter lanes!',
+      },
+      square_sizes: {
+        title: 'Weighted Square Sizes',
+        sentence:
+          'Only allowed square sizes score points (or award extra); excluded squares stay gray.',
+      },
     },
   },
 } as const;

@@ -1,0 +1,32 @@
+.shieldContainer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mui-palette-primary-main) 12%, transparent);
+  transition:
+    transform 0.35s ease,
+    background-color 0.35s ease;
+}
+
+.shieldClosed {
+  transform: scale(1.08);
+  background: color-mix(in srgb, var(--mui-palette-success-main) 18%, transparent);
+}
+
+.triggerBadge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--mui-palette-background-paper);
+  box-shadow: var(--mui-shadows-2);
+}

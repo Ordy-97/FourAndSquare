@@ -1,3 +1,4 @@
+import type { SquareSizesConfig } from '../../config/index.js';
 import type { CellState, Grid, Point } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
 import { computeMinPointsForSquares } from '../validator/minPoints.js';
@@ -22,6 +23,7 @@ export interface OptimalSolverOptions {
   readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
   readonly allowTilted?: boolean;
+  readonly squareSizes?: SquareSizesConfig;
 }
 
 function countUsableCells(grid: Grid): number {
@@ -62,14 +64,22 @@ function createTargetEvalContext(options: OptimalSolverOptions): TargetEvalConte
     shapeCount: options.shapeCount,
     doubleSquare: options.doubleSquare,
     allowTilted: options.allowTilted,
+    squareSizes: options.squareSizes,
   };
+}
+
+function computeEffectiveSquareTarget(options: OptimalSolverOptions): number {
+  const maxPtsPerSq = Math.max(1, ...Object.values(options.squareSizes?.points ?? {}));
+  const hasGold = Boolean(options.goldDots && options.goldDots.length > 0);
+  const multiplier = hasGold ? maxPtsPerSq * 2 : maxPtsPerSq;
+  return multiplier > 1 ? Math.ceil(options.target / multiplier) : options.target;
 }
 
 export function findOptimalSolutions(options: OptimalSolverOptions): {
   optimum: number;
   solutions: readonly (readonly Point[])[];
 } {
-  const { startGrid, freeCells, target, pointToHit = null } = options;
+  const { startGrid, freeCells, pointToHit = null } = options;
   const evalCtx = createTargetEvalContext(options);
   const { cells: sortedCells, hitMandatory } = prepareCandidateCells(
     startGrid,
@@ -77,8 +87,7 @@ export function findOptimalSolutions(options: OptimalSolverOptions): {
     pointToHit,
     options.allowTilted,
   );
-  const effectiveSquareTarget =
-    options.goldDots && options.goldDots.length > 0 ? Math.ceil(target / 2) : target;
+  const effectiveSquareTarget = computeEffectiveSquareTarget(options);
   const minRequired = computeMinPointsForSquares(
     effectiveSquareTarget,
     startGrid.nbRow,

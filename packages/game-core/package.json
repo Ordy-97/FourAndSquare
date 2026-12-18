@@ -11,13 +11,15 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile typecheck.tsbuildinfo",
     "test": "vitest run",
+    "test:changed": "vitest run --changed --passWithNoTests",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "sim": "tsx scripts/sim.ts",
     "sim:adaptive": "tsx scripts/simulateAdaptive.ts",
     "levels:report": "tsx scripts/levelsReport.ts",
+    "assign:star-slots": "tsx scripts/assignStarSlots.ts",
     "daily:generate": "tsx scripts/generateDailyPuzzles.ts",
     "build": "tsc"
   },

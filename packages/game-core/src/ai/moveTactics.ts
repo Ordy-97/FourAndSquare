@@ -57,6 +57,7 @@ export function tryAttack(ctx: MoveContext): Point | null {
         player: ctx.state.activePlayer,
         completedSquares: ctx.state.completedSquares,
         pointToHit: ctx.state.config.pointToHit,
+        squareSizes: ctx.state.config.squareSizes,
       },
       ctx.scanned,
     );

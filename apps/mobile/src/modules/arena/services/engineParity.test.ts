@@ -32,6 +32,11 @@ interface ServerEngineModule {
     gridSize: number,
     turnSeconds: number,
     targetScore: number,
+    terrainOpts?: {
+      readonly gridRows?: number;
+      readonly gridCols?: number;
+      readonly squareSizes?: { readonly min?: number };
+    },
   ): ServerArenaState;
   applyArenaMove(
     state: ServerArenaState,

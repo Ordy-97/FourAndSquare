@@ -14,6 +14,7 @@
       "chapterId": "chapter-8",
       "nameKey": "adventure.levels.63.name",
       "pacing": "rest",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -33,9 +34,18 @@
           {
             "type": "gold",
             "dots": [
-              { "row": 2, "col": 2 },
-              { "row": 4, "col": 4 },
-              { "row": 2, "col": 4 }
+              {
+                "row": 2,
+                "col": 2
+              },
+              {
+                "row": 4,
+                "col": 4
+              },
+              {
+                "row": 2,
+                "col": 4
+              }
             ]
           }
         ],
@@ -46,6 +56,13 @@
           "metric": "moves",
           "two": 17,
           "three": 13
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 13
+          }
         }
       }
     },
@@ -55,6 +72,7 @@
       "chapterId": "chapter-8",
       "nameKey": "adventure.levels.64.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -74,15 +92,27 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 2, "col": 3 },
-              { "row": 4, "col": 3 }
+              {
+                "row": 2,
+                "col": 3
+              },
+              {
+                "row": 4,
+                "col": 3
+              }
             ]
           },
           {
             "type": "gold",
             "dots": [
-              { "row": 3, "col": 2 },
-              { "row": 3, "col": 4 }
+              {
+                "row": 3,
+                "col": 2
+              },
+              {
+                "row": 3,
+                "col": 4
+              }
             ]
           }
         ],
@@ -93,6 +123,13 @@
           "metric": "moves",
           "two": 21,
           "three": 17
+        },
+        "starSlots": {
+          "motif": "chain",
+          "challenge": {
+            "kind": "moves",
+            "value": 17
+          }
         }
       }
     },
@@ -102,6 +139,7 @@
       "chapterId": "chapter-8",
       "nameKey": "adventure.levels.65.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -118,10 +156,34 @@
         "totalPoint": 5,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 2, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 2, "col": 5 }, "player": "neutral" },
-          { "point": { "row": 5, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 5, "col": 5 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 2,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 5
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 5
+            },
+            "player": "neutral"
+          }
         ],
         "modifiers": [
           {
@@ -137,6 +199,13 @@
           "metric": "moves",
           "two": 25,
           "three": 20
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 20
+          }
         }
       }
     },
@@ -146,6 +215,7 @@
       "chapterId": "chapter-8",
       "nameKey": "adventure.levels.66.name",
       "pacing": "puzzle",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -163,24 +233,94 @@
         "modifiers": [
           {
             "type": "ice",
-            "dots": [{ "row": 5, "col": 2 }]
+            "dots": [
+              {
+                "row": 5,
+                "col": 2
+              }
+            ]
           },
           {
             "type": "gold",
-            "dots": [{ "row": 5, "col": 1 }]
+            "dots": [
+              {
+                "row": 5,
+                "col": 1
+              }
+            ]
           }
         ],
         "preList": [
-          { "point": { "row": 0, "col": 0 }, "player": "player1" },
-          { "point": { "row": 0, "col": 1 }, "player": "player1" },
-          { "point": { "row": 1, "col": 0 }, "player": "player1" },
-          { "point": { "row": 2, "col": 5 }, "player": "player1" },
-          { "point": { "row": 2, "col": 6 }, "player": "player1" },
-          { "point": { "row": 3, "col": 6 }, "player": "player1" },
-          { "point": { "row": 4, "col": 1 }, "player": "player1" },
-          { "point": { "row": 4, "col": 2 }, "player": "player1" },
-          { "point": { "row": 6, "col": 1 }, "player": "player1" },
-          { "point": { "row": 6, "col": 2 }, "player": "player1" }
+          {
+            "point": {
+              "row": 0,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 5
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 6
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 6
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 2
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 6,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 6,
+              "col": 2
+            },
+            "player": "player1"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint"]
@@ -189,6 +329,13 @@
           "metric": "moves",
           "two": 4,
           "three": 3
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 3
+          }
         }
       }
     },
@@ -198,6 +345,7 @@
       "chapterId": "chapter-8",
       "nameKey": "adventure.levels.67.name",
       "pacing": "peak",
+      "maxStones": 3,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 1,
@@ -218,8 +366,14 @@
           {
             "type": "gold",
             "dots": [
-              { "row": 3, "col": 3 },
-              { "row": 4, "col": 4 }
+              {
+                "row": 3,
+                "col": 3
+              },
+              {
+                "row": 4,
+                "col": 4
+              }
             ]
           }
         ],
@@ -230,6 +384,13 @@
           "metric": "seconds",
           "two": 65,
           "three": 48
+        },
+        "starSlots": {
+          "motif": "wall",
+          "challenge": {
+            "kind": "seconds",
+            "value": 48
+          }
         }
       }
     },
@@ -239,6 +400,7 @@
       "chapterId": "chapter-8",
       "nameKey": "adventure.levels.68.name",
       "pacing": "rest",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -257,16 +419,43 @@
           {
             "type": "ice",
             "dots": [
-              { "row": 2, "col": 2 },
-              { "row": 2, "col": 3 },
-              { "row": 3, "col": 2 }
+              {
+                "row": 2,
+                "col": 2
+              },
+              {
+                "row": 2,
+                "col": 3
+              },
+              {
+                "row": 3,
+                "col": 2
+              }
             ]
           }
         ],
         "preList": [
-          { "point": { "row": 1, "col": 1 }, "player": "player1" },
-          { "point": { "row": 1, "col": 4 }, "player": "player1" },
-          { "point": { "row": 4, "col": 1 }, "player": "player1" }
+          {
+            "point": {
+              "row": 1,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 1
+            },
+            "player": "player1"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -275,6 +464,13 @@
           "metric": "moves",
           "two": 9,
           "three": 7
+        },
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 7
+          }
         }
       }
     },
@@ -284,6 +480,7 @@
       "chapterId": "chapter-8",
       "nameKey": "adventure.levels.69.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -299,12 +496,48 @@
         "aiStyle": "balanced",
         "victoryCondition": "maxSquares",
         "preList": [
-          { "point": { "row": 2, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 2, "col": 6 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 4 }, "player": "neutral" },
-          { "point": { "row": 6, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 6, "col": 6 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 2 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 2,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 6
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 4
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 6,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 6,
+              "col": 6
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 2
+            },
+            "player": "neutral"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -313,6 +546,13 @@
           "metric": "margin",
           "two": 18,
           "three": 25
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "margin",
+            "value": 25
+          }
         }
       }
     },
@@ -322,6 +562,7 @@
       "chapterId": "chapter-8",
       "nameKey": "adventure.levels.70.name",
       "pacing": "puzzle",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -345,19 +586,74 @@
           "pure": true
         },
         "preList": [
-          { "point": { "row": 0, "col": 0 }, "player": "player1" },
-          { "point": { "row": 0, "col": 1 }, "player": "player1" },
-          { "point": { "row": 1, "col": 0 }, "player": "player1" },
-          { "point": { "row": 3, "col": 4 }, "player": "player1" },
-          { "point": { "row": 4, "col": 3 }, "player": "player1" },
-          { "point": { "row": 4, "col": 5 }, "player": "player1" },
-          { "point": { "row": 5, "col": 4 }, "player": "player1" },
-          { "point": { "row": 5, "col": 5 }, "player": "player1" }
+          {
+            "point": {
+              "row": 0,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 5
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 5
+            },
+            "player": "player1"
+          }
         ],
         "stars": {
           "metric": "moves",
           "two": 5,
           "three": 4
+        },
+        "starSlots": {
+          "motif": "chain",
+          "challenge": {
+            "kind": "moves",
+            "value": 4
+          }
         }
       }
     },
@@ -367,6 +663,7 @@
       "chapterId": "chapter-8",
       "nameKey": "adventure.levels.71.name",
       "pacing": "peak",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 1,
@@ -384,10 +681,22 @@
         "turnTimer": 6,
         "victoryCondition": "maxSquares",
         "inactiveDots": [
-          { "row": 2, "col": 2 },
-          { "row": 2, "col": 5 },
-          { "row": 5, "col": 2 },
-          { "row": 5, "col": 5 }
+          {
+            "row": 2,
+            "col": 2
+          },
+          {
+            "row": 2,
+            "col": 5
+          },
+          {
+            "row": 5,
+            "col": 2
+          },
+          {
+            "row": 5,
+            "col": 5
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -396,6 +705,13 @@
           "metric": "margin",
           "two": 8,
           "three": 12
+        },
+        "starSlots": {
+          "motif": "wall",
+          "challenge": {
+            "kind": "margin",
+            "value": 12
+          }
         }
       }
     },
@@ -405,6 +721,7 @@
       "chapterId": "chapter-8",
       "nameKey": "adventure.levels.72.name",
       "pacing": "boss",
+      "maxStones": 3,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 1,
@@ -421,19 +738,49 @@
         "totalPoint": 10,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 2, "col": 3 }, "player": "player1" },
-          { "point": { "row": 5, "col": 7 }, "player": "player1" },
-          { "point": { "row": 6, "col": 3 }, "player": "player1" }
+          {
+            "point": {
+              "row": 2,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 7
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 6,
+              "col": 3
+            },
+            "player": "player1"
+          }
         ],
         "modifiers": [
           {
             "type": "neutral",
             "startsAtTurn": 1,
             "dots": [
-              { "row": 2, "col": 4 },
-              { "row": 4, "col": 2 },
-              { "row": 4, "col": 6 },
-              { "row": 6, "col": 4 }
+              {
+                "row": 2,
+                "col": 4
+              },
+              {
+                "row": 4,
+                "col": 2
+              },
+              {
+                "row": 4,
+                "col": 6
+              },
+              {
+                "row": 6,
+                "col": 4
+              }
             ]
           },
           {
@@ -441,11 +788,26 @@
             "startsAtTurn": 11,
             "count": 2,
             "candidates": [
-              { "row": 4, "col": 4 },
-              { "row": 2, "col": 2 },
-              { "row": 6, "col": 6 },
-              { "row": 2, "col": 6 },
-              { "row": 6, "col": 2 }
+              {
+                "row": 4,
+                "col": 4
+              },
+              {
+                "row": 2,
+                "col": 2
+              },
+              {
+                "row": 6,
+                "col": 6
+              },
+              {
+                "row": 2,
+                "col": 6
+              },
+              {
+                "row": 6,
+                "col": 2
+              }
             ]
           },
           {
@@ -463,8 +825,49 @@
           "metric": "moves",
           "two": 38,
           "three": 32
+        },
+        "starSlots": {
+          "motif": "chain",
+          "challenge": {
+            "kind": "moves",
+            "value": 32
+          }
         }
       }
     }
-  ]
+  ],
+  "sanctuary": {
+    "id": "sanctuary-8",
+    "nameKey": "sanctuary.monuments.chapter-8.name",
+    "loreKey": "sanctuary.monuments.chapter-8.lore",
+    "ruinArt": "ch8-temple-ruin.svg",
+    "ghostArt": "ch8-temple-ghost.svg",
+    "tiers": [
+      {
+        "cost": 3,
+        "nameKey": "sanctuary.monuments.chapter-8.tiers.1",
+        "rewardId": "frame_ch8_aether",
+        "art": "ch8-temple-tier1.svg"
+      },
+      {
+        "cost": 5,
+        "nameKey": "sanctuary.monuments.chapter-8.tiers.2",
+        "rewardId": "grid_ch8_zenith",
+        "art": "ch8-temple-tier2.svg"
+      },
+      {
+        "cost": 6,
+        "nameKey": "sanctuary.monuments.chapter-8.tiers.3",
+        "rewardId": "title_ch8_summit",
+        "art": "ch8-temple-tier3.svg"
+      },
+      {
+        "cost": 8,
+        "nameKey": "sanctuary.monuments.chapter-8.tiers.4",
+        "rewardId": "badge_ch8_temple",
+        "art": "ch8-temple-tier4.svg",
+        "secondaryRewardId": "acc_ch8_flame"
+      }
+    ]
+  }
 }

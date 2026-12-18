@@ -22,7 +22,7 @@ export async function handlePreviewRoom(
   const { data, error } = await supabase
     .from('arena_rooms')
     .select(
-      'code, status, stake_tier, stake_amount, pot_amount, grid_size, turn_seconds, target_score, host_pseudo, host_avatar',
+      'code, status, stake_tier, stake_amount, pot_amount, grid_size, terrain_id, grid_rows, grid_cols, square_sizes, min_app_version, turn_seconds, target_score, host_pseudo, host_avatar',
     )
     .eq('code', code)
     .maybeSingle();

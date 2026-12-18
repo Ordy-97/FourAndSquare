@@ -2,7 +2,9 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
 import type { LevelRecord } from '../../economy/index.js';
+import { ChapterSanctuary } from '../../sanctuary/index.js';
 import { MAP_NODE_STEP_Y } from '../config/index.js';
 import type { AdventureLevel, Chapter } from '../model/types.js';
 import { computeNodePositions } from '../services/nodePositions.js';
@@ -21,6 +23,13 @@ export interface ChapterSectionProps {
   readonly onSelectLevel: (level: AdventureLevel) => void;
   readonly onBuyChapter: (chapter: Chapter) => void;
   readonly improvableLevels?: readonly AdventureLevel[];
+  readonly sanctuaryBuiltTiers?: number;
+  readonly sanctuaryStones?: number;
+  readonly sanctuaryIsRising?: boolean;
+  readonly sanctuaryShowBursts?: boolean;
+  readonly sanctuaryHasGaugeProgress?: boolean;
+  readonly sanctuaryDiscoveryHighlight?: 'sanctuaryGhost' | 'firstStone' | null;
+  readonly onOpenSanctuary?: (chapterId: string) => void;
 }
 
 function ChapterHeader({ chapter }: { readonly chapter: Chapter }): ReactNode {
@@ -67,18 +76,43 @@ function ChapterNodesTrack(props: ChapterSectionProps): ReactNode {
   );
 }
 
+function SanctuarySlot({
+  props,
+  lastX,
+}: {
+  readonly props: ChapterSectionProps;
+  readonly lastX: number;
+}): ReactNode {
+  if (!isFeatureEnabled('sanctuaries')) return null;
+  const { chapter, isChapterUnlocked } = props;
+  return (
+    <ChapterSanctuary
+      chapterId={chapter.id}
+      chapterNumber={chapter.number}
+      colorKey={chapter.colorKey}
+      sanctuary={chapter.sanctuary}
+      builtTiers={props.sanctuaryBuiltTiers ?? 0}
+      stones={props.sanctuaryStones}
+      isUnlocked={isChapterUnlocked}
+      lastLevelXPercent={lastX}
+      isRising={props.sanctuaryIsRising}
+      showBursts={props.sanctuaryShowBursts}
+      hasGaugeProgress={props.sanctuaryHasGaugeProgress}
+      discoveryHighlight={props.sanctuaryDiscoveryHighlight}
+      onOpen={props.onOpenSanctuary ?? (() => {})}
+    />
+  );
+}
+
 export function ChapterSection(props: ChapterSectionProps): ReactNode {
   const { chapter, isChapterUnlocked, totalStars, coins, onBuyChapter } = props;
+  const positions = computeNodePositions(chapter.levels.length);
+  const lastX = positions[positions.length - 1]?.xPercent ?? 50;
 
   return (
     <Box
       data-testid={`chapter-section-${chapter.number}`}
-      sx={{
-        py: 3,
-        px: 2,
-        bgcolor: 'transparent',
-        position: 'relative',
-      }}
+      sx={{ py: 3, px: 2, bgcolor: 'transparent', position: 'relative' }}
     >
       <ChapterHeader chapter={chapter} />
       <ChapterPortal
@@ -92,6 +126,7 @@ export function ChapterSection(props: ChapterSectionProps): ReactNode {
         improvableLevels={props.improvableLevels}
       />
       <ChapterNodesTrack {...props} />
+      <SanctuarySlot props={props} lastX={lastX} />
     </Box>
   );
 }

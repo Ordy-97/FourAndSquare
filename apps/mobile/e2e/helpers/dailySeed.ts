@@ -6,6 +6,7 @@ export interface DailySeedOptions {
 }
 
 const STATIC_SEED_ENTRIES: Record<string, unknown> = {
+  fas_dev_feature_flags: { sanctuaries: false, dailyPlus: false },
   fas_tutorial_v1: {
     version: 1,
     data: { completedStepIds: [], seenIntroKeys: ['level1'], firstLaunchDone: true },
@@ -18,6 +19,11 @@ const STATIC_SEED_ENTRIES: Record<string, unknown> = {
         'level1-reminder-v1',
         'level1-aids-v1',
         'level1-hint-v1',
+        'map-sanctuary-v1',
+        'map-daily-v1',
+        'map-league-v1',
+        'map-carnet-v1',
+        'map-shop-v1',
       ],
       skippedTourIds: [],
       completedStepIds: [],

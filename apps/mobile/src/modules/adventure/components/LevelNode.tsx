@@ -85,16 +85,18 @@ interface NodeClassOptions {
   readonly stars: number;
   readonly isLastLevel: boolean;
   readonly isPressed: boolean;
+  readonly isRectangular: boolean;
 }
 
 function computeNodeClasses(options: NodeClassOptions): string {
-  const { isUnlocked, isActive, stars, isLastLevel, isPressed } = options;
+  const { isUnlocked, isActive, stars, isLastLevel, isPressed, isRectangular } = options;
   const isCompleted = isUnlocked && !isActive && stars > 0;
   const classes = [styles.levelButton];
   if (!isUnlocked) classes.push(styles.locked);
   if (isActive) classes.push(styles.active);
   if (isCompleted) classes.push(styles.completed);
   if (isLastLevel) classes.push(styles.finalLevel);
+  if (isRectangular && !isLastLevel) classes.push(styles.rectangular);
   if (isPressed) classes.push(styles.pressed);
   return classes.join(' ');
 }
@@ -102,15 +104,15 @@ function computeNodeClasses(options: NodeClassOptions): string {
 export function LevelNode(props: LevelNodeProps): ReactNode {
   const { level, position, isUnlocked, isActive, stars, onSelect } = props;
   const isLast = props.isLastLevel ?? false;
-  const isPressed = props.isPressed ?? false;
+  const isRectangular = level.config.nbRow !== level.config.nbCol;
   const buttonClasses = computeNodeClasses({
     isUnlocked,
     isActive,
     stars,
     isLastLevel: isLast,
-    isPressed,
+    isPressed: props.isPressed ?? false,
+    isRectangular,
   });
-  const showStars = isUnlocked && stars > 0;
 
   return (
     <Box
@@ -123,9 +125,10 @@ export function LevelNode(props: LevelNodeProps): ReactNode {
         disabled={!isUnlocked}
         onClick={() => onSelect(level)}
         className={buttonClasses}
-        sx={{ borderRadius: '50% !important' }}
+        sx={{ borderRadius: isRectangular && !isLast ? '22px !important' : '50% !important' }}
         data-testid={`level-node-${level.number}`}
         data-level-id={level.id}
+        data-rectangular={isRectangular ? 'true' : undefined}
         aria-label={`Niveau ${level.number}`}
       >
         <LevelButtonContent
@@ -134,7 +137,7 @@ export function LevelNode(props: LevelNodeProps): ReactNode {
           levelNumber={level.number}
         />
       </ButtonBase>
-      {showStars && <LevelStars stars={stars} levelNumber={level.number} />}
+      {isUnlocked && stars > 0 && <LevelStars stars={stars} levelNumber={level.number} />}
     </Box>
   );
 }

@@ -31,15 +31,21 @@ export function createTiltedSquareCorners(
   return Object.freeze([c0, c1, c2, c3]);
 }
 
-export function createSquare(topLeft: Point, size: number, player: PlayerId): Square {
-  return Object.freeze({
+export function createSquare(
+  topLeft: Point,
+  size: number,
+  player: PlayerId,
+  counted = true,
+): Square {
+  const base = {
     key: makeSquareKey(topLeft, size),
     topLeft,
     size,
     corners: createSquareCorners(topLeft, size),
     completedBy: player,
     isTilted: false,
-  });
+  };
+  return Object.freeze(counted ? base : { ...base, counted: false });
 }
 
 export function createTiltedSquare(c0: Point, dr: number, dc: number, player: PlayerId): Square {

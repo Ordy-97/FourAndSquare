@@ -8,7 +8,7 @@ describe('computePawnPath pure service', () => {
     expect(path.fromLevel).toBe(1);
     expect(path.toLevel).toBe(2);
     expect(path.isChapterCrossing).toBe(false);
-    expect(path.durationMs).toBe(700);
+    expect(path.durationMs).toBe(550);
 
     expect(path.startPosition.yOffsetPx).toBe(0);
     expect(path.targetPosition.yOffsetPx).toBeGreaterThan(0);

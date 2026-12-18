@@ -1,4 +1,9 @@
-import type { LevelConfig, LevelConfigInput, PrePlacedDot } from '../config/index.js';
+import type {
+  LevelConfig,
+  LevelConfigInput,
+  PrePlacedDot,
+  SquareSizesConfig,
+} from '../config/index.js';
 import { parseLevelConfig } from '../config/index.js';
 import type { Grid, PlayerId, Point } from '../grid/index.js';
 import { createGrid } from '../grid/index.js';
@@ -32,6 +37,7 @@ function detectInitialSquares(
   grid: Grid,
   preList: readonly PrePlacedDot[],
   pointToHit?: Point | null,
+  squareSizes?: SquareSizesConfig,
 ): readonly Square[] {
   const squares: Square[] = [];
   const p1Squares: Square[] = [];
@@ -42,6 +48,7 @@ function detectInitialSquares(
     const newly = detectNewSquares(grid, pre.point, pre.player, {
       existingSquares: existing,
       pointToHit: pointToHit ?? undefined,
+      squareSizes,
     });
     if (pre.player === 'player1') {
       p1Squares.push(...newly);
@@ -78,7 +85,7 @@ export function createGame(rawConfig: LevelConfigInput | LevelConfig): GameState
     iceDots.length > 0 ? [...config.inactiveDots, ...iceDots] : config.inactiveDots;
   const preList = mergePreListWithNeutral(config);
   const grid = createGrid(config.nbRow, config.nbCol, allInactive, preList);
-  const initialSquares = detectInitialSquares(grid, preList, config.pointToHit);
+  const initialSquares = detectInitialSquares(grid, preList, config.pointToHit, config.squareSizes);
   const scores = computeInitialScores(initialSquares, config);
   const completedSquares = Object.freeze(initialSquares);
   const activeGoldDots = resolveInitialGoldDots(config, grid);

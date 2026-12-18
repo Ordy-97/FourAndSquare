@@ -13,7 +13,8 @@ export type ValidationRule =
   | 'tideReachability'
   | 'puzzleGreedy'
   | 'turnTimerMode'
-  | 'tutorialSteps';
+  | 'tutorialSteps'
+  | 'starSlotsGold';
 
 export interface TutorialStepMetadata {
   readonly id: string;

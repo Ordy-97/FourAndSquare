@@ -69,6 +69,7 @@ export async function handleSyncWallet(
   const rawPseudo = typeof body.pseudo === 'string' ? body.pseudo.trim() : '';
   const pseudo = rawPseudo.length >= 2 ? rawPseudo.slice(0, 20) : player.pseudo;
   const avatarSeed = sanitizeAvatar(body.avatarSeed, player.avatar_seed);
+  const authUserId = player.auth_user_id ?? (await tryResolveAuthUserId(req, supabase));
 
   const { data, error } = await supabase
     .from('arena_players')
@@ -77,6 +78,7 @@ export async function handleSyncWallet(
       is_arena_unlocked: isArenaUnlocked,
       pseudo,
       avatar_seed: avatarSeed,
+      auth_user_id: authUserId,
       updated_at: new Date().toISOString(),
     })
     .eq('id', player.id)

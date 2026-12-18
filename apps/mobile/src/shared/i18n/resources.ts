@@ -17,6 +17,13 @@ import { frSaveTransfer } from './locales/fr/saveTransfer.js';
 import { frInvite } from './locales/fr/invite.js';
 import { frPrivacy } from './locales/fr/privacy.js';
 import { frDaily } from './locales/fr/daily.js';
+import { frSanctuary } from './locales/fr/sanctuary.js';
+import { frMotifs } from './locales/fr/motifs.js';
+import { frDiscovery } from './locales/fr/discovery.js';
+import { frCosmetics } from './locales/fr/cosmetics.js';
+import { frAccount } from './locales/fr/account.js';
+import { frLeague } from './locales/fr/league.js';
+import { frExpedition } from './locales/fr/expedition.js';
 
 import { enCommon } from './locales/en/common.js';
 import { enNav } from './locales/en/nav.js';
@@ -37,6 +44,13 @@ import { enSaveTransfer } from './locales/en/saveTransfer.js';
 import { enInvite } from './locales/en/invite.js';
 import { enPrivacy } from './locales/en/privacy.js';
 import { enDaily } from './locales/en/daily.js';
+import { enSanctuary } from './locales/en/sanctuary.js';
+import { enMotifs } from './locales/en/motifs.js';
+import { enDiscovery } from './locales/en/discovery.js';
+import { enCosmetics } from './locales/en/cosmetics.js';
+import { enAccount } from './locales/en/account.js';
+import { enLeague } from './locales/en/league.js';
+import { enExpedition } from './locales/en/expedition.js';
 
 export const resources = {
   fr: {
@@ -60,6 +74,13 @@ export const resources = {
       invite: frInvite,
       privacy: frPrivacy,
       daily: frDaily,
+      sanctuary: frSanctuary,
+      motifs: frMotifs,
+      discovery: frDiscovery,
+      cosmetics: frCosmetics,
+      account: frAccount,
+      league: frLeague,
+      expedition: frExpedition,
     },
   },
   en: {
@@ -83,6 +104,13 @@ export const resources = {
       invite: enInvite,
       privacy: enPrivacy,
       daily: enDaily,
+      sanctuary: enSanctuary,
+      motifs: enMotifs,
+      discovery: enDiscovery,
+      cosmetics: enCosmetics,
+      account: enAccount,
+      league: enLeague,
+      expedition: enExpedition,
     },
   },
 } as const;

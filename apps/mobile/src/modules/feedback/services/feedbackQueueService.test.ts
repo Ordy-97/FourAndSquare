@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { supabase } from '../../../services/supabaseClient.js';
 import { analyticsService } from '../../../services/analyticsService.js';

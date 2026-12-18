@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getStoredAcqSrc } from '../../services/acquisitionSource.js';
 import { clearPendingInviteRoom, getPendingInviteRoom } from '../../shared/invite/index.js';
@@ -16,11 +17,18 @@ describe('deepLinkParser', () => {
       roomCode: 'AB2C',
       src: 'invite_friendly',
       restoreCode: null,
+      authCode: null,
       targetRoute: '/online?join=AB2C&invite=1',
       search: '?src=invite_friendly&room=ab2c',
     });
     expect(getPendingInviteRoom()).toBe('AB2C');
     expect(getStoredAcqSrc()).toBe('invite_friendly');
+  });
+
+  it('parses OAuth callback App Link with ?code=', () => {
+    const parsed = parseIncomingAppUrl('https://fourandsquare.fr/auth/callback?code=pkce_123');
+    expect(parsed?.targetRoute).toBe('/auth/callback');
+    expect(parsed?.authCode).toBe('pkce_123');
   });
 
   it('parses save-transfer restore links', () => {

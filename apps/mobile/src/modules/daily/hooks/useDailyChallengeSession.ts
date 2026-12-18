@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { useRegisterBackHandler } from '../../../shared/navigation/index.js';
 import { useAnimationEngine, useGameSession } from '../../board/index.js';
 import type { DailyStorageData } from '../model/schema.js';
+import type { DailyLeaderboardResult } from '../services/dailyCommunityService.js';
 import { buildDailyAdventureLevel } from '../services/dailyLevelAdapter.js';
 import { recordDailyAttempt } from '../services/dailyStreakService.js';
 import type { DailyOutcomeSummary } from '../services/dailyVictoryProcessor.js';
@@ -25,6 +26,7 @@ function useDailyCoreState(input: DailySessionInput) {
   const [showCoachIntro, setShowCoachIntro] = useState(!input.initialStorage.hasSeenCoachIntro);
   const [outcome, setOutcome] = useState<DailyOutcomeSummary | null>(null);
   const [solveRatePct, setSolveRatePct] = useState<number | null>(null);
+  const [leaderboard, setLeaderboard] = useState<DailyLeaderboardResult | null>(null);
   const handledEndRef = useRef(false);
   return {
     storage,
@@ -37,11 +39,13 @@ function useDailyCoreState(input: DailySessionInput) {
     setOutcome,
     solveRatePct,
     setSolveRatePct,
+    leaderboard,
+    setLeaderboard,
     handledEndRef,
   };
 }
 
-function useDailyLifecycleHooks(params: {
+function useDailyLifecycleHooks(p: {
   readonly dateKey: string;
   readonly puzzle: DailyPuzzleEntry;
   readonly initialStorage: DailyStorageData;
@@ -50,30 +54,35 @@ function useDailyLifecycleHooks(params: {
   readonly seq: ReturnType<typeof useDailyIllumination>;
   readonly goBack: () => void;
 }) {
-  const { dateKey, puzzle, initialStorage, stateBag, session, seq, goBack } = params;
   useRegisterBackHandler('daily-challenge', () => {
-    goBack();
+    p.goBack();
     return true;
   });
-  useDailyMountAnalytics(dateKey, puzzle.id, initialStorage);
+  useDailyMountAnalytics(p.dateKey, p.puzzle.id, p.initialStorage);
   useDailyEndEffect({
-    endResult: session.state.endResult,
-    movesCount: session.state.movesCount,
-    dateKey,
-    puzzle,
-    storage: stateBag.storage,
-    handledEndRef: stateBag.handledEndRef,
-    startIllumination: seq.start,
-    setStorage: stateBag.setStorage,
-    setOutcome: stateBag.setOutcome,
-    setSolveRatePct: stateBag.setSolveRatePct,
+    endResult: p.session.state.endResult,
+    gameState: p.session.state,
+    history: p.session.history,
+    bonusUsed: p.session.bonusState.bonusUsed,
+    attemptKey: p.stateBag.attemptKey,
+    movesCount: p.session.state.movesCount,
+    dateKey: p.dateKey,
+    puzzle: p.puzzle,
+    storage: p.stateBag.storage,
+    handledEndRef: p.stateBag.handledEndRef,
+    startIllumination: p.seq.start,
+    setStorage: p.stateBag.setStorage,
+    setOutcome: p.stateBag.setOutcome,
+    setSolveRatePct: p.stateBag.setSolveRatePct,
+    setLeaderboard: p.stateBag.setLeaderboard,
   });
   return useDailyHandlers({
-    dateKey,
-    seq,
-    ...stateBag,
-    playPoint: session.play,
-    restartSession: session.restart,
+    dateKey: p.dateKey,
+    seq: p.seq,
+    ...p.stateBag,
+    getElapsedMs: () => p.session.state.elapsedMs ?? 0,
+    playPoint: p.session.play,
+    restartSession: p.session.restart,
   });
 }
 
@@ -90,10 +99,8 @@ export function useDailyChallengeSession(input: DailySessionInput) {
     stageKey: stateBag.attemptKey,
   });
   const seq = useDailyIllumination();
-  const goBack = useCallback(() => {
-    void navigate('/');
-  }, [navigate]);
-  const { handlePlay, handleRestart } = useDailyLifecycleHooks({
+  const goBack = useCallback(() => void navigate('/'), [navigate]);
+  const handlers = useDailyLifecycleHooks({
     dateKey,
     puzzle,
     initialStorage: input.initialStorage,
@@ -107,14 +114,14 @@ export function useDailyChallengeSession(input: DailySessionInput) {
     level,
     session,
     animations,
+    goBack,
+    ...handlers,
     illumination: seq.illumination,
     phase: seq.phase,
     isVictory: seq.isVictory,
     showCoachIntro: stateBag.showCoachIntro,
     outcome: stateBag.outcome,
     solveRatePct: stateBag.solveRatePct,
-    handlePlay,
-    handleRestart,
-    goBack,
+    leaderboard: stateBag.leaderboard,
   };
 }

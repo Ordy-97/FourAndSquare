@@ -20,8 +20,9 @@ function useBoardLayout(
   containerRef: RefObject<HTMLDivElement | null>,
   state: GameState,
   onLayoutChange?: (layout: BoardLayout) => void,
-): BoardLayout {
-  const { width, height } = useContainerSize(containerRef);
+) {
+  const containerSize = useContainerSize(containerRef);
+  const { width, height } = containerSize;
   const layout = useMemo(
     () => calculateLayout(width, height, state.grid.nbRow, state.grid.nbCol),
     [width, height, state.grid.nbRow, state.grid.nbCol],
@@ -29,7 +30,7 @@ function useBoardLayout(
   useEffect(() => {
     onLayoutChange?.(layout);
   }, [layout, onLayoutChange]);
-  return layout;
+  return { layout, containerSize };
 }
 
 function useBoardDebugRegistration(
@@ -55,20 +56,23 @@ function useCanvasRenderInputs(
   props: BoardCanvasProps,
 ) {
   const palette = useBoardPalette();
-  const layout = useBoardLayout(containerRef, props.state, props.onLayoutChange);
+  const { layout, containerSize } = useBoardLayout(containerRef, props.state, props.onLayoutChange);
   const aids = useVisualAids(props.state, props.showAids ?? false);
   const cellOwnership = useMemo(
     () => computeCellOwnership(props.state),
     [props.state.completedSquares, props.state.grid.nbRow, props.state.grid.nbCol],
   );
-  return { palette, layout, aids, cellOwnership };
+  return { palette, layout, containerSize, aids, cellOwnership };
 }
 
 export function useBoardCanvasController(props: BoardCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pressedRef = useRef<Point | null>(null);
-  const { palette, layout, aids, cellOwnership } = useCanvasRenderInputs(containerRef, props);
+  const { palette, layout, containerSize, aids, cellOwnership } = useCanvasRenderInputs(
+    containerRef,
+    props,
+  );
 
   const scheduleRender = useBoardScheduler({
     canvasRef,
@@ -100,5 +104,5 @@ export function useBoardCanvasController(props: BoardCanvasProps) {
   });
 
   useBoardDebugRegistration(props.state, layout, canvasRef, props.lastAiMove);
-  return { containerRef, canvasRef, layout, pointer, aids };
+  return { containerRef, canvasRef, layout, containerSize, pointer, aids };
 }

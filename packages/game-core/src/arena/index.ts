@@ -27,11 +27,33 @@ export {
 export type {
   ArenaStakeTierId,
   ArenaStakedTierId,
+  ArenaGridSize,
   ArenaStakeTier,
   ArenaQuickChatId,
   ArenaEndReason,
   ArenaRoomConfig,
 } from './config.js';
+export {
+  ONLINE_TERRAIN_IDS,
+  PRESET_TERRAIN_IDS,
+  MIN_TERRAIN_DIM,
+  MAX_TERRAIN_ROWS,
+  MAX_TERRAIN_COLS,
+  MIN_APP_VERSION_ONLINE_TERRAINS,
+  TODO_SPEC_TERRAIN_DURATION_MINUTES,
+  ONLINE_TERRAIN_PRESETS,
+  onlineTerrainIdSchema,
+  customTerrainSchema,
+  toLegacyGridSize,
+  resolveArenaTerrain,
+  isTerrainClientSupported,
+} from './terrains.js';
+export type {
+  OnlineTerrainId,
+  PresetTerrainId,
+  OnlineTerrainPreset,
+  ResolvedTerrain,
+} from './terrains.js';
 export { generateRoomCode, normalizeRoomCode, isValidRoomCode } from './roomCode.js';
 export {
   canAffordArenaTier,

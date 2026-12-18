@@ -1,6 +1,11 @@
 export { calculateXpGain } from './xpService.js';
 export { calculateCoinsGain } from './coinsService.js';
-export { calculateLevelStars, calculateTotalStars } from './starsService.js';
+export {
+  calculateLevelStars,
+  calculateTotalStars,
+  resolveNextLevelRecord,
+  type VictoryOutcomeInput,
+} from './starsService.js';
 export { calculateRegeneratedLives, applyDefeatLifeLoss, formatCooldown } from './livesService.js';
 export type { RegenerationResult, DefeatLifeLossResult } from './livesService.js';
 

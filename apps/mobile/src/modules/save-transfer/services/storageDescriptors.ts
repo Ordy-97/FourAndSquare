@@ -1,5 +1,10 @@
-import type { z } from 'zod';
-import type { MigrationStep } from '../../../shared/storage/index.js';
+import type { TransferableStorageKey } from '../config/saveTransferConfig.js';
+import {
+  buildRetentionDescriptors,
+  makeDescriptor,
+  type StorageDescriptor,
+} from './retentionDescriptors.js';
+export type { StorageDescriptor };
 import {
   TOUR_SCHEMA_VERSION,
   TOUR_STORAGE_KEY,
@@ -26,64 +31,61 @@ import {
   FEEDBACK_STORAGE_KEY,
   feedbackStateSchema,
 } from '../../feedback/index.js';
-import { SALON_STORAGE_KEY, SALON_STORAGE_VERSION, salonConfigSchema } from '../../salon/index.js';
+import {
+  SALON_STORAGE_KEY,
+  SALON_STORAGE_VERSION,
+  salonConfigSchema,
+  salonMigrations,
+} from '../../salon/index.js';
 import {
   SETTINGS_STORAGE_KEY,
   SETTINGS_STORAGE_VERSION,
   settingsSchema,
 } from '../../settings/index.js';
-import type { TransferableStorageKey } from '../config/saveTransferConfig.js';
-
-export interface StorageDescriptor {
-  readonly key: TransferableStorageKey;
-  readonly currentVersion: number;
-  readonly schema: z.ZodTypeAny;
-  readonly migrations?: readonly MigrationStep[];
-}
-
 function buildCoreDescriptors(): Partial<Record<TransferableStorageKey, StorageDescriptor>> {
   return {
-    [ECONOMY_STORAGE_KEY]: {
-      key: ECONOMY_STORAGE_KEY,
-      currentVersion: ECONOMY_SCHEMA_VERSION,
-      schema: economyDataSchema,
-      migrations: economyMigrations,
-    },
-    [TUTORIAL_STORAGE_KEY]: {
-      key: TUTORIAL_STORAGE_KEY,
-      currentVersion: TUTORIAL_SCHEMA_VERSION,
-      schema: tutorialDataSchema,
-    },
-    [TOUR_STORAGE_KEY]: {
-      key: TOUR_STORAGE_KEY,
-      currentVersion: TOUR_SCHEMA_VERSION,
-      schema: tourStorageDataSchema,
-    },
+    [ECONOMY_STORAGE_KEY]: makeDescriptor(
+      ECONOMY_STORAGE_KEY,
+      ECONOMY_SCHEMA_VERSION,
+      economyDataSchema,
+      economyMigrations,
+    ),
+    [TUTORIAL_STORAGE_KEY]: makeDescriptor(
+      TUTORIAL_STORAGE_KEY,
+      TUTORIAL_SCHEMA_VERSION,
+      tutorialDataSchema,
+    ),
+    [TOUR_STORAGE_KEY]: makeDescriptor(
+      TOUR_STORAGE_KEY,
+      TOUR_SCHEMA_VERSION,
+      tourStorageDataSchema,
+    ),
   };
 }
 
 function buildAppDescriptors(): Partial<Record<TransferableStorageKey, StorageDescriptor>> {
   return {
-    [SETTINGS_STORAGE_KEY]: {
-      key: SETTINGS_STORAGE_KEY,
-      currentVersion: SETTINGS_STORAGE_VERSION,
-      schema: settingsSchema,
-    },
-    [SALON_STORAGE_KEY]: {
-      key: SALON_STORAGE_KEY,
-      currentVersion: SALON_STORAGE_VERSION,
-      schema: salonConfigSchema,
-    },
-    [FEEDBACK_STORAGE_KEY]: {
-      key: FEEDBACK_STORAGE_KEY,
-      currentVersion: FEEDBACK_SCHEMA_VERSION,
-      schema: feedbackStateSchema,
-    },
-    [ARENA_STORAGE_KEY]: {
-      key: ARENA_STORAGE_KEY,
-      currentVersion: ARENA_STORAGE_VERSION,
-      schema: arenaLocalSessionSchema,
-    },
+    [SETTINGS_STORAGE_KEY]: makeDescriptor(
+      SETTINGS_STORAGE_KEY,
+      SETTINGS_STORAGE_VERSION,
+      settingsSchema,
+    ),
+    [SALON_STORAGE_KEY]: makeDescriptor(
+      SALON_STORAGE_KEY,
+      SALON_STORAGE_VERSION,
+      salonConfigSchema,
+      salonMigrations,
+    ),
+    [FEEDBACK_STORAGE_KEY]: makeDescriptor(
+      FEEDBACK_STORAGE_KEY,
+      FEEDBACK_SCHEMA_VERSION,
+      feedbackStateSchema,
+    ),
+    [ARENA_STORAGE_KEY]: makeDescriptor(
+      ARENA_STORAGE_KEY,
+      ARENA_STORAGE_VERSION,
+      arenaLocalSessionSchema,
+    ),
   };
 }
 
@@ -96,25 +98,28 @@ export function buildStaticStorageDescriptors(): Partial<
 export async function buildDynamicStorageDescriptors(): Promise<
   Partial<Record<TransferableStorageKey, StorageDescriptor>>
 > {
-  const [adventure, daily] = await Promise.all([
+  const [adventure, daily, retention] = await Promise.all([
     import('../../adventure/index.js'),
     import('../../daily/index.js'),
+    buildRetentionDescriptors(),
   ]);
   return {
-    [adventure.ADVENTURE_STORAGE_KEY]: {
-      key: adventure.ADVENTURE_STORAGE_KEY,
-      currentVersion: adventure.ADVENTURE_SCHEMA_VERSION,
-      schema: adventure.adventureDataSchema,
-    },
-    [adventure.STATS_STORAGE_KEY]: {
-      key: adventure.STATS_STORAGE_KEY,
-      currentVersion: adventure.STATS_SCHEMA_VERSION,
-      schema: adventure.adventureStatsSchema,
-    },
-    [daily.DAILY_STORAGE_KEY]: {
-      key: daily.DAILY_STORAGE_KEY,
-      currentVersion: daily.DAILY_SCHEMA_VERSION,
-      schema: daily.dailyStorageDataSchema,
-    },
+    [adventure.ADVENTURE_STORAGE_KEY]: makeDescriptor(
+      adventure.ADVENTURE_STORAGE_KEY,
+      adventure.ADVENTURE_SCHEMA_VERSION,
+      adventure.adventureDataSchema,
+    ),
+    [adventure.STATS_STORAGE_KEY]: makeDescriptor(
+      adventure.STATS_STORAGE_KEY,
+      adventure.STATS_SCHEMA_VERSION,
+      adventure.adventureStatsSchema,
+    ),
+    [daily.DAILY_STORAGE_KEY]: makeDescriptor(
+      daily.DAILY_STORAGE_KEY,
+      daily.DAILY_SCHEMA_VERSION,
+      daily.dailyStorageDataSchema,
+      daily.dailyMigrations,
+    ),
+    ...retention,
   };
 }

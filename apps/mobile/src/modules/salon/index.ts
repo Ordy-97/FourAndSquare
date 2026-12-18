@@ -14,6 +14,7 @@ export {
   SALON_STORAGE_KEY,
   SALON_STORAGE_VERSION,
   salonConfigSchema,
+  salonMigrations,
 } from './model/index.js';
 export { loadSalonConfig, saveSalonConfig, setSalonStoragePort } from './storage/index.js';
 export {

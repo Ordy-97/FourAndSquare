@@ -1,0 +1,130 @@
+.carouselTrack {
+  display: grid;
+  gap: 8px;
+  padding-top: 3px;
+  padding-bottom: 4px;
+}
+
+.carouselCols2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.carouselCols3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cardButton {
+  position: relative;
+  width: 100%;
+  min-height: 92px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  border: 2px solid var(--mui-palette-divider);
+  background: var(--fas-terrain-card-bg);
+  box-shadow: var(--fas-arena-tile-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  transition:
+    transform 0.14s ease,
+    border-color 0.14s ease,
+    box-shadow 0.14s ease,
+    background 0.14s ease;
+
+  &:active {
+    transform: translateY(2px);
+  }
+}
+
+.cardSelected {
+  transform: translateY(-2px);
+  border-color: var(--mui-palette-primary-main);
+  background: var(--fas-terrain-card-selected-bg);
+  box-shadow: var(--fas-arena-tile-active-shadow);
+}
+
+.selectedBadge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: var(--mui-palette-primary-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.miniGridFrame {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid var(--fas-arena-tray-border);
+  background: var(--fas-arena-tray-bg);
+  box-shadow: var(--fas-arena-tray-shadow);
+}
+
+.miniGridDots {
+  position: relative;
+  display: grid;
+  padding: 4px;
+}
+
+.miniDot {
+  border-radius: 50%;
+  background: var(--fas-arena-dot-inactive);
+}
+
+.miniDotAccent {
+  background: var(--fas-terrain-square-accent);
+  box-shadow: var(--fas-arena-dot-active-glow);
+}
+
+.miniSquareGuide {
+  position: absolute;
+  border: 1.5px solid var(--fas-terrain-square-accent);
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.rulePill {
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--fas-terrain-rule-pill-bg);
+  color: var(--fas-terrain-rule-pill-text);
+  font-size: 0.625rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.customPanel {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--fas-arena-tray-border);
+  background: var(--fas-arena-tray-bg);
+  box-shadow: var(--fas-arena-tray-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stepperCell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 4px 2px;
+  border-radius: 11px;
+  border: 1px solid var(--mui-palette-divider);
+  background: var(--mui-palette-background-paper);
+}

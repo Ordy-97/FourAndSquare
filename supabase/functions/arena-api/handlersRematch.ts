@@ -40,6 +40,14 @@ export async function handleAbandonMatch(
   return respondRoom(supabase, settled, player.id);
 }
 
+function buildRematchState(room: RoomRow) {
+  return createArenaGameState(room.grid_size, room.turn_seconds, room.target_score, {
+    gridRows: room.grid_rows ?? room.grid_size,
+    gridCols: room.grid_cols ?? room.grid_size,
+    squareSizes: room.square_sizes ?? undefined,
+  });
+}
+
 export async function handleRequestRematch(
   req: Request,
   body: Record<string, unknown>,
@@ -52,7 +60,7 @@ export async function handleRequestRematch(
   resolveRole(room, player.id);
 
   const tier = STAKE_TIERS[room.stake_tier];
-  const newState = createArenaGameState(room.grid_size, room.turn_seconds, room.target_score);
+  const newState = buildRematchState(room);
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const { data, error } = await supabase.rpc('arena_request_rematch_tx', {
       p_room_id: room.id,

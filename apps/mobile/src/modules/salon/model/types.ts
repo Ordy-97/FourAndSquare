@@ -1,3 +1,5 @@
+import type { OnlineTerrainId, SquareSizesConfig } from '@fourandsquare/game-core';
+
 export type SalonMatchType = 'local' | 'ai';
 
 export type SalonLocalMode = 'normal' | 'chronoTurn' | 'fat';
@@ -12,6 +14,10 @@ export interface SalonConfig {
   readonly aiLevel: SalonAiLevel;
   readonly aiChronoSeconds: number | null;
   readonly gridSize: number;
+  readonly terrainId?: OnlineTerrainId;
+  readonly gridRows?: number;
+  readonly gridCols?: number;
+  readonly squareSizes?: SquareSizesConfig;
   readonly player1Name?: string;
   readonly player2Name?: string;
 }

@@ -16,6 +16,12 @@ export interface Point {
   readonly col: number;
 }
 
+export interface SquareSizesConfig {
+  readonly min?: number;
+  readonly max?: number;
+  readonly points?: Readonly<Record<number, number>>;
+}
+
 export interface Square {
   readonly key: string;
   readonly topLeft: Point;
@@ -23,10 +29,14 @@ export interface Square {
   readonly corners: readonly [Point, Point, Point, Point];
   readonly completedBy: PlayerId;
   readonly isTilted: boolean;
+  readonly counted?: boolean;
 }
 
 export interface ArenaGameState {
   readonly gridSize: number;
+  readonly gridRows?: number;
+  readonly gridCols?: number;
+  readonly squareSizes?: SquareSizesConfig;
   readonly turnSeconds: number;
   readonly targetScore: number;
   readonly cells: readonly (readonly CellState[])[];
@@ -83,6 +93,11 @@ export interface RoomRow {
   readonly stake_amount: number;
   readonly pot_amount: number;
   readonly grid_size: number;
+  readonly terrain_id?: string | null;
+  readonly grid_rows?: number | null;
+  readonly grid_cols?: number | null;
+  readonly square_sizes?: SquareSizesConfig | null;
+  readonly min_app_version?: string | null;
   readonly turn_seconds: number;
   readonly target_score: number;
   readonly host_id: string;

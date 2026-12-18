@@ -1,5 +1,5 @@
 import type { PaletteOptions } from '@mui/material/styles';
-import type { BonusAccentColors, ChapterColors } from './palette.js';
+import type { BonusAccentColors, ChapterColors, FestivePalette } from './palette.js';
 
 export const CHAPTER_COLORS_DARK: Record<string, ChapterColors> = {
   'chapter-1': { bg: '#131730', border: '#2A3266', accent: '#818CF8' },
@@ -21,6 +21,13 @@ export const BONUS_COLORS_DARK: Record<
   hourglass: { main: '#FBBF24', soft: '#292010', border: '#61481B' },
   lock: { main: '#FF7265', soft: '#2C1719', border: '#6B2C32' },
   replay: { main: '#2DD4BF', soft: '#102626', border: '#1F5959' },
+};
+
+export const FESTIVE_COLORS_DARK: FestivePalette = {
+  mango: { main: '#FFB647', light: '#2E2210' },
+  lagoon: { main: '#26C6DA', light: '#0E262B' },
+  raspberry: { main: '#F06292', light: '#2E1420' },
+  lilac: { main: '#A78BFA', light: '#1E1833' },
 };
 
 export const darkPalette: PaletteOptions = {
@@ -54,6 +61,7 @@ export const darkPalette: PaletteOptions = {
   },
   chapters: CHAPTER_COLORS_DARK,
   bonuses: BONUS_COLORS_DARK,
+  festive: FESTIVE_COLORS_DARK,
   background: {
     default: '#0E111B',
     paper: '#171C2B',

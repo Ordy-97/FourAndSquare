@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { END_GAME_ILLUMINATION_MS, useEndGameIllumination } from './useEndGameIllumination.js';

@@ -29,6 +29,12 @@ import { isNativePlatform } from './shared/platform/index.js';
 import { App } from './App.js';
 
 if (typeof window !== 'undefined') {
+  if (
+    window.location.pathname === '/auth/callback' &&
+    !window.location.hash.startsWith('#/auth/callback')
+  ) {
+    window.location.hash = '#/auth/callback';
+  }
   if (!isOptedOut()) {
     captureAcquisitionSource();
   }

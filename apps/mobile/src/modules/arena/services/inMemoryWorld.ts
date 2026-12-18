@@ -1,21 +1,22 @@
 import {
   ARENA_STAKE_TIERS,
-  buildArenaLevelConfig,
   computeArenaSettlement,
-  createGame,
   type ArenaEndReason,
-  type GameState,
   type PlayerId,
 } from '@fourandsquare/game-core';
 import type {
   ArenaChatMessage,
-  ArenaCreateRoomInput,
   ArenaPlayerProfile,
   ArenaRoom,
   ArenaSerializedState,
 } from '../model/index.js';
 import { ArenaTransportError, type ArenaRoomSubscriptionCallbacks } from './arenaTransportPort.js';
 import { getFriendlyMatchesToday, recordFriendlyMatchToday } from './inMemoryFriendlyQuota.js';
+export {
+  buildInitialSerializedState,
+  pickTerrainOptFields,
+  serializeGameState,
+} from './inMemorySerializer.js';
 
 export interface InternalRoom extends ArenaRoom {
   readonly processedMoveIds: readonly string[];
@@ -45,34 +46,6 @@ export function createInMemoryWorld(): InMemoryArenaWorld {
     friendlyMatchesByPlayerDay: new Map(),
     idSeq: 1,
   };
-}
-
-export function serializeGameState(
-  state: GameState,
-  input: ArenaCreateRoomInput,
-  endOverride?: { readonly reason: ArenaEndReason; readonly winner: PlayerId | 'draw' },
-): ArenaSerializedState {
-  const r = state.endResult.reason;
-  const endReason =
-    endOverride?.reason ??
-    (r === 'gridFull' || r === 'noPotentialSquares' || r === 'targetScoreReached' ? r : null);
-  return {
-    gridSize: input.gridSize,
-    turnSeconds: input.turnSeconds,
-    targetScore: input.targetScore,
-    cells: state.grid.cells,
-    activePlayer: state.activePlayer,
-    movesCount: state.movesCount,
-    scores: state.scores,
-    completedSquares: state.completedSquares,
-    isGameOver: Boolean(endOverride) || state.endResult.isGameOver,
-    endReason,
-    winner: endOverride?.winner ?? state.endResult.winner ?? null,
-  };
-}
-
-export function buildInitialSerializedState(input: ArenaCreateRoomInput): ArenaSerializedState {
-  return serializeGameState(createGame(buildArenaLevelConfig(input)), input);
 }
 
 export function resolveArenaPlayer(

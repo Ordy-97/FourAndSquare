@@ -1,6 +1,7 @@
 import {
   DEFAULT_MARGIN_RATIO,
   MARGIN_CLEARANCE_PX,
+  MIN_RECTANGULAR_STEP_PX,
   MIN_STEP_8X8,
   MIN_STEP_9X9,
   REFERENCE_GRID_INTERVALS,
@@ -39,21 +40,39 @@ function computeStepAndMargin(side: number, intervals: number, n: number): StepA
   return { cellSize: fallbackStep, margin: minAllowedMargin };
 }
 
+function computeRectangularStepAndMargin(
+  width: number,
+  height: number,
+  rows: number,
+  cols: number,
+): StepAndMargin {
+  if (width <= 0 || height <= 0) return { cellSize: 0, margin: 0 };
+  const stepFromW = width / (cols + 2 * DEFAULT_MARGIN_RATIO);
+  const stepFromH = height / (rows + 2 * DEFAULT_MARGIN_RATIO);
+  const cellSize = Math.max(Math.min(stepFromW, stepFromH), MIN_RECTANGULAR_STEP_PX);
+  return { cellSize, margin: cellSize * DEFAULT_MARGIN_RATIO };
+}
+
 export function calculateLayout(
   width: number,
   height: number,
   nbRow: number,
   nbCol: number,
 ): BoardLayout {
-  const side = Math.max(0, Math.min(width, height));
+  const safeW = Math.max(0, width);
+  const safeH = Math.max(0, height);
+  const side = Math.min(safeW, safeH);
   const cols = Math.max(nbCol - 1, 1);
   const rows = Math.max(nbRow - 1, 1);
-  const intervals = Math.max(cols, rows);
-  const n = Math.max(nbCol, nbRow);
+  const isRectangular = nbRow !== nbCol;
 
-  const { cellSize, margin } = computeStepAndMargin(side, intervals, n);
+  const { cellSize, margin } = isRectangular
+    ? computeRectangularStepAndMargin(safeW, safeH, rows, cols)
+    : computeStepAndMargin(side, Math.max(cols, rows), Math.max(nbCol, nbRow));
+
+  const refSide = isRectangular ? safeW : side;
   const dotCellSize = computeStepAndMargin(
-    side,
+    refSide,
     REFERENCE_GRID_INTERVALS,
     REFERENCE_GRID_SIZE,
   ).cellSize;

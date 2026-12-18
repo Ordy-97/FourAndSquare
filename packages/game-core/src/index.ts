@@ -1,37 +1,4 @@
-export {
-  FAT_SQUARES_TO_WIN,
-  STAR_RATING_ZERO,
-  STAR_RATING_ONE,
-  STAR_RATING_TWO,
-  STAR_RATING_THREE,
-  TODO_SPEC_POINT_TO_HIT,
-  pointSchema,
-  prePlacedDotSchema,
-  parseLevelConfig,
-  levelConfigSchema,
-  starMetricSchema,
-  starCriteriaSchema,
-  aiStyleSchema,
-  boardModifierSchema,
-  bonusPolicySchema,
-  customObjectiveSchema,
-  BONUS_IDS,
-  bonusIdSchema,
-} from './config/index.js';
-export type {
-  GameMode,
-  VictoryCondition,
-  LevelConfig,
-  LevelConfigInput,
-  PrePlacedDot,
-  StarMetric,
-  StarCriteria,
-  AiStyle,
-  BoardModifier,
-  BonusPolicy,
-  BonusId,
-  CustomObjective,
-} from './config/index.js';
+export * from './configPublicApi.js';
 export * from './grid/index.js';
 export {
   makeSquareKey,
@@ -87,6 +54,7 @@ export {
 export type { GameState, MoveResult, ApplyMoveOptions } from './turn/index.js';
 export * from './bonuses/index.js';
 export * from './stars/index.js';
+export * from './motifs/index.js';
 export * from './economy/index.js';
 export {
   createAi,
@@ -126,4 +94,5 @@ export { searchPerceptionPuzzle } from './tools/puzzleSearch/index.js';
 export type { PerceptionPuzzleResult } from './tools/puzzleSearch/index.js';
 export * from './tools/daily/index.js';
 export * from './arena/index.js';
+export * from './league/index.js';
 export type { RandomPort, ClockPort } from './types.js';

@@ -11,6 +11,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.1.name",
       "pacing": "rest",
+      "maxStones": 2,
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -22,11 +23,34 @@
           "bubbleKey": "adventure.tutorial.level1Step1",
           "completeWhen": "squareFormed",
           "preList": [
-            { "point": { "row": 1, "col": 1 }, "player": "player1" },
-            { "point": { "row": 1, "col": 2 }, "player": "player1" },
-            { "point": { "row": 2, "col": 1 }, "player": "player1" }
+            {
+              "point": {
+                "row": 1,
+                "col": 1
+              },
+              "player": "player1"
+            },
+            {
+              "point": {
+                "row": 1,
+                "col": 2
+              },
+              "player": "player1"
+            },
+            {
+              "point": {
+                "row": 2,
+                "col": 1
+              },
+              "player": "player1"
+            }
           ],
-          "allowedCells": [{ "row": 2, "col": 2 }]
+          "allowedCells": [
+            {
+              "row": 2,
+              "col": 2
+            }
+          ]
         },
         {
           "id": "lvl1-step2",
@@ -36,12 +60,30 @@
           "bubbleKey": "adventure.tutorial.level1Step2",
           "completeWhen": "squareFormed",
           "preList": [
-            { "point": { "row": 1, "col": 1 }, "player": "player1" },
-            { "point": { "row": 1, "col": 2 }, "player": "player1" }
+            {
+              "point": {
+                "row": 1,
+                "col": 1
+              },
+              "player": "player1"
+            },
+            {
+              "point": {
+                "row": 1,
+                "col": 2
+              },
+              "player": "player1"
+            }
           ],
           "allowedCells": [
-            { "row": 2, "col": 1 },
-            { "row": 2, "col": 2 }
+            {
+              "row": 2,
+              "col": 1
+            },
+            {
+              "row": 2,
+              "col": 2
+            }
           ]
         },
         {
@@ -73,6 +115,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.2.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": true,
       "consumesLife": false,
       "opponentIntroKey": "opponent-intro-level-2",
@@ -128,6 +171,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.3.name",
       "pacing": "rise",
+      "maxStones": 3,
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -176,7 +220,14 @@
           "three": 6
         },
         "victoryCondition": "targetScore",
-        "mode": "normal"
+        "mode": "normal",
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 6
+          }
+        }
       },
       "calibrationBand": {
         "novice": [60, 75],
@@ -190,6 +241,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.4.name",
       "pacing": "puzzle",
+      "maxStones": 2,
       "showAids": true,
       "consumesLife": false,
       "tutorial": [
@@ -283,7 +335,14 @@
             },
             "player": "player1"
           }
-        ]
+        ],
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 1
+          }
+        }
       }
     },
     {
@@ -292,6 +351,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.5.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": true,
       "consumesLife": false,
       "tutorial": [],
@@ -302,15 +362,69 @@
         "iaLevel": 3,
         "totalPoint": 2,
         "preList": [
-          { "point": { "row": 0, "col": 0 }, "player": "player2" },
-          { "point": { "row": 0, "col": 3 }, "player": "player2" },
-          { "point": { "row": 3, "col": 0 }, "player": "player2" },
-          { "point": { "row": 3, "col": 3 }, "player": "player2" },
-          { "point": { "row": 1, "col": 1 }, "player": "player1" },
-          { "point": { "row": 1, "col": 2 }, "player": "player1" },
-          { "point": { "row": 2, "col": 1 }, "player": "player1" },
-          { "point": { "row": 1, "col": 4 }, "player": "player1" },
-          { "point": { "row": 3, "col": 4 }, "player": "player1" }
+          {
+            "point": {
+              "row": 0,
+              "col": 0
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 3
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 0
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 3
+            },
+            "player": "player2"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 2
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 4
+            },
+            "player": "player1"
+          }
         ],
         "stars": {
           "metric": "moves",
@@ -318,7 +432,14 @@
           "three": 3
         },
         "victoryCondition": "targetScore",
-        "mode": "normal"
+        "mode": "normal",
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 3
+          }
+        }
       },
       "calibrationBand": {
         "novice": [60, 75],
@@ -332,6 +453,7 @@
       "chapterId": "chapter-1",
       "nameKey": "adventure.levels.6.name",
       "pacing": "peak",
+      "maxStones": 3,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 1,
@@ -356,8 +478,49 @@
           "three": 10
         },
         "victoryCondition": "fat",
-        "mode": "fat"
+        "mode": "fat",
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 10
+          }
+        }
       }
     }
-  ]
+  ],
+  "sanctuary": {
+    "id": "sanctuary-1",
+    "nameKey": "sanctuary.monuments.chapter-1.name",
+    "loreKey": "sanctuary.monuments.chapter-1.lore",
+    "ruinArt": "ch1-observatoire-ruin.svg",
+    "ghostArt": "ch1-observatoire-ghost.svg",
+    "tiers": [
+      {
+        "cost": 2,
+        "nameKey": "sanctuary.monuments.chapter-1.tiers.1",
+        "rewardId": "frame_ch1_ink",
+        "art": "ch1-observatoire-tier1.svg"
+      },
+      {
+        "cost": 3,
+        "nameKey": "sanctuary.monuments.chapter-1.tiers.2",
+        "rewardId": "grid_ch1_night",
+        "art": "ch1-observatoire-tier2.svg"
+      },
+      {
+        "cost": 4,
+        "nameKey": "sanctuary.monuments.chapter-1.tiers.3",
+        "rewardId": "title_ch1_watcher",
+        "art": "ch1-observatoire-tier3.svg"
+      },
+      {
+        "cost": 5,
+        "nameKey": "sanctuary.monuments.chapter-1.tiers.4",
+        "rewardId": "badge_ch1_observatoire",
+        "art": "ch1-observatoire-tier4.svg",
+        "secondaryRewardId": "acc_ch1_spyglass"
+      }
+    ]
+  }
 }

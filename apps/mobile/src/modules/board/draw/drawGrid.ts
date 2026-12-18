@@ -7,6 +7,18 @@ export function drawGrid(
   palette: BoardPalette,
 ): void {
   ctx.save();
+  if (palette.boardBackdrop) {
+    ctx.fillStyle = palette.boardBackdrop;
+    ctx.beginPath();
+    ctx.roundRect(
+      layout.originX - 10,
+      layout.originY - 10,
+      layout.gridWidth + 20,
+      layout.gridHeight + 20,
+      14,
+    );
+    ctx.fill();
+  }
   ctx.strokeStyle = palette.gridLine;
   ctx.lineWidth = 1;
 

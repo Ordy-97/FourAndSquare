@@ -4,22 +4,11 @@ import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
 import FavoriteIcon from '@mui/icons-material/Favorite';
-import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
 import StarIcon from '@mui/icons-material/Star';
 import { useTranslation } from 'react-i18next';
-
-export const capsuleSx = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: { xs: 0.35, sm: 0.5 },
-  px: { xs: 0.55, sm: 0.85 },
-  py: { xs: 0.2, sm: 0.35 },
-  borderRadius: 999,
-  bgcolor: 'background.paper',
-  border: 1,
-  borderColor: 'divider',
-  whiteSpace: 'nowrap',
-} as const;
+import { capsuleSx } from './economyIndicatorStyles.js';
+export { capsuleSx } from './economyIndicatorStyles.js';
+export { CoinsIndicator, type CoinsIndicatorProps } from './EconomyCoinsIndicator.js';
 
 const textSx = {
   fontWeight: 700,
@@ -33,30 +22,47 @@ const iconSx = {
   flexShrink: 0,
 } as const;
 
-export function XpIndicator({ xp }: { readonly xp: number }): ReactNode {
+function buildXpAvatarSx(frameColor?: string | null, frameIconUrl?: string | null) {
+  return {
+    width: { xs: 17, sm: 20 },
+    height: { xs: 17, sm: 20 },
+    fontSize: { xs: '0.62rem', sm: '0.7rem' },
+    fontWeight: 800,
+    bgcolor: frameIconUrl ? 'background.default' : 'primary.main',
+    color: 'primary.contrastText',
+    ...(frameColor ? { border: `1.5px solid ${frameColor}` } : {}),
+  } as const;
+}
+
+export function XpIndicator(p: {
+  readonly xp: number;
+  readonly onClick?: () => void;
+  readonly frameColor?: string | null;
+  readonly frameIconUrl?: string | null;
+}): ReactNode {
   const { t } = useTranslation();
-  return (
+  const pill = (
     <Box
-      sx={capsuleSx}
-      aria-label={t('economy.xpAria', { count: xp })}
+      sx={{
+        ...capsuleSx,
+        ...(p.frameColor ? { borderColor: p.frameColor, borderWidth: 1.5 } : {}),
+      }}
+      aria-label={p.onClick ? t('cosmetics.openProfileAria') : t('economy.xpAria', { count: p.xp })}
       data-testid="economy-xp-indicator"
     >
-      <Avatar
-        sx={{
-          width: { xs: 17, sm: 20 },
-          height: { xs: 17, sm: 20 },
-          fontSize: { xs: '0.62rem', sm: '0.7rem' },
-          fontWeight: 800,
-          bgcolor: 'primary.main',
-          color: 'primary.contrastText',
-        }}
-      >
+      <Avatar src={p.frameIconUrl || undefined} sx={buildXpAvatarSx(p.frameColor, p.frameIconUrl)}>
         P
       </Avatar>
       <Typography variant="caption" sx={textSx}>
-        {xp} {t('common.xp')}
+        {p.xp} {t('common.xp')}
       </Typography>
     </Box>
+  );
+  if (!p.onClick) return pill;
+  return (
+    <ButtonBase onClick={p.onClick} sx={{ borderRadius: 999 }} data-testid="economy-xp-button">
+      {pill}
+    </ButtonBase>
   );
 }
 
@@ -105,50 +111,5 @@ export function LivesIndicator({ lives, maxLives, countdown }: LivesProps): Reac
         </Typography>
       ) : null}
     </Box>
-  );
-}
-
-export interface CoinsIndicatorProps {
-  readonly coins: number;
-  readonly onClick?: () => void;
-}
-
-const COINS_BUTTON_SX = {
-  ...capsuleSx,
-  position: 'relative',
-  cursor: 'pointer',
-  font: 'inherit',
-  color: 'inherit',
-  // Enlarges the touch target to >= 44px without growing the visual capsule.
-  '&::after': { content: '""', position: 'absolute', inset: '-10px -4px' },
-} as const;
-
-export function CoinsIndicator({ coins, onClick }: CoinsIndicatorProps): ReactNode {
-  const { t } = useTranslation();
-  const content = (
-    <>
-      <MonetizationOnIcon sx={{ ...iconSx, color: 'warning.main' }} />
-      <Typography variant="caption" sx={textSx}>
-        {coins}
-      </Typography>
-    </>
-  );
-  const aria = t('economy.coinsAria', { count: coins });
-  if (!onClick) {
-    return (
-      <Box sx={capsuleSx} aria-label={aria} data-testid="economy-coins-indicator">
-        {content}
-      </Box>
-    );
-  }
-  return (
-    <ButtonBase
-      onClick={onClick}
-      sx={COINS_BUTTON_SX}
-      aria-label={aria}
-      data-testid="economy-coins-indicator"
-    >
-      {content}
-    </ButtonBase>
   );
 }

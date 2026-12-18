@@ -15,6 +15,7 @@
       "nameKey": "adventure.levels.53.name",
       "introBubbleKey": "adventure.tutorial.level53",
       "pacing": "rest",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -31,9 +32,27 @@
         "totalPoint": 3,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 2, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 2, "col": 4 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 2 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 2,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 4
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 2
+            },
+            "player": "neutral"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -42,6 +61,13 @@
           "metric": "moves",
           "two": 14,
           "three": 11
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 11
+          }
         }
       }
     },
@@ -52,6 +78,7 @@
       "nameKey": "adventure.levels.54.name",
       "introBubbleKey": "adventure.tutorial.level54",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -67,13 +94,40 @@
         "aiStyle": "balanced",
         "totalPoint": 2,
         "victoryCondition": "targetScore",
-        "shape": { "shape": "tilted", "count": 1 },
+        "shape": {
+          "shape": "tilted",
+          "count": 1
+        },
         "allowTilted": true,
         "preList": [
-          { "point": { "row": 2, "col": 1 }, "player": "neutral" },
-          { "point": { "row": 1, "col": 3 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 4 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 2,
+              "col": 1
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 3
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 4
+            },
+            "player": "neutral"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -82,6 +136,13 @@
           "metric": "moves",
           "two": 12,
           "three": 9
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 9
+          }
         }
       }
     },
@@ -91,6 +152,7 @@
       "chapterId": "chapter-7",
       "nameKey": "adventure.levels.55.name",
       "pacing": "puzzle",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -105,12 +167,39 @@
         "totalPoint": 1,
         "coups": 4,
         "victoryCondition": "targetScore",
-        "shape": { "shape": "size3", "count": 1 },
+        "shape": {
+          "shape": "size3",
+          "count": 1
+        },
         "preList": [
-          { "point": { "row": 1, "col": 1 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 4 }, "player": "neutral" },
-          { "point": { "row": 1, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 2, "col": 1 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 1,
+              "col": 1
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 4
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 1
+            },
+            "player": "neutral"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint"]
@@ -119,6 +208,13 @@
           "metric": "moves",
           "two": 3,
           "three": 2
+        },
+        "starSlots": {
+          "motif": "nested",
+          "challenge": {
+            "kind": "moves",
+            "value": 2
+          }
         }
       }
     },
@@ -128,6 +224,7 @@
       "chapterId": "chapter-7",
       "nameKey": "adventure.levels.56.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -144,12 +241,48 @@
         "totalPoint": 4,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 1, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 1, "col": 4 }, "player": "neutral" },
-          { "point": { "row": 3, "col": 1 }, "player": "neutral" },
-          { "point": { "row": 3, "col": 5 }, "player": "neutral" },
-          { "point": { "row": 5, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 5, "col": 4 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 1,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 4
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 1
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 5
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 4
+            },
+            "player": "neutral"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -158,6 +291,13 @@
           "metric": "moves",
           "two": 18,
           "three": 15
+        },
+        "starSlots": {
+          "motif": "chain",
+          "challenge": {
+            "kind": "moves",
+            "value": 15
+          }
         }
       }
     },
@@ -167,6 +307,7 @@
       "chapterId": "chapter-7",
       "nameKey": "adventure.levels.57.name",
       "pacing": "peak",
+      "maxStones": 3,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 1,
@@ -185,11 +326,41 @@
         "totalPoint": 3,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 2, "col": 3 }, "player": "neutral" },
-          { "point": { "row": 3, "col": 5 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 5, "col": 4 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 4 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 2,
+              "col": 3
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 5
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 4
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 4
+            },
+            "player": "neutral"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -198,6 +369,13 @@
           "metric": "moves",
           "two": 18,
           "three": 14
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 14
+          }
         }
       }
     },
@@ -207,6 +385,7 @@
       "chapterId": "chapter-7",
       "nameKey": "adventure.levels.58.name",
       "pacing": "rest",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -224,9 +403,27 @@
         "coups": 12,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 2, "col": 2 }, "player": "player1" },
-          { "point": { "row": 1, "col": 4 }, "player": "neutral" },
-          { "point": { "row": 4, "col": 1 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 2,
+              "col": 2
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 4
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 1
+            },
+            "player": "neutral"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -235,6 +432,13 @@
           "metric": "moves",
           "two": 11,
           "three": 9
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 9
+          }
         }
       }
     },
@@ -244,6 +448,7 @@
       "chapterId": "chapter-7",
       "nameKey": "adventure.levels.59.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -260,8 +465,20 @@
         "totalPoint": 4,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 3, "col": 3 }, "player": "neutral" },
-          { "point": { "row": 3, "col": 4 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 3,
+              "col": 3
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 4
+            },
+            "player": "neutral"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -270,6 +487,13 @@
           "metric": "moves",
           "two": 26,
           "three": 22
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 22
+          }
         }
       }
     },
@@ -280,6 +504,7 @@
       "nameKey": "adventure.levels.60.name",
       "introBubbleKey": "adventure.tutorial.level60",
       "pacing": "puzzle",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 2,
@@ -294,16 +519,66 @@
         "totalPoint": 2,
         "coups": 4,
         "victoryCondition": "targetScore",
-        "doubleSquare": { "count": 1 },
+        "doubleSquare": {
+          "count": 1
+        },
         "preList": [
-          { "point": { "row": 0, "col": 1 }, "player": "player1" },
-          { "point": { "row": 0, "col": 2 }, "player": "player1" },
-          { "point": { "row": 1, "col": 1 }, "player": "player1" },
-          { "point": { "row": 3, "col": 3 }, "player": "player1" },
-          { "point": { "row": 3, "col": 4 }, "player": "player1" },
-          { "point": { "row": 4, "col": 3 }, "player": "player1" },
-          { "point": { "row": 5, "col": 5 }, "player": "player1" },
-          { "point": { "row": 5, "col": 4 }, "player": "player1" }
+          {
+            "point": {
+              "row": 0,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 2
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 5
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 4
+            },
+            "player": "player1"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint"]
@@ -312,6 +587,13 @@
           "metric": "moves",
           "two": 3,
           "three": 2
+        },
+        "starSlots": {
+          "motif": "nested",
+          "challenge": {
+            "kind": "moves",
+            "value": 2
+          }
         }
       }
     },
@@ -321,6 +603,7 @@
       "chapterId": "chapter-7",
       "nameKey": "adventure.levels.61.name",
       "pacing": "peak",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 1,
@@ -339,10 +622,34 @@
         "coups": 24,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 2, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 2, "col": 5 }, "player": "neutral" },
-          { "point": { "row": 5, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 5, "col": 5 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 2,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 5
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 5
+            },
+            "player": "neutral"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -351,6 +658,13 @@
           "metric": "moves",
           "two": 20,
           "three": 16
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 16
+          }
         }
       }
     },
@@ -360,6 +674,7 @@
       "chapterId": "chapter-7",
       "nameKey": "adventure.levels.62.name",
       "pacing": "boss",
+      "maxStones": 3,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 1,
@@ -376,14 +691,62 @@
         "totalPoint": 5,
         "victoryCondition": "targetScore",
         "preList": [
-          { "point": { "row": 1, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 1, "col": 5 }, "player": "neutral" },
-          { "point": { "row": 6, "col": 2 }, "player": "neutral" },
-          { "point": { "row": 6, "col": 5 }, "player": "neutral" },
-          { "point": { "row": 2, "col": 1 }, "player": "neutral" },
-          { "point": { "row": 2, "col": 6 }, "player": "neutral" },
-          { "point": { "row": 5, "col": 1 }, "player": "neutral" },
-          { "point": { "row": 5, "col": 6 }, "player": "neutral" }
+          {
+            "point": {
+              "row": 1,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 5
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 6,
+              "col": 2
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 6,
+              "col": 5
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 1
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 6
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 1
+            },
+            "player": "neutral"
+          },
+          {
+            "point": {
+              "row": 5,
+              "col": 6
+            },
+            "player": "neutral"
+          }
         ],
         "bonusPolicy": {
           "allowed": ["hint", "undo", "hourglass", "lock", "replay"]
@@ -392,8 +755,49 @@
           "metric": "moves",
           "two": 28,
           "three": 24
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 24
+          }
         }
       }
     }
-  ]
+  ],
+  "sanctuary": {
+    "id": "sanctuary-7",
+    "nameKey": "sanctuary.monuments.chapter-7.name",
+    "loreKey": "sanctuary.monuments.chapter-7.lore",
+    "ruinArt": "ch7-arche-ruin.svg",
+    "ghostArt": "ch7-arche-ghost.svg",
+    "tiers": [
+      {
+        "cost": 3,
+        "nameKey": "sanctuary.monuments.chapter-7.tiers.1",
+        "rewardId": "frame_ch7_copper",
+        "art": "ch7-arche-tier1.svg"
+      },
+      {
+        "cost": 5,
+        "nameKey": "sanctuary.monuments.chapter-7.tiers.2",
+        "rewardId": "grid_ch7_alliance",
+        "art": "ch7-arche-tier2.svg"
+      },
+      {
+        "cost": 6,
+        "nameKey": "sanctuary.monuments.chapter-7.tiers.3",
+        "rewardId": "title_ch7_builder",
+        "art": "ch7-arche-tier3.svg"
+      },
+      {
+        "cost": 8,
+        "nameKey": "sanctuary.monuments.chapter-7.tiers.4",
+        "rewardId": "badge_ch7_arche",
+        "art": "ch7-arche-tier4.svg",
+        "secondaryRewardId": "acc_ch7_compass"
+      }
+    ]
+  }
 }

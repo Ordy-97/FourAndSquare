@@ -7,6 +7,7 @@ class MockHowl implements HowlLike {
   private currentState: 'unloaded' | 'loading' | 'loaded' = 'loading';
   private readonly listeners = new Map<string, Array<(...args: unknown[]) => void>>();
   public playCalls = 0;
+  public stopCalls = 0;
   public currentVolume = 1;
   public currentRate = 1;
 
@@ -28,7 +29,9 @@ class MockHowl implements HowlLike {
     return 1;
   }
 
-  stop(): void {}
+  stop(): void {
+    this.stopCalls++;
+  }
 
   rate(r?: number): number {
     if (r !== undefined) this.currentRate = r;

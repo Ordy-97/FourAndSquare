@@ -42,10 +42,11 @@ function findBestBuildSquare(
 ): ScannedSquare | null {
   if (candidates.length === 0) return null;
   const maxOwned = candidates.reduce((max, sq) => Math.max(max, sq.ownedCorners.length), 0);
+  const minSize = candidates.reduce((min, sq) => Math.min(min, sq.size), Infinity);
 
   const bestPool =
     maxOwned === 0
-      ? candidates.filter((sq) => sq.size === 1)
+      ? candidates.filter((sq) => sq.size === minSize)
       : candidates.filter((sq) => sq.ownedCorners.length === maxOwned);
 
   const pool = bestPool.length > 0 ? bestPool : candidates;
@@ -101,6 +102,7 @@ function resolveIntentPoint(
       player,
       completedSquares: state.completedSquares,
       pointToHit: state.config.pointToHit,
+      squareSizes: state.config.squareSizes,
     };
     return findComboMoves(target, scanned)[0] ?? null;
   }
@@ -115,6 +117,7 @@ export function getHint(state: GameState, player: PlayerId, intent: HintIntent):
     pointToHit: state.config.pointToHit,
     goldDots: getActiveGoldDots(state),
     allowTilted: isTiltedAllowed(state.config),
+    squareSizes: state.config.squareSizes,
   });
   const point = resolveIntentPoint(state, player, intent, scanned);
   return point ? { point, reason: intent } : null;

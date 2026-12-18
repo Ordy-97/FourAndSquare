@@ -1,0 +1,3 @@
+<svg viewBox="0 0 240 200" role="img" aria-label="L'Arche des Alliances (palier 2)" xmlns="http://www.w3.org/2000/svg">
+<line x1="12" y1="182" x2="228" y2="182" stroke="#FED7AA" stroke-width="2" stroke-linecap="round"/><rect x="36" y="166" width="168" height="16" rx="3" fill="#FED7AA" stroke="#EA580C" stroke-width="2"/><path d="M78 166 V182 M120 166 V182 M162 166 V182" fill="none" stroke="#EA580C" stroke-width="1.2" stroke-opacity="0.45"/><rect x="56" y="84" width="28" height="82" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><rect x="156" y="84" width="28" height="82" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/><path d="M56 110 H84 M56 138 H84 M156 110 H184 M156 138 H184" fill="none" stroke="#EA580C" stroke-width="1.2" stroke-opacity="0.45"/>
+</svg>

@@ -28,4 +28,31 @@ export const frTour = {
     description:
       'Bravo pour le niveau 17 ! Retrouve Le Comptoir ici pour acheter des bonus tactiques et recharger tes vies.',
   },
+  mapWidgets: {
+    sanctuary: {
+      title: 'Accès rapide au Sanctuaire',
+      description:
+        'Suis l’avancée de ton monument du chapitre en cours et consulte ses pierres en surplus.',
+    },
+    daily: {
+      title: 'Défi du jour',
+      description:
+        'Un puzzle inédit chaque jour : décroche les 3 étoiles pour gagner une pierre d’angle et entretenir ta série.',
+    },
+    league: {
+      title: 'Ligue hebdomadaire',
+      description:
+        'Retrouve ta division, ton classement de la semaine et ta zone de promotion ou maintien.',
+    },
+    carnet: {
+      title: 'Carnet des motifs',
+      description:
+        'Consulte tes figures géométriques découvertes et débloque de nouvelles pierres.',
+    },
+    shop: {
+      title: 'Le Comptoir',
+      description:
+        'Accède directement à la boutique pour faire le plein de bonus tactiques et de vies.',
+    },
+  },
 } as const;

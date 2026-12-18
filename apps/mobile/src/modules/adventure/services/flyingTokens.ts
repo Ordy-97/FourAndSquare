@@ -35,21 +35,38 @@ function createTokenElement(type: 'star' | 'coin'): HTMLElement {
   return el;
 }
 
-function launchSingleToken(
-  sourceEl: Element,
-  burst: TokenBurst,
-  container: HTMLElement,
-): Promise<void> {
-  const plan = computeFlightPlan(
-    sourceEl.getBoundingClientRect(),
-    burst.target.getBoundingClientRect(),
-  );
-  const token = createTokenElement(burst.type);
-  token.style.left = `${plan.startX - 13}px`;
-  token.style.top = `${plan.startY - 13}px`;
-  token.style.opacity = '0';
-  container.appendChild(token);
+const REVEAL_HOLD_MS = 220;
 
+interface SingleTokenParams {
+  readonly sourceEl: Element;
+  readonly burst: TokenBurst;
+  readonly index: number;
+  readonly total: number;
+  readonly container: HTMLElement;
+}
+
+function revealTokenAtSource(p: SingleTokenParams) {
+  const plan = computeFlightPlan(
+    p.sourceEl.getBoundingClientRect(),
+    p.burst.target.getBoundingClientRect(),
+  );
+  const spreadX = (p.index - (p.total - 1) / 2) * 14;
+  const spreadY = p.index % 2 === 0 ? -10 : 8;
+  const token = createTokenElement(p.burst.type);
+  token.style.left = `${plan.startX - 13 + spreadX}px`;
+  token.style.top = `${plan.startY - 13 + spreadY}px`;
+  token.style.opacity = '1';
+  token.animate([{ transform: 'scale(0.55)' }, { transform: 'scale(1)' }], {
+    duration: 150,
+    easing: 'ease-out',
+    fill: 'forwards',
+  });
+  p.container.appendChild(token);
+  return { token, plan };
+}
+
+function launchSingleToken(p: SingleTokenParams): Promise<void> {
+  const { token, plan } = revealTokenAtSource(p);
   return new Promise((resolve) => {
     let done = false;
     const finish = () => {
@@ -58,9 +75,7 @@ function launchSingleToken(
       token.remove();
       resolve();
     };
-
     setTimeout(() => {
-      token.style.opacity = '1';
       const anim = token.animate([...plan.keyframes], {
         duration: plan.durationMs,
         easing: plan.easing,
@@ -69,7 +84,7 @@ function launchSingleToken(
       anim.onfinish = finish;
       anim.oncancel = finish;
       setTimeout(finish, plan.durationMs + 50);
-    }, burst.delay);
+    }, REVEAL_HOLD_MS + p.burst.delay);
   });
 }
 
@@ -109,7 +124,9 @@ export function launchFlyingTokens(options: FlyingTokensOptions): () => void {
   ];
 
   let cancelled = false;
-  const promises = bursts.map((b) => launchSingleToken(source, b, container));
+  const promises = bursts.map((burst, index) =>
+    launchSingleToken({ sourceEl: source, burst, index, total: bursts.length, container }),
+  );
 
   void Promise.all(promises).then(() => {
     if (cancelled) return;

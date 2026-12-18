@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { PluginListenerHandle } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import { useNavigate } from 'react-router';
+import { exchangeOAuthCode } from '../../modules/account/index.js';
 import { redeemSaveTransferCode, useSaveTransferStore } from '../../modules/save-transfer/index.js';
 import { isNativePlatform } from '../../shared/platform/index.js';
 import { applyIncomingAppUrl } from './deepLinkParser.js';
@@ -54,6 +56,13 @@ export function useNativeDeepLinks(): void {
       const parsed = applyIncomingAppUrl(rawUrl);
       if (!parsed) return;
       if (parsed.restoreCode) void restoreFromDeepLink(parsed.restoreCode);
+      if (parsed.authCode) {
+        void Browser.close().catch(() => undefined);
+        void exchangeOAuthCode(parsed.authCode).finally(() => {
+          void navigate('/auth/callback', { replace: true });
+        });
+        return;
+      }
       if (parsed.targetRoute) void navigate(parsed.targetRoute, { replace: true });
     },
     [navigate],

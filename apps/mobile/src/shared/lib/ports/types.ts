@@ -39,7 +39,14 @@ export type AudioSoundKey =
   | 'levelClick'
   | 'dialogOpen'
   | 'victoryModal'
-  | 'star';
+  | 'star'
+  | 'stoneFly'
+  | 'stoneLand'
+  | 'tierRise'
+  | 'tierReward'
+  | 'sanctuaryComplete'
+  | 'buildSkip'
+  | 'discoveryReveal';
 
 export type AudioSoundState = 'unloaded' | 'loading' | 'loaded' | 'error';
 
@@ -47,6 +54,7 @@ export interface AudioPlayOptions {
   readonly rate?: number;
   readonly volume?: number;
   readonly controller?: 'human' | 'ai';
+  readonly onEnd?: () => void;
 }
 
 export interface PlayedSoundRecord {

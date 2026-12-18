@@ -1,16 +1,20 @@
 import { cpus } from 'node:os';
 import { defineConfig } from 'vitest/config';
 
-const TEST_THREADS = Math.max(1, Math.min(2, Math.floor(cpus().length / 2)));
+const TEST_THREADS = Math.max(2, Math.min(3, cpus().length - 1));
+const REPORTER = process.env.VITEST_REPORTER ?? 'dot';
 
 export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
+    isolate: false,
+    silent: 'passed-only',
+    reporters: [REPORTER],
     testTimeout: 120000,
-    pool: 'threads',
+    pool: 'vmThreads',
     poolOptions: {
-      threads: {
+      vmThreads: {
         minThreads: 1,
         maxThreads: TEST_THREADS,
       },

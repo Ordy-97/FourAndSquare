@@ -26,6 +26,25 @@ export interface BonusAccentColors {
   readonly border: string;
 }
 
+export interface FestiveColorPair {
+  readonly main: string;
+  readonly light: string;
+}
+
+export interface FestivePalette {
+  readonly mango: FestiveColorPair;
+  readonly lagoon: FestiveColorPair;
+  readonly raspberry: FestiveColorPair;
+  readonly lilac: FestiveColorPair;
+}
+
+export const FESTIVE_COLORS: FestivePalette = {
+  mango: { main: '#FFA41B', light: '#FFF4E0' },
+  lagoon: { main: '#12B5CB', light: '#E0F7FA' },
+  raspberry: { main: '#E8467C', light: '#FDE7EF' },
+  lilac: { main: '#8B6CF0', light: '#F5F3FF' },
+};
+
 export const BONUS_COLORS: Record<
   'hint' | 'undo' | 'hourglass' | 'lock' | 'replay',
   BonusAccentColors
@@ -49,10 +68,12 @@ declare module '@mui/material/styles' {
   interface Palette {
     chapters: Record<string, ChapterColors>;
     bonuses: Record<'hint' | 'undo' | 'hourglass' | 'lock' | 'replay', BonusAccentColors>;
+    festive: FestivePalette;
   }
   interface PaletteOptions {
     chapters?: Record<string, ChapterColors>;
     bonuses?: Record<'hint' | 'undo' | 'hourglass' | 'lock' | 'replay', BonusAccentColors>;
+    festive?: FestivePalette;
   }
 }
 
@@ -72,6 +93,7 @@ export const palette: PaletteOptions = {
   }),
   chapters: CHAPTER_COLORS,
   bonuses: BONUS_COLORS,
+  festive: FESTIVE_COLORS,
   background: {
     default: '#FDFDF8',
     paper: '#FFFFFF',

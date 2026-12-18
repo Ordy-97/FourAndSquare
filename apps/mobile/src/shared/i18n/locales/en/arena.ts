@@ -124,6 +124,7 @@ export const enArena = {
     INSUFFICIENT_COINS: 'Insufficient coin balance.',
     INSUFFICIENT_XP: 'Not enough XP for this tier.',
     INVALID_PSEUDO: 'Nickname must be between 2 and 20 characters.',
+    INVALID_TERRAIN: 'This terrain is not available in this mode.',
     NETWORK_ERROR: 'Network error. Please check your connection.',
     GENERIC: 'An unexpected error occurred.',
   },

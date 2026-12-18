@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { useAccountStore } from '../../account/index.js';
+import { LeagueAccessCard } from '../../league/index.js';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TuneIcon from '@mui/icons-material/Tune';
@@ -62,6 +64,11 @@ export function ArenaScreen(): ReactNode {
   useTrackScreen('arena');
   const c = useArenaScreenController();
   const isWaiting = c.profileState.activeRoom?.status === 'waiting';
+  useEffect(() => {
+    if (c.economy.isArenaUnlocked && c.onlineMode === 'arena') {
+      useAccountStore.getState().triggerReminder('arenaOpen');
+    }
+  }, [c.economy.isArenaUnlocked, c.onlineMode]);
   return (
     <AppScreen statusBarContent={!c.isOnline ? <OfflineChip /> : undefined}>
       <Box
@@ -69,14 +76,17 @@ export function ArenaScreen(): ReactNode {
         sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, pb: 2 }}
       >
         {!isWaiting && !c.inviteState.inviteError && !c.isInviteFlow && (
-          <OnlineModeTabs
-            mode={c.onlineMode}
-            isArenaUnlocked={c.economy.isArenaUnlocked}
-            onChange={(m) => {
-              c.inviteState.clearInviteError();
-              c.setOnlineMode(m);
-            }}
-          />
+          <>
+            <LeagueAccessCard />
+            <OnlineModeTabs
+              mode={c.onlineMode}
+              isArenaUnlocked={c.economy.isArenaUnlocked}
+              onChange={(m) => {
+                c.inviteState.clearInviteError();
+                c.setOnlineMode(m);
+              }}
+            />
+          </>
         )}
         <ArenaScreenMainBody c={c} />
         {!c.isInviteFlow && <DevXpToggleButton onToggle={c.economy.toggleDevXp} />}

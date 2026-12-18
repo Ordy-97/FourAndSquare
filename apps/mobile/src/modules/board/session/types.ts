@@ -91,6 +91,7 @@ export interface GameSessionReturn {
   readonly controllers: Record<PlayerId, PlayerController>;
   readonly lastAiMove: Point | null;
   readonly bonusState: BonusSessionState;
+  readonly history: readonly GameState[];
   readonly useBonus: (bonusId: BonusId, targetPoint?: Point) => BonusCommandResult;
   readonly revertLock?: (lockedPoint: Point) => void;
 }

@@ -4,6 +4,8 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { useTranslation } from 'react-i18next';
+import type { TerrainSelectionValue } from '../../../shared/ui/index.js';
+import { formatArenaTerrainLabel } from './arenaTerrainDisplay.js';
 import styles from './ArenaStyles.module.scss';
 
 export type CreateStep = 'config' | 'stake';
@@ -69,6 +71,7 @@ const BACK_BTN_SX = {
 
 export function RulesSummaryStrip(p: {
   readonly gridSize: 5 | 6 | 8;
+  readonly terrain?: TerrainSelectionValue;
   readonly turnSeconds: 10 | 15 | 20;
   readonly targetScore: 0 | 3 | 5 | 10;
   readonly onBack: () => void;
@@ -78,7 +81,10 @@ export function RulesSummaryStrip(p: {
     p.targetScore === 0
       ? t('arena.targetOpenGrid')
       : t('arena.targetPoints', { count: p.targetScore });
-  const summaryText = `${p.gridSize}×${p.gridSize} · ${p.turnSeconds} s · ${target}`;
+  const terrainText = p.terrain
+    ? formatArenaTerrainLabel({ gridSize: p.gridSize, ...p.terrain }, t)
+    : `${p.gridSize}×${p.gridSize}`;
+  const summaryText = `${terrainText} · ${p.turnSeconds} s · ${target}`;
   return (
     <Box
       className={styles.optionTray}

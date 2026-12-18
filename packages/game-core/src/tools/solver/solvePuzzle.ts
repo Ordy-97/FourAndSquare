@@ -93,6 +93,7 @@ function solveEfficiencyPuzzle(
     shapeCount,
     doubleSquare,
     allowTilted: isTiltedAllowed(config),
+    squareSizes: config.squareSizes,
   };
   const { optimum, solutions } = findOptimalSolutions(solverOpts);
   const greedyMoves = solveGreedy({

@@ -1,26 +1,16 @@
 import { useState, type ReactNode } from 'react';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
-import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
 import List from '@mui/material/List';
 import RestartAltOutlinedIcon from '@mui/icons-material/RestartAltOutlined';
-import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import SmartToyOutlinedIcon from '@mui/icons-material/SmartToyOutlined';
 import { useTranslation } from 'react-i18next';
 import { resetTourStorage } from '../../../shared/tour/index.js';
 import { resetTutorialData } from '../../../shared/tutorial/index.js';
 import { useSettingsStore } from '../store/settingsStore.js';
+import { SettingsSectionFrame } from './SettingsSectionFrame.js';
 import { SettingsSwitchItem } from './SettingsSwitchItem.js';
-import {
-  SETTINGS_ACTION_BTN_SX,
-  SETTINGS_CARD_STACK_SX,
-  SETTINGS_CARD_SX,
-  SETTINGS_DESC_SX,
-  SETTINGS_TITLE_SX,
-} from './settingsLayoutSx.js';
+import { SETTINGS_ACTION_BTN_SX } from './settingsLayoutSx.js';
 
 async function executeWalkthroughReset(): Promise<void> {
   await resetTourStorage();
@@ -40,7 +30,6 @@ function CoachSwitchRow(): ReactNode {
     <List disablePadding>
       <SettingsSwitchItem
         title={t('settings.walkthrough.coachMascot')}
-        description={t('settings.walkthrough.coachMascotDesc')}
         checked={coachEnabled}
         icon={<SmartToyOutlinedIcon />}
         testId="settings-coach-switch"
@@ -60,11 +49,8 @@ function WalkthroughResetControls({
   const { t } = useTranslation();
   return (
     <>
-      <Typography variant="caption" color="text.secondary" sx={SETTINGS_DESC_SX}>
-        {t('settings.walkthrough.resetDesc')}
-      </Typography>
       <Button
-        variant="outlined"
+        variant="text"
         color="primary"
         size="small"
         startIcon={<RestartAltOutlinedIcon />}
@@ -83,8 +69,11 @@ function WalkthroughResetControls({
   );
 }
 
-export function SettingsWalkthroughSection(): ReactNode {
-  const { t } = useTranslation();
+export function SettingsWalkthroughSection({
+  plain = false,
+}: {
+  readonly plain?: boolean;
+} = {}): ReactNode {
   const [isResetDone, setIsResetDone] = useState(false);
 
   const handleReset = async () => {
@@ -94,17 +83,9 @@ export function SettingsWalkthroughSection(): ReactNode {
   };
 
   return (
-    <Card variant="outlined" sx={SETTINGS_CARD_SX}>
-      <CardContent sx={SETTINGS_CARD_STACK_SX}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <HelpOutlineOutlinedIcon color="primary" fontSize="small" />
-          <Typography variant="subtitle1" sx={SETTINGS_TITLE_SX}>
-            {t('settings.walkthrough.title')}
-          </Typography>
-        </Box>
-        <CoachSwitchRow />
-        <WalkthroughResetControls isResetDone={isResetDone} onReset={() => void handleReset()} />
-      </CardContent>
-    </Card>
+    <SettingsSectionFrame plain={plain} stack>
+      <CoachSwitchRow />
+      <WalkthroughResetControls isResetDone={isResetDone} onReset={() => void handleReset()} />
+    </SettingsSectionFrame>
   );
 }

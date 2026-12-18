@@ -1,3 +1,4 @@
+import { filterCountedSquares } from '../config/index.js';
 import type { PlayerId, Point } from '../grid/index.js';
 import { setCell } from '../grid/index.js';
 import { detectNewSquares, isTiltedAllowed, type Square } from '../squares/index.js';
@@ -46,6 +47,23 @@ function resolveTurnEffects(
   return { turn, thaw, tide, gold };
 }
 
+function createMoveResult(
+  newState: GameState,
+  newSquares: readonly Square[],
+  fx: ReturnType<typeof resolveTurnEffects>,
+): MoveResult {
+  return Object.freeze({
+    state: newState,
+    newSquares,
+    extraTurn: fx.turn.extraTurn,
+    comboExtraTurn: fx.turn.comboExtraTurn,
+    replayConsumed: fx.turn.replayConsumed,
+    thawedDots: fx.thaw.thawedDots,
+    tideExtinguished: fx.tide.tideExtinguished,
+    newGoldDots: fx.gold.newGoldDots.length > 0 ? fx.gold.newGoldDots : undefined,
+  });
+}
+
 export function applyMove(
   state: GameState,
   move: Point,
@@ -59,8 +77,10 @@ export function applyMove(
     existingSquares: state.completedSquares,
     pointToHit: state.config.pointToHit,
     allowTilted: isTiltedAllowed(state.config),
+    squareSizes: state.config.squareSizes,
   });
-  const fx = resolveTurnEffects(state, initialNewGrid, newSquares, options);
+  const countedNew = filterCountedSquares(newSquares);
+  const fx = resolveTurnEffects(state, initialNewGrid, countedNew, options);
   const newState = buildNextGameState(state, {
     newGrid: fx.tide.grid,
     nextPlayer: fx.turn.nextPlayer,
@@ -73,16 +93,7 @@ export function applyMove(
     tideLevel: fx.tide.tideLevel,
     submergedDots: fx.tide.submergedDots,
     submergedPlayerDots: fx.tide.submergedPlayerDots,
-    doubleSquareMoves: updateDoubleMoves(state.doubleSquareMoves, player, newSquares.length),
+    doubleSquareMoves: updateDoubleMoves(state.doubleSquareMoves, player, countedNew.length),
   });
-  return Object.freeze({
-    state: newState,
-    newSquares,
-    extraTurn: fx.turn.extraTurn,
-    comboExtraTurn: fx.turn.comboExtraTurn,
-    replayConsumed: fx.turn.replayConsumed,
-    thawedDots: fx.thaw.thawedDots,
-    tideExtinguished: fx.tide.tideExtinguished,
-    newGoldDots: fx.gold.newGoldDots.length > 0 ? fx.gold.newGoldDots : undefined,
-  });
+  return createMoveResult(newState, newSquares, fx);
 }

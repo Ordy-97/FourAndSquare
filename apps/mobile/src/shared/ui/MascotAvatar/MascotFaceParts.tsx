@@ -2,7 +2,15 @@ import type { ReactNode } from 'react';
 import styles from './MascotAvatar.module.scss';
 
 export type MascotExpression =
-  'neutral' | 'happy' | 'encouraging' | 'surprised' | 'oops' | 'thinking';
+  | 'neutral'
+  | 'happy'
+  | 'encouraging'
+  | 'surprised'
+  | 'oops'
+  | 'thinking'
+  | 'lookAt'
+  | 'point'
+  | 'cheer';
 
 interface EyeSpec {
   readonly rx: number;
@@ -18,6 +26,9 @@ const EYE_SPECS: Readonly<Record<MascotExpression, EyeSpec>> = {
   surprised: { rx: 3.2, ry: 3.4, dx: 0, dy: 0 },
   oops: { rx: 2.6, ry: 2.6, dx: -0.6, dy: 0.4 },
   thinking: { rx: 2.4, ry: 2.4, dx: 0.8, dy: -0.9 },
+  lookAt: { rx: 2.5, ry: 2.7, dx: 2.1, dy: 0.5 },
+  point: { rx: 2.6, ry: 2.7, dx: 1.8, dy: 0 },
+  cheer: { rx: 2.6, ry: 1.5, dx: 0, dy: -0.4 },
 };
 
 const MOUTH_PATHS: Readonly<Partial<Record<MascotExpression, { d: string; stroke: string }>>> = {
@@ -26,6 +37,9 @@ const MOUTH_PATHS: Readonly<Partial<Record<MascotExpression, { d: string; stroke
   oops: { d: 'M18 28.2 Q20 26.6 22 28.2 Q24 29.8 26 28.2', stroke: 'var(--fas-mascot-coral)' },
   thinking: { d: 'M19.5 28 H25.5', stroke: 'var(--fas-mascot-gold)' },
   neutral: { d: 'M18.5 27.5 H25.5', stroke: 'var(--fas-mascot-eye)' },
+  lookAt: { d: 'M19.5 27.2 Q23 28.5 26.5 26.8', stroke: 'var(--fas-mascot-eye)' },
+  point: { d: 'M18.5 26.8 Q22.5 30.2 26.5 26.8', stroke: 'var(--fas-mascot-eye)' },
+  cheer: { d: 'M16.5 25.5 Q22 32.5 27.5 25.5', stroke: 'var(--fas-mascot-gold)' },
 };
 
 export function MascotBrows({ expression }: { readonly expression: MascotExpression }): ReactNode {
@@ -73,7 +87,12 @@ export function MascotEyes({ expression }: { readonly expression: MascotExpressi
 }
 
 export function MascotCheeks({ expression }: { readonly expression: MascotExpression }): ReactNode {
-  if (expression !== 'happy' && expression !== 'encouraging' && expression !== 'oops') return null;
+  const show =
+    expression === 'happy' ||
+    expression === 'encouraging' ||
+    expression === 'oops' ||
+    expression === 'cheer';
+  if (!show) return null;
   return (
     <g fill="var(--fas-mascot-blush)">
       <ellipse cx="12.5" cy="24.5" rx="2.4" ry="1.4" />

@@ -127,7 +127,7 @@ export const components: Components<Omit<Theme, 'components'>> = {
   MuiDialog: {
     defaultProps: {
       TransitionComponent: Grow,
-      transitionDuration: { enter: 260, exit: 200 },
+      transitionDuration: { enter: 150, exit: 110 },
     },
     styleOverrides: {
       paper: {

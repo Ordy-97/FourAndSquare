@@ -59,6 +59,7 @@ function createMoveContext(
     pointToHit: state.config.pointToHit,
     goldDots,
     allowTilted: isTiltedAllowed(state.config),
+    squareSizes: state.config.squareSizes,
   });
   const tideStatus = computeTideStatus(
     state.config,

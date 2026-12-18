@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { isValidRoomCode, normalizeRoomCode } from '@fourandsquare/game-core';
+import {
+  isTerrainClientSupported,
+  isValidRoomCode,
+  normalizeRoomCode,
+} from '@fourandsquare/game-core';
+import { APP_VERSION } from '../../../shared/config/index.js';
 import { clearPendingInviteRoom } from '../../../shared/invite/index.js';
 import type { ArenaPlayerProfile, ArenaRoom } from '../model/index.js';
 import { resolveArenaTransport } from '../services/resolveTransport.js';
@@ -19,6 +24,22 @@ function getErrCode(err: unknown): string {
   return err instanceof Error ? err.message : 'ROOM_NOT_AVAILABLE';
 }
 
+async function attemptFriendlyJoin(params: {
+  readonly code: string;
+  readonly joinRoom: (code: string) => Promise<ArenaRoom | null>;
+  readonly isActive: () => boolean;
+  readonly setError: (err: string | null) => void;
+  readonly setStatus: (s: InviteJoinStatus) => void;
+}) {
+  const joined = await params.joinRoom(params.code);
+  if (!params.isActive()) return;
+  if (joined) params.setStatus('joined');
+  else {
+    params.setError('ROOM_NOT_AVAILABLE');
+    params.setStatus('error');
+  }
+}
+
 async function runInviteLookupAndJoin(params: {
   readonly code: string;
   readonly joinRoom: (code: string) => Promise<ArenaRoom | null>;
@@ -35,17 +56,13 @@ async function runInviteLookupAndJoin(params: {
       params.setStatus('error');
       return;
     }
-    if (preview.stakeTier === 'friendly') {
-      const joined = await params.joinRoom(params.code);
-      if (!params.isActive()) return;
-      if (joined) params.setStatus('joined');
-      else {
-        params.setError('ROOM_NOT_AVAILABLE');
-        params.setStatus('error');
-      }
-    } else {
+    if (preview.minAppVersion && !isTerrainClientSupported(preview.minAppVersion, APP_VERSION)) {
+      clearPendingInviteRoom();
       params.setStatus('skipped');
+      return;
     }
+    if (preview.stakeTier === 'friendly') await attemptFriendlyJoin(params);
+    else params.setStatus('skipped');
     clearPendingInviteRoom();
   } catch (err) {
     clearPendingInviteRoom();

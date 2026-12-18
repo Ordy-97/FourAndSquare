@@ -1,6 +1,6 @@
 import type { Grid, PlayerId, Point } from '../grid/index.js';
 import { createPoint, getCell, pointToKey } from '../grid/index.js';
-import { MIN_SQUARE_SIZE } from '../config/index.js';
+import { isSquareSizeAllowed, MIN_SQUARE_SIZE } from '../config/index.js';
 import type { GameState } from '../turn/types.js';
 import { makeSquareKey } from './squareUtils.js';
 
@@ -120,6 +120,7 @@ export function getVisualAids(state: GameState, player: PlayerId): readonly Visu
   const maxSize = Math.min(grid.nbRow, grid.nbCol);
 
   for (let s = MIN_SQUARE_SIZE; s < maxSize; s += 1) {
+    if (!isSquareSizeAllowed(s, config.squareSizes)) continue;
     for (let r = 0; r <= grid.nbRow - 1 - s; r += 1) {
       for (let c = 0; c <= grid.nbCol - 1 - s; c += 1) {
         if (completedKeys.has(makeSquareKey(createPoint(r, c), s))) continue;

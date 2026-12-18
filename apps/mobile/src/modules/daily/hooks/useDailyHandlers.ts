@@ -5,7 +5,7 @@ import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
 import { createEffectsHandler, getBoardAudio, useAnimationEngine } from '../../board/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import type { DailyStorageData } from '../model/schema.js';
-import { recordDailyAttempt } from '../services/dailyStreakService.js';
+import { recordDailyAttempt, recordDailyAttemptElapsed } from '../services/dailyStreakService.js';
 import type { DailyOutcomeSummary } from '../services/dailyVictoryProcessor.js';
 import { getDailyStorage } from '../storage/dailyStorage.js';
 import type { useDailyIllumination } from './useDailyIllumination.js';
@@ -51,6 +51,7 @@ export interface DailyHandlersDeps {
   readonly setOutcome: (o: DailyOutcomeSummary | null) => void;
   readonly setAttemptKey: (fn: (n: number) => number) => void;
   readonly handledEndRef: { current: boolean };
+  readonly getElapsedMs: () => number;
   readonly playPoint: (pt: Point) => void;
   readonly restartSession: () => void;
 }
@@ -73,12 +74,14 @@ export function useDailyHandlers(deps: DailyHandlersDeps) {
   );
 
   const handleRestart = useCallback(() => {
+    const midAttemptElapsed = deps.handledEndRef.current ? 0 : deps.getElapsedMs();
     deps.handledEndRef.current = false;
     deps.setOutcome(null);
     deps.seq.reset();
     deps.setAttemptKey((n) => n + 1);
     deps.setStorage((prev) => {
-      const next = recordDailyAttempt(prev, deps.dateKey);
+      const withTime = recordDailyAttemptElapsed(prev, deps.dateKey, midAttemptElapsed);
+      const next = recordDailyAttempt(withTime, deps.dateKey);
       void getDailyStorage().save(next);
       return next;
     });

@@ -54,7 +54,7 @@ describe('Production Build Artifacts Verification', () => {
   it('ensures __FAS_DEBUG__ is absent from the production build output', () => {
     const matches = scanDirForString(DIST_DIR, '__FAS_DEBUG__');
     expect(matches).toEqual([]);
-  });
+  }, 15_000);
 
   it('ensures dist/assets contains all hashed audio files', () => {
     const assetsDir = resolve(DIST_DIR, 'assets');

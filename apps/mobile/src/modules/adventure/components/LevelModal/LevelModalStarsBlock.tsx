@@ -1,52 +1,99 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import StarBorderIcon from '@mui/icons-material/StarBorder';
 import { useTranslation } from 'react-i18next';
+import type { StarSlotsConfig } from '@fourandsquare/game-core';
+import { isFeatureEnabled } from '../../../../shared/config/index.js';
+import { useEconomyStore } from '../../../economy/index.js';
 import type { AdventureLevel } from '../../model/types.js';
 import { describeStarCriterionShort } from '../../services/starCriteriaShort.js';
+import { StarSlotPopover } from './LevelModalStarPopover.js';
+import { formatChallengeLabel, StarSlotButton, type StarSlotKind } from './LevelModalStarSlot.js';
+import { SLOTS_GRID_SX, StarColumn, StarSlotsHeader } from './StarSlotHeaderParts.js';
+import { useStarSlotsDiscovery } from './useStarSlotsDiscovery.js';
 
-const STAR_TEXT_SX = {
-  fontSize: '11px',
-  lineHeight: 1.2,
-  color: 'text.secondary',
-  fontWeight: 500,
-  maxWidth: '100%',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-};
+function buildSlotItems(
+  starSlots: StarSlotsConfig,
+  t: (key: string, opts?: Record<string, unknown>) => string,
+): readonly { slot: StarSlotKind; label: string }[] {
+  return [
+    { slot: 'win', label: t('motifs.slotLabels.winShort') },
+    { slot: 'motif', label: t(`motifs.names.${starSlots.motif}`) },
+    { slot: 'challenge', label: formatChallengeLabel(starSlots.challenge, t) },
+  ];
+}
 
-const STAR_COL_SX = {
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-};
-
-function StarColumn({ text, star }: { readonly text: string; readonly star: number }): ReactNode {
+function StarSlotsRow(p: {
+  readonly starSlots: StarSlotsConfig;
+  readonly slots: { readonly win: boolean; readonly motif: boolean; readonly challenge: boolean };
+  readonly haloActive: boolean;
+  readonly onOpen: (el: HTMLElement, slot: StarSlotKind) => void;
+}): ReactNode {
+  const { t } = useTranslation();
   return (
-    <Box sx={STAR_COL_SX} data-testid={`star-criterion-${star}`}>
-      <StarBorderIcon sx={{ fontSize: 28, color: 'text.secondary', mb: 0.5 }} />
-      <Typography variant="caption" noWrap sx={STAR_TEXT_SX}>
-        {text}
-      </Typography>
+    <Box data-testid="level-modal-stars" sx={{ ...SLOTS_GRID_SX, mb: 0 }}>
+      {buildSlotItems(p.starSlots, t).map((it) => (
+        <StarSlotButton
+          key={it.slot}
+          slot={it.slot}
+          earned={p.slots[it.slot]}
+          halo={p.haloActive && !p.slots[it.slot]}
+          label={it.label}
+          starSlots={p.starSlots}
+          onOpen={p.onOpen}
+        />
+      ))}
     </Box>
   );
 }
 
-export function LevelModalStarsBlock({ level }: { readonly level: AdventureLevel }): ReactNode {
+function InteractiveStarSlots(props: {
+  readonly level: AdventureLevel;
+  readonly open: boolean;
+  readonly starSlots: StarSlotsConfig;
+}): ReactNode {
+  const { level, open, starSlots } = props;
   const { t } = useTranslation();
+  const completedLevels = useEconomyStore((s) => s.completedLevels);
+  const completed = completedLevels[String(level.number)];
+  const [anchor, setAnchor] = useState<{ el: HTMLElement; slot: StarSlotKind } | null>(null);
+  const { haloActive, dismissHalo } = useStarSlotsDiscovery(level, open, completedLevels);
+  const stars = completed?.stars ?? 0;
+  const slots = completed?.slots ?? { win: stars >= 1, motif: stars >= 2, challenge: stars >= 3 };
+  const openSlot = (el: HTMLElement, slot: StarSlotKind) => {
+    if (haloActive) dismissHalo();
+    setAnchor({ el, slot });
+  };
   return (
-    <Box
-      data-testid="level-modal-stars"
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(3, 1fr)',
-        gap: 1,
-        mb: 2,
-        textAlign: 'center',
-      }}
-    >
+    <Box sx={{ mb: 2 }}>
+      <StarSlotsHeader
+        title={t('motifs.slotsTitle')}
+        hint={t('motifs.tapHint')}
+        showMascot={haloActive}
+      />
+      <StarSlotsRow starSlots={starSlots} slots={slots} haloActive={haloActive} onOpen={openSlot} />
+      <StarSlotPopover
+        anchorEl={anchor?.el ?? null}
+        slot={anchor?.slot ?? null}
+        starSlots={starSlots}
+        onClose={() => setAnchor(null)}
+      />
+    </Box>
+  );
+}
+
+export function LevelModalStarsBlock({
+  level,
+  open = true,
+}: {
+  readonly level: AdventureLevel;
+  readonly open?: boolean;
+}): ReactNode {
+  const { t } = useTranslation();
+  if (isFeatureEnabled('motifs') && level.config.starSlots) {
+    return <InteractiveStarSlots level={level} open={open} starSlots={level.config.starSlots} />;
+  }
+  return (
+    <Box data-testid="level-modal-stars" sx={{ ...SLOTS_GRID_SX, textAlign: 'center' }}>
       {[1, 2, 3].map((star) => (
         <StarColumn
           key={star}

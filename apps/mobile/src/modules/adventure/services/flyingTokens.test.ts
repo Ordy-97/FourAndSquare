@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { launchFlyingTokens } from './flyingTokens.js';
 
@@ -74,8 +75,8 @@ describe('launchFlyingTokens', () => {
 
     launchFlyingTokens({ sourceElement: src, onLanded, onComplete });
 
-    // Fast-forward animation timers
-    await vi.advanceTimersByTimeAsync(1200);
+    // Fast-forward animation timers (including simultaneous reveal hold)
+    await vi.advanceTimersByTimeAsync(1400);
 
     expect(onLanded).toHaveBeenCalled();
     expect(onComplete).toHaveBeenCalled();

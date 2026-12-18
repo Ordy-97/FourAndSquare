@@ -3,7 +3,13 @@ import type { GameState } from '@fourandsquare/game-core';
 import type { AdventureLevel } from '../model/types.js';
 import type { ApplyLevelResultOutput } from '../services/applyLevelResult.js';
 import { resolveNextActiveLevel } from '../services/progression.js';
-import { buildPlayResult, commitPlayResult, startResultSequence } from './playLoopCommit.js';
+import {
+  buildPlayResult,
+  commitPlayResult,
+  computeExpectedStonesGained,
+  startResultSequence,
+  type PlayResultContext,
+} from './playLoopCommit.js';
 import type { OnboardingAttemptMetrics } from './useOnboardingMetrics.js';
 
 export { usePlayLoopAbandon } from './usePlayLoopAbandon.js';
@@ -31,16 +37,28 @@ function resolveNextTarget(
     : (nextLevel ?? null);
 }
 
-function processGameOverCommit(params: PlayLoopGameOverParams, gameState: GameState) {
+function processGameOverCommit(
+  params: PlayLoopGameOverParams,
+  gameState: GameState,
+  context?: PlayResultContext,
+) {
   const { attemptId, level, processedAttempts, nextLevel, allLevels } = params;
   if (processedAttempts.current.has(attemptId)) return null;
-  const { prev, res } = buildPlayResult(attemptId, level, gameState, processedAttempts.current);
+  const { prev, res } = buildPlayResult(attemptId, level, gameState, {
+    processedAttempts: processedAttempts.current,
+    context,
+  });
   if (res.isDuplicate) return null;
   processedAttempts.current.add(attemptId);
-  const unlocked = commitPlayResult(level, res, prev, gameState);
-  const resolved = resolveNextTarget(level, res, allLevels, nextLevel);
-  startResultSequence(res, prev, level, resolved);
-  return { res, resolved, unlocked };
+  const stonesGained = computeExpectedStonesGained(level, res, prev);
+  const resWithStones: ApplyLevelResultOutput = stonesGained > 0 ? { ...res, stonesGained } : res;
+  const unlocked = commitPlayResult(level, resWithStones, prev, gameState);
+  const resolved = resolveNextTarget(level, resWithStones, allLevels, nextLevel);
+  startResultSequence(resWithStones, prev, level, {
+    next: resolved,
+    openedNewObjective: context?.openedNewObjective,
+  });
+  return { res: resWithStones, resolved, unlocked };
 }
 
 export function usePlayLoopGameOver(params: PlayLoopGameOverParams) {
@@ -52,8 +70,8 @@ export function usePlayLoopGameOver(params: PlayLoopGameOverParams) {
     params.nextLevel ?? null,
   );
   const handleGameOver = useCallback(
-    (gameState: GameState, metrics?: OnboardingAttemptMetrics) => {
-      const outcome = processGameOverCommit(params, gameState);
+    (gameState: GameState, metrics?: OnboardingAttemptMetrics, context?: PlayResultContext) => {
+      const outcome = processGameOverCommit(params, gameState, context);
       if (!outcome) return;
       setOnboardingMetrics(metrics);
       setTargetNextLevel(outcome.resolved);

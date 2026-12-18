@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest';
 import type { AdventureLevel, Chapter } from '../model/types.js';
 import { CHAPTER_DECOR_SLOTS, computeSlotTop, isSlotUnlocked } from './decorSlotsConfig.js';
 
+const stubTier = { cost: 2, nameKey: 't', rewardId: 'frame_ch1_ink', art: 'a.svg' };
+const stubSanctuary: Chapter['sanctuary'] = {
+  id: 'sanctuary-1',
+  nameKey: 'n',
+  loreKey: 'l',
+  ruinArt: 'r.svg',
+  ghostArt: 'g.svg',
+  tiers: [stubTier, stubTier, stubTier, stubTier],
+};
+
 function makeMockChapter(number: number, levelNumbers: readonly number[]): Chapter {
   return {
     id: `chapter-${number}`,
@@ -9,6 +19,7 @@ function makeMockChapter(number: number, levelNumbers: readonly number[]): Chapt
     titleKey: `adventure.chapters.${number}.title`,
     colorKey: `chapter-${number}`,
     unlockRequirement: number === 1 ? null : { starsRequired: 10, coinsPrice: 50 },
+    sanctuary: stubSanctuary,
     levels: levelNumbers.map((num) => ({
       id: `level-${num}`,
       number: num,

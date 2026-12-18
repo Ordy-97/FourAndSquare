@@ -9,60 +9,8 @@ import {
 import type { ArenaCreateRoomInput, ArenaPlayerProfile } from '../model/index.js';
 import { ArenaTransportError } from './arenaTransportPort.js';
 import { mapAffordabilityErrorCode } from './inMemoryFriendlyQuota.js';
-import {
-  buildInitialSerializedState,
-  resolveArenaPlayer,
-  type InMemoryArenaWorld,
-  type InternalRoom,
-} from './inMemoryWorld.js';
-
-const WAITING_ROOM_DEFAULTS = {
-  status: 'waiting' as const,
-  guestId: null,
-  guestPseudo: null,
-  guestAvatar: null,
-  readyHost: false,
-  readyGuest: false,
-  stateVersion: 0,
-  activePlayer: 'player1' as const,
-  movesCount: 0,
-  turnDeadlineAt: null,
-  consecutiveTimeouts: { player1: 0, player2: 0 },
-  disconnectedPlayer: null,
-  disconnectDeadlineAt: null,
-  endReason: null,
-  winner: null,
-  settlement: null,
-  rematchHostReady: false,
-  rematchGuestReady: false,
-  rematchRoomCode: null,
-  processedMoveIds: [] as readonly string[],
-  guestLastSeenMs: null,
-};
-
-function assembleWaitingRoom(
-  world: InMemoryArenaWorld,
-  player: ArenaPlayerProfile,
-  input: ArenaCreateRoomInput,
-  meta: { readonly code: string; readonly stake: number; readonly nowMs: number },
-): InternalRoom {
-  return {
-    id: `room-${world.idSeq++}`,
-    code: meta.code,
-    stakeTier: input.stakeTier,
-    stakeAmount: meta.stake,
-    potAmount: meta.stake,
-    gridSize: input.gridSize,
-    turnSeconds: input.turnSeconds,
-    targetScore: input.targetScore,
-    hostId: player.id,
-    hostPseudo: player.pseudo,
-    hostAvatar: player.avatarSeed,
-    gameState: buildInitialSerializedState(input),
-    hostLastSeenMs: meta.nowMs,
-    ...WAITING_ROOM_DEFAULTS,
-  };
-}
+import { assembleWaitingRoom } from './inMemoryRoomFactory.js';
+import { resolveArenaPlayer, type InMemoryArenaWorld, type InternalRoom } from './inMemoryWorld.js';
 
 export function opCreateRoom(
   world: InMemoryArenaWorld,
@@ -80,7 +28,6 @@ export function opCreateRoom(
   if (!check.allowed) throw new ArenaTransportError(mapAffordabilityErrorCode(check.reason));
   const tier = ARENA_STAKE_TIERS[input.stakeTier];
   const nextPlayer: ArenaPlayerProfile = { ...player, coins: player.coins - tier.stake };
-  world.players.set(player.id, nextPlayer);
   let code = generateRoomCode(deps.random);
   while (world.roomsByCode.has(code)) code = generateRoomCode(deps.random);
   const room = assembleWaitingRoom(world, nextPlayer, input, {
@@ -88,6 +35,7 @@ export function opCreateRoom(
     stake: tier.stake,
     nowMs: deps.clock.now(),
   });
+  world.players.set(player.id, nextPlayer);
   world.roomsById.set(room.id, room);
   world.roomsByCode.set(room.code, room);
   return { room, player: nextPlayer };

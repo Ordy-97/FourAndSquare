@@ -7,6 +7,7 @@ import {
 } from './inMemoryStateBridge.js';
 import {
   buildInitialSerializedState,
+  pickTerrainOptFields,
   type InMemoryArenaWorld,
   type InternalRoom,
 } from './inMemoryWorld.js';
@@ -43,9 +44,11 @@ function assembleRematchRoom(
   players: { readonly newHost: ArenaPlayerProfile; readonly newGuest: ArenaPlayerProfile },
   meta: { readonly stake: number; readonly nowMs: number; readonly code: string },
 ): InternalRoom {
+  const terrainMeta = pickTerrainOptFields(oldRoom);
   const cfg: ArenaCreateRoomInput = {
     stakeTier: oldRoom.stakeTier,
     gridSize: oldRoom.gridSize,
+    ...terrainMeta,
     turnSeconds: oldRoom.turnSeconds,
     targetScore: oldRoom.targetScore,
   };
@@ -57,6 +60,7 @@ function assembleRematchRoom(
     stakeAmount: meta.stake,
     potAmount: meta.stake * 2,
     gridSize: oldRoom.gridSize,
+    ...terrainMeta,
     turnSeconds: oldRoom.turnSeconds,
     targetScore: oldRoom.targetScore,
     hostId: players.newHost.id,

@@ -10,13 +10,13 @@ import {
 
 describe('endgame grid full and FAT evaluation', () => {
   it('detects grid is full and awards win to higher score', () => {
-    let grid = createGrid(1, 2);
+    let grid = createGrid(2, 1);
     expect(isGridFull(grid)).toBe(false);
     grid = setCell(grid, createPoint(0, 0), 'player1');
-    grid = setCell(grid, createPoint(0, 1), 'player2');
+    grid = setCell(grid, createPoint(1, 0), 'player2');
     expect(isGridFull(grid)).toBe(true);
 
-    const config = parseLevelConfig({ nbRow: 1, nbCol: 2 });
+    const config = parseLevelConfig({ nbRow: 2, nbCol: 1 });
     const result = evaluateGameOver({
       grid,
       scores: { player1: 1, player2: 3 },

@@ -1,48 +1,16 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import ReplayIcon from '@mui/icons-material/Replay';
 import ShareIcon from '@mui/icons-material/Share';
-import { getMsUntilNextUtcMidnight } from '@fourandsquare/game-core';
 import { StarRating } from '@fourandsquare/ui';
 import { useTranslation } from 'react-i18next';
-import { getDailyClock } from '../services/dailyClock.js';
 import { formatUtcHmsCountdown } from '../services/dailyLevelAdapter.js';
-import { shareDailyChallengeResult } from '../services/dailyShareService.js';
+import type { DailyLeaderboardResult } from '../services/dailyCommunityService.js';
 import type { DailyOutcomeSummary } from '../services/dailyVictoryProcessor.js';
 import { DailyResultStats } from './DailyResultStats.js';
-
-export function useUtcCountdownMs(open: boolean): number {
-  const [ms, setMs] = useState(() => getMsUntilNextUtcMidnight(getDailyClock().now()));
-  useEffect(() => {
-    if (!open) return undefined;
-    setMs(getMsUntilNextUtcMidnight(getDailyClock().now()));
-    const id = window.setInterval(
-      () => setMs(getMsUntilNextUtcMidnight(getDailyClock().now())),
-      1000,
-    );
-    return () => window.clearInterval(id);
-  }, [open]);
-  return ms;
-}
-
-export async function triggerDailyShare(
-  dateKey: string,
-  outcome: DailyOutcomeSummary,
-  locale: 'fr' | 'en',
-  onShared: () => void,
-): Promise<void> {
-  if (!outcome.isVictory || outcome.stars === 0) return;
-  const res = await shareDailyChallengeResult({
-    dateKey,
-    stars: outcome.stars,
-    moves: outcome.moves,
-    attempts: outcome.attempts,
-    locale,
-  });
-  if (res.shared) onShared();
-}
+export { triggerDailyShare, useUtcCountdownMs } from './dailyResultHooks.js';
 
 function PrimaryActionButton({
   isVictory,
@@ -103,6 +71,7 @@ export interface DailyResultBodyProps {
   readonly outcome: DailyOutcomeSummary;
   readonly countdownMs: number;
   readonly solveRatePct: number | null;
+  readonly leaderboard?: DailyLeaderboardResult | null;
   readonly copied: boolean;
   readonly onShare: () => void;
   readonly onRetry: () => void;
@@ -146,7 +115,11 @@ export function DailyResultBody(props: DailyResultBodyProps): ReactNode {
           {t('daily.result.defeatBody')}
         </Typography>
       )}
-      <DailyResultStats outcome={outcome} solveRatePct={props.solveRatePct} />
+      <DailyResultStats
+        outcome={outcome}
+        solveRatePct={props.solveRatePct}
+        leaderboard={props.leaderboard}
+      />
       <Typography variant="caption" color="text.secondary" data-testid="daily-utc-countdown">
         {t('daily.result.nextIn', { countdown: formatUtcHmsCountdown(props.countdownMs) })}
       </Typography>

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import type { AdaptiveTuning, GameState } from '@fourandsquare/game-core';
+import type { AdaptiveTuning, BonusId, GameState } from '@fourandsquare/game-core';
 import { useRegisterBackHandler } from '../../../shared/navigation/index.js';
 import type { BoardEntranceAnimation, BoardIllumination } from '../../board/index.js';
 import { BoardCanvas } from '../../board/index.js';
@@ -9,8 +9,7 @@ import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js'
 import type { SequencePhase } from '../model/sequenceTypes.js';
 import type { AdventureLevel } from '../model/types.js';
 import type { ApplyLevelResultOutput } from '../services/applyLevelResult.js';
-import { ActiveBoardOverlays, ActiveBonusBar } from './ActiveBoardOverlays.js';
-import { EndGameBanner } from './EndGameBanner.js';
+import { ActiveBoardFooter, ActiveBoardOverlays } from './ActiveBoardOverlays.js';
 import { PlayHeaderArea } from './PlayHeaderArea.js';
 import { useActiveGameBoard } from './useActiveGameBoard.js';
 import { useBoardEntrance } from './useBoardEntrance.js';
@@ -22,7 +21,15 @@ export interface ActiveGameBoardProps {
   readonly attemptCount: number;
   readonly defenseMalus: number;
   readonly adaptiveTuning?: AdaptiveTuning;
-  readonly onGameOver: (state: GameState, metrics?: OnboardingAttemptMetrics) => void;
+  readonly onGameOver: (
+    state: GameState,
+    metrics?: OnboardingAttemptMetrics,
+    context?: {
+      readonly history: readonly GameState[];
+      readonly bonusUsed: readonly BonusId[];
+      readonly openedNewObjective?: boolean;
+    },
+  ) => void;
   readonly onBack: (isGameOver: boolean) => void;
   readonly onAbandonConfirm: (state: GameState) => void;
   readonly showAbandonDialog: boolean;
@@ -74,24 +81,6 @@ function CanvasArea({
   );
 }
 
-function renderFooterAction(
-  props: ActiveGameBoardProps,
-  game: ReturnType<typeof useActiveGameBoard>,
-): ReactNode {
-  const showBanner = Boolean(props.playResult) && props.sequencePhase === 'illuminate';
-  if (showBanner && props.playResult) {
-    return (
-      <EndGameBanner
-        isVictory={props.playResult.isVictory}
-        defeatReason={props.playResult.defeatReason}
-        gameState={game.session.state}
-        level={props.level}
-      />
-    );
-  }
-  return game.areBonusesEnabled ? <ActiveBonusBar game={game} /> : null;
-}
-
 function renderPlayHeader(
   props: ActiveGameBoardProps,
   game: ReturnType<typeof useActiveGameBoard>,
@@ -115,6 +104,17 @@ function renderPlayHeader(
   );
 }
 
+function useBoardBackGuard(props: ActiveGameBoardProps, isGameOver: boolean): void {
+  useRegisterBackHandler('adventure-play', () => {
+    if (props.showAbandonDialog) {
+      props.onCancelAbandon();
+      return true;
+    }
+    props.onBack(Boolean(props.playResult) || isGameOver);
+    return true;
+  });
+}
+
 export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
   const [open, setOpen] = useState(false);
   const { entranceAnimation, isEntranceAnimating } = useBoardEntrance(
@@ -128,14 +128,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
     hintPoint: game.coach.hintPoint,
     isEntranceAnimating,
   });
-  useRegisterBackHandler('adventure-play', () => {
-    if (props.showAbandonDialog) {
-      props.onCancelAbandon();
-      return true;
-    }
-    props.onBack(Boolean(props.playResult) || game.session.state.endResult.isGameOver);
-    return true;
-  });
+  useBoardBackGuard(props, game.session.state.endResult.isGameOver);
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, width: '100%' }}>
       {renderPlayHeader(props, game, isEntranceAnimating, { open, setOpen })}
@@ -146,7 +139,7 @@ export function ActiveGameBoard(props: ActiveGameBoardProps): ReactNode {
         entranceAnimation={entranceAnimation}
         illumination={props.illumination}
       />
-      {renderFooterAction(props, game)}
+      <ActiveBoardFooter props={props} game={game} />
       <ActiveBoardOverlays props={props} game={game} />
     </Box>
   );

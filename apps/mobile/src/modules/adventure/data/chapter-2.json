@@ -14,6 +14,7 @@
       "chapterId": "chapter-2",
       "nameKey": "adventure.levels.7.name",
       "pacing": "rest",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "config": {
@@ -26,13 +27,32 @@
         "victoryCondition": "targetScore",
         "mode": "normal",
         "preList": [
-          { "point": { "row": 2, "col": 1 }, "player": "player1" },
-          { "point": { "row": 2, "col": 2 }, "player": "player1" }
+          {
+            "point": {
+              "row": 2,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 2
+            },
+            "player": "player1"
+          }
         ],
         "stars": {
           "metric": "moves",
           "two": 4,
           "three": 2
+        },
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "moves",
+            "value": 2
+          }
         }
       },
       "calibrationBand": {
@@ -47,6 +67,7 @@
       "chapterId": "chapter-2",
       "nameKey": "adventure.levels.8.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "config": {
@@ -57,14 +78,27 @@
         "aiStyle": "blocker",
         "totalPoint": 3,
         "inactiveDots": [
-          { "row": 2, "col": 2 },
-          { "row": 4, "col": 4 }
+          {
+            "row": 2,
+            "col": 2
+          },
+          {
+            "row": 4,
+            "col": 4
+          }
         ],
         "victoryCondition": "targetScore",
         "stars": {
           "metric": "moves",
           "two": 16,
           "three": 13
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 13
+          }
         }
       }
     },
@@ -74,6 +108,7 @@
       "chapterId": "chapter-2",
       "nameKey": "adventure.levels.9.name",
       "pacing": "peak",
+      "maxStones": 3,
       "showAids": false,
       "consumesLife": true,
       "adaptiveStart": 1,
@@ -96,6 +131,13 @@
           "metric": "seconds",
           "two": 24,
           "three": 15
+        },
+        "starSlots": {
+          "motif": "cool",
+          "challenge": {
+            "kind": "seconds",
+            "value": 15
+          }
         }
       }
     },
@@ -105,6 +147,7 @@
       "chapterId": "chapter-2",
       "nameKey": "adventure.levels.10.name",
       "pacing": "puzzle",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "config": {
@@ -120,16 +163,77 @@
           "three": 3
         },
         "preList": [
-          { "point": { "row": 0, "col": 0 }, "player": "player1" },
-          { "point": { "row": 0, "col": 3 }, "player": "player1" },
-          { "point": { "row": 1, "col": 0 }, "player": "player1" },
-          { "point": { "row": 2, "col": 1 }, "player": "player1" },
-          { "point": { "row": 2, "col": 2 }, "player": "player1" },
-          { "point": { "row": 2, "col": 4 }, "player": "player1" },
-          { "point": { "row": 3, "col": 0 }, "player": "player1" },
-          { "point": { "row": 4, "col": 1 }, "player": "player1" },
-          { "point": { "row": 4, "col": 2 }, "player": "player1" }
-        ]
+          {
+            "point": {
+              "row": 0,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 0,
+              "col": 3
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 1,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 2
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 2,
+              "col": 4
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 3,
+              "col": 0
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 1
+            },
+            "player": "player1"
+          },
+          {
+            "point": {
+              "row": 4,
+              "col": 2
+            },
+            "player": "player1"
+          }
+        ],
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 3
+          }
+        }
       }
     },
     {
@@ -138,6 +242,7 @@
       "chapterId": "chapter-2",
       "nameKey": "adventure.levels.11.name",
       "pacing": "rise",
+      "maxStones": 2,
       "showAids": false,
       "consumesLife": true,
       "config": {
@@ -153,6 +258,13 @@
           "metric": "margin",
           "two": 4,
           "three": 7
+        },
+        "starSlots": {
+          "motif": "wall",
+          "challenge": {
+            "kind": "margin",
+            "value": 7
+          }
         }
       }
     },
@@ -162,6 +274,7 @@
       "chapterId": "chapter-2",
       "nameKey": "adventure.levels.12.name",
       "pacing": "boss",
+      "maxStones": 3,
       "showAids": false,
       "consumesLife": true,
       "calibrationBand": {
@@ -182,8 +295,49 @@
           "metric": "moves",
           "two": 10,
           "three": 8
+        },
+        "starSlots": {
+          "motif": "fork",
+          "challenge": {
+            "kind": "moves",
+            "value": 8
+          }
         }
       }
     }
-  ]
+  ],
+  "sanctuary": {
+    "id": "sanctuary-2",
+    "nameKey": "sanctuary.monuments.chapter-2.name",
+    "loreKey": "sanctuary.monuments.chapter-2.lore",
+    "ruinArt": "ch2-forteresse-ruin.svg",
+    "ghostArt": "ch2-forteresse-ghost.svg",
+    "tiers": [
+      {
+        "cost": 2,
+        "nameKey": "sanctuary.monuments.chapter-2.tiers.1",
+        "rewardId": "frame_ch2_brick",
+        "art": "ch2-forteresse-tier1.svg"
+      },
+      {
+        "cost": 3,
+        "nameKey": "sanctuary.monuments.chapter-2.tiers.2",
+        "rewardId": "grid_ch2_bastion",
+        "art": "ch2-forteresse-tier2.svg"
+      },
+      {
+        "cost": 4,
+        "nameKey": "sanctuary.monuments.chapter-2.tiers.3",
+        "rewardId": "title_ch2_tactician",
+        "art": "ch2-forteresse-tier3.svg"
+      },
+      {
+        "cost": 5,
+        "nameKey": "sanctuary.monuments.chapter-2.tiers.4",
+        "rewardId": "badge_ch2_forteresse",
+        "art": "ch2-forteresse-tier4.svg",
+        "secondaryRewardId": "acc_ch2_pennant"
+      }
+    ]
+  }
 }

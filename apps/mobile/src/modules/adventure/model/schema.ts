@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { parseLevelConfig, type LevelConfig } from '@fourandsquare/game-core';
+import type { LevelConfig } from '@fourandsquare/game-core';
+import {
+  chapterSanctuarySchema,
+  LONG_CHAPTER_TIER_COSTS,
+  SHORT_CHAPTER_LEVEL_COUNT,
+  SHORT_CHAPTER_TIER_COSTS,
+} from '../../sanctuary/index.js';
+import { parseConfigWithFallback } from './levelConfigParseHelper.js';
 import { validateTutorialStepsRefine } from './tutorialSchemaRefine.js';
 
 const tutorialPointSchema = z.object({
@@ -31,64 +38,6 @@ export const calibrationBandSchema = z.object({
 
 export const TEMPORARY_EXCLUDED_CHAPTERS: readonly string[] = [];
 
-function tryNormalizeInvertedStars(val: unknown): Record<string, unknown> | null {
-  if (!val || typeof val !== 'object') return null;
-  const raw = val as Record<string, unknown>;
-  const stars = raw.stars as { metric?: string; two?: number; three?: number } | undefined;
-  if (
-    stars?.metric === 'moves' &&
-    stars.two !== undefined &&
-    stars.three !== undefined &&
-    stars.three >= stars.two
-  ) {
-    return {
-      ...raw,
-      stars: {
-        metric: 'moves',
-        two: Math.max(stars.two, stars.three),
-        three: Math.min(stars.two, stars.three),
-      },
-    };
-  }
-  return null;
-}
-
-function forwardZodIssues(err: unknown, ctx: z.RefinementCtx): void {
-  if (
-    err &&
-    typeof err === 'object' &&
-    'issues' in err &&
-    Array.isArray((err as { issues: unknown[] }).issues)
-  ) {
-    const issues = (err as { issues: { path: (string | number)[]; message: string }[] }).issues;
-    for (const issue of issues) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: issue.message, path: issue.path });
-    }
-    return;
-  }
-  ctx.addIssue({
-    code: z.ZodIssueCode.custom,
-    message: err instanceof Error ? err.message : 'Invalid level config',
-  });
-}
-
-function parseConfigWithFallback(val: unknown, ctx: z.RefinementCtx): LevelConfig | typeof z.NEVER {
-  try {
-    return parseLevelConfig(val);
-  } catch (err: unknown) {
-    const normalized = tryNormalizeInvertedStars(val);
-    if (normalized) {
-      try {
-        return parseLevelConfig(normalized);
-      } catch {
-        // fall through
-      }
-    }
-    forwardZodIssues(err, ctx);
-    return z.NEVER;
-  }
-}
-
 export const adventureLevelSchema = z
   .object({
     id: z.string().min(1),
@@ -100,6 +49,7 @@ export const adventureLevelSchema = z
     pacing: z.enum(['rise', 'peak', 'rest', 'boss', 'puzzle']).default('rise'),
     calibrationBand: calibrationBandSchema.optional(),
     adaptiveStart: z.number().int().min(1).default(2),
+    maxStones: z.number().int().min(1).max(3).optional(),
     tutorial: z.array(tutorialStepSchema).default([]),
     introBubbleKey: z.string().optional(),
     opponentIntroKey: z.string().min(1).optional(),
@@ -130,15 +80,40 @@ export const chapterUnlockRequirementSchema = z
   })
   .nullable();
 
-export const chapterSchema = z.object({
-  id: z.string().min(1),
-  number: z.number().int().positive(),
-  titleKey: z.string().min(1),
-  colorKey: z.string().min(1),
-  unlockRequirement: chapterUnlockRequirementSchema.default(null),
-  levels: z.array(adventureLevelSchema).min(1),
-});
+export const chapterSchema = z
+  .object({
+    id: z.string().min(1),
+    number: z.number().int().positive(),
+    titleKey: z.string().min(1),
+    colorKey: z.string().min(1),
+    unlockRequirement: chapterUnlockRequirementSchema.default(null),
+    sanctuary: chapterSanctuarySchema,
+    levels: z.array(adventureLevelSchema).min(1),
+  })
+  .refine(
+    (ch) => {
+      const exp =
+        ch.levels.length === SHORT_CHAPTER_LEVEL_COUNT
+          ? SHORT_CHAPTER_TIER_COSTS
+          : LONG_CHAPTER_TIER_COSTS;
+      return ch.sanctuary.tiers.every((tier, idx) => tier.cost === exp[idx]);
+    },
+    {
+      message: 'Sanctuary tier costs do not match chapter level count',
+      path: ['sanctuary', 'tiers'],
+    },
+  )
+  .refine(
+    (ch) => {
+      if (!ch.levels.every((lvl) => lvl.maxStones !== undefined)) return true;
+      const stonesSum = ch.levels.reduce((acc, lvl) => acc + (lvl.maxStones ?? 0), 0);
+      const tiersSum = ch.sanctuary.tiers.reduce((acc, tier) => acc + tier.cost, 0);
+      return stonesSum === tiersSum;
+    },
+    {
+      message: 'Level maxStones total must match chapter sanctuary tiers total cost',
+      path: ['levels'],
+    },
+  );
 
-export const adventureDataSchema = z.object({
-  boughtChapters: z.array(z.string()),
-});
+export const adventureDataSchema = z.object({ boughtChapters: z.array(z.string()) });

@@ -1,76 +1,91 @@
-@keyframes dailyFloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-2px);
-  }
-}
-
-@keyframes dailyPop {
-  0% {
-    transform: scale(0.92);
-  }
-
-  60% {
-    transform: scale(1.04);
-  }
-
-  100% {
-    transform: scale(1);
-  }
-}
-
 .cardFace {
-  width: 100%;
-  min-height: 104px;
-  padding: 8px 6px;
-  border-radius: 18px;
+  width: 70px;
+  border-radius: 14px;
   background-color: var(--fas-daily-card-bg);
-  border: 2px solid var(--mui-palette-divider);
+  border: 1.5px solid var(--mui-palette-divider);
+  border-bottom-width: 3.5px;
   box-shadow: var(--fas-daily-card-shadow);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.iconBadge {
+  width: 100%;
+  padding: 7px 6px 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  transition:
-    transform 140ms ease,
-    box-shadow 140ms ease;
+  justify-content: center;
+  gap: 3px;
+}
+
+.cardBody {
+  width: 100%;
+  padding: 3px 4px 4px;
+  background-color: var(--mui-palette-action-hover);
+  border-top: 1px solid var(--mui-palette-divider);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.cardBodyNew {
+  background-color: var(--mui-palette-primary-main);
+  color: var(--mui-palette-primary-contrastText);
+  border-top-color: transparent;
 }
 
 .cardButton {
-  width: 88px;
-  min-height: 104px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
-  border-radius: 18px;
-  transform: rotate(-6deg);
+  border-radius: 14px;
 
   &:active .cardFace {
-    transform: translateY(3px);
+    transform: translateY(1px);
     box-shadow: var(--fas-daily-card-shadow-active);
   }
-}
-
-.floating {
-  animation: dailyFloat 2.8s ease-in-out infinite;
-}
-
-.pop {
-  animation:
-    dailyPop 340ms ease-out,
-    dailyFloat 2.8s ease-in-out 340ms infinite;
 }
 
 .locked {
   opacity: 0.78;
 }
 
+@keyframes dailyFreezeMelt {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(1.25);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+
+  70% {
+    opacity: 0.9;
+    transform: translateY(1px) scale(0.95);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(3px) scale(0.5);
+  }
+}
+
+.meltFlake {
+  animation: dailyFreezeMelt 1.9s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .floating,
-  .pop {
+  .meltFlake {
     animation: none;
   }
 

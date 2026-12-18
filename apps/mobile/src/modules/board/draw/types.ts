@@ -3,6 +3,7 @@ import type { PointAnimation, PointShakeAnimation } from '../animations/index.js
 
 export interface BoardPalette {
   readonly gridLine: string;
+  readonly boardBackdrop?: string;
   readonly dotEmpty: string;
   readonly dotInactive: string;
   readonly dotToHit: string;
@@ -17,6 +18,8 @@ export interface BoardPalette {
   readonly squareFill2: string;
   readonly squareBorder1: string;
   readonly squareBorder2: string;
+  readonly uncountedSquareBorder?: string;
+  readonly uncountedSquareFill?: string;
   readonly visualAids1: string;
   readonly visualAids2: string;
   readonly hintRing: string;

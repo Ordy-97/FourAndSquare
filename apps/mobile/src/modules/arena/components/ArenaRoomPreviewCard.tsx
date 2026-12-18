@@ -11,6 +11,8 @@ import { canAffordArenaTier } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
 import type { ArenaRoomPreview } from '../model/index.js';
 import { getArenaAvatarDataUri } from '../services/avatarService.js';
+import { formatArenaTerrainLabel, isArenaRoomClientSupported } from './arenaTerrainDisplay.js';
+import { TerrainUpdateBanner } from './TerrainUpdateBanner.js';
 import { tactileCtaSx } from './arenaButtonSx.js';
 import styles from './ArenaStyles.module.scss';
 
@@ -62,7 +64,12 @@ function PreviewHostHeader({ preview }: { readonly preview: ArenaRoomPreview }):
           {t('arena.previewHost', { pseudo: preview.hostPseudo })}
         </Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
-          <Chip size="small" label={`${preview.gridSize}×${preview.gridSize}`} variant="outlined" />
+          <Chip
+            size="small"
+            data-testid="arena-terrain-chip"
+            label={formatArenaTerrainLabel(preview, t)}
+            variant="outlined"
+          />
           <Chip size="small" label={`${preview.turnSeconds} s`} variant="outlined" />
           <Chip size="small" label={target} variant="outlined" />
         </Box>
@@ -90,6 +97,7 @@ export function ArenaRoomPreviewCard(props: ArenaRoomPreviewCardProps): ReactNod
   const { preview, coins, xp, isArenaUnlocked = true, busy, isOnline, onJoin } = props;
   const { t } = useTranslation();
   const afford = canAffordArenaTier(preview.stakeTier, coins, xp, isArenaUnlocked);
+  const supported = isArenaRoomClientSupported(preview.minAppVersion);
   const isWaiting = preview.status === 'waiting';
   const label =
     preview.stakeAmount > 0
@@ -103,6 +111,7 @@ export function ArenaRoomPreviewCard(props: ArenaRoomPreviewCardProps): ReactNod
     >
       <PreviewHostHeader preview={preview} />
       <PreviewPotBar stakeAmount={preview.stakeAmount} />
+      <TerrainUpdateBanner minAppVersion={preview.minAppVersion} />
       <PreviewWarning
         isWaiting={isWaiting}
         allowed={afford.allowed}
@@ -114,7 +123,7 @@ export function ArenaRoomPreviewCard(props: ArenaRoomPreviewCardProps): ReactNod
         size="large"
         fullWidth
         startIcon={<LoginIcon />}
-        disabled={busy || !isOnline || !isWaiting || !afford.allowed}
+        disabled={busy || !isOnline || !isWaiting || !afford.allowed || !supported}
         data-testid="arena-join-confirm-btn"
         onClick={() => void onJoin(preview.code)}
         sx={tactileCtaSx(preview.stakeAmount > 0 ? 'gold' : 'primary')}

@@ -79,8 +79,12 @@ describe('snapshotService & restoreService', () => {
     expect(warnSpy).toHaveBeenCalled();
 
     const rawEconomy = JSON.parse((await targetStorage.getItem(ECONOMY_STORAGE_KEY)) ?? '{}');
-    expect(rawEconomy.version).toBe(2);
+    expect(rawEconomy.version).toBe(3);
     expect(rawEconomy.data.coins).toBe(150);
+    expect(rawEconomy.data.completedLevels['1']).toEqual({
+      stars: 2,
+      slots: { win: true, motif: true, challenge: false },
+    });
     expect(rawEconomy.data.bonusInventory).toEqual({
       hint: 0,
       undo: 0,
