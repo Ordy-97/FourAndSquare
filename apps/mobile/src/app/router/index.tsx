@@ -3,6 +3,7 @@ import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router';
 import { isFeatureEnabled } from '../../shared/config/index.js';
 import { useEconomy } from '../../modules/economy/index.js';
 import { AppLayout } from './AppLayout.js';
+import { ProfileRoute } from './ProfileRoute.js';
 import { usePreloadSecondaryRoutes } from './usePreloadSecondaryRoutes.js';
 
 const MapScreen = lazy(() =>
@@ -62,9 +63,6 @@ const LeagueScreen = lazy(() =>
 const AuthCallbackScreen = lazy(() =>
   import('../../modules/account/index.js').then((m) => ({ default: m.AuthCallbackScreen })),
 );
-const ProfileScreen = lazy(() =>
-  import('../../modules/cosmetics/index.js').then((m) => ({ default: m.ProfileScreen })),
-);
 
 function CarnetRoute(): ReactNode {
   return isFeatureEnabled('motifs') ? <CarnetScreen /> : <Navigate to="/" replace />;
@@ -72,10 +70,6 @@ function CarnetRoute(): ReactNode {
 
 function LeagueRoute(): ReactNode {
   return isFeatureEnabled('league') ? <LeagueScreen /> : <Navigate to="/" replace />;
-}
-
-function ProfileRoute(): ReactNode {
-  return isFeatureEnabled('cosmetics') ? <ProfileScreen /> : <Navigate to="/" replace />;
 }
 
 function ShopRoute(): ReactNode {

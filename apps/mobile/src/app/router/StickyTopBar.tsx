@@ -4,6 +4,12 @@ import Container from '@mui/material/Container';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
+  findCatalogItem,
+  getCosmeticArtUrl,
+  resolveFrameAccentColor,
+  useCosmeticsStore,
+} from '../../modules/cosmetics/index.js';
+import {
   DailyHeaderStreakButton,
   DailyStreakDropdownPage,
   useDailyStreakHeader,
@@ -62,6 +68,8 @@ function TopBarShell(p: {
   readonly onHome: () => void;
   readonly onShop: () => void;
   readonly onProfile?: () => void;
+  readonly xpFrameColor?: string | null;
+  readonly xpFrameIconUrl?: string | null;
   readonly onSettings: () => void;
   readonly settingsLabel: string;
 }): ReactNode {
@@ -73,6 +81,8 @@ function TopBarShell(p: {
             onNavigateHome={p.onHome}
             onOpenShop={p.onShop}
             onOpenProfile={p.onProfile}
+            xpFrameColor={p.xpFrameColor}
+            xpFrameIconUrl={p.xpFrameIconUrl}
           />
           <TopBarActions
             isSettings={p.isSettings}
@@ -86,18 +96,26 @@ function TopBarShell(p: {
   );
 }
 
+function useXpFrameProps(cosmeticsOn: boolean) {
+  const frameId = useCosmeticsStore((s) => s.data.equipped.frame);
+  const frameItem = cosmeticsOn && frameId ? findCatalogItem(frameId) : undefined;
+  return {
+    xpFrameColor: frameItem ? resolveFrameAccentColor(frameId) : null,
+    xpFrameIconUrl: frameItem ? getCosmeticArtUrl(frameItem.asset) : null,
+  };
+}
+
 export function StickyTopBar(): ReactNode {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
   const dailyPlus = isFeatureEnabled('dailyPlus');
+  const cosmeticsOn = isFeatureEnabled('cosmetics');
+  const { xpFrameColor, xpFrameIconUrl } = useXpFrameProps(cosmeticsOn);
   const streakState = useDailyStreakHeader(location.pathname);
   const [streakOpen, setStreakOpen] = useState(false);
 
-  useEffect(() => {
-    setStreakOpen(false);
-  }, [location.pathname]);
-
+  useEffect(() => setStreakOpen(false), [location.pathname]);
   const streakSlot = dailyPlus ? (
     <DailyHeaderStreakButton
       vm={streakState.vm}
@@ -113,7 +131,9 @@ export function StickyTopBar(): ReactNode {
         streakSlot={streakSlot}
         onHome={() => void navigate('/')}
         onShop={() => void navigate('/shop')}
-        onProfile={isFeatureEnabled('cosmetics') ? () => void navigate('/profile') : undefined}
+        onProfile={cosmeticsOn ? () => void navigate('/profile') : undefined}
+        xpFrameColor={xpFrameColor}
+        xpFrameIconUrl={xpFrameIconUrl}
         onSettings={() => void navigate('/settings')}
         settingsLabel={t('settings.title')}
       />

@@ -9,7 +9,6 @@ import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { AppScreen } from '../../../shared/ui/index.js';
 import { useAccountStore } from '../../account/index.js';
-import { loadArenaSession } from '../../arena/index.js';
 import { useEconomy } from '../../economy/index.js';
 import { getCosmeticCatalog } from '../data/catalogLoader.js';
 import type { CosmeticCatalogItem, CosmeticType } from '../model/schema.js';
@@ -24,20 +23,6 @@ const CATEGORY_TABS: readonly { readonly type: CosmeticType; readonly labelKey: 
   { type: 'gridTheme', labelKey: 'cosmetics.slots.gridTheme' },
   { type: 'mascotAccessory', labelKey: 'cosmetics.slots.mascot' },
 ];
-
-function useProfileBoot(load: () => Promise<void>) {
-  const [arenaIdentity, setArenaIdentity] = useState<{ pseudo: string | null; seed: string }>({
-    pseudo: null,
-    seed: 'local-player',
-  });
-  useEffect(() => {
-    void load();
-    void loadArenaSession().then((arena) => {
-      if (arena) setArenaIdentity({ pseudo: arena.pseudo, seed: arena.avatarSeed });
-    });
-  }, [load]);
-  return arenaIdentity;
-}
 
 function ProfileCategoryTabs({
   value,
@@ -66,30 +51,49 @@ function ProfileCategoryTabs({
   );
 }
 
-export function ProfileScreen(): ReactNode {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
+function useProfileController() {
   const { data, load, toggleEquip } = useCosmeticsStore();
   const sessionUserId = useAccountStore((s) => s.session?.userId ?? null);
-  const { xp, totalStars } = useEconomy();
-  const [tab, setTab] = useState<CosmeticType>('frame');
   const [slotFullOpen, setSlotFullOpen] = useState(false);
-  const arenaIdentity = useProfileBoot(load);
-  const catalog = getCosmeticCatalog();
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const handleToggle = (item: CosmeticCatalogItem) => {
     void toggleEquip(item, sessionUserId).then((res) => {
       if (!res.ok && res.reason === 'slot_full') setSlotFullOpen(true);
     });
   };
+  return {
+    data,
+    sessionUserId,
+    slotFullOpen,
+    closeSlotFull: () => setSlotFullOpen(false),
+    handleToggle,
+  };
+}
+
+export function ProfileScreen({
+  arenaPseudo = null,
+  arenaAvatarSeed = null,
+}: {
+  readonly arenaPseudo?: string | null;
+  readonly arenaAvatarSeed?: string | null;
+} = {}): ReactNode {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { data, sessionUserId, slotFullOpen, closeSlotFull, handleToggle } = useProfileController();
+  const { xp, totalStars } = useEconomy();
+  const [tab, setTab] = useState<CosmeticType>('frame');
+  const catalog = getCosmeticCatalog();
 
   return (
     <AppScreen>
       <Stack spacing={2} pb={3} data-testid="profile-screen">
         <ProfileHeaderCard
           data={data}
-          displayName={arenaIdentity.pseudo?.trim() || t('cosmetics.defaultPlayerName')}
-          avatarSeed={sessionUserId ?? arenaIdentity.seed}
+          displayName={arenaPseudo?.trim() || t('cosmetics.defaultPlayerName')}
+          avatarSeed={sessionUserId ?? arenaAvatarSeed ?? 'local-player'}
           xp={xp}
           totalStars={totalStars}
           ownedCount={Object.keys(data.owned).length}
@@ -106,8 +110,8 @@ export function ProfileScreen(): ReactNode {
           onToggle={handleToggle}
         />
       </Stack>
-      <Snackbar open={slotFullOpen} autoHideDuration={3000} onClose={() => setSlotFullOpen(false)}>
-        <Alert severity="info" onClose={() => setSlotFullOpen(false)}>
+      <Snackbar open={slotFullOpen} autoHideDuration={3000} onClose={closeSlotFull}>
+        <Alert severity="info" onClose={closeSlotFull}>
           {t('cosmetics.badgesFullHint')}
         </Alert>
       </Snackbar>

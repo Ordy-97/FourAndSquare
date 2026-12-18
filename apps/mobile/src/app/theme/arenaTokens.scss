@@ -148,6 +148,19 @@
   --fas-league-pave-footer-text: #fff;
   --fas-league-pave-shadow: 0 4px 0 #b45309, 0 8px 18px rgb(15 23 42 / 14%);
   --fas-league-pave-shadow-active: 0 1px 0 #b45309, 0 4px 10px rgb(15 23 42 / 12%);
+  --fas-gaming-stat-bg: rgb(255 255 255 / 14%);
+  --fas-gaming-stat-border: rgb(255 255 255 / 24%);
+  --fas-gaming-tray-bg: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  --fas-gaming-tray-border: rgb(46 49 146 / 18%);
+  --fas-gaming-socket-bg: rgb(15 23 42 / 4%);
+  --fas-gaming-pedestal-bg: radial-gradient(
+    circle,
+    rgb(46 49 146 / 12%) 0%,
+    rgb(46 49 146 / 2%) 72%
+  );
+  --fas-cosmetic-rare-accent: #0284c7;
+  --fas-cosmetic-legendary-accent: #d97706;
+  --fas-cosmetic-legendary-bg: linear-gradient(180deg, #fffdf4 0%, #fef3c7 100%);
 }
 
 [data-theme='dark'] {
@@ -291,4 +304,17 @@
   --fas-league-pave-footer-text: #fffbeb;
   --fas-league-pave-shadow: 0 4px 0 #78350f, 0 8px 18px rgb(0 0 0 / 45%);
   --fas-league-pave-shadow-active: 0 1px 0 #78350f, 0 4px 10px rgb(0 0 0 / 35%);
+  --fas-gaming-stat-bg: rgb(255 255 255 / 10%);
+  --fas-gaming-stat-border: rgb(255 255 255 / 20%);
+  --fas-gaming-tray-bg: linear-gradient(180deg, #1b2234 0%, #141a29 100%);
+  --fas-gaming-tray-border: rgb(129 140 248 / 25%);
+  --fas-gaming-socket-bg: rgb(255 255 255 / 4%);
+  --fas-gaming-pedestal-bg: radial-gradient(
+    circle,
+    rgb(129 140 248 / 18%) 0%,
+    rgb(129 140 248 / 3%) 72%
+  );
+  --fas-cosmetic-rare-accent: #38bdf8;
+  --fas-cosmetic-legendary-accent: #fbbf24;
+  --fas-cosmetic-legendary-bg: linear-gradient(180deg, #2b210d 0%, #1c1609 100%);
 }

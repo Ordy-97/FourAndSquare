@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import type { GameState, Point } from '@fourandsquare/game-core';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
+import { useCosmeticsStore } from '../../cosmetics/index.js';
 import type { BoardAnimation, BoardEntranceAnimation } from '../animations/index.js';
 import type { BoardIllumination } from '../draw/index.js';
 import type { BoardLayout } from '../geometry/index.js';
@@ -57,6 +59,16 @@ interface BoardWrapperProps {
   readonly children: ReactNode;
 }
 
+const WRAPPER_BOX_SX = {
+  border: '2px solid',
+  borderRadius: 1,
+  p: 0.25,
+  display: 'inline-flex',
+  position: 'relative',
+  margin: 'auto',
+  flexShrink: 0,
+} as const;
+
 function BoardWrapper({
   entranceAnimation,
   stageFading,
@@ -71,16 +83,7 @@ function BoardWrapper({
       data-testid="board-wrapper"
       data-entrance-animation={entranceAnimation}
       className={wrapperClass || undefined}
-      sx={{
-        border: '2px solid',
-        borderColor,
-        borderRadius: 1,
-        p: 0.25,
-        display: 'inline-flex',
-        position: 'relative',
-        margin: 'auto',
-        flexShrink: 0,
-      }}
+      sx={{ ...WRAPPER_BOX_SX, borderColor }}
     >
       {children}
     </Box>
@@ -124,6 +127,7 @@ function buildCanvasDataAttrs(layout: BoardLayout, props: BoardCanvasProps) {
 export function BoardCanvas(props: BoardCanvasProps): ReactNode {
   const { containerRef, canvasRef, layout, containerSize, pointer, aids } =
     useBoardCanvasController(props);
+  const gridThemeId = useCosmeticsStore((s) => s.data.equipped.gridTheme);
   const borderColor = resolveBorderColor(props.isBonusTurn, props.state.activePlayer);
   const meta = computeContainerMeta(containerSize.width, containerSize.height, layout);
   const dataAttrs = buildCanvasDataAttrs(layout, props);
@@ -132,6 +136,7 @@ export function BoardCanvas(props: BoardCanvasProps): ReactNode {
     <Box
       ref={containerRef}
       data-board-scrollable={meta.scrollable ? 'true' : undefined}
+      data-grid-theme={isFeatureEnabled('cosmetics') ? (gridThemeId ?? undefined) : undefined}
       sx={{
         ...BASE_CONTAINER_SX,
         overflow: meta.scrollable ? 'auto' : 'visible',

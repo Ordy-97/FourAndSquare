@@ -8,6 +8,7 @@ import {
   MascotMouth,
   type MascotExpression,
 } from './MascotFaceParts.js';
+import { useActiveMascotAccessory } from './mascotAccessoryBridge.js';
 import { MascotPoseAccessory } from './MascotPoseAccessory.js';
 
 export type { MascotExpression };
@@ -42,6 +43,36 @@ const RING_STROKE: Readonly<Record<MascotExpression, string>> = {
   cheer: 'var(--fas-mascot-gold)',
 };
 
+function MascotAccessoryPin({
+  assetUrl,
+  size,
+}: {
+  readonly assetUrl: string;
+  readonly size: number;
+}): ReactNode {
+  const pinSize = Math.max(16, Math.round(size * 0.42));
+  return (
+    <Box
+      component="img"
+      src={assetUrl}
+      alt=""
+      data-testid="mascot-equipped-accessory"
+      sx={{
+        position: 'absolute',
+        top: -3,
+        right: -3,
+        width: pinSize,
+        height: pinSize,
+        borderRadius: '50%',
+        bgcolor: 'background.paper',
+        border: '1.5px solid var(--fas-mascot-gold)',
+        p: '1px',
+        pointerEvents: 'none',
+      }}
+    />
+  );
+}
+
 export function MascotAvatar({
   expression = 'neutral',
   size = 44,
@@ -49,12 +80,20 @@ export function MascotAvatar({
 }: MascotAvatarProps): ReactNode {
   const moodCls = MOOD_CLASS[expression] ?? '';
   const ringStroke = RING_STROKE[expression];
+  const accessory = useActiveMascotAccessory();
   return (
     <Box
       data-testid={testId}
       data-expression={expression}
+      data-accessory={accessory?.id}
       className={`${styles.mascotRoot} ${moodCls}`.trim()}
-      sx={{ width: size, height: size }}
+      sx={{
+        position: 'relative',
+        width: size,
+        height: size,
+        display: 'inline-flex',
+        flexShrink: 0,
+      }}
     >
       <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
         <circle
@@ -71,6 +110,7 @@ export function MascotAvatar({
         <MascotMouth expression={expression} />
         <MascotPoseAccessory expression={expression} />
       </svg>
+      {accessory && <MascotAccessoryPin assetUrl={accessory.assetUrl} size={size} />}
     </Box>
   );
 }

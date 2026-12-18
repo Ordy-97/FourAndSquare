@@ -48,40 +48,45 @@ export function TopBarActions({
   );
 }
 
-export function TopBarBrand({
-  onNavigateHome,
-  onOpenShop,
-  onOpenProfile,
-}: {
+const BRAND_ROW_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: { xs: 0.25, sm: 0.5 },
+  flex: 1,
+  minWidth: 0,
+} as const;
+
+const LOGO_BTN_SX = {
+  p: { xs: 0.15, sm: 0.25 },
+  minWidth: { xs: 26, sm: 32 },
+  minHeight: { xs: 26, sm: 32 },
+  flexShrink: 0,
+} as const;
+
+export function TopBarBrand(p: {
   readonly onNavigateHome: () => void;
   readonly onOpenShop: () => void;
   readonly onOpenProfile?: () => void;
+  readonly xpFrameColor?: string | null;
+  readonly xpFrameIconUrl?: string | null;
 }): ReactNode {
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: { xs: 0.25, sm: 0.5 },
-        flex: 1,
-        minWidth: 0,
-      }}
-    >
+    <Box sx={BRAND_ROW_SX}>
       <IconButton
         size="small"
-        onClick={onNavigateHome}
+        onClick={p.onNavigateHome}
         aria-label="FourAndSquare"
         data-testid="app-global-logo"
-        sx={{
-          p: { xs: 0.15, sm: 0.25 },
-          minWidth: { xs: 26, sm: 32 },
-          minHeight: { xs: 26, sm: 32 },
-          flexShrink: 0,
-        }}
+        sx={LOGO_BTN_SX}
       >
         <Logo size={24} />
       </IconButton>
-      <EconomyBar onCoinsClick={onOpenShop} onXpClick={onOpenProfile} />
+      <EconomyBar
+        onCoinsClick={p.onOpenShop}
+        onXpClick={p.onOpenProfile}
+        xpFrameColor={p.xpFrameColor}
+        xpFrameIconUrl={p.xpFrameIconUrl}
+      />
     </Box>
   );
 }

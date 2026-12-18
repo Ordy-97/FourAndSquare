@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import Alert from '@mui/material/Alert';
-import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
@@ -9,7 +8,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import { useTranslation } from 'react-i18next';
-import { getArenaAvatarDataUri } from '../../arena/index.js';
+import { CosmeticAvatarFrame, EquippedTitleAndBadges } from '../../cosmetics/index.js';
 import {
   formatDailyDuration,
   type DailyLeaderboardEntry,
@@ -89,7 +88,6 @@ export function DailyEntryRow({ entry }: { readonly entry: DailyLeaderboardEntry
   const { t } = useTranslation();
   const displayName =
     entry.pseudo?.trim() || `${t('league.dailyTab.anonymousPlayer')} #${entry.rank}`;
-  const avatarClass = entry.equippedCosmetics?.frame ? styles.frameBadge : undefined;
   return (
     <Box
       className={entry.isMe ? `${styles.row} ${styles.selfRow}` : styles.row}
@@ -99,17 +97,20 @@ export function DailyEntryRow({ entry }: { readonly entry: DailyLeaderboardEntry
       <Typography variant="body2" fontWeight={800} sx={{ minWidth: 24, textAlign: 'center' }}>
         {entry.rank}
       </Typography>
-      <Avatar
-        src={getArenaAvatarDataUri(entry.avatarSeed ?? `daily-${entry.rank}`)}
-        alt={displayName}
-        className={avatarClass}
-        sx={{ width: 34, height: 34 }}
+      <CosmeticAvatarFrame
+        avatarSeed={entry.avatarSeed ?? `daily-${entry.rank}`}
+        frameId={entry.equippedCosmetics?.frame ?? null}
+        displayName={displayName}
+        size={36}
       />
-      <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 0.75 }}>
-        <Typography variant="body2" fontWeight={entry.isMe ? 800 : 600} noWrap>
-          {displayName}
-        </Typography>
-        {entry.isMe && <Chip size="small" color="primary" label={t('league.youBadge')} />}
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+          <Typography variant="body2" fontWeight={entry.isMe ? 800 : 600} noWrap>
+            {displayName}
+          </Typography>
+          {entry.isMe && <Chip size="small" color="primary" label={t('league.youBadge')} />}
+        </Box>
+        <EquippedTitleAndBadges equipped={entry.equippedCosmetics} />
       </Box>
       <DailyRowTrailing entry={entry} />
     </Box>

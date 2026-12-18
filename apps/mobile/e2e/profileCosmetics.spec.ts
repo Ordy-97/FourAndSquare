@@ -69,10 +69,12 @@ test('opens Profile & Rewards from Map/XP bar, equips unlocked frame, and resets
   await frameCard.click();
   await expect(frameCard).toHaveAttribute('data-equipped', 'true');
 
+  await expect(page.getByTestId('profile-loadout-tray')).toBeVisible();
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.getByTestId('cosmetic-card-frame_ch1_ink')).toHaveAttribute(
     'data-equipped',
     'true',
     { timeout: 15000 },
   );
+  await expect(page.getByTestId('cosmetic-frame-crest')).toBeVisible();
 });

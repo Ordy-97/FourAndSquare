@@ -14,44 +14,45 @@ export interface EconomyBarProps {
   readonly overrideStars?: number;
   readonly onCoinsClick?: () => void;
   readonly onXpClick?: () => void;
+  readonly xpFrameColor?: string | null;
+  readonly xpFrameIconUrl?: string | null;
 }
 
-export function EconomyBar({
-  overrideCoins,
-  overrideStars,
-  onCoinsClick,
-  onXpClick,
-}: EconomyBarProps = {}): ReactNode {
+const BAR_ROW_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flex: 1,
+  minWidth: 0,
+  gap: { xs: 0.25, sm: 0.75 },
+} as const;
+
+const RIGHT_PILLS_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: { xs: 0.25, sm: 0.75 },
+  flexShrink: 0,
+} as const;
+
+export function EconomyBar(props: EconomyBarProps = {}): ReactNode {
   const { xp, coins, totalStars } = useEconomy();
   const { lives, maxLives, formattedCountdown } = useLives();
   const overrides = useEconomyStore((s) => s.displayOverrides);
-
-  const displayCoins = overrideCoins ?? overrides?.coins ?? coins;
-  const displayStars = overrideStars ?? overrides?.stars ?? totalStars;
+  const displayCoins = props.overrideCoins ?? overrides?.coins ?? coins;
+  const displayStars = props.overrideStars ?? overrides?.stars ?? totalStars;
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flex: 1,
-        minWidth: 0,
-        gap: { xs: 0.25, sm: 0.75 },
-      }}
-    >
-      <XpIndicator xp={xp} onClick={onXpClick} />
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: { xs: 0.25, sm: 0.75 },
-          flexShrink: 0,
-        }}
-      >
+    <Box sx={BAR_ROW_SX}>
+      <XpIndicator
+        xp={xp}
+        onClick={props.onXpClick}
+        frameColor={props.xpFrameColor}
+        frameIconUrl={props.xpFrameIconUrl}
+      />
+      <Box sx={RIGHT_PILLS_SX}>
         <LivesIndicator lives={lives} maxLives={maxLives} countdown={formattedCountdown} />
         <StarsIndicator stars={displayStars} />
-        <CoinsIndicator coins={displayCoins} onClick={onCoinsClick} />
+        <CoinsIndicator coins={displayCoins} onClick={props.onCoinsClick} />
       </Box>
     </Box>
   );

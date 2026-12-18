@@ -14,6 +14,8 @@ export {
 } from './player-pill/index.js';
 export {
   MascotAvatar,
+  setActiveMascotAccessory,
+  type ActiveMascotAccessory,
   type MascotAvatarProps,
   type MascotExpression,
 } from './MascotAvatar/index.js';

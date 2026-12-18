@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
@@ -11,7 +10,7 @@ import {
   type LeagueZone,
 } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
-import { getArenaAvatarDataUri } from '../../arena/index.js';
+import { CosmeticAvatarFrame, EquippedTitleAndBadges } from '../../cosmetics/index.js';
 import type { LeagueMemberEntry } from '../model/schema.js';
 import styles from './LeagueLeaderboardList.module.scss';
 
@@ -52,20 +51,26 @@ function RowIdentity({
   readonly isSelf: boolean;
 }): ReactNode {
   const { t } = useTranslation();
-  const hasFrame = Boolean(entry.equippedCosmetics.frame);
+  const eq = entry.equippedCosmetics;
+  const frameId = typeof eq.frame === 'string' ? eq.frame : null;
+  const titleId = typeof eq.title === 'string' ? eq.title : null;
+  const badges = Array.isArray(eq.badges) ? (eq.badges as string[]) : [];
   return (
     <>
-      <Avatar
-        src={getArenaAvatarDataUri(entry.avatarSeed ?? entry.playerId)}
-        alt={displayName}
-        className={hasFrame ? styles.frameBadge : undefined}
-        sx={{ width: 34, height: 34 }}
+      <CosmeticAvatarFrame
+        avatarSeed={entry.avatarSeed ?? entry.playerId}
+        frameId={frameId}
+        displayName={displayName}
+        size={36}
       />
-      <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 0.75 }}>
-        <Typography variant="body2" fontWeight={isSelf ? 800 : 600} noWrap>
-          {displayName}
-        </Typography>
-        {isSelf && <Chip size="small" color="primary" label={t('league.youBadge')} />}
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+          <Typography variant="body2" fontWeight={isSelf ? 800 : 600} noWrap>
+            {displayName}
+          </Typography>
+          {isSelf && <Chip size="small" color="primary" label={t('league.youBadge')} />}
+        </Box>
+        <EquippedTitleAndBadges equipped={{ title: titleId, badges }} />
       </Box>
     </>
   );

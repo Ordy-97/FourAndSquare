@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import { setActiveMascotAccessory } from '../../../shared/ui/index.js';
+import { findCatalogItem } from '../data/catalogLoader.js';
+import { getCosmeticArtUrl } from '../data/cosmeticAssets.js';
 import {
   DEFAULT_COSMETICS_DATA,
   type CosmeticCatalogItem,
@@ -20,6 +23,13 @@ const TYPE_TO_SLOT: Readonly<Record<CosmeticType, CosmeticEquipSlot>> = {
   avatar: 'avatar',
 };
 
+function syncMascotAccessoryBridge(data: CosmeticsData): void {
+  const activeId = data.equipped.mascot[data.equipped.mascot.length - 1];
+  const item = activeId ? findCatalogItem(activeId) : undefined;
+  const url = item ? getCosmeticArtUrl(item.asset) : '';
+  setActiveMascotAccessory(item && url ? { id: item.id, assetUrl: url } : null);
+}
+
 export interface CosmeticsStoreState {
   readonly data: CosmeticsData;
   readonly isLoaded: boolean;
@@ -32,7 +42,7 @@ export interface CosmeticsStoreState {
   reset: () => void;
 }
 
-function isItemEquipped(data: CosmeticsData, item: CosmeticCatalogItem): boolean {
+export function isItemEquipped(data: CosmeticsData, item: CosmeticCatalogItem): boolean {
   const slot = TYPE_TO_SLOT[item.type];
   if (slot === 'badges') return data.equipped.badges.includes(item.id);
   if (slot === 'mascot') return data.equipped.mascot.includes(item.id);
@@ -45,6 +55,7 @@ export const useCosmeticsStore = create<CosmeticsStoreState>((set, get) => ({
 
   load: async () => {
     const data = await getCosmeticsService().load();
+    syncMascotAccessoryBridge(data);
     set({ data, isLoaded: true });
   },
 
@@ -54,11 +65,13 @@ export const useCosmeticsStore = create<CosmeticsStoreState>((set, get) => ({
     const slot = TYPE_TO_SLOT[item.type];
     if (isItemEquipped(current, item)) {
       const next = await svc.unequip(slot, item.id);
+      syncMascotAccessoryBridge(next);
       set({ data: next, isLoaded: true });
       void syncEquippedCosmeticsToCloud(cloudUserId, next.equipped);
       return { ok: true };
     }
     const res = await svc.equip(slot, item.id);
+    syncMascotAccessoryBridge(res.state);
     set({ data: res.state, isLoaded: true });
     if (res.ok) {
       void syncEquippedCosmeticsToCloud(cloudUserId, res.state.equipped);
@@ -69,10 +82,12 @@ export const useCosmeticsStore = create<CosmeticsStoreState>((set, get) => ({
 
   grant: async (id, source) => {
     const res = await getCosmeticsService().grantCosmetic(id, source);
+    syncMascotAccessoryBridge(res.state);
     set({ data: res.state, isLoaded: true });
   },
 
-  reset: () => set({ data: DEFAULT_COSMETICS_DATA, isLoaded: false }),
+  reset: () => {
+    setActiveMascotAccessory(null);
+    set({ data: DEFAULT_COSMETICS_DATA, isLoaded: false });
+  },
 }));
-
-export { isItemEquipped };

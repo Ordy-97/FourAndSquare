@@ -22,40 +22,45 @@ const iconSx = {
   flexShrink: 0,
 } as const;
 
-export function XpIndicator({
-  xp,
-  onClick,
-}: {
+function buildXpAvatarSx(frameColor?: string | null, frameIconUrl?: string | null) {
+  return {
+    width: { xs: 17, sm: 20 },
+    height: { xs: 17, sm: 20 },
+    fontSize: { xs: '0.62rem', sm: '0.7rem' },
+    fontWeight: 800,
+    bgcolor: frameIconUrl ? 'background.default' : 'primary.main',
+    color: 'primary.contrastText',
+    ...(frameColor ? { border: `1.5px solid ${frameColor}` } : {}),
+  } as const;
+}
+
+export function XpIndicator(p: {
   readonly xp: number;
   readonly onClick?: () => void;
+  readonly frameColor?: string | null;
+  readonly frameIconUrl?: string | null;
 }): ReactNode {
   const { t } = useTranslation();
   const pill = (
     <Box
-      sx={capsuleSx}
-      aria-label={onClick ? t('cosmetics.openProfileAria') : t('economy.xpAria', { count: xp })}
+      sx={{
+        ...capsuleSx,
+        ...(p.frameColor ? { borderColor: p.frameColor, borderWidth: 1.5 } : {}),
+      }}
+      aria-label={p.onClick ? t('cosmetics.openProfileAria') : t('economy.xpAria', { count: p.xp })}
       data-testid="economy-xp-indicator"
     >
-      <Avatar
-        sx={{
-          width: { xs: 17, sm: 20 },
-          height: { xs: 17, sm: 20 },
-          fontSize: { xs: '0.62rem', sm: '0.7rem' },
-          fontWeight: 800,
-          bgcolor: 'primary.main',
-          color: 'primary.contrastText',
-        }}
-      >
+      <Avatar src={p.frameIconUrl || undefined} sx={buildXpAvatarSx(p.frameColor, p.frameIconUrl)}>
         P
       </Avatar>
       <Typography variant="caption" sx={textSx}>
-        {xp} {t('common.xp')}
+        {p.xp} {t('common.xp')}
       </Typography>
     </Box>
   );
-  if (!onClick) return pill;
+  if (!p.onClick) return pill;
   return (
-    <ButtonBase onClick={onClick} sx={{ borderRadius: 999 }} data-testid="economy-xp-button">
+    <ButtonBase onClick={p.onClick} sx={{ borderRadius: 999 }} data-testid="economy-xp-button">
       {pill}
     </ButtonBase>
   );

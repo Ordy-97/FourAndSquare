@@ -29,8 +29,14 @@ export type {
 } from './model/schema.js';
 export { getCosmeticCatalog, findCatalogItem, parseCosmeticCatalog } from './data/catalogLoader.js';
 export { getCosmeticArtUrl } from './data/cosmeticAssets.js';
+export { resolveFrameAccentColor, resolveGridThemeChapter } from './data/cosmeticThemes.js';
 export { setCosmeticsStoragePort, getCosmeticsStorage } from './storage/cosmeticsStorage.js';
 export { isItemEquipped, useCosmeticsStore } from './store/cosmeticsStore.js';
+export { CosmeticAvatarFrame } from './components/CosmeticAvatarFrame.js';
+export {
+  EquippedTitleAndBadges,
+  type EquippedCosmeticSummary,
+} from './components/EquippedTitleAndBadges.js';
 export { ProfileScreen } from './components/ProfileScreen.js';
 export {
   SLOT_TO_COSMETIC_TYPE,

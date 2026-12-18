@@ -15,7 +15,9 @@ import {
   useSaveTransferBootstrap,
 } from '../../modules/save-transfer/index.js';
 import { AccountOverlays, useAccountStore } from '../../modules/account/index.js';
+import { useCosmeticsStore } from '../../modules/cosmetics/index.js';
 import { LeagueWeekResultDialog, useLeagueStore } from '../../modules/league/index.js';
+import { isFeatureEnabled } from '../../shared/config/index.js';
 import { AppNativeBridge } from '../native/AppNativeBridge.js';
 import { BottomNavBar } from './BottomNavBar.js';
 import { StickyTopBar } from './StickyTopBar.js';
@@ -85,6 +87,9 @@ function useAccountAndLeagueBootstrap(): void {
   const accountUserId = useAccountStore((s) => s.session?.userId ?? null);
   useEffect(() => {
     void useAccountStore.getState().bootstrap();
+    if (isFeatureEnabled('cosmetics')) {
+      void useCosmeticsStore.getState().load();
+    }
   }, []);
   useEffect(() => {
     void useLeagueStore.getState().load();

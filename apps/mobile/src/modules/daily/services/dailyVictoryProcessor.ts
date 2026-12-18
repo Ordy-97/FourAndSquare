@@ -14,19 +14,32 @@ import { applyFirstWinSideEffects } from './dailyVictorySideEffects.js';
 
 export type { DailyOutcomeSummary } from './dailyOutcomeSummary.js';
 
-async function syncReplayDailyResult(
-  dateKey: string,
-  outcome: ReturnType<typeof recordDailyCompletion>,
-  attemptElapsedMs?: number,
-): Promise<void> {
+async function syncDailyOutcomeToServer(p: {
+  readonly dateKey: string;
+  readonly moves: number;
+  readonly stars: 1 | 2 | 3;
+  readonly stonesEarned: number;
+  readonly attemptElapsedMs?: number;
+  readonly outcome: ReturnType<typeof recordDailyCompletion>;
+}): Promise<void> {
+  if (p.outcome.isFirstCompletionToday) {
+    await applyFirstWinSideEffects({
+      dateKey: p.dateKey,
+      moves: p.moves,
+      stars: p.stars,
+      stoneAmount: p.stonesEarned,
+      outcome: p.outcome,
+    });
+    return;
+  }
   await submitDailyResult({
-    dailyDate: dateKey,
+    dailyDate: p.dateKey,
     solved: true,
-    moves: outcome.todayRecord.moves,
-    stars: outcome.todayRecord.stars as 1 | 2 | 3,
-    attempts: outcome.todayRecord.attemptsToWin,
+    moves: p.outcome.todayRecord.moves,
+    stars: p.outcome.todayRecord.stars as 1 | 2 | 3,
+    attempts: p.outcome.todayRecord.attemptsToWin,
     totalTimeMs:
-      outcome.todayRecord.totalTimeMs ?? Math.max(1, Math.round(attemptElapsedMs ?? 1000)),
+      p.outcome.todayRecord.totalTimeMs ?? Math.max(1, Math.round(p.attemptElapsedMs ?? 1000)),
   });
 }
 
@@ -53,17 +66,14 @@ export async function finalizeDailyVictory(input: {
   });
   const awardsStones = dailyPlusOn && isFeatureEnabled('sanctuaries');
   const stonesEarned = outcome.isFirstCompletionToday && awardsStones && stars === 3 ? 1 : 0;
-  if (outcome.isFirstCompletionToday) {
-    await applyFirstWinSideEffects({
-      dateKey: input.dateKey,
-      moves: input.moves,
-      stars,
-      stoneAmount: stonesEarned,
-      outcome,
-    });
-  } else {
-    await syncReplayDailyResult(input.dateKey, outcome, input.attemptElapsedMs);
-  }
+  await syncDailyOutcomeToServer({
+    dateKey: input.dateKey,
+    moves: input.moves,
+    stars,
+    stonesEarned,
+    attemptElapsedMs: input.attemptElapsedMs,
+    outcome,
+  });
   void fetchDailySolveRate(input.dateKey).then(input.onSolveRateLoaded);
   if (input.onLeaderboardLoaded)
     void fetchDailyLeaderboard(input.dateKey).then(input.onLeaderboardLoaded);

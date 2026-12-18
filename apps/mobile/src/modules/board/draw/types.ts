@@ -3,6 +3,7 @@ import type { PointAnimation, PointShakeAnimation } from '../animations/index.js
 
 export interface BoardPalette {
   readonly gridLine: string;
+  readonly boardBackdrop?: string;
   readonly dotEmpty: string;
   readonly dotInactive: string;
   readonly dotToHit: string;

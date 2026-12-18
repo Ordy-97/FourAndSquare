@@ -10,6 +10,17 @@ export const enCosmetics = {
   badgesFullHint: 'Maximum 3 badges equipped. Unequip one first.',
   lockedHint: 'Unlocked from: {{source}}',
   emptyCategory: 'No rewards in this category.',
+  defaultLabel: 'Default',
+  stats: {
+    xp: 'XP',
+    stars: 'Stars',
+    rewards: 'Unlocked',
+  },
+  loadout: {
+    badgesTitle: 'Equipped badges ({{count}}/3)',
+    gridThemeLabel: 'Board',
+    mascotLabel: 'Mascot',
+  },
   sources: {
     sanctuary: 'Sanctuary',
     league: 'Weekly League',

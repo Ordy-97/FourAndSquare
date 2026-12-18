@@ -10,6 +10,17 @@ export const frCosmetics = {
   badgesFullHint: 'Maximum 3 badges équipés. Retire un badge avant d’en ajouter un autre.',
   lockedHint: 'Obtenu via : {{source}}',
   emptyCategory: 'Aucune récompense dans cette catégorie.',
+  defaultLabel: 'Par défaut',
+  stats: {
+    xp: 'XP',
+    stars: 'Étoiles',
+    rewards: 'Débloqués',
+  },
+  loadout: {
+    badgesTitle: 'Badges équipés ({{count}}/3)',
+    gridThemeLabel: 'Grille',
+    mascotLabel: 'Mascotte',
+  },
   sources: {
     sanctuary: 'Sanctuaire',
     league: 'Ligue hebdo',
