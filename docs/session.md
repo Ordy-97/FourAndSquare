@@ -5,7 +5,7 @@
 ## État actuel
 
 - Branche en cours : `feat/l7-league`
-- Dernier commit : `8c1c8b5` (`feat/l7-league` ; précédent `e79639e`)
+- Dernier commit : `322bdba` (`feat/l7-league` ; précédent `8c1c8b5`)
 - Dernier `pnpm check` : vert (`eslint`, `stylelint`, `typecheck`, `312` game-core + `10` ui + `833` mobile sur `243` fichiers, build PWA `249` entrées / `7308.36 KiB`, 18 décembre 2026)
 - Dernier `pnpm e2e` : `14/14` ciblés verts (`profileCosmetics`, `dailyLeaderboard`, `league`, `dailyChallenge`, `dailyPlus`, `onlineTerrains`, `E2E_WORKERS=1`, 18 décembre 2026)
 - Mis à jour le : 18 décembre 2026
@@ -62,7 +62,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | PRE-STORE-POLISH   | Sanctuaires sans débordement + surplus, Défi 1 pierre (3★), pavés Carte + Tours, Paramètres épurés, Custom Tab OAuth & ADR 0015                        | Validé  | `22259f2` · [playstore-readiness.md](playstore-readiness.md)                    |
 | DAILY-LB-OAUTH     | Auth Google uniquement (`ACCOUNT_ANONYMOUS_ENABLED=false`), classement mondial Défi du jour (`player_identity`), fix Ligue (`500`/CORS) & design Carte | Validé  | `07b51e1` · [ADR 0016](adr/0016-daily-leaderboard-google-auth-and-league-ux.md) |
 | L9-COSMETICS-UX    | Classement Défi ouvert + backfill, messages Ligue neutres, scroll début de page hors Carte et Profil/Cosmétiques Lot 9 (`#/profile`)                   | Validé  | `e79639e` · [ADR 0016](adr/0016-daily-leaderboard-google-auth-and-league-ux.md) |
-| L9-GAMING-VISUALS  | Refonte gaming `#/profile` + `DailyResultStats`, et rendu global des cosmétiques (Ligue, Défi, Arène, Header XP, `BoardCanvas` & `MascotAvatar`)       | Validé  | [ADR 0016](adr/0016-daily-leaderboard-google-auth-and-league-ux.md)             |
+| L9-GAMING-VISUALS  | Refonte gaming `#/profile` + `DailyResultStats`, et rendu global des cosmétiques (Ligue, Défi, Arène, Header XP, `BoardCanvas` & `MascotAvatar`)       | Validé  | `322bdba` · [ADR 0016](adr/0016-daily-leaderboard-google-auth-and-league-ux.md) |
 
 ## Questions ouvertes
 
