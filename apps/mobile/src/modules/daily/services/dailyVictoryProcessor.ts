@@ -43,15 +43,13 @@ async function syncDailyOutcomeToServer(p: {
   });
 }
 
-export async function finalizeDailyVictory(input: {
+function computeOutcomeAndStones(input: {
   readonly dateKey: string;
   readonly puzzle: DailyPuzzleEntry;
   readonly moves: number;
   readonly latestStorage: DailyStorageData;
   readonly attemptElapsedMs?: number;
-  readonly onSolveRateLoaded: (pct: number | null) => void;
-  readonly onLeaderboardLoaded?: (lb: DailyLeaderboardResult | null) => void;
-}): Promise<{ readonly nextData: DailyStorageData; readonly summary: DailyOutcomeSummary }> {
+}) {
   const rawStars = computeDailyStars(input.moves, input.puzzle.optimum, input.puzzle.coups);
   const stars = (rawStars > 0 ? rawStars : 1) as 1 | 2 | 3;
   const dailyPlusOn = isFeatureEnabled('dailyPlus');
@@ -66,6 +64,19 @@ export async function finalizeDailyVictory(input: {
   });
   const awardsStones = dailyPlusOn && isFeatureEnabled('sanctuaries');
   const stonesEarned = outcome.isFirstCompletionToday && awardsStones && stars === 3 ? 1 : 0;
+  return { stars, outcome, stonesEarned };
+}
+
+export async function finalizeDailyVictory(input: {
+  readonly dateKey: string;
+  readonly puzzle: DailyPuzzleEntry;
+  readonly moves: number;
+  readonly latestStorage: DailyStorageData;
+  readonly attemptElapsedMs?: number;
+  readonly onSolveRateLoaded: (pct: number | null) => void;
+  readonly onLeaderboardLoaded?: (lb: DailyLeaderboardResult | null) => void;
+}): Promise<{ readonly nextData: DailyStorageData; readonly summary: DailyOutcomeSummary }> {
+  const { stars, outcome, stonesEarned } = computeOutcomeAndStones(input);
   await syncDailyOutcomeToServer({
     dateKey: input.dateKey,
     moves: input.moves,

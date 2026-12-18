@@ -132,7 +132,7 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
       open={props.open}
       onClose={handlers.handleModalClose}
       variant="victory"
-      paperSx={{ position: 'relative' }}
+      paperSx={{ position: 'relative', p: '18px 18px' }}
       aria-labelledby="victory-modal-title"
       data-testid={props['data-testid'] ?? 'result-dialog'}
       onClick={props.onSkip}

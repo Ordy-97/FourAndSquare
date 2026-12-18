@@ -52,7 +52,15 @@ function ChapterNodesTrack(props: ChapterSectionProps): ReactNode {
   const containerHeight = chapter.levels.length * MAP_NODE_STEP_Y + 40;
 
   return (
-    <Box sx={{ position: 'relative', height: containerHeight, mx: 'auto', maxWidth: 360 }}>
+    <Box
+      sx={{
+        position: 'relative',
+        height: containerHeight,
+        ml: { xs: '64px', sm: 'auto' },
+        mr: { xs: '42px', sm: 'auto' },
+        maxWidth: { xs: 'none', sm: 240 },
+      }}
+    >
       <ChapterDecor chapter={chapter} positions={positions} isLevelUnlocked={isLevelUnlocked} />
       {chapter.levels.map((lvl, index) => (
         <LevelNode

@@ -24,6 +24,10 @@ export function setSanctuaryStoragePort(port: StoragePort): void {
   activeStoragePort = port;
 }
 
+export function getSanctuaryStoragePort(): StoragePort {
+  return getActiveStoragePort();
+}
+
 export function getSanctuaryStorage(): VersionedStorage<SanctuaryData> {
   return createVersionedStorage<SanctuaryData>({
     key: SANCTUARY_STORAGE_KEY,

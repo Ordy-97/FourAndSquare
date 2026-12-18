@@ -15,9 +15,9 @@ export interface VictoryActionsProps {
 
 const ACTION_BTN_SX = {
   borderRadius: '50px',
-  height: '48px',
+  height: '44px',
   fontWeight: 700,
-  fontSize: '1rem',
+  fontSize: '0.95rem',
 };
 
 function ViewProgressButton({
@@ -115,8 +115,8 @@ function ReplayActionButton({
       data-testid={testId ?? 'result-replay-button'}
       sx={{
         borderRadius: '50px',
-        height: primary ? '48px' : '44px',
-        mt: primary ? 0 : 1,
+        height: primary ? '44px' : '40px',
+        mt: primary ? 0 : 0.75,
         fontWeight: 600,
       }}
     >

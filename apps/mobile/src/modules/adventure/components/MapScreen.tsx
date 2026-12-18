@@ -12,7 +12,6 @@ import { MapSidebar } from './MapSidebar.js';
 import { SequenceVisualOverlays } from './SequenceVisualOverlays.js';
 import { isNativePlatform } from '../../../shared/platform/index.js';
 import { PwaInstallBanner } from '../../../shared/pwa/index.js';
-import { hasPromptShownInSession } from '../../../shared/lib/sessionPromptArbiter.js';
 import {
   DomainMigrationBanner,
   PlayStoreMigrationBanner,
@@ -72,9 +71,11 @@ function MapBanners({
 }: {
   readonly state: ReturnType<typeof useMapScreenState>;
 }): ReactNode {
-  const blocked = hasPromptShownInSession('pwaInstall');
   const show =
-    !isNativePlatform() && !state.pwa.isStandalone && !state.pwa.isBannerDismissed && !blocked;
+    Object.keys(state.adventure.completedLevels).length > 0 &&
+    !isNativePlatform() &&
+    !state.pwa.isStandalone &&
+    !state.pwa.isBannerDismissed;
   return (
     <>
       {show && (

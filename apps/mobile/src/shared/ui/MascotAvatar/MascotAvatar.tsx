@@ -73,6 +73,34 @@ function MascotAccessoryPin({
   );
 }
 
+function MascotFaceSvg({
+  size,
+  expression,
+  ringStroke,
+}: {
+  readonly size: number;
+  readonly expression: MascotExpression;
+  readonly ringStroke: string;
+}): ReactNode {
+  return (
+    <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
+      <circle
+        cx="22"
+        cy="22"
+        r="19"
+        fill="var(--fas-mascot-body)"
+        stroke={ringStroke}
+        strokeWidth="3"
+      />
+      <MascotBrows expression={expression} />
+      <MascotCheeks expression={expression} />
+      <MascotEyes expression={expression} />
+      <MascotMouth expression={expression} />
+      <MascotPoseAccessory expression={expression} />
+    </svg>
+  );
+}
+
 export function MascotAvatar({
   expression = 'neutral',
   size = 44,
@@ -95,21 +123,7 @@ export function MascotAvatar({
         flexShrink: 0,
       }}
     >
-      <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
-        <circle
-          cx="22"
-          cy="22"
-          r="19"
-          fill="var(--fas-mascot-body)"
-          stroke={ringStroke}
-          strokeWidth="3"
-        />
-        <MascotBrows expression={expression} />
-        <MascotCheeks expression={expression} />
-        <MascotEyes expression={expression} />
-        <MascotMouth expression={expression} />
-        <MascotPoseAccessory expression={expression} />
-      </svg>
+      <MascotFaceSvg size={size} expression={expression} ringStroke={ringStroke} />
       {accessory && <MascotAccessoryPin assetUrl={accessory.assetUrl} size={size} />}
     </Box>
   );

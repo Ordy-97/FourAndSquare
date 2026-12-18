@@ -5,6 +5,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { useSettingsStore } from '../../modules/settings/index.js';
 import { analyticsService } from '../../services/analyticsService.js';
 import { isNativePlatform } from '../../shared/platform/index.js';
+import { runSanctuaryCatchupMigration } from '../../modules/adventure/index.js';
 import { THEME_META_COLORS, theme } from '../theme/index.js';
 
 interface AppProvidersProps {
@@ -45,6 +46,7 @@ function ThemeModeSync(): null {
 function AnalyticsBootstrap(): null {
   useEffect(() => {
     analyticsService.bootstrapAnalytics();
+    void runSanctuaryCatchupMigration();
   }, []);
   return null;
 }

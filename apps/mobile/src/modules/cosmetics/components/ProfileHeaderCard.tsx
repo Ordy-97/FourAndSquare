@@ -40,6 +40,38 @@ function ProfileStatCell(p: {
   );
 }
 
+function ProfileIdentityRow(p: {
+  readonly data: CosmeticsData;
+  readonly displayName: string;
+  readonly avatarSeed: string;
+}): ReactNode {
+  const { t } = useTranslation();
+  const titleItem = p.data.equipped.title ? findCatalogItem(p.data.equipped.title) : undefined;
+  return (
+    <Stack direction="row" spacing={1.5} alignItems="center">
+      <CosmeticAvatarFrame
+        avatarSeed={p.avatarSeed}
+        frameId={p.data.equipped.frame}
+        displayName={p.displayName}
+        size={62}
+      />
+      <Box sx={{ minWidth: 0, flex: 1 }}>
+        <Typography variant="h6" fontWeight={900} noWrap sx={{ lineHeight: 1.15 }}>
+          {p.displayName}
+        </Typography>
+        {titleItem && (
+          <Chip
+            size="small"
+            label={t(titleItem.nameKey)}
+            sx={TITLE_RIBBON_SX}
+            data-testid="profile-equipped-title"
+          />
+        )}
+      </Box>
+    </Stack>
+  );
+}
+
 function ProfileHeroBanner(p: {
   readonly data: CosmeticsData;
   readonly displayName: string;
@@ -50,7 +82,6 @@ function ProfileHeroBanner(p: {
   readonly totalCount: number;
 }): ReactNode {
   const { t } = useTranslation();
-  const titleItem = p.data.equipped.title ? findCatalogItem(p.data.equipped.title) : undefined;
   const starsValue = (
     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.35 }}>
       <StarRoundedIcon sx={{ fontSize: 15, color: 'warning.light' }} />
@@ -59,27 +90,7 @@ function ProfileHeroBanner(p: {
   );
   return (
     <Box className={styles.heroBanner} data-testid="profile-identity-card">
-      <Stack direction="row" spacing={1.5} alignItems="center">
-        <CosmeticAvatarFrame
-          avatarSeed={p.avatarSeed}
-          frameId={p.data.equipped.frame}
-          displayName={p.displayName}
-          size={62}
-        />
-        <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="h6" fontWeight={900} noWrap sx={{ lineHeight: 1.15 }}>
-            {p.displayName}
-          </Typography>
-          {titleItem && (
-            <Chip
-              size="small"
-              label={t(titleItem.nameKey)}
-              sx={TITLE_RIBBON_SX}
-              data-testid="profile-equipped-title"
-            />
-          )}
-        </Box>
-      </Stack>
+      <ProfileIdentityRow data={p.data} displayName={p.displayName} avatarSeed={p.avatarSeed} />
       <Box className={styles.statGrid}>
         <ProfileStatCell label={t('cosmetics.stats.xp')} value={p.xp} />
         <ProfileStatCell label={t('cosmetics.stats.stars')} value={starsValue} />

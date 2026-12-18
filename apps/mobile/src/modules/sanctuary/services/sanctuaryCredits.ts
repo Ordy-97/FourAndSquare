@@ -4,6 +4,7 @@ import {
   recordClaimedAttempt,
 } from '../../../shared/storage/index.js';
 import type { SanctuaryData } from '../model/schema.js';
+import { applyReserveCatchup } from './sanctuaryCatchupHelpers.js';
 import {
   distributeStones,
   findFirstUnfinishedUnlocked,
@@ -13,6 +14,7 @@ import {
   type TierBuiltEvent,
 } from './sanctuaryCreditsHelpers.js';
 
+export { applyReserveCatchup };
 export type {
   StoneSource,
   SanctuaryChapterMeta,
@@ -20,6 +22,7 @@ export type {
   CreditChapterContext,
   TierBuiltEvent,
 } from './sanctuaryCreditsHelpers.js';
+export type { ApplyReserveCatchupOptions } from './sanctuaryCatchupHelpers.js';
 
 export interface CreditStonesResult {
   readonly nextState: SanctuaryData;
@@ -101,37 +104,6 @@ export function creditStones(
     },
     stonesCredited: input.amount,
     wentToReserve: dist.reserveDelta,
-    alreadyCredited: false,
-    builtTiers: dist.builtTiers,
-    primaryChapterId: dist.primaryChapterId,
-  };
-}
-
-export function applyReserveCatchup(
-  state: SanctuaryData,
-  ctx: CreditChapterContext,
-): CreditStonesResult {
-  if (state.reserve <= 0) return noopResult(state, false);
-  const firstTarget = findFirstUnfinishedUnlocked(state, ctx.chapters);
-  if (!firstTarget) return noopResult(state, false);
-
-  const dist = distributeStones({
-    state,
-    amount: state.reserve,
-    firstTarget,
-    ctx,
-    trigger: 'catchup',
-  });
-  const spent = state.reserve - dist.reserveDelta;
-  return {
-    nextState: {
-      ...state,
-      progress: dist.progress,
-      reserve: dist.reserveDelta,
-      pendingBuilds: [...state.pendingBuilds, ...dist.addedBuilds],
-    },
-    stonesCredited: spent,
-    wentToReserve: 0,
     alreadyCredited: false,
     builtTiers: dist.builtTiers,
     primaryChapterId: dist.primaryChapterId,

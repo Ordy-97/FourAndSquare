@@ -29,11 +29,6 @@ export const frTour = {
       'Bravo pour le niveau 17 ! Retrouve Le Comptoir ici pour acheter des bonus tactiques et recharger tes vies.',
   },
   mapWidgets: {
-    sanctuary: {
-      title: 'Accès rapide au Sanctuaire',
-      description:
-        'Suis l’avancée de ton monument du chapitre en cours et consulte ses pierres en surplus.',
-    },
     daily: {
       title: 'Défi du jour',
       description:

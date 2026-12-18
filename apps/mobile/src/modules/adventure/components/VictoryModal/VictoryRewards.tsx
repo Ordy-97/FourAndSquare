@@ -71,7 +71,7 @@ export function VictoryRewards({
   if (!xp && !coins && !stonesGained && !hasBonuses) return null;
 
   return (
-    <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap', mb: 1.5 }}>
+    <Box sx={{ display: 'flex', gap: 0.75, justifyContent: 'center', flexWrap: 'wrap', mb: 1 }}>
       {xp && xp > 0 ? (
         <Chip
           data-testid="result-xp-chip"

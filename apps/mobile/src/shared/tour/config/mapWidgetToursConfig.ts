@@ -2,12 +2,10 @@ import type { TourDefinition } from '../model/types.js';
 
 export const MAP_DAILY_TOUR_ID = 'map-daily-v1';
 export const MAP_LEAGUE_TOUR_ID = 'map-league-v1';
-export const MAP_SANCTUARY_TOUR_ID = 'map-sanctuary-v1';
 export const MAP_CARNET_TOUR_ID = 'map-carnet-v1';
 export const MAP_SHOP_TOUR_ID = 'map-shop-v1';
 
 export const MAP_WIDGET_TOUR_IDS = [
-  MAP_SANCTUARY_TOUR_ID,
   MAP_DAILY_TOUR_ID,
   MAP_LEAGUE_TOUR_ID,
   MAP_CARNET_TOUR_ID,
@@ -42,14 +40,6 @@ function makeSingleStepTour(params: {
 }
 
 export const MAP_WIDGET_TOURS_REGISTRY: Record<string, TourDefinition> = {
-  [MAP_SANCTUARY_TOUR_ID]: makeSingleStepTour({
-    id: MAP_SANCTUARY_TOUR_ID,
-    stepId: 'map-sanctuary-step',
-    selector: '[data-tour="map-sanctuary-card"]',
-    titleKey: 'tour.mapWidgets.sanctuary.title',
-    descriptionKey: 'tour.mapWidgets.sanctuary.description',
-    side: 'left',
-  }),
   [MAP_DAILY_TOUR_ID]: makeSingleStepTour({
     id: MAP_DAILY_TOUR_ID,
     stepId: 'map-daily-step',

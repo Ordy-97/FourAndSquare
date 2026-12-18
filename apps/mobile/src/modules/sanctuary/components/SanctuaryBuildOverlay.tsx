@@ -64,8 +64,8 @@ function SkipBuildButton({ onSkip }: { readonly onSkip: () => void }): ReactNode
       }}
       sx={{
         position: 'fixed',
-        top: 'calc(var(--safe-area-top, 0px) + 64px)',
-        right: 16,
+        top: 'calc(var(--safe-area-top, env(safe-area-inset-top, 0px)) + 82px)',
+        right: { xs: 76, sm: 'calc(50% - 220px + 76px)' },
         zIndex: 1410,
         minHeight: 44,
         borderRadius: '999px',

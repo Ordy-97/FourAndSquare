@@ -18,11 +18,11 @@ const CARD_BASE_SX = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: 1.5,
-  px: 1.5,
-  py: 1.1,
-  mb: 1.75,
-  borderRadius: '14px',
+  gap: 1.25,
+  px: 1.25,
+  py: 0.7,
+  mb: 1,
+  borderRadius: '12px',
   border: '1px solid',
 } as const;
 
@@ -60,8 +60,8 @@ function StoneBarItem({ filled }: { readonly filled: boolean }): ReactNode {
   return (
     <Box
       sx={{
-        width: 7,
-        height: 18,
+        width: 6,
+        height: 13,
         borderRadius: '3px',
         bgcolor: filled ? 'festive.mango.main' : 'action.disabledBackground',
         border: '1px solid',
@@ -116,17 +116,19 @@ export function VictorySanctuaryCard({
       <Box sx={{ minWidth: 0, textAlign: 'left' }}>
         <Typography
           variant="subtitle2"
-          sx={{ fontWeight: 800, fontSize: '13px', lineHeight: 1.25 }}
+          sx={{ fontWeight: 800, fontSize: '12.5px', lineHeight: 1.25 }}
         >
           {copy.title}
         </Typography>
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ display: 'block', lineHeight: 1.3, mt: 0.2 }}
-        >
-          {copy.sub}
-        </Typography>
+        {summary.kind !== 'progress' ? (
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ display: 'block', lineHeight: 1.25, mt: 0.15 }}
+          >
+            {copy.sub}
+          </Typography>
+        ) : null}
       </Box>
       {summary.kind === 'completed' ? (
         <Tooltip title={t('sanctuary.victoryReserveTooltip')} arrow>

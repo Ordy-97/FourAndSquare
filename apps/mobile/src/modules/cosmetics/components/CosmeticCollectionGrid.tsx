@@ -56,15 +56,34 @@ function GearStatusFooter(p: {
   );
 }
 
+function CosmeticCardBody({ item }: { readonly item: CosmeticCatalogItem }): ReactNode {
+  const { t } = useTranslation();
+  const rarityColor =
+    item.rarity === 'legendary' ? 'warning' : item.rarity === 'rare' ? 'info' : 'default';
+  return (
+    <Stack spacing={0.75} alignItems="center" textAlign="center" p={1.5}>
+      <Box className={styles.gearPedestal}>
+        <Box
+          component="img"
+          src={getCosmeticArtUrl(item.asset)}
+          alt={t(item.nameKey)}
+          sx={{ width: 42, height: 42, objectFit: 'contain' }}
+        />
+      </Box>
+      <Typography variant="body2" fontWeight={800} sx={{ lineHeight: 1.2 }}>
+        {t(item.nameKey)}
+      </Typography>
+      <Chip size="small" color={rarityColor} label={t(`cosmetics.rarities.${item.rarity}`)} />
+    </Stack>
+  );
+}
+
 function CosmeticItemCard(p: {
   readonly item: CosmeticCatalogItem;
   readonly isOwned: boolean;
   readonly equipped: boolean;
   readonly onSelect: () => void;
 }): ReactNode {
-  const { t } = useTranslation();
-  const rarityColor =
-    p.item.rarity === 'legendary' ? 'warning' : p.item.rarity === 'rare' ? 'info' : 'default';
   return (
     <ButtonBase
       onClick={p.onSelect}
@@ -78,20 +97,7 @@ function CosmeticItemCard(p: {
         className={resolveGearCardClass(p.item, p.equipped)}
         sx={{ opacity: p.isOwned ? 1 : 0.65 }}
       >
-        <Stack spacing={0.75} alignItems="center" textAlign="center" p={1.5}>
-          <Box className={styles.gearPedestal}>
-            <Box
-              component="img"
-              src={getCosmeticArtUrl(p.item.asset)}
-              alt={t(p.item.nameKey)}
-              sx={{ width: 42, height: 42, objectFit: 'contain' }}
-            />
-          </Box>
-          <Typography variant="body2" fontWeight={800} sx={{ lineHeight: 1.2 }}>
-            {t(p.item.nameKey)}
-          </Typography>
-          <Chip size="small" color={rarityColor} label={t(`cosmetics.rarities.${p.item.rarity}`)} />
-        </Stack>
+        <CosmeticCardBody item={p.item} />
         <GearStatusFooter source={p.item.source} isOwned={p.isOwned} equipped={p.equipped} />
       </Box>
     </ButtonBase>

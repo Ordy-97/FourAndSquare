@@ -18,3 +18,8 @@ export * from './bonusEquipmentService.js';
 export * from './bonusEquipmentStore.js';
 export * from './bonusUi.js';
 export { refreshSanctuaryChapterContext } from './sanctuaryBridge.js';
+export {
+  computeCatchupStonesByChapter,
+  resetSanctuaryCatchupForTest,
+  runSanctuaryCatchupMigration,
+} from './sanctuaryCatchupMigration.js';
