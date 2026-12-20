@@ -46,6 +46,9 @@ test.describe('Lot 2 — Sanctuaries Build & Flow E2E', () => {
     await expect(page.getByTestId('sanctuary-tier-row-1')).toHaveAttribute('data-state', 'built');
     await expect(page.getByTestId('sanctuary-tier-row-2')).toHaveAttribute('data-state', 'current');
     await expect(page.getByTestId('sanctuary-tier-row-2')).toContainText('2 / 3');
+    await expect(page.getByTestId('sanctuary-replay-button')).toContainText(
+      'Revoir la dernière construction',
+    );
   });
 
   test('can skip build sequence immediately with Passer and see skip toast', async ({ page }) => {
