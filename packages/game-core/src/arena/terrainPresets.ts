@@ -42,7 +42,7 @@ export const ONLINE_TERRAIN_PRESETS: Readonly<Record<AnyPresetTerrainId, OnlineT
     id: 'geant',
     rows: 9,
     cols: 9,
-    squareSizes: { min: 2 },
+    squareSizes: { max: 2 },
     indicativeMinutes: TODO_SPEC_TERRAIN_DURATION_MINUTES.geant,
     minAppVersion: MIN_APP_VERSION_ONLINE_TERRAINS,
   },

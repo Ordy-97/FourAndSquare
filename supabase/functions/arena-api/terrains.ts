@@ -20,7 +20,7 @@ const PRESETS: Readonly<Record<ServerPresetId, ValidatedTerrain>> = {
     gridSize: 9,
     gridRows: 9,
     gridCols: 9,
-    squareSizes: { min: 2 },
+    squareSizes: { max: 2 },
     minAppVersion: '0.1.1',
   },
   eclair: { terrainId: 'eclair', gridSize: 5, gridRows: 5, gridCols: 5, minAppVersion: '0.1.0' },
@@ -45,7 +45,8 @@ function assertSquareBounds(
   maxDim: number,
 ): void {
   const invalidMin = min !== undefined && (min < 1 || min > maxDim);
-  const invalidMax = max !== undefined && min !== undefined && max < min;
+  const invalidMax =
+    max !== undefined && (max < 1 || max > maxDim || (min !== undefined && max < min));
   if (invalidMin || invalidMax) throw new ArenaApiError('INVALID_TERRAIN', 400);
 }
 
@@ -55,6 +56,7 @@ function parseSquareSizes(raw: unknown, rows: number, cols: number): SquareSizes
   const min = readIntOpt(rec.min);
   const max = readIntOpt(rec.max);
   assertSquareBounds(min, max, Math.min(rows, cols) - 1);
+  if (min === undefined && max === undefined) return undefined;
   return { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) };
 }
 

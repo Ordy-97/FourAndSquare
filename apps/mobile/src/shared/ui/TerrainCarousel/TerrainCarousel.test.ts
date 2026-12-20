@@ -30,21 +30,29 @@ describe('TerrainCarousel selection & persistence helpers', () => {
       terrainId: 'geant',
       gridRows: 9,
       gridCols: 9,
-      squareSizes: { min: 2 },
+      squareSizes: { max: 2 },
     });
 
-    saveLastTerrainSelection(clampCustomSelection(10, 6, { min: 2 }));
-    expect(loadLastTerrainSelection(true).terrainId).toBe('custom');
+    saveLastTerrainSelection(clampCustomSelection(10, 6, { max: 2 }));
+    expect(loadLastTerrainSelection(true)).toMatchObject({
+      terrainId: 'custom',
+      gridRows: 10,
+      gridCols: 6,
+      squareSizes: { max: 2 },
+    });
     expect(loadLastTerrainSelection(false).terrainId).toBe('grand');
   });
 
   it('clamps custom portrait cols <= rows and squareSizes within min(rows, cols) - 1', () => {
-    const clamped = clampCustomSelection(4, 9, { min: 3 });
+    const clamped = clampCustomSelection(4, 9, { max: 1 });
     expect(clamped.gridRows).toBe(4);
     expect(clamped.gridCols).toBe(4);
-    expect(clamped.squareSizes).toEqual({ min: 3 });
+    expect(clamped.squareSizes).toEqual({ max: 1 });
 
-    const shrunk = clampCustomSelection(4, 4, { min: 5 });
-    expect(shrunk.squareSizes).toEqual({ min: 3 });
+    const shrunk = clampCustomSelection(4, 4, { max: 5 });
+    expect(shrunk.squareSizes).toEqual({ max: 3 });
+
+    const unrestricted = clampCustomSelection(8, 8, undefined);
+    expect(unrestricted.squareSizes).toBeUndefined();
   });
 });

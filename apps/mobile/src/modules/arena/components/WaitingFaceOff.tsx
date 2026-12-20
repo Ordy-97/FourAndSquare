@@ -9,6 +9,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import { useTranslation } from 'react-i18next';
 import { InviteFriendButton } from '../../../features/invite/index.js';
+import { hasSquareSizeRestriction } from '../../../shared/ui/index.js';
 import type { ArenaStakeTierId } from '@fourandsquare/game-core';
 import type { ArenaRoom } from '../model/index.js';
 import { getArenaAvatarDataUri } from '../services/avatarService.js';
@@ -133,7 +134,7 @@ export function WaitingBadges({ room }: { readonly room: ArenaRoom }): ReactNode
       <Chip
         size="small"
         data-testid="arena-terrain-chip"
-        color={room.squareSizes?.min && room.squareSizes.min > 1 ? 'primary' : 'default'}
+        color={hasSquareSizeRestriction(room.squareSizes) ? 'primary' : 'default'}
         label={formatArenaTerrainLabel(room, t)}
         variant="outlined"
       />

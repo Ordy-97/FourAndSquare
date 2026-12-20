@@ -28,7 +28,7 @@ describe('TerrainCarousel component', () => {
       terrainId: 'geant',
       gridRows: 9,
       gridCols: 9,
-      squareSizes: { min: 2 },
+      squareSizes: { max: 2 },
     });
   });
 
@@ -36,7 +36,7 @@ describe('TerrainCarousel component', () => {
     const onChange = vi.fn();
     render(
       <TerrainCarousel
-        value={{ terrainId: 'custom', gridRows: 8, gridCols: 6, squareSizes: { min: 2 } }}
+        value={{ terrainId: 'custom', gridRows: 8, gridCols: 6, squareSizes: { max: 2 } }}
         onChange={onChange}
         allowCustom={true}
         persistSelection={false}
@@ -45,12 +45,32 @@ describe('TerrainCarousel component', () => {
 
     expect(screen.getByTestId('terrain-card-custom')).toBeTruthy();
     expect(screen.getByTestId('custom-terrain-controls')).toBeTruthy();
+    expect(screen.getByTestId('custom-size-1').textContent).toBe('1×1');
+    expect(screen.getByTestId('custom-size-2').textContent).toBe('2×2');
+    expect(screen.getByTestId('custom-size-3').textContent).toBe('3×3');
+    expect(screen.getByTestId('custom-size-all').textContent).toBe('Tous');
+
     fireEvent.click(screen.getByTestId('custom-rows-inc'));
     expect(onChange).toHaveBeenCalledWith({
       terrainId: 'custom',
       gridRows: 9,
       gridCols: 6,
-      squareSizes: { min: 2 },
+      squareSizes: { max: 2 },
+    });
+
+    fireEvent.click(screen.getByTestId('custom-size-1'));
+    expect(onChange).toHaveBeenCalledWith({
+      terrainId: 'custom',
+      gridRows: 8,
+      gridCols: 6,
+      squareSizes: { max: 1 },
+    });
+
+    fireEvent.click(screen.getByTestId('custom-size-all'));
+    expect(onChange).toHaveBeenCalledWith({
+      terrainId: 'custom',
+      gridRows: 8,
+      gridCols: 6,
     });
   });
 });

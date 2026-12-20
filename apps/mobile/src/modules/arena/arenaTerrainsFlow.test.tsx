@@ -16,7 +16,7 @@ describe('Arena & Friendly terrain selection propagation', () => {
     window.localStorage.removeItem(ONLINE_TERRAIN_STORAGE_KEY);
   });
 
-  it('propagates Géant 9x9 2x2+ across both steps in Arena mode and hides 5x5/6x6', () => {
+  it('propagates Géant 9x9 2x2 across both steps in Arena mode and hides 5x5/6x6', () => {
     const onCreate = vi.fn().mockResolvedValue(undefined);
     render(
       <ArenaCreateRoomForm
@@ -37,7 +37,7 @@ describe('Arena & Friendly terrain selection propagation', () => {
     fireEvent.click(screen.getByTestId('terrain-card-geant'));
     fireEvent.click(screen.getByTestId('arena-step-next-btn'));
 
-    expect(screen.getByTestId('arena-rules-summary').textContent).toContain('Géant · 9×9 · 2×2+');
+    expect(screen.getByTestId('arena-rules-summary').textContent).toContain('Géant · 9×9 · 2×2');
     fireEvent.click(screen.getByTestId('arena-tier-classic'));
     fireEvent.click(screen.getByTestId('arena-create-room-btn'));
 
@@ -47,13 +47,13 @@ describe('Arena & Friendly terrain selection propagation', () => {
       terrainId: 'geant',
       gridRows: 9,
       gridCols: 9,
-      squareSizes: { min: 2 },
+      squareSizes: { max: 2 },
       turnSeconds: 15,
       targetScore: 0,
     });
   });
 
-  it('propagates custom rectangular 9x6 2x2+ terrain in Friendly mode', () => {
+  it('propagates custom rectangular 9x6 2x2 terrain in Friendly mode', () => {
     const onCreate = vi.fn().mockResolvedValue(undefined);
     render(
       <ArenaCreateRoomForm
@@ -83,7 +83,7 @@ describe('Arena & Friendly terrain selection propagation', () => {
       terrainId: 'custom',
       gridRows: 9,
       gridCols: 6,
-      squareSizes: { min: 2 },
+      squareSizes: { max: 2 },
       turnSeconds: 15,
       targetScore: 0,
     });

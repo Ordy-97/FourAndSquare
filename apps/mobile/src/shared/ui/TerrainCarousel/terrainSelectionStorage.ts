@@ -29,7 +29,12 @@ const storedTerrainSchema = z.object({
   terrainId: z.enum(ONLINE_TERRAIN_IDS),
   gridRows: z.number().int().min(4).max(10),
   gridCols: z.number().int().min(4).max(9),
-  squareSizes: z.object({ min: z.number().int().min(1).max(8).optional() }).optional(),
+  squareSizes: z
+    .object({
+      min: z.number().int().min(1).max(8).optional(),
+      max: z.number().int().min(1).max(8).optional(),
+    })
+    .optional(),
 });
 
 function isSelectablePreset(id: OnlineTerrainId): id is PresetTerrainId {
@@ -84,15 +89,43 @@ export function clampCustomSelection(
 ): TerrainSelectionValue {
   const safeRows = Math.min(10, Math.max(MIN_TERRAIN_DIM, rows));
   const safeCols = Math.min(Math.min(9, safeRows), Math.max(MIN_TERRAIN_DIM, cols));
-  const maxAllowedMin = Math.max(1, Math.min(safeRows, safeCols) - 1);
+  const maxPossible = Math.max(1, Math.min(safeRows, safeCols) - 1);
+  if (squareSizes?.max !== undefined) {
+    const clampedMax = Math.min(maxPossible, Math.max(1, squareSizes.max));
+    return {
+      terrainId: 'custom',
+      gridRows: safeRows,
+      gridCols: safeCols,
+      squareSizes: { max: clampedMax },
+    };
+  }
   const currentMin = squareSizes?.min ?? 1;
-  const clampedMin = Math.min(maxAllowedMin, Math.max(1, currentMin));
+  const clampedMin = Math.min(maxPossible, Math.max(1, currentMin));
   return {
     terrainId: 'custom',
     gridRows: safeRows,
     gridCols: safeCols,
     ...(clampedMin > 1 ? { squareSizes: { min: clampedMin } } : {}),
   };
+}
+
+export function hasSquareSizeRestriction(squareSizes?: SquareSizesConfig): boolean {
+  if (!squareSizes) return false;
+  return squareSizes.max !== undefined || (squareSizes.min !== undefined && squareSizes.min > 1);
+}
+
+export function formatTerrainSquareSizeLabel(
+  squareSizes: SquareSizesConfig | undefined,
+  t: (key: string, opts?: Record<string, unknown>) => string,
+): string | null {
+  if (!squareSizes) return null;
+  if (squareSizes.max !== undefined) {
+    return t('arena.terrainMaxSize', { max: squareSizes.max });
+  }
+  if (squareSizes.min !== undefined && squareSizes.min > 1) {
+    return t('arena.terrainMinSize', { min: squareSizes.min });
+  }
+  return null;
 }
 
 const TERRAIN_LABEL_KEY: Readonly<Record<OnlineTerrainId, string>> = {

@@ -1,51 +1,15 @@
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
-import { Box, Chip, IconButton, Stack, Typography } from '@mui/material';
+import { Box, IconButton, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SquareSizeChips } from './SquareSizeChips.js';
 import styles from './TerrainCarousel.module.scss';
 import { clampCustomSelection, type TerrainSelectionValue } from './terrainSelectionStorage.js';
 
 interface CustomTerrainControlsProps {
   readonly value: TerrainSelectionValue;
   readonly onChange: (next: TerrainSelectionValue) => void;
-}
-
-const MIN_SIZES = [1, 2, 3] as const;
-
-function SquareSizeChips({
-  activeMin,
-  maxMinAllowed,
-  onSelect,
-}: {
-  readonly activeMin: number;
-  readonly maxMinAllowed: number;
-  readonly onSelect: (min: number) => void;
-}): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={0.75}>
-      <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ flexShrink: 0 }}>
-        {t('arena.terrainSquareSizeLabel')}
-      </Typography>
-      <Stack direction="row" spacing={0.5}>
-        {MIN_SIZES.map((min) => (
-          <Chip
-            key={min}
-            size="small"
-            label={t('arena.terrainMinSize', { min })}
-            clickable
-            disabled={min > maxMinAllowed}
-            color={activeMin === min ? 'primary' : 'default'}
-            variant={activeMin === min ? 'filled' : 'outlined'}
-            onClick={() => onSelect(min)}
-            data-testid={`custom-size-${min}`}
-            sx={{ minHeight: 34, fontWeight: 800 }}
-          />
-        ))}
-      </Stack>
-    </Stack>
-  );
 }
 
 interface DimensionStepperProps {
@@ -134,16 +98,20 @@ function CustomDimensionsRow({ value, onChange }: CustomTerrainControlsProps): R
 }
 
 export function CustomTerrainControls({ value, onChange }: CustomTerrainControlsProps): ReactNode {
-  const maxMinAllowed = Math.max(1, Math.min(value.gridRows, value.gridCols) - 1);
+  const maxAllowed = Math.max(1, Math.min(value.gridRows, value.gridCols) - 1);
   return (
     <Box className={styles.customPanel} data-testid="custom-terrain-controls">
       <CustomDimensionsRow value={value} onChange={onChange} />
       <SquareSizeChips
-        activeMin={value.squareSizes?.min ?? 1}
-        maxMinAllowed={maxMinAllowed}
-        onSelect={(min) =>
+        squareSizes={value.squareSizes}
+        maxAllowed={maxAllowed}
+        onSelect={(max) =>
           onChange(
-            clampCustomSelection(value.gridRows, value.gridCols, min > 1 ? { min } : undefined),
+            clampCustomSelection(
+              value.gridRows,
+              value.gridCols,
+              max !== undefined ? { max } : undefined,
+            ),
           )
         }
       />

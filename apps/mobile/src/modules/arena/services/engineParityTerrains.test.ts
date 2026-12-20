@@ -24,7 +24,7 @@ interface ServerEngineModule {
     terrainOpts?: {
       readonly gridRows?: number;
       readonly gridCols?: number;
-      readonly squareSizes?: { readonly min?: number };
+      readonly squareSizes?: { readonly min?: number; readonly max?: number };
     },
   ): ServerArenaState;
   applyArenaMove(
@@ -46,7 +46,7 @@ async function loadServerEngine(): Promise<ServerEngineModule> {
 }
 
 describe('Lot 5 — Server arena-api engine parity on new terrains', () => {
-  it('matches game-core on Géant (9x9 2x2+) ignoring 1x1 and on Custom 10x6 rectangular', async () => {
+  it('matches game-core on Géant (9x9 2x2 max) ignoring 3x3 and on Custom 10x6 rectangular', async () => {
     const engine = await loadServerEngine();
     let coreGeant = createGame(
       buildArenaLevelConfig({
@@ -54,7 +54,7 @@ describe('Lot 5 — Server arena-api engine parity on new terrains', () => {
         gridSize: 9,
         gridRows: 9,
         gridCols: 9,
-        squareSizes: { min: 2 },
+        squareSizes: { max: 2 },
         turnSeconds: 15,
         targetScore: 0,
       }),
@@ -62,22 +62,24 @@ describe('Lot 5 — Server arena-api engine parity on new terrains', () => {
     let srvGeant = engine.createArenaGameState(9, 15, 0, {
       gridRows: 9,
       gridCols: 9,
-      squareSizes: { min: 2 },
+      squareSizes: { max: 2 },
     });
     const moves: readonly Point[] = [
+      // 3x3 square for player1 -> uncounted (0 points) on max: 2
       { row: 0, col: 0 },
       { row: 8, col: 8 },
-      { row: 0, col: 1 },
-      { row: 8, col: 7 },
-      { row: 1, col: 0 },
-      { row: 7, col: 8 },
-      { row: 1, col: 1 },
+      { row: 0, col: 3 },
+      { row: 8, col: 6 },
+      { row: 3, col: 0 },
       { row: 7, col: 7 },
-      { row: 0, col: 2 },
-      { row: 6, col: 6 },
-      { row: 2, col: 0 },
-      { row: 6, col: 7 },
-      { row: 2, col: 2 },
+      { row: 3, col: 3 },
+      { row: 6, col: 8 },
+      // 1x1 square for player1 -> counted (1 point) on max: 2
+      { row: 0, col: 1 },
+      { row: 6, col: 5 },
+      { row: 1, col: 0 },
+      { row: 5, col: 8 },
+      { row: 1, col: 1 },
     ];
     for (const move of moves) {
       const c = applyMove(coreGeant, move);

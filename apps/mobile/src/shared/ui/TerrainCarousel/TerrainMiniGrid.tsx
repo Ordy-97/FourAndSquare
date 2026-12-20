@@ -5,7 +5,7 @@ import styles from './TerrainCarousel.module.scss';
 interface TerrainMiniGridProps {
   readonly rows: number;
   readonly cols: number;
-  readonly minSquareSize: number;
+  readonly highlightSize: number;
 }
 
 function buildMiniGridDots(rows: number, cols: number, span: number, dotPx: number): ReactNode[] {
@@ -25,12 +25,12 @@ function buildMiniGridDots(rows: number, cols: number, span: number, dotPx: numb
   return dots;
 }
 
-export function TerrainMiniGrid({ rows, cols, minSquareSize }: TerrainMiniGridProps): ReactNode {
+export function TerrainMiniGrid({ rows, cols, highlightSize }: TerrainMiniGridProps): ReactNode {
   const maxDim = Math.max(rows, cols);
   const dotPx = maxDim >= 10 ? 2 : 2.5;
   const gapPx = 1.5;
   const padPx = 4;
-  const span = Math.min(cols - 1, rows - 1, minSquareSize);
+  const span = Math.min(cols - 1, rows - 1, highlightSize);
   const guideOffset = padPx + dotPx / 2;
   const guideSpan = Math.max(1, span) * (dotPx + gapPx);
 
