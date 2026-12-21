@@ -1,7 +1,7 @@
 export {
   MAX_LIVES,
-  LIFE_REGEN_MINUTES,
-  LIFE_REGEN_INTERVAL_MS,
+  LIFE_REGEN_MINUTES_DEFAULT,
+  LIFE_REGEN_MINUTES_WITH_ADS,
   COINS_PER_FIRST_WIN,
   XP_PER_LEVEL_FACTOR,
   ONLINE_UNLOCK_LEVEL,
@@ -21,6 +21,8 @@ export {
   levelRecordSchema,
   bonusInventorySchema,
   defaultBonusInventory,
+  adRewardsClaimedSchema,
+  defaultAdRewardsClaimed,
   economyDataSchema,
   defaultEconomyData,
   economyMigrations,
@@ -30,6 +32,7 @@ export type {
   EconomyData,
   LevelRecord,
   BonusInventory,
+  AdRewardsClaimed,
   LivesDisplayInfo,
 } from './model/index.js';
 
@@ -38,9 +41,15 @@ export {
   calculateCoinsGain,
   calculateLevelStars,
   calculateTotalStars,
+  getLifeRegenIntervalMs,
   calculateRegeneratedLives,
   applyDefeatLifeLoss,
   formatCooldown,
+  formatFullRecharge,
+  grantAdLife,
+  refundDefeatLife,
+  doubleVictoryCoins,
+  doubleChestCoins,
   computeLevelReward,
   claimAttemptReward,
   grantBonus,
@@ -52,8 +61,14 @@ export {
   PITY_FAILURES_THRESHOLD,
 } from './services/index.js';
 export type {
+  LifeRegenIntervalOptions,
   RegenerationResult,
   DefeatLifeLossResult,
+  VictoryRewardContext,
+  GrantAdLifeResult,
+  RefundDefeatLifeResult,
+  DoubleVictoryCoinsResult,
+  DoubleChestCoinsResult,
   LevelRewardContext,
   ClaimAttemptInput,
   PurchaseItemInput,
@@ -67,7 +82,11 @@ export {
   setEconomyClock,
   getEconomyClock,
   toEconomyData,
+  setAdsEnabledResolver,
+  resetAdsEnabledResolver,
+  resolveLifeRegenIntervalMs,
 } from './store/index.js';
+export type { AdsEnabledResolver } from './store/index.js';
 
 export { useEconomy, useLives } from './hooks/index.js';
 

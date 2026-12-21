@@ -33,8 +33,9 @@ function useAdsPreloadEffects(
   },
 ): void {
   useEffect(() => {
-    if (!flags.isLoaded) void useAdsStore.getState().load();
-  }, [flags.isLoaded]);
+    if (!flags.isAvailable || flags.isLoaded) return;
+    void useAdsStore.getState().load();
+  }, [flags.isAvailable, flags.isLoaded]);
 
   useEffect(() => {
     if (!flags.isLoaded || !flags.isUnlocked) return;

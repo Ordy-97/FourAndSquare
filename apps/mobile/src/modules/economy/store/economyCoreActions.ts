@@ -1,4 +1,9 @@
-import { defaultBonusInventory, type EconomyData, type EconomyState } from '../model/index.js';
+import {
+  defaultAdRewardsClaimed,
+  defaultBonusInventory,
+  type EconomyData,
+  type EconomyState,
+} from '../model/index.js';
 import { computeIsShopUnlocked } from '../services/index.js';
 import {
   buildDefeatData,
@@ -17,18 +22,14 @@ export interface StoreContext {
   readonly get: () => EconomyState;
 }
 
-export async function executeLoad(set: (partial: Partial<EconomyState>) => void): Promise<void> {
-  const loaded = await getEconomyStorage().load();
-  const now = getEconomyClock().now();
-  const { data, changed } = computeRegen(loaded, now);
-  if (changed) await getEconomyStorage().save(data);
-  set({
+function buildStateFromEconomyData(data: EconomyData): Partial<EconomyState> {
+  return {
     xp: data.xp,
     coins: data.coins,
     lives: data.lives,
-    totalStars: calculateTotalStars(data.completedLevels),
     lastLifeLostTimestamp: data.lastLifeLostTimestamp,
     completedLevels: data.completedLevels,
+    totalStars: calculateTotalStars(data.completedLevels),
     winStreak: data.winStreak ?? 0,
     arenaUnlockSeen: data.arenaUnlockSeen ?? false,
     bonusInventory: data.bonusInventory ?? { ...defaultBonusInventory },
@@ -36,10 +37,22 @@ export async function executeLoad(set: (partial: Partial<EconomyState>) => void)
     claimedAttemptIds: data.claimedAttemptIds ?? [],
     claimedChests: data.claimedChests ?? [],
     shopUnlocked: data.shopUnlocked ?? false,
+    adRewardsClaimed: data.adRewardsClaimed ?? {
+      defeatLifeRefundIds: [...defaultAdRewardsClaimed.defeatLifeRefundIds],
+      doubledVictoryIds: [...defaultAdRewardsClaimed.doubledVictoryIds],
+      doubledChestChapters: [...defaultAdRewardsClaimed.doubledChestChapters],
+    },
     isShopUnlocked: computeIsShopUnlocked(data),
     isArenaUnlocked: computeIsArenaUnlocked(data.xp, data.completedLevels),
-    isLoaded: true,
-  });
+  };
+}
+
+export async function executeLoad(set: (partial: Partial<EconomyState>) => void): Promise<void> {
+  const loaded = await getEconomyStorage().load();
+  const now = getEconomyClock().now();
+  const { data, changed } = computeRegen(loaded, now);
+  if (changed) await getEconomyStorage().save(data);
+  set({ ...buildStateFromEconomyData(data), isLoaded: true });
 }
 
 export function executeSync(ctx: StoreContext, nowMs?: number): void {
@@ -52,23 +65,7 @@ export function executeSync(ctx: StoreContext, nowMs?: number): void {
 }
 
 export async function executeApplyEconomy(ctx: StoreContext, data: EconomyData): Promise<void> {
-  ctx.set({
-    xp: data.xp,
-    coins: data.coins,
-    lives: data.lives,
-    lastLifeLostTimestamp: data.lastLifeLostTimestamp,
-    completedLevels: data.completedLevels,
-    totalStars: calculateTotalStars(data.completedLevels),
-    winStreak: data.winStreak ?? 0,
-    arenaUnlockSeen: data.arenaUnlockSeen ?? false,
-    bonusInventory: data.bonusInventory ?? { ...defaultBonusInventory },
-    giftedLevelsCredited: data.giftedLevelsCredited ?? [],
-    claimedAttemptIds: data.claimedAttemptIds ?? [],
-    claimedChests: data.claimedChests ?? [],
-    shopUnlocked: data.shopUnlocked ?? false,
-    isShopUnlocked: computeIsShopUnlocked(data),
-    isArenaUnlocked: computeIsArenaUnlocked(data.xp, data.completedLevels),
-  });
+  ctx.set(buildStateFromEconomyData(data));
   await getEconomyStorage().save(data);
 }
 
@@ -133,6 +130,11 @@ export async function executeReset(set: (partial: Partial<EconomyState>) => void
     claimedAttemptIds: [],
     claimedChests: [],
     shopUnlocked: false,
+    adRewardsClaimed: {
+      defeatLifeRefundIds: [],
+      doubledVictoryIds: [],
+      doubledChestChapters: [],
+    },
     isShopUnlocked: false,
     isArenaUnlocked: false,
     isLoaded: true,

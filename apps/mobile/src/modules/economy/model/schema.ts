@@ -33,6 +33,20 @@ export const defaultBonusInventory: BonusInventory = {
   replay: 0,
 };
 
+export const adRewardsClaimedSchema = z.object({
+  defeatLifeRefundIds: z.array(z.string()).default([]),
+  doubledVictoryIds: z.array(z.string()).default([]),
+  doubledChestChapters: z.array(z.number().int()).default([]),
+});
+
+export type AdRewardsClaimed = z.infer<typeof adRewardsClaimedSchema>;
+
+export const defaultAdRewardsClaimed: AdRewardsClaimed = {
+  defeatLifeRefundIds: [],
+  doubledVictoryIds: [],
+  doubledChestChapters: [],
+};
+
 export const economyDataSchema = z.object({
   xp: z.number().int().nonnegative(),
   coins: z.number().int().nonnegative(),
@@ -46,6 +60,7 @@ export const economyDataSchema = z.object({
   claimedAttemptIds: z.array(z.string()).default([]),
   claimedChests: z.array(z.number().int()).default([]),
   shopUnlocked: z.boolean().default(false),
+  adRewardsClaimed: adRewardsClaimedSchema.default(defaultAdRewardsClaimed),
 });
 
 export type LevelRecord = z.infer<typeof levelRecordSchema>;
@@ -64,4 +79,9 @@ export const defaultEconomyData: EconomyData = {
   claimedAttemptIds: [],
   claimedChests: [],
   shopUnlocked: false,
+  adRewardsClaimed: {
+    defeatLifeRefundIds: [],
+    doubledVictoryIds: [],
+    doubledChestChapters: [],
+  },
 };

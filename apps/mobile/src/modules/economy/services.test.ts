@@ -7,6 +7,8 @@ import {
   calculateTotalStars,
   calculateXpGain,
   formatCooldown,
+  formatFullRecharge,
+  getLifeRegenIntervalMs,
 } from './services/index.js';
 
 describe('Economy Services Pure Logic', () => {
@@ -47,36 +49,71 @@ describe('Economy Services Pure Logic', () => {
     expect(noLossInArena.lastLostTimestamp).toBeNull();
   });
 
-  it('regenerates lives across multiple intervals and caps strictly at 5', () => {
-    const t0 = 1000000;
-    const intervalMs = 5 * 60 * 1000;
+  it('resolves variable regeneration interval from adsEnabled flag', () => {
+    expect(getLifeRegenIntervalMs({ adsEnabled: false })).toBe(5 * 60 * 1000);
+    expect(getLifeRegenIntervalMs({ adsEnabled: true })).toBe(15 * 60 * 1000);
+  });
 
-    // 1 interval (5 minutes)
-    const res1 = calculateRegeneratedLives(4, t0, t0 + intervalMs);
+  it('regenerates lives at 5 min interval and caps strictly at 5', () => {
+    const t0 = 1000000;
+    const intervalMs = getLifeRegenIntervalMs({ adsEnabled: false });
+
+    const res1 = calculateRegeneratedLives(4, t0, t0 + intervalMs, intervalMs);
     expect(res1.lives).toBe(5);
     expect(res1.lastLostTimestamp).toBeNull();
     expect(res1.remainingCooldownMs).toBeNull();
+    expect(res1.remainingFullRechargeMs).toBeNull();
 
-    // 2 intervals (12 minutes on starting 2 lives: 2 lives gained, 3 min remaining)
-    const res2 = calculateRegeneratedLives(2, t0, t0 + 12 * 60 * 1000);
+    const res2 = calculateRegeneratedLives(2, t0, t0 + 12 * 60 * 1000, intervalMs);
     expect(res2.lives).toBe(4);
     expect(res2.lastLostTimestamp).toBe(t0 + 2 * intervalMs);
     expect(res2.remainingCooldownMs).toBe(3 * 60 * 1000);
+    expect(res2.remainingFullRechargeMs).toBe(3 * 60 * 1000);
 
-    // 5 intervals (30 minutes on starting 1 life) -> capped at 5
-    const res3 = calculateRegeneratedLives(1, t0, t0 + 30 * 60 * 1000);
+    const res3 = calculateRegeneratedLives(1, t0, t0 + 30 * 60 * 1000, intervalMs);
     expect(res3.lives).toBe(5);
     expect(res3.lastLostTimestamp).toBeNull();
 
-    // 24 hours later -> still 5
-    const res4 = calculateRegeneratedLives(0, t0, t0 + 24 * 60 * 60 * 1000);
+    const res4 = calculateRegeneratedLives(0, t0, t0 + 24 * 60 * 60 * 1000, intervalMs);
     expect(res4.lives).toBe(5);
   });
 
-  it('formats remaining cooldown timer', () => {
+  it('regenerates lives at 15 min interval and keeps lastLostTimestamp on switch', () => {
+    const t0 = 1000000;
+    const interval15Ms = getLifeRegenIntervalMs({ adsEnabled: true });
+
+    // 3 minutes elapsed while switching from 5 min to 15 min: timestamp untouched, 12 min left
+    const midSwitch = calculateRegeneratedLives(4, t0, t0 + 3 * 60 * 1000, interval15Ms);
+    expect(midSwitch.lives).toBe(4);
+    expect(midSwitch.lastLostTimestamp).toBe(t0);
+    expect(midSwitch.remainingCooldownMs).toBe(12 * 60 * 1000);
+    expect(midSwitch.remainingFullRechargeMs).toBe(12 * 60 * 1000);
+
+    // Full recharge from 0 lives at 15 min/life = 75 min
+    const fromZero = calculateRegeneratedLives(0, t0, t0, interval15Ms);
+    expect(fromZero.remainingCooldownMs).toBe(15 * 60 * 1000);
+    expect(fromZero.remainingFullRechargeMs).toBe(75 * 60 * 1000);
+
+    // 32 min elapsed from 2 lives: +2 lives, 2 min elapsed into last life -> 13 min left
+    const multi = calculateRegeneratedLives(2, t0, t0 + 32 * 60 * 1000, interval15Ms);
+    expect(multi.lives).toBe(4);
+    expect(multi.lastLostTimestamp).toBe(t0 + 2 * interval15Ms);
+    expect(multi.remainingCooldownMs).toBe(13 * 60 * 1000);
+    expect(multi.remainingFullRechargeMs).toBe(13 * 60 * 1000);
+  });
+
+  it('formats remaining cooldown up to 15:00 and full recharge durations', () => {
+    expect(formatCooldown(15 * 60 * 1000)).toBe('15:00');
+    expect(formatCooldown(14 * 60 * 1000 + 59 * 1000)).toBe('14:59');
     expect(formatCooldown(5 * 60 * 1000)).toBe('05:00');
     expect(formatCooldown(125 * 1000)).toBe('02:05');
     expect(formatCooldown(null)).toBeNull();
     expect(formatCooldown(0)).toBeNull();
+
+    expect(formatFullRecharge(75 * 60 * 1000)).toBe('1h 15m');
+    expect(formatFullRecharge(60 * 60 * 1000)).toBe('1h 00m');
+    expect(formatFullRecharge(7 * 60 * 1000 + 30 * 1000)).toBe('07:30');
+    expect(formatFullRecharge(null)).toBeNull();
+    expect(formatFullRecharge(0)).toBeNull();
   });
 });

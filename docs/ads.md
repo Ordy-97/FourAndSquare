@@ -96,3 +96,40 @@ window.__FAS_ADS_E2E__ = {
 ```
 
 Chaque appel (`prepareConsent`, `showPrivacyOptions`, `loadRewarded`, `showRewarded`, `loadInterstitial`, `showInterstitial`) est journalisé dans `window.__FAS_ADS_E2E__.calls`.
+
+## Économie et publicité
+
+### Durée de recharge variable des vies
+
+- Constantes dans `apps/mobile/src/modules/economy/config/constants.ts` :
+  - `LIFE_REGEN_MINUTES_DEFAULT = 5` (web, PWA, tests et chapitre 1)
+  - `LIFE_REGEN_MINUTES_WITH_ADS = 15` (application Android avec drapeau `ads` actif et chapitre 1 terminé)
+- Fonction pure `getLifeRegenIntervalMs({ adsEnabled })` (`services/livesService.ts`) : retourne `15 * 60 * 1000` si `adsEnabled` est vrai, `5 * 60 * 1000` sinon.
+- `adsEnabled = isAvailable && isUnlocked` (centralisé via `isAdsActiveForProgress` côté `ads`, injecté dans `modules/economy` au démarrage via `registerAdsEconomyBridge()` / `setAdsEnabledResolver` pour garder un graphe strict `app → ads → economy` sans dépendance circulaire). Sur PWA, web et durant le chapitre 1, la recharge reste à 5 min ; `useAds()` ne déclenche aucun chargement de stockage lorsque `isAvailable === false`.
+- `calculateRegeneratedLives(currentLives, lastLostTimestamp, nowMs, intervalMs)` reçoit systématiquement l’intervalle en paramètre et retourne aussi `remainingFullRechargeMs`. `formatCooldown` reste exact jusqu’à `15:00` (et au-delà) ; `formatFullRecharge` affiche `MM:SS` sous 60 min et `Hh MMm` à partir d’une heure (ex. `1h 15m` pour 0/5 vies à 15 min/vie).
+- Tous les appelants (`useLives`, `EconomyBar`, `NoLivesView`, `ShopScreen`, `economyActions`/`economyCoreActions`, `applyEconomyRegen`, `applyVictory`, `useGamePushSnapshot` → `usePushGameSync`) passent par ce calcul unique.
+- **Transition 5 min → 15 min sans perte** : au déblocage du chapitre 1, `lastLifeLostTimestamp` est conservé tel quel ; seul l’intervalle change. La victoire qui débloque le chapitre 1 évalue la régénération avec l’intervalle précédent afin de ne jamais annuler une vie déjà acquise avant la victoire.
+
+### Vérification Push & textes FR/EN
+
+- **`supabase/functions/send-push` (scénario `lives_full`)** : aucune durée de 5 min n’y est codée en dur. La règle (`messages.ts`) exige `c.lives >= 5 && c.daysInactive >= 1`. Après 1 jour d’inactivité, les vies sont déjà pleines dans les deux modes (max 25 min à 5 min/vie, max 75 min à 15 min/vie).
+- **`useGamePushSnapshot` / `usePushGameSync`** : consomme désormais `lives` depuis `useLives()` pour rester strictement aligné avec `EconomyBar` et `NoLivesView`.
+- **Audit i18n FR/EN** : aucune mention en dur de « 5 minutes » n’est présente dans les fichiers de locales (tutoriel, tour, aide, boutique, paramètres, aventure). Tous les compteurs utilisent `{{time}}` ou une formulation neutre.
+
+### Services purs de récompenses vidéo (sans UI)
+
+Implémentés dans `apps/mobile/src/modules/economy/services/adRewardsService.ts` et exposés par `useEconomyStore` (`store/adRewardActions.ts`) :
+
+- `grantAdLife(nowMs?)` : ajoute `+1` vie sans dépasser `MAX_LIVES` (5) ; met `lastLifeLostTimestamp = null` si la jauge devient pleine.
+- `refundDefeatLife(resultId, nowMs?)` : rend la vie perdue à la défaite identifiée par `resultId`, une seule fois. Ne consomme pas l’identifiant si la jauge est déjà pleine.
+- `doubleVictoryCoins(resultId, { level, stars, isFirstClear })` : crédite une seconde fois exactement le montant calculé par `computeLevelReward` (`rewardService` : étoiles, multiplicateurs `peak`/`boss`, ratio de rejeu), une seule fois par `resultId`.
+- `doubleChestCoins(chapterNumber)` : crédite une seconde fois `REWARDS_CONFIG.chapterChest.coins` (150), une seule fois par chapitre.
+
+### Idempotence persistante (schéma économie v4)
+
+- `ECONOMY_SCHEMA_VERSION` passe à `4` avec un champ `adRewardsClaimed` validé par Zod :
+  - `defeatLifeRefundIds: string[]` (borné via `recordClaimedAttempt` à 200 entrées)
+  - `doubledVictoryIds: string[]` (borné via `recordClaimedAttempt` à 200 entrées)
+  - `doubledChestChapters: number[]`
+- Migration `v3 → v4` testée (ainsi que `v1 → v4` / `v2 → v4` via les tests existants) : un double appel avant ou après rechargement ne crédite jamais deux fois.
+- Prix de la boutique inchangés dans `apps/mobile/src/modules/shop/data/shopCatalog.json` (`80` pièces pour +1 vie, `200` pièces pour la recharge complète).

@@ -46,6 +46,8 @@ export { createAdMobAdsAdapter } from './services/adMobAdsAdapter.js';
 export {
   selectAdsAdapterKind,
   resolveAdsPort,
+  isAdsActiveForProgress,
+  registerAdsEconomyBridge,
   setAdsPortForTest,
   resetAdsPort,
 } from './services/resolveAdsPort.js';

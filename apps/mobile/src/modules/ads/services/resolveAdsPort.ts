@@ -1,7 +1,9 @@
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { getPlatform, type AppPlatform } from '../../../shared/platform/index.js';
-import type { AdsPort } from '../model/index.js';
+import { setAdsEnabledResolver } from '../../economy/index.js';
+import type { AdsPort, AdsProgressSnapshot } from '../model/index.js';
 import { createAdMobAdsAdapter } from './adMobAdsAdapter.js';
+import { isAdsUnlocked } from './adsGate.js';
 import { createFakeAdsAdapter, readAdsE2eConfig } from './fakeAdsAdapter.js';
 import { noopAdsAdapter } from './noopAdsAdapter.js';
 
@@ -46,10 +48,19 @@ export function resolveAdsPort(): AdsPort {
 
 export function setAdsPortForTest(port: AdsPort | null): void {
   testPortOverride = port;
+  if (port) registerAdsEconomyBridge();
 }
 
 export function resetAdsPort(): void {
   testPortOverride = null;
   cachedKind = null;
   cachedPort = null;
+}
+
+export function isAdsActiveForProgress(progress: AdsProgressSnapshot): boolean {
+  return resolveAdsPort().isAvailable() && isAdsUnlocked(progress);
+}
+
+export function registerAdsEconomyBridge(): void {
+  setAdsEnabledResolver((completedLevels) => isAdsActiveForProgress({ completedLevels }));
 }
