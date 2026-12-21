@@ -88,6 +88,11 @@ export const enSettings = {
       },
     },
   },
+  adsPrivacy: {
+    title: 'Privacy and ads',
+    desc: 'Manage your advertising consent preferences',
+    action: 'Manage preferences',
+  },
   about: {
     title: 'About',
     version: 'Version',

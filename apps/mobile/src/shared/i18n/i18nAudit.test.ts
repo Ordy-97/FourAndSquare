@@ -8,6 +8,8 @@ import { frSaveTransfer } from './locales/fr/saveTransfer.js';
 import { enSaveTransfer } from './locales/en/saveTransfer.js';
 import { frInvite } from './locales/fr/invite.js';
 import { enInvite } from './locales/en/invite.js';
+import { frSettings } from './locales/fr/settings.js';
+import { enSettings } from './locales/en/settings.js';
 import {
   chapter1Raw,
   chapter2Raw,
@@ -133,5 +135,6 @@ describe('i18n Audit - Levels and Objectives', () => {
       collectLeaves(enSaveTransfer, 'saveTransfer'),
     );
     expect(collectLeaves(frInvite, 'invite')).toEqual(collectLeaves(enInvite, 'invite'));
+    expect(collectLeaves(frSettings, 'settings')).toEqual(collectLeaves(enSettings, 'settings'));
   });
 });

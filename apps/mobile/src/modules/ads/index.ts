@@ -1,0 +1,60 @@
+export {
+  ADS_CONFIG,
+  ADS_STORAGE_KEY,
+  ADMOB_TEST_APP_ID,
+  ADMOB_TEST_REWARDED_ID,
+  ADMOB_TEST_INTERSTITIAL_ID,
+  resolveAdUnitIds,
+  resolveTestingDevices,
+} from './config/adsConfig.js';
+export type { AdUnitIds, AdMobEnvInput } from './config/adsConfig.js';
+
+export type {
+  AdFormat,
+  RewardedAdKind,
+  ConsentStatus,
+  ConsentState,
+  PaidAdEvent,
+  AdsPort,
+  AdsDailyCounts,
+  AdsState,
+  AdsProgressSnapshot,
+  AdsGateRejectionReason,
+  AdsGateDecision,
+  InterstitialContext,
+  MaybeShowInterstitialInput,
+  AdsE2eRewardedOutcome,
+  AdsE2eInterstitialOutcome,
+  AdsE2eCallEntry,
+  AdsE2eConfig,
+} from './model/index.js';
+
+export {
+  toLocalDayKey,
+  normalizeAdsStateForDay,
+  isAdsUnlocked,
+  canOfferRewarded,
+  canShowInterstitial,
+  syncUnlockState,
+  recordAdventureLevelPlayed,
+  recordRewardedShown,
+  recordInterstitialShown,
+} from './services/adsGate.js';
+export { noopAdsAdapter } from './services/noopAdsAdapter.js';
+export { createFakeAdsAdapter, readAdsE2eConfig } from './services/fakeAdsAdapter.js';
+export { createAdMobAdsAdapter } from './services/adMobAdsAdapter.js';
+export {
+  selectAdsAdapterKind,
+  resolveAdsPort,
+  setAdsPortForTest,
+  resetAdsPort,
+} from './services/resolveAdsPort.js';
+export type { AdsAdapterKind, AdsSelectionInput } from './services/resolveAdsPort.js';
+export { useAdsStore } from './store/adsStore.js';
+export { useAds } from './hooks/useAds.js';
+export type { UseAdsResult } from './hooks/useAds.js';
+export {
+  useAdsStartupConsent,
+  resetAdsStartupConsentForTest,
+} from './hooks/useAdsStartupConsent.js';
+export { SettingsAdsPrivacySection } from './components/SettingsAdsPrivacySection.js';

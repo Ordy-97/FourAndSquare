@@ -21,6 +21,14 @@ def releaseKeyAlias = System.getenv('ANDROID_KEY_ALIAS') ?: keystoreProps.getPro
 def releaseKeyPassword = System.getenv('ANDROID_KEY_PASSWORD') ?: keystoreProps.getProperty('keyPassword')
 def hasReleaseSigning = releaseStorePath && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
 
+def admobTestAppId = 'ca-app-pub-3940256099942544~3347511713'
+def admobProps = new Properties()
+def admobPropsFile = rootProject.file('admob.properties')
+if (admobPropsFile.exists()) {
+    admobPropsFile.withInputStream { admobProps.load(it) }
+}
+def admobAppId = System.getenv('ADMOB_APP_ID') ?: (project.findProperty('ADMOB_APP_ID') ?: admobProps.getProperty('ADMOB_APP_ID', admobTestAppId))
+
 android {
     namespace = "com.fourandsquare.game"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -30,6 +38,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode
         versionName appVersionName
+        manifestPlaceholders = [admobAppId: admobAppId]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -48,6 +57,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            manifestPlaceholders = [admobAppId: admobTestAppId]
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

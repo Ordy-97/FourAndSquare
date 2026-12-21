@@ -89,6 +89,11 @@ export const frSettings = {
       },
     },
   },
+  adsPrivacy: {
+    title: 'Confidentialité et publicités',
+    desc: 'Gérer vos choix de consentement publicitaire',
+    action: 'Modifier mes préférences',
+  },
   about: {
     title: 'À propos',
     version: 'Version',

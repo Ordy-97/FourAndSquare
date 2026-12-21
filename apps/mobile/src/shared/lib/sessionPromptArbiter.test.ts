@@ -38,4 +38,11 @@ describe('sessionPromptArbiter', () => {
     expect(hasPromptShownInSession()).toBe(false);
     expect(getSessionPromptsShown()).toEqual([]);
   });
+
+  it('tracks adsConsent as a distinct session prompt', () => {
+    recordSessionPrompt('adsConsent');
+    expect(hasPromptShownInSession()).toBe(true);
+    expect(hasPromptShownInSession('adsConsent')).toBe(false);
+    expect(hasPromptShownInSession('push')).toBe(true);
+  });
 });

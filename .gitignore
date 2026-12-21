@@ -41,6 +41,7 @@ apps/mobile/android/build/
 apps/mobile/android/app/build/
 apps/mobile/android/local.properties
 apps/mobile/android/keystore.properties
+apps/mobile/android/admob.properties
 apps/mobile/android/app/google-services.json
 apps/mobile/android/app/src/main/assets/public/
 apps/mobile/android/capacitor-cordova-android-plugins/

@@ -15,7 +15,7 @@ describe('featureFlags', () => {
     resetFeatureFlagOverrides();
   });
 
-  it('defaults all 10 flags to false and freezes FEATURE_FLAGS', () => {
+  it('defaults all 11 flags to false and freezes FEATURE_FLAGS', () => {
     expect(FEATURE_FLAG_NAMES).toEqual([
       'motifs',
       'sanctuaries',
@@ -27,6 +27,7 @@ describe('featureFlags', () => {
       'league',
       'expeditions',
       'cosmetics',
+      'ads',
     ]);
     expect(Object.isFrozen(FEATURE_FLAGS)).toBe(true);
     for (const flag of FEATURE_FLAG_NAMES) {
@@ -57,6 +58,7 @@ describe('featureFlags', () => {
       VITE_FEATURE_LEAGUE: '1',
       VITE_FEATURE_EXPEDITIONS: 'true',
       VITE_FEATURE_COSMETICS: 'true',
+      VITE_FEATURE_ADS: 'true',
     });
 
     expect(Object.isFrozen(flags)).toBe(true);
