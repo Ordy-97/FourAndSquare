@@ -5,7 +5,7 @@
 ## État actuel
 
 - Branche en cours : `feat/l7-league`
-- Dernier commit : `d48c8c8` (`feat/l7-league` ; précédents `f6f1a26`, `b2ec9bc`, `7e7e575`, `cb9a151`)
+- Dernier commit : `9eff112` (`feat/l7-league` ; précédents `d48c8c8`, `f6f1a26`, `b2ec9bc`, `7e7e575`)
 - Dernier `pnpm check` : vert (`eslint`, `stylelint`, `typecheck`, `312` game-core + `10` ui + `875` mobile sur `258` fichiers, build PWA `249` entrées / `7359.13 KiB`, 0 warning circulaire `economy`/`ads`, 21 décembre 2026)
 - Dernier `pnpm e2e` : ciblé `adsFoundation` (`2/2` verts après pont `registerAdsEconomyBridge`, 21 décembre 2026) ; précédents `adsFoundation` + `settings` (`5/5`), `darkMode` (`2/2` avec `E2E_WORKERS=1`), `adventure:44` verts ; `pnpm e2e:smoke` 14/20 en concurrence CPU (`darkMode` + `adventure:44` confirmés verts en isolé ; échecs préexistants `saveTransfer`, `arenaFriendDuel`, `adventure:90` chunk Vite ; 21 décembre 2026)
 - Mis à jour le : 21 décembre 2026
@@ -66,7 +66,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | L9-GAMING-VISUALS    | Refonte gaming `#/profile` + `DailyResultStats`, et rendu global des cosmétiques (Ligue, Défi, Arène, Header XP, `BoardCanvas` & `MascotAvatar`)                                                                                                                                                                                                    | Validé  | `322bdba` · [ADR 0016](adr/0016-daily-leaderboard-google-auth-and-league-ux.md) |
 | FIX-TERRAIN-BOB-SANC | Terrains : tailles `1×1`/`2×2`/`3×3` en max autorisé + `Tous` (`SquareSizeChips`, `Géant` `max: 2`), adversaire Aventure renommé `Bob`, fix clé `sanctuary.replayLastBuild`                                                                                                                                                                         | Validé  | `cb9a151`, `7e7e575`, `b2ec9bc`                                                 |
 | ADS-SOCLE            | Socle pub Android AdMob (`@capacitor-community/admob@^8.5.1`, flag `ads` off, `AdsPort` + `AdMob`/`Noop`/`Fake`, `adsConfig`, `adsGate`, `fourandsquare:ads:v1`, UMP `adsConsent`, ligne Paramètres FR/EN, `useAds`, Manifest/Gradle `ADMOB_APP_ID`, aucune pub affichée, PWA inchangée)                                                            | Validé  | `d48c8c8` · [ads.md](ads.md)                                                    |
-| ADS-ECONOMY          | Recharge vies variable (`5`/`15 min`, `getLifeRegenIntervalMs`, `formatFullRecharge`, pont `registerAdsEconomyBridge` sans cycle, basculement sans perte), audit push/i18n, économie v4 (`adRewardsClaimed`) et 4 services purs vidéo (`grantAdLife`, `refundDefeatLife`, `doubleVictoryCoins`, `doubleChestCoins`), prix boutique 80/200 inchangés | Validé  | non commité · [ads.md](ads.md)                                                  |
+| ADS-ECONOMY          | Recharge vies variable (`5`/`15 min`, `getLifeRegenIntervalMs`, `formatFullRecharge`, pont `registerAdsEconomyBridge` sans cycle, basculement sans perte), audit push/i18n, économie v4 (`adRewardsClaimed`) et 4 services purs vidéo (`grantAdLife`, `refundDefeatLife`, `doubleVictoryCoins`, `doubleChestCoins`), prix boutique 80/200 inchangés | Validé  | `9eff112` · [ads.md](ads.md)                                                    |
 
 ## Questions ouvertes
 
