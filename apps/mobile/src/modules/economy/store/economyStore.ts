@@ -17,6 +17,8 @@ import {
   executeRefundDefeatLife,
 } from './adRewardActions.js';
 import { executeCreditDailyReward } from './dailyRewardAction.js';
+import { executeCreditReward } from './creditRewardAction.js';
+import type { CreditRewardInput } from '../services/creditRewardService.js';
 import {
   buildDevToggleEconomy,
   INITIAL_LIVES,
@@ -74,6 +76,7 @@ function createBonusActions(ctx: StoreContext) {
     }) => executeClaimAttempt(ctx, input),
     creditDailyReward: (coins: number, bonusId?: BonusId, bonusCount?: number) =>
       executeCreditDailyReward(ctx, coins, bonusId, bonusCount),
+    creditReward: (reward: CreditRewardInput) => executeCreditReward(ctx, reward),
   };
 }
 

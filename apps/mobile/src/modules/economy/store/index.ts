@@ -8,3 +8,8 @@ export {
   resolveLifeRegenIntervalMs,
   type AdsEnabledResolver,
 } from './lifeRegenHelper.js';
+export {
+  registerBonusConsumedListener,
+  notifyBonusConsumed,
+  type BonusConsumedListener,
+} from './bonusConsumedBridge.js';

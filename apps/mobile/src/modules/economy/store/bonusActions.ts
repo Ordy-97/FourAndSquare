@@ -12,6 +12,7 @@ import {
   type PurchaseItemInput,
 } from '../services/index.js';
 import { getShopIntroStage, setShopIntroStage } from '../../../shared/tutorial/index.js';
+import { notifyBonusConsumed } from './bonusConsumedBridge.js';
 import { getEconomyStorage, toEconomyData } from './economyActions.js';
 
 export interface BonusStoreContext {
@@ -42,6 +43,7 @@ export async function executeConsumeBonus(
   const nextData: EconomyData = { ...current, bonusInventory: result.inventory };
   ctx.set({ bonusInventory: result.inventory });
   await getEconomyStorage().save(nextData);
+  notifyBonusConsumed(bonusId, count);
   return true;
 }
 

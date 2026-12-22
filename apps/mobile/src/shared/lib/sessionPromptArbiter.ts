@@ -8,7 +8,9 @@ export type SessionPromptId =
   | 'discovery'
   | 'accountLink'
   | 'mapWidgetTour'
-  | 'adsConsent';
+  | 'adsConsent'
+  | 'dailyGift'
+  | 'chestReady';
 
 const shownPrompts = new Set<SessionPromptId>();
 

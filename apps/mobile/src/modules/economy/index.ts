@@ -59,6 +59,7 @@ export {
   creditGiftedBonuses,
   pityBonusOffer,
   PITY_FAILURES_THRESHOLD,
+  creditReward,
 } from './services/index.js';
 export type {
   LifeRegenIntervalOptions,
@@ -73,6 +74,8 @@ export type {
   ClaimAttemptInput,
   PurchaseItemInput,
   PityLevelContext,
+  CreditRewardInput,
+  CreditRewardResult,
 } from './services/index.js';
 
 export {
@@ -85,8 +88,9 @@ export {
   setAdsEnabledResolver,
   resetAdsEnabledResolver,
   resolveLifeRegenIntervalMs,
+  registerBonusConsumedListener,
 } from './store/index.js';
-export type { AdsEnabledResolver } from './store/index.js';
+export type { AdsEnabledResolver, BonusConsumedListener } from './store/index.js';
 
 export { useEconomy, useLives } from './hooks/index.js';
 

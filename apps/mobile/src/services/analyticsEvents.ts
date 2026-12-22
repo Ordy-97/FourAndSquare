@@ -45,4 +45,10 @@ export type EventName =
   | 'expedition_completed'
   | 'cosmetic_granted'
   | 'cosmetic_equipped'
+  | 'reward_chest_earned'
+  | 'reward_chest_opened'
+  | 'reward_chest_speedup'
+  | 'reward_daily_gift_claimed'
+  | 'reward_quest_claimed'
+  | 'reward_quests_completed'
   | 'migration_failed';

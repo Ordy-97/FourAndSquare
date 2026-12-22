@@ -53,4 +53,10 @@ export {
   type PityLevelContext,
 } from './pityBonusService.js';
 
+export {
+  creditReward,
+  type CreditRewardInput,
+  type CreditRewardResult,
+} from './creditRewardService.js';
+
 export { computeIsShopUnlocked } from './shopUnlockService.js';

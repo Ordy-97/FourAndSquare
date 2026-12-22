@@ -1,5 +1,6 @@
 import type { BonusId } from '@fourandsquare/game-core';
 import type { AdRewardsClaimed, BonusInventory, EconomyData, LevelRecord } from './schema.js';
+import type { CreditRewardInput, CreditRewardResult } from '../services/creditRewardService.js';
 
 export interface EconomyState {
   readonly xp: number;
@@ -50,6 +51,7 @@ export interface EconomyState {
     readonly isFirstClear: boolean;
   }): Promise<{ rewardCoins: number; alreadyClaimed: boolean }>;
   creditDailyReward(coins: number, bonusId?: BonusId, bonusCount?: number): Promise<void>;
+  creditReward(reward: CreditRewardInput): Promise<CreditRewardResult>;
   grantAdLife(nowMs?: number): Promise<{ readonly granted: boolean; readonly livesAdded: number }>;
   refundDefeatLife(
     resultId: string,

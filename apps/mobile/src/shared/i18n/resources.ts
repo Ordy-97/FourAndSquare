@@ -24,6 +24,7 @@ import { frCosmetics } from './locales/fr/cosmetics.js';
 import { frAccount } from './locales/fr/account.js';
 import { frLeague } from './locales/fr/league.js';
 import { frExpedition } from './locales/fr/expedition.js';
+import { frRewards } from './locales/fr/rewards.js';
 
 import { enCommon } from './locales/en/common.js';
 import { enNav } from './locales/en/nav.js';
@@ -51,6 +52,7 @@ import { enCosmetics } from './locales/en/cosmetics.js';
 import { enAccount } from './locales/en/account.js';
 import { enLeague } from './locales/en/league.js';
 import { enExpedition } from './locales/en/expedition.js';
+import { enRewards } from './locales/en/rewards.js';
 
 export const resources = {
   fr: {
@@ -81,6 +83,7 @@ export const resources = {
       account: frAccount,
       league: frLeague,
       expedition: frExpedition,
+      rewards: frRewards,
     },
   },
   en: {
@@ -111,6 +114,7 @@ export const resources = {
       account: enAccount,
       league: enLeague,
       expedition: enExpedition,
+      rewards: enRewards,
     },
   },
 } as const;

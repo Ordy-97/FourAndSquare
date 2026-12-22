@@ -153,10 +153,8 @@ export async function runMaybeShowInterstitial(
   );
   if (!decision.ok) return { shown: false, reason: decision.reason };
   if (!port.canRequestAds()) return { shown: false, reason: 'notAvailable' };
-
   const loaded = await port.loadInterstitial();
   if (!loaded) return { shown: false, reason: 'notAvailable' };
-
   const result = await port.showInterstitial();
   if (!result.shown) return { shown: false, reason: 'notAvailable' };
 
