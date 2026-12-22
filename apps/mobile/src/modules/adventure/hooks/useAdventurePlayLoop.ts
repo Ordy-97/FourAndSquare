@@ -23,6 +23,7 @@ export function useAdventurePlayLoop(level: AdventureLevel) {
     setAttemptId(createAttemptId(level.id));
     setAttemptCount((c) => c + 1);
     game.resetResultDismissed();
+    game.clearRewardsOutcome();
     game.setPlayResult(null);
   }, [level.id, game]);
 
@@ -30,13 +31,13 @@ export function useAdventurePlayLoop(level: AdventureLevel) {
     game.setShowArenaUnlock(false);
     void useEconomyStore.getState().markArenaUnlockSeen();
   }, [game]);
-
   return {
     attemptId,
     attemptCount,
     defenseMalus,
     adaptiveTuning,
     playResult: game.playResult,
+    rewardsOutcome: game.rewardsOutcome,
     onboardingMetrics: game.onboardingMetrics,
     showArenaUnlock: game.showArenaUnlock,
     isResultDismissed: game.isResultDismissed,

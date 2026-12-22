@@ -102,8 +102,8 @@ describe('ResultSequence Celebration Component with Fake Timers', () => {
     act(() => {
       vi.advanceTimersByTime(300);
     });
-    expect(screen.getByText(/\+30 XP/i)).toBeTruthy();
-    expect(screen.getByText(/\+100 pièces/i)).toBeTruthy();
+    expect(screen.getByTestId('result-xp-chip').textContent).toMatch(/\+30\s*XP/i);
+    expect(screen.getByTestId('result-coins-pill').textContent).toMatch(/\+100\s*pièces/i);
     expect(screen.getByTestId('result-streak-chip')).toBeTruthy();
   });
 
@@ -132,7 +132,7 @@ describe('ResultSequence Celebration Component with Fake Timers', () => {
     fireEvent.click(dialogPaper);
 
     expect(screen.getAllByTestId('star-filled').length).toBe(3);
-    expect(screen.getByText(/\+30 XP/i)).toBeTruthy();
-    expect(screen.getByText(/\+100 pièces/i)).toBeTruthy();
+    expect(screen.getByTestId('result-xp-chip').textContent).toMatch(/\+30\s*XP/i);
+    expect(screen.getByTestId('result-coins-pill').textContent).toMatch(/\+100\s*pièces/i);
   });
 });

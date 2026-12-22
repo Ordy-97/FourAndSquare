@@ -10,6 +10,11 @@ import { useVictoryModalHandlers } from './useVictoryModalHandlers.js';
 import { useScrollToLevel } from '../../hooks/useScrollToLevel.js';
 import type { OnboardingAttemptMetrics } from '../../hooks/useOnboardingMetrics.js';
 import { analyticsService } from '../../../../services/analyticsService.js';
+import {
+  VictoryQuestToast,
+  type QuestId,
+  type VictoryChestSummary,
+} from '../../../rewards/index.js';
 
 export interface VictoryModalProps {
   readonly open: boolean;
@@ -32,6 +37,10 @@ export interface VictoryModalProps {
   readonly coinsGained?: number;
   readonly stonesGained?: number;
   readonly sanctuarySummary?: VictorySanctuarySummary;
+  readonly chestSummary?: VictoryChestSummary | null;
+  readonly completedQuestIds?: readonly QuestId[];
+  readonly onOpenRewards?: () => void;
+  readonly disableCoinsCountUp?: boolean;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly hasNextLevel?: boolean;
   readonly isLastLevel?: boolean;
@@ -105,6 +114,9 @@ function VictoryModalBody(
         coins={props.coinsGained}
         stonesGained={props.stonesGained}
         sanctuarySummary={props.sanctuarySummary}
+        chestSummary={props.chestSummary}
+        onOpenRewards={props.onOpenRewards}
+        disableCoinsCountUp={props.disableCoinsCountUp}
         bonusesOffered={props.bonusesOffered}
         streak={props.streak ?? props.winStreak ?? 0}
       />
@@ -138,6 +150,7 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
       onClick={props.onSkip}
     >
       <VictoryModalBody {...props} earnedStars={earnedStars} handlers={handlers} />
+      {props.open ? <VictoryQuestToast questIds={props.completedQuestIds} /> : null}
     </GameModal>
   );
 }

@@ -4,6 +4,7 @@ import type { OnboardingAttemptMetrics } from '../hooks/useOnboardingMetrics.js'
 import type { AdventureDefeatReason } from '../services/applyLevelResultTypes.js';
 import { VictoryModal } from './VictoryModal/index.js';
 import type { VictorySanctuarySummary } from './VictoryModal/VictorySanctuaryCard.js';
+import type { QuestId, VictoryChestSummary } from '../../rewards/index.js';
 import { DefeatModal } from './DefeatModal/index.js';
 
 export interface ResultDialogProps {
@@ -20,6 +21,9 @@ export interface ResultDialogProps {
   readonly coinsGained: number;
   readonly stonesGained?: number;
   readonly sanctuarySummary?: VictorySanctuarySummary;
+  readonly chestSummary?: VictoryChestSummary | null;
+  readonly completedQuestIds?: readonly QuestId[];
+  readonly onOpenRewards?: () => void;
   readonly defeatReason?: AdventureDefeatReason;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly consumesLife: boolean;
@@ -66,8 +70,12 @@ function renderVictory(props: ResultDialogProps, close: () => void): ReactNode {
       streak={props.winStreak}
       xpGained={props.animatedXp ?? props.xpGained}
       coinsGained={props.animatedCoins ?? props.coinsGained}
+      disableCoinsCountUp={props.animatedCoins !== undefined}
       stonesGained={props.stonesGained}
       sanctuarySummary={props.sanctuarySummary}
+      chestSummary={props.chestSummary}
+      completedQuestIds={props.completedQuestIds}
+      onOpenRewards={props.onOpenRewards}
       bonusesOffered={props.bonusesOffered}
       hasNextLevel={props.hasNextLevel}
       nextLevelId={props.nextLevelId}

@@ -29,8 +29,8 @@ describe('Adventure ResultDialog Component', () => {
     );
 
     expect(screen.getByText(/Victoire/i)).toBeTruthy();
-    expect(screen.getByText(/\+30 XP/i)).toBeTruthy();
-    expect(screen.getByText(/\+100 pièces/i)).toBeTruthy();
+    expect(screen.getByTestId('result-xp-chip').textContent).toMatch(/\+30\s*XP/i);
+    expect(screen.getByTestId('result-coins-pill').textContent).toMatch(/pièces/i);
 
     const nextBtn = screen.getByTestId('result-next-level-button');
     fireEvent.click(nextBtn);

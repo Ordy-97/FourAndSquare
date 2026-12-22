@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import { useTranslation } from 'react-i18next';
 import type { BonusId, StarSlotEarned, StarSlotsConfig } from '@fourandsquare/game-core';
 import { isFeatureEnabled } from '../../../../shared/config/index.js';
+import { VictoryChestCard, type VictoryChestSummary } from '../../../rewards/index.js';
 import { StarRating, StreakBadge, type EarnedStars } from '@fourandsquare/ui';
 import { VictoryRewards } from './VictoryRewards.js';
 import { VictorySanctuaryCard, type VictorySanctuarySummary } from './VictorySanctuaryCard.js';
@@ -18,6 +19,9 @@ export interface VictoryBodyContentProps {
   readonly stonesGained?: number;
   readonly sanctuarySummary?: VictorySanctuarySummary;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
+  readonly chestSummary?: VictoryChestSummary | null;
+  readonly onOpenRewards?: () => void;
+  readonly disableCoinsCountUp?: boolean;
   readonly streak: number;
 }
 
@@ -44,7 +48,9 @@ export function VictoryBodyContent(props: VictoryBodyContentProps): ReactNode {
         coins={props.coins}
         stonesGained={props.stonesGained}
         bonusesOffered={props.bonusesOffered}
+        disableCoinsCountUp={props.disableCoinsCountUp}
       />
+      <VictoryChestCard summary={props.chestSummary} onOpenRewards={props.onOpenRewards} />
       <VictorySanctuaryCard summary={props.sanctuarySummary} />
       {streak > 0 ? (
         <Box

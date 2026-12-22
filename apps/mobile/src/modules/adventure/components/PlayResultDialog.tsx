@@ -69,17 +69,20 @@ export function PlayResultDialog(props: PlayResultDialogProps): ReactNode {
   );
   const handlers = usePlayResultDialogHandlers(props.loop, props.sequence, props.onExit, feedback);
   useResultModalAudioLifecycle(isDialogOpen, isVictory);
-  const onOpenShop = () => {
+  const navigateTo = (path: string) => {
     feedback.dismissIfIgnored();
     props.sequence.reset();
-    void navigate('/shop');
+    void navigate(path);
   };
   const sanctuarySummary = useVictorySanctuarySummary(
     props.level.chapterId,
     props.loop.playResult?.stonesGained,
   );
   const dialogProps = buildResultDialogProps(props, handlers, {
-    onOpenShop,
+    onOpenShop: () => navigateTo('/shop'),
+    onOpenRewards: () => navigateTo('/rewards'),
+    chestSummary: props.loop.rewardsOutcome?.chestSummary ?? null,
+    completedQuestIds: props.loop.rewardsOutcome?.completedQuestIds ?? [],
     isShopUnlocked,
     feedbackSlot: feedback.feedbackSlot ?? onlineSlot,
     disableEscapeOrClose: feedback.isSheetOpen,

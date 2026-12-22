@@ -6,6 +6,7 @@ import { getBoardAudio } from '../../board/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import { extractResultStats, resolveBonusesOffered } from './PlayResultFeedback.js';
 import type { VictorySanctuarySummary } from './VictoryModal/VictorySanctuaryCard.js';
+import type { QuestId, VictoryChestSummary } from '../../rewards/index.js';
 
 export const NON_DIALOG_PHASES = new Set([
   'illuminate',
@@ -105,6 +106,9 @@ export function buildResultDialogProps(
     readonly feedbackSlot: ReactNode;
     readonly disableEscapeOrClose: boolean;
     readonly sanctuarySummary?: VictorySanctuarySummary;
+    readonly chestSummary?: VictoryChestSummary | null;
+    readonly completedQuestIds?: readonly QuestId[];
+    readonly onOpenRewards?: () => void;
   },
 ) {
   const { loop, level, sequence } = props;

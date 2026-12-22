@@ -10,6 +10,7 @@ import {
   startResultSequence,
   type PlayResultContext,
 } from './playLoopCommit.js';
+import { recordAdventureRewardsOutcome, type AdventureRewardsOutcome } from './playLoopRewards.js';
 import type { OnboardingAttemptMetrics } from './useOnboardingMetrics.js';
 
 export { usePlayLoopAbandon } from './usePlayLoopAbandon.js';
@@ -69,6 +70,7 @@ export function usePlayLoopGameOver(params: PlayLoopGameOverParams) {
   const [targetNextLevel, setTargetNextLevel] = useState<AdventureLevel | null>(
     params.nextLevel ?? null,
   );
+  const [rewardsOutcome, setRewardsOutcome] = useState<AdventureRewardsOutcome | null>(null);
   const handleGameOver = useCallback(
     (gameState: GameState, metrics?: OnboardingAttemptMetrics, context?: PlayResultContext) => {
       const outcome = processGameOverCommit(params, gameState, context);
@@ -77,11 +79,16 @@ export function usePlayLoopGameOver(params: PlayLoopGameOverParams) {
       setTargetNextLevel(outcome.resolved);
       setPlayResult(outcome.res);
       if (outcome.unlocked) setShowArenaUnlock(true);
+      void recordAdventureRewardsOutcome(params.level, outcome.res, gameState).then(
+        setRewardsOutcome,
+      );
     },
     [params],
   );
   return {
     playResult,
+    rewardsOutcome,
+    clearRewardsOutcome: () => setRewardsOutcome(null),
     onboardingMetrics,
     setPlayResult,
     showArenaUnlock,
