@@ -8,6 +8,7 @@ import { toPurchaseInput } from '../services/index.js';
 import type { BounceTarget } from './usePurchaseEffects.js';
 
 interface PurchaseActionParams {
+  readonly walletCoins: number;
   readonly purchaseItem: (input: PurchaseItemInput) => Promise<boolean>;
   readonly confirm: {
     readonly isArmed: (key: string) => boolean;
@@ -32,36 +33,74 @@ function getBounceTargets(item: ShopItemConfig): readonly BounceTarget[] {
   return item.bonusId ? ['coins', item.bonusId] : ['coins', 'lives'];
 }
 
-export function useShopPurchaseAction({
-  purchaseItem,
-  confirm,
-  triggerBurst,
-}: PurchaseActionParams) {
+function formatSuccessToast(
+  item: ShopItemConfig,
+  t: (k: string, o?: Record<string, unknown>) => string,
+): string {
+  return item.bonusId
+    ? t('shop.bonusAddedToast', { name: t(`shop.items.${item.bonusId}.title`), count: item.count })
+    : t('shop.purchaseSuccess', { name: t(item.titleKey) });
+}
+
+async function performShopItemBuy(
+  p: PurchaseActionParams,
+  item: ShopItemConfig,
+  rect: DOMRect | null,
+  t: (k: string, o?: Record<string, unknown>) => string,
+) {
+  const ok = await p.purchaseItem(toPurchaseInput(item));
+  if (!ok)
+    return p.walletCoins < item.cost
+      ? { error: t('shop.missingCoins', { missing: item.cost - p.walletCoins }) }
+      : {};
+  if (useSettingsStore.getState().soundEnabled) getBoardAudio().play('star');
+  p.triggerBurst(
+    rect,
+    item.bonusId ? `+${item.count}` : `+${item.count} ♥`,
+    getAccentVar(item),
+    getBounceTargets(item),
+  );
+  return { success: formatSuccessToast(item, t) };
+}
+
+export function useShopPurchaseAction(params: PurchaseActionParams) {
   const { t } = useTranslation();
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handlePurchase = useCallback(
     async (item: ShopItemConfig, rect: DOMRect | null = null) => {
-      if (!confirm.isArmed(item.id)) {
-        confirm.arm(item.id);
+      if (params.walletCoins < item.cost && !params.confirm.isArmed(item.id)) {
+        setErrorMessage(t('shop.missingCoins', { missing: item.cost - params.walletCoins }));
         return;
       }
-      confirm.clear();
+      if (!params.confirm.isArmed(item.id)) {
+        params.confirm.arm(item.id);
+        return;
+      }
+      params.confirm.clear();
       setIsPurchasing(true);
       try {
-        const ok = await purchaseItem(toPurchaseInput(item));
-        if (!ok) return;
-        if (useSettingsStore.getState().soundEnabled) getBoardAudio().play('star');
-        const label = item.bonusId ? `+${item.count}` : `+${item.count} ♥`;
-        triggerBurst(rect, label, getAccentVar(item), getBounceTargets(item));
-        setSuccessMessage(t('shop.purchaseSuccess', { name: t(item.titleKey) }));
+        const outcome = await performShopItemBuy(params, item, rect, t);
+        if (outcome.error) setErrorMessage(outcome.error);
+        if (outcome.success) {
+          setErrorMessage(null);
+          setSuccessMessage(outcome.success);
+        }
       } finally {
         setIsPurchasing(false);
       }
     },
-    [confirm, purchaseItem, t, triggerBurst],
+    [params, t],
   );
 
-  return { isPurchasing, successMessage, setSuccessMessage, handlePurchase };
+  return {
+    isPurchasing,
+    successMessage,
+    setSuccessMessage,
+    errorMessage,
+    setErrorMessage,
+    handlePurchase,
+  };
 }

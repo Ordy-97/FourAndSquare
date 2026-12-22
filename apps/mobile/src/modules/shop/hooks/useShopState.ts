@@ -14,6 +14,7 @@ import type { ShopBundleMode } from '../services/index.js';
 import { useInlineConfirm } from './useInlineConfirm.js';
 import { usePurchaseEffects } from './usePurchaseEffects.js';
 import { useShopPurchaseAction } from './useShopPurchaseAction.js';
+import { useShopRewardsOffers } from './useShopRewardsOffers.js';
 
 function playTapSound(): void {
   if (useSettingsStore.getState().soundEnabled) getBoardAudio().play('tap');
@@ -54,20 +55,19 @@ function useShopGiftGuide(
   useEffect(() => {
     void loadTutorialData().then(() => setShopGiftStage(getShopIntroStage()));
   }, []);
-
-  const claimFreeGift = useCallback(() => {
-    playTapSound();
-    void grantBonus('hint', 1);
-    void setShopIntroStage('equip_next');
-    setShopGiftStage('equip_next');
-  }, [grantBonus]);
-
-  const goToEquipNextLevel = useCallback(() => {
-    playTapSound();
-    void navigate('/');
-  }, [navigate]);
-
-  return { shopGiftStage, claimFreeGift, goToEquipNextLevel };
+  return {
+    shopGiftStage,
+    claimFreeGift: useCallback(() => {
+      playTapSound();
+      void grantBonus('hint', 1);
+      void setShopIntroStage('equip_next');
+      setShopGiftStage('equip_next');
+    }, [grantBonus]),
+    goToEquipNextLevel: useCallback(() => {
+      playTapSound();
+      void navigate('/');
+    }, [navigate]),
+  };
 }
 
 export function useShopState() {
@@ -78,16 +78,23 @@ export function useShopState() {
   const effects = usePurchaseEffects();
   const { bundleMode, setBundleMode } = useBundleModeState(confirm.clear);
   const { highlightedBonusId, focusBonusCard } = useFocusBonusCard();
-  const { purchaseItem, grantBonus } = economy;
   const action = useShopPurchaseAction({
-    purchaseItem,
+    walletCoins: economy.coins,
+    purchaseItem: economy.purchaseItem,
     confirm,
     triggerBurst: effects.triggerBurst,
   });
-  const giftGuide = useShopGiftGuide(grantBonus, navigate);
-
+  const onOfferFeedback = useCallback(
+    (msg: string, isError?: boolean) => {
+      if (isError) action.setErrorMessage(msg);
+      else action.setSuccessMessage(msg);
+    },
+    [action],
+  );
+  const offers = useShopRewardsOffers(onOfferFeedback);
+  const giftGuide = useShopGiftGuide(economy.grantBonus, navigate);
   const handleBack = useCallback(() => {
-    if (window.history.length > 1) navigate(-1);
+    if (window.history.length > 1) void navigate(-1);
     else void navigate('/');
   }, [navigate]);
 
@@ -104,6 +111,7 @@ export function useShopState() {
     highlightedBonusId,
     focusBonusCard,
     effects,
+    offers,
     ...giftGuide,
     handleBack,
     ...action,

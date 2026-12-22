@@ -7,12 +7,13 @@ import { useTranslation } from 'react-i18next';
 
 export interface ShopHeaderProps {
   readonly onBack: () => void;
+  readonly refreshLabel?: string;
 }
 
 const HEADER_SX = {
   display: 'flex',
   alignItems: 'center',
-  gap: 1.5,
+  gap: 1,
   py: 1,
   px: { xs: 1.5, sm: 2 },
   borderBottom: '1px solid',
@@ -20,7 +21,7 @@ const HEADER_SX = {
   bgcolor: 'background.paper',
 } as const;
 
-export function ShopHeader({ onBack }: ShopHeaderProps): ReactNode {
+export function ShopHeader({ onBack, refreshLabel }: ShopHeaderProps): ReactNode {
   const { t } = useTranslation();
 
   return (
@@ -34,9 +35,17 @@ export function ShopHeader({ onBack }: ShopHeaderProps): ReactNode {
       >
         <ArrowBackIcon />
       </IconButton>
-      <Typography variant="h6" component="h1" sx={{ fontWeight: 700, flex: 1 }}>
+      <Typography variant="h6" component="h1" sx={{ fontWeight: 800, flex: 1 }}>
         {t('shop.title')}
       </Typography>
+      {refreshLabel ? (
+        <Typography
+          variant="caption"
+          sx={{ color: 'text.secondary', fontWeight: 600, whiteSpace: 'nowrap' }}
+        >
+          {t('shop.refreshIn', { time: refreshLabel })}
+        </Typography>
+      ) : null}
     </Box>
   );
 }

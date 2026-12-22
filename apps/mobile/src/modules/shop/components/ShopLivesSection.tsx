@@ -100,7 +100,7 @@ function LivesSectionHeader({
 
 export function ShopLivesSection(props: ShopLivesSectionProps): ReactNode {
   return (
-    <Box component="section" id="shop-sec-lives" sx={{ scrollMarginTop: 16 }}>
+    <Box component="section" id="shop-sec-lives" sx={{ scrollMarginTop: 64 }}>
       <LivesSectionHeader
         lives={props.currentLives}
         maxLives={props.maxLives}
