@@ -1,7 +1,7 @@
 export const enCosmetics = {
-  profileTitle: 'Profile & Rewards',
-  openProfileAria: 'Open profile and rewards',
-  mapShortcutTooltip: 'Rewards & Profile',
+  profileTitle: 'Profile & Collection',
+  openProfileAria: 'Open profile and collection',
+  mapShortcutTooltip: 'Profile & Collection',
   defaultPlayerName: 'Player',
   none: 'None',
   unlockedCounter: '{{owned}} / {{total}} unlocked',

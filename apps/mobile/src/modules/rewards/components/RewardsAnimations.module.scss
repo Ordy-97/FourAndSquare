@@ -1,0 +1,337 @@
+@keyframes chestBounceIdle {
+  0%,
+  72%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  77% {
+    transform: translateY(-7px) rotate(-4deg);
+  }
+
+  82% {
+    transform: translateY(0) rotate(2deg);
+  }
+
+  87% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+
+  92% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes goldRingPulse {
+  0%,
+  72% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  76% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+
+  95%,
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+@keyframes shineSweep {
+  0%,
+  74% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+
+  82% {
+    opacity: 0.85;
+  }
+
+  94%,
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes readyFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes greenBorderPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--fas-rewards-success-border);
+  }
+
+  50% {
+    box-shadow: 0 0 0 4px var(--fas-rewards-success-bg);
+  }
+}
+
+@keyframes chestShakeHard {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+
+  15% {
+    transform: translate(-6px, -2px) rotate(-5deg) scale(1.04);
+  }
+
+  30% {
+    transform: translate(7px, -4px) rotate(5deg) scale(1.06);
+  }
+
+  45% {
+    transform: translate(-8px, -1px) rotate(-6deg) scale(1.08);
+  }
+
+  60% {
+    transform: translate(8px, -5px) rotate(6deg) scale(1.1);
+  }
+
+  80% {
+    transform: translate(-4px, -2px) rotate(-3deg) scale(1.12);
+  }
+}
+
+@keyframes slowRaysSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes flashFade {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes lootCardRise {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.86);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.03);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chestSparkBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--spark-x, 80px), var(--spark-y, -80px)) scale(0.3);
+  }
+}
+
+@keyframes coinFlyAnim {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--fly-dx, 0), var(--fly-dy, -220px)) scale(0.65);
+  }
+}
+
+@keyframes chestDropBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.85);
+  }
+
+  55% {
+    opacity: 1;
+    transform: translateY(4px) scale(1.05);
+  }
+
+  75% {
+    transform: translateY(-5px) scale(0.98);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes badgePulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.rewardsItemReady {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--fas-rewards-gold-soft);
+  border: 2px solid var(--fas-rewards-gold-border);
+}
+
+.rewardsItemReadyRing {
+  position: absolute;
+  inset: -2px;
+  border-radius: 16px;
+  border: 2px solid var(--fas-rewards-gold-border);
+  pointer-events: none;
+  animation: goldRingPulse 3s ease-out infinite;
+}
+
+.rewardsItemReadyShine {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, var(--fas-rewards-shine), transparent);
+  pointer-events: none;
+  animation: shineSweep 3s ease-in-out infinite;
+}
+
+.chestBounce {
+  animation: chestBounceIdle 3s ease-in-out infinite;
+}
+
+.chestFloat {
+  animation: readyFloat 2.4s ease-in-out infinite;
+}
+
+.chestShake {
+  animation: chestShakeHard 650ms ease-in-out both;
+}
+
+.slotReadyPulse {
+  animation: greenBorderPulse 2s ease-in-out infinite;
+}
+
+.raysBackdrop {
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--fas-chest-open-ray) 0deg 12deg,
+    transparent 12deg 30deg
+  );
+  animation: slowRaysSpin 28s linear infinite;
+  pointer-events: none;
+}
+
+.raysBackdropGold {
+  position: absolute;
+  inset: -45%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--fas-chest-ready-ray) 0deg 14deg,
+    transparent 14deg 36deg
+  );
+  animation: slowRaysSpin 26s linear infinite;
+  pointer-events: none;
+}
+
+.flashOverlay {
+  position: fixed;
+  inset: 0;
+  background: var(--fas-chest-flash);
+  pointer-events: none;
+  z-index: 1500;
+  animation: flashFade 420ms ease-out forwards;
+}
+
+.sparkParticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  pointer-events: none;
+  animation: chestSparkBurst 680ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.lootCardEnter {
+  animation: lootCardRise 360ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.flyingCoin {
+  position: fixed;
+  z-index: 1600;
+  pointer-events: none;
+  animation: coinFlyAnim 900ms cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+}
+
+.victoryChestDrop {
+  animation: chestDropBounce 700ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.todayBadgePulse {
+  animation: badgePulse 1.8s ease-in-out infinite;
+}
+
+.questChestWiggle {
+  animation: chestShakeHard 480ms ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rewardsItemReadyRing,
+  .rewardsItemReadyShine,
+  .chestBounce,
+  .chestFloat,
+  .chestShake,
+  .slotReadyPulse,
+  .raysBackdrop,
+  .raysBackdropGold,
+  .flashOverlay,
+  .sparkParticle,
+  .lootCardEnter,
+  .flyingCoin,
+  .victoryChestDrop,
+  .todayBadgePulse,
+  .questChestWiggle {
+    animation: none;
+  }
+
+  .rewardsItemReadyShine,
+  .rewardsItemReadyRing,
+  .flyingCoin,
+  .sparkParticle {
+    display: none;
+  }
+}

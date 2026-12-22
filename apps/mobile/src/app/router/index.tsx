@@ -63,6 +63,19 @@ const LeagueScreen = lazy(() =>
 const AuthCallbackScreen = lazy(() =>
   import('../../modules/account/index.js').then((m) => ({ default: m.AuthCallbackScreen })),
 );
+const RewardsRoute = lazy(() =>
+  import('./RewardsRoute.js').then((m) => ({ default: m.RewardsRoute })),
+);
+const QuestsRoute = lazy(() =>
+  import('./QuestsRoute.js').then((m) => ({ default: m.QuestsRoute })),
+);
+const ChestOpenScreen = lazy(() =>
+  import('../../modules/rewards/index.js').then((m) => ({ default: m.ChestOpenScreen })),
+);
+
+function ChestOpenRoute(): ReactNode {
+  return isFeatureEnabled('rewards') ? <ChestOpenScreen /> : <Navigate to="/" replace />;
+}
 
 function CarnetRoute(): ReactNode {
   return isFeatureEnabled('motifs') ? <CarnetScreen /> : <Navigate to="/" replace />;
@@ -118,6 +131,9 @@ export function AppRouter(): ReactNode {
           <Route path="/daily" element={<DailyChallengeScreen />} />
           <Route path="/carnet" element={<CarnetRoute />} />
           <Route path="/league" element={<LeagueRoute />} />
+          <Route path="/rewards" element={<RewardsRoute />} />
+          <Route path="/rewards/open/:chestId" element={<ChestOpenRoute />} />
+          <Route path="/quests" element={<QuestsRoute />} />
           <Route path="/profile" element={<ProfileRoute />} />
           <Route path="/sanctuary/:chapterId" element={<SanctuaryRoute />} />
           <Route path="/online" element={<ArenaScreen />} />

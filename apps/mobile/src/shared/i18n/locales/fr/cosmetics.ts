@@ -1,7 +1,7 @@
 export const frCosmetics = {
-  profileTitle: 'Profil & Récompenses',
-  openProfileAria: 'Ouvrir le profil et les récompenses',
-  mapShortcutTooltip: 'Récompenses & Profil',
+  profileTitle: 'Profil & Collection',
+  openProfileAria: 'Ouvrir le profil et la collection',
+  mapShortcutTooltip: 'Profil & Collection',
   defaultPlayerName: 'Joueur',
   none: 'Aucun',
   unlockedCounter: '{{owned}} / {{total}} débloqués',

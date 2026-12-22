@@ -18,6 +18,7 @@ import {
   StandaloneRecoveryCard,
 } from '../../save-transfer/index.js';
 import { useTrackScreen } from '../../../hooks/useAnalytics.js';
+import { RewardsStartupOverlays } from '../../rewards/index.js';
 
 function MapLoading(): ReactNode {
   return (
@@ -152,6 +153,7 @@ export function MapScreen(): ReactNode {
         <ComingSoonBanner onReplay={state.handleReplayMap} />
       )}
       <MapScreenOverlays state={state} />
+      <RewardsStartupOverlays enabled={tourReady} />
     </Box>
   );
 }

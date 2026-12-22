@@ -77,6 +77,7 @@ function shouldHideNav(pathname: string): boolean {
   return (
     pathname.startsWith('/adventure/play') ||
     pathname.startsWith('/arena/play') ||
+    pathname.startsWith('/rewards/open/') ||
     pathname === '/settings'
   );
 }
