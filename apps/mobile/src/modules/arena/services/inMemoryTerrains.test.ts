@@ -6,7 +6,7 @@ import {
 import { createInMemoryArenaTransport } from './inMemoryArenaAdapter.js';
 
 describe('In-memory Arena online terrains & compatibility', () => {
-  it('supports geant 9x9 2x2+ friendly rooms and ignores 1x1 squares in scoring', async () => {
+  it('supports geant 9x9 2x2 max friendly rooms and ignores 3x3 squares in scoring', async () => {
     const api = createInMemoryArenaTransport({ clock: { now: () => 1_700_000_000_000 } });
     const host = await api.registerProfile({
       pseudo: 'HoteGeant',
@@ -27,7 +27,7 @@ describe('In-memory Arena online terrains & compatibility', () => {
         gridSize: 9,
         gridRows: 9,
         gridCols: 9,
-        squareSizes: { min: 2 },
+        squareSizes: { max: 2 },
         turnSeconds: 15,
         targetScore: 0,
       },
@@ -45,21 +45,21 @@ describe('In-memory Arena online terrains & compatibility', () => {
     await api.setReady(created.room.id, host.sessionToken);
     await api.setReady(created.room.id, guest.sessionToken);
 
-    // Build a 1x1 square (0,0)-(1,1) -> should NOT award points or keep turn on geant (2x2+)
+    // Build a 3x3 square (0,0)-(3,3) -> should NOT award points or keep turn on geant (max 2x2)
     await api.submitMove(
       { roomId: created.room.id, clientMoveId: 'm1', move: { row: 0, col: 0 } },
       host.sessionToken,
     );
     await api.submitMove(
-      { roomId: created.room.id, clientMoveId: 'm2', move: { row: 0, col: 1 } },
+      { roomId: created.room.id, clientMoveId: 'm2', move: { row: 0, col: 3 } },
       guest.sessionToken,
     );
     await api.submitMove(
-      { roomId: created.room.id, clientMoveId: 'm3', move: { row: 1, col: 0 } },
+      { roomId: created.room.id, clientMoveId: 'm3', move: { row: 3, col: 0 } },
       host.sessionToken,
     );
     const res = await api.submitMove(
-      { roomId: created.room.id, clientMoveId: 'm4', move: { row: 1, col: 1 } },
+      { roomId: created.room.id, clientMoveId: 'm4', move: { row: 3, col: 3 } },
       guest.sessionToken,
     );
     expect(res.room.gameState.scores).toEqual({ player1: 0, player2: 0 });
@@ -116,7 +116,7 @@ describe('In-memory Arena online terrains & compatibility', () => {
         gridSize: 9,
         gridRows: 9,
         gridCols: 9,
-        squareSizes: { min: 2 },
+        squareSizes: { max: 2 },
         turnSeconds: 15,
         targetScore: 0,
       },
@@ -125,11 +125,11 @@ describe('In-memory Arena online terrains & compatibility', () => {
     expect(created.room.terrainId).toBe('geant');
     expect(created.room.gridRows).toBe(9);
     expect(created.room.gridCols).toBe(9);
-    expect(created.room.squareSizes).toEqual({ min: 2 });
+    expect(created.room.squareSizes).toEqual({ max: 2 });
 
     const preview = await api.previewRoom(created.room.code);
     expect(preview.preview.terrainId).toBe('geant');
-    expect(preview.preview.squareSizes).toEqual({ min: 2 });
+    expect(preview.preview.squareSizes).toEqual({ max: 2 });
 
     await api.joinRoom(created.room.code, guest.sessionToken);
     await api.setReady(created.room.id, host.sessionToken);
@@ -143,6 +143,6 @@ describe('In-memory Arena online terrains & compatibility', () => {
     expect(rematchRoom.room.terrainId).toBe('geant');
     expect(rematchRoom.room.gridRows).toBe(9);
     expect(rematchRoom.room.gridCols).toBe(9);
-    expect(rematchRoom.room.squareSizes).toEqual({ min: 2 });
+    expect(rematchRoom.room.squareSizes).toEqual({ max: 2 });
   });
 });

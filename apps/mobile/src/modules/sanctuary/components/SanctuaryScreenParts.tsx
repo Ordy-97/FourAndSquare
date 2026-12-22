@@ -145,7 +145,7 @@ export function SanctuaryPageFooter({
       onClick={onReplay}
       sx={{ mt: 2.5, minHeight: 44, width: '100%', borderRadius: '999px', fontWeight: 700 }}
     >
-      {t('sanctuary.replayBuild')}
+      {t('sanctuary.replayLastBuild')}
     </Button>
   );
 }

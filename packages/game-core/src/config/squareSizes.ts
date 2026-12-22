@@ -50,9 +50,11 @@ export function isValidSquareSizesForGrid(
   nbCol: number,
   squareSizes?: SquareSizesConfig,
 ): boolean {
-  if (!squareSizes || squareSizes.min === undefined) return true;
+  if (!squareSizes) return true;
   const maxPossible = Math.min(nbRow, nbCol) - 1;
-  return squareSizes.min <= maxPossible;
+  if (squareSizes.min !== undefined && squareSizes.min > maxPossible) return false;
+  if (squareSizes.max !== undefined && squareSizes.max < MIN_SQUARE_SIZE) return false;
+  return true;
 }
 
 interface GridConstraintsInput {

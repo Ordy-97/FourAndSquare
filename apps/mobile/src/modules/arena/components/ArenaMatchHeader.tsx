@@ -7,6 +7,10 @@ import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import MonetizationOnOutlinedIcon from '@mui/icons-material/MonetizationOnOutlined';
 import { useTranslation } from 'react-i18next';
+import {
+  formatTerrainSquareSizeLabel,
+  hasSquareSizeRestriction,
+} from '../../../shared/ui/index.js';
 import type { ArenaRoom } from '../model/index.js';
 import styles from './ArenaStyles.module.scss';
 
@@ -21,15 +25,16 @@ function formatHeaderTerrainChip(
 ): string {
   const rows = room.gameState.gridRows ?? room.gridRows ?? room.gridSize;
   const cols = room.gameState.gridCols ?? room.gridCols ?? room.gridSize;
-  const minSize = room.gameState.squareSizes?.min ?? room.squareSizes?.min ?? 1;
-  return minSize > 1
-    ? `${rows}×${cols} · ${t('arena.terrainMinSize', { min: minSize })}`
-    : `${rows}×${cols}`;
+  const sq = room.gameState.squareSizes ?? room.squareSizes;
+  const sizeLabel = formatTerrainSquareSizeLabel(sq, t);
+  return sizeLabel ? `${rows}×${cols} · ${sizeLabel}` : `${rows}×${cols}`;
 }
 
 function HeaderTitleChips({ room }: { readonly room: ArenaRoom }): ReactNode {
   const { t } = useTranslation();
-  const hasMinSize = (room.gameState.squareSizes?.min ?? room.squareSizes?.min ?? 1) > 1;
+  const hasSizeRestriction = hasSquareSizeRestriction(
+    room.gameState.squareSizes ?? room.squareSizes,
+  );
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
       <Typography variant="subtitle1" component="h1" sx={{ fontWeight: 800 }} noWrap>
@@ -47,7 +52,7 @@ function HeaderTitleChips({ room }: { readonly room: ArenaRoom }): ReactNode {
         size="small"
         label={formatHeaderTerrainChip(room, t)}
         variant="outlined"
-        color={hasMinSize ? 'primary' : 'default'}
+        color={hasSizeRestriction ? 'primary' : 'default'}
         data-testid="arena-match-terrain-chip"
         sx={{ fontWeight: 800 }}
       />

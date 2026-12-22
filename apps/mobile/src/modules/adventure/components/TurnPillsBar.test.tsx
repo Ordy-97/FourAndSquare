@@ -20,7 +20,7 @@ describe('TurnPillsBar', () => {
     expect(p1.getAttribute('data-active')).toBe('true');
     expect(p2.getAttribute('data-active')).toBe('false');
     expect(screen.getByTestId('turn-pill-p1-name').textContent).toBe('Toi');
-    expect(screen.getByTestId('turn-pill-p2-name').textContent).toBe('Rouge');
+    expect(screen.getByTestId('turn-pill-p2-name').textContent).toBe('Bob');
     expect(screen.queryByTestId('turn-pill-p2-status')).toBeNull();
     expect(screen.getAllByRole('img')).toHaveLength(2);
   });

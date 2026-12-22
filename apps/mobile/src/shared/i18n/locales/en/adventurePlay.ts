@@ -6,10 +6,10 @@ export const enAdventurePlay = {
   guidedStageProgress: 'Step {{current}} of {{total}}',
   turnPills: {
     you: 'You',
-    opponentRed: 'Red',
+    opponentRed: 'Bob',
   },
   opponentIntro: {
-    title: 'You vs Red',
+    title: 'You vs Bob',
     subtitle: 'Outscore the AI on the board',
     skip: 'Tap to start',
   },

@@ -7,7 +7,7 @@ describe('Online terrains catalog & validation', () => {
     const geant = resolveArenaTerrain({ terrainId: 'geant' });
     expect(geant.rows).toBe(9);
     expect(geant.cols).toBe(9);
-    expect(geant.squareSizes).toEqual({ min: 2 });
+    expect(geant.squareSizes).toEqual({ max: 2 });
     expect(resolveArenaTerrain({ gridSize: 5 }).rows).toBe(5);
   });
 
@@ -16,11 +16,20 @@ describe('Online terrains catalog & validation', () => {
       terrainId: 'custom',
       gridRows: 10,
       gridCols: 6,
-      squareSizes: { min: 2 },
+      squareSizes: { max: 1 },
       allowCustom: true,
     });
     expect(custom.rows).toBe(10);
     expect(custom.cols).toBe(6);
+    expect(custom.squareSizes).toEqual({ max: 1 });
+
+    const unrestricted = resolveArenaTerrain({
+      terrainId: 'custom',
+      gridRows: 8,
+      gridCols: 6,
+      allowCustom: true,
+    });
+    expect(unrestricted.squareSizes).toBeUndefined();
     expect(() =>
       resolveArenaTerrain({ terrainId: 'custom', gridRows: 7, gridCols: 7, allowCustom: false }),
     ).toThrow(/CUSTOM_TERRAIN_FORBIDDEN/);

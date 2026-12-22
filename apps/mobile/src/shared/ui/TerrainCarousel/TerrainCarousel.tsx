@@ -33,7 +33,7 @@ function PresetCards({
         terrainId={id}
         rows={preset.rows}
         cols={preset.cols}
-        minSquareSize={preset.squareSizes?.min ?? 1}
+        squareSizes={preset.squareSizes}
         indicativeMinutes={preset.indicativeMinutes}
         selected={selectedId === id}
         onSelect={() => onSelect(presetToSelection(id))}
@@ -60,7 +60,7 @@ function TerrainCardsList({
           terrainId="custom"
           rows={value.gridRows}
           cols={value.gridCols}
-          minSquareSize={value.squareSizes?.min ?? 1}
+          squareSizes={value.squareSizes}
           selected={value.terrainId === 'custom'}
           onSelect={() =>
             onSelect(clampCustomSelection(value.gridRows, value.gridCols, value.squareSizes))

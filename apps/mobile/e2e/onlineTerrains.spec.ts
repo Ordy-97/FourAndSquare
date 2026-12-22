@@ -3,7 +3,7 @@ import { initArenaE2eTab, playTurn, registerPlayer } from './arenaHelpers.js';
 import { setupUnlockedLevels } from './testStorage.js';
 
 test.describe('Lot 5 — Online Terrains, Square Sizes & Rectangular Grids (E2E)', () => {
-  test('host creates Géant 9x9 2x2+ friendly match via carousel, invites guest, and plays with 2x2+ rule', async ({
+  test('host creates Géant 9x9 2x2 friendly match via carousel, invites guest, and plays with 2x2 max rule', async ({
     context,
   }) => {
     test.slow();
@@ -35,7 +35,8 @@ test.describe('Lot 5 — Online Terrains, Square Sizes & Rectangular Grids (E2E)
     await expect(host.getByTestId('arena-waiting-lobby')).toBeVisible();
     await expect(host.getByTestId('arena-terrain-chip')).toContainText('Géant');
     await expect(host.getByTestId('arena-terrain-chip')).toContainText('9×9');
-    await expect(host.getByTestId('arena-terrain-chip')).toContainText('2×2+');
+    await expect(host.getByTestId('arena-terrain-chip')).toContainText('2×2');
+    await expect(host.getByTestId('arena-terrain-chip')).not.toContainText('2×2+');
 
     const code = (await host.getByTestId('arena-room-code-display').textContent())?.trim() ?? '';
     expect(code).toHaveLength(4);
@@ -51,25 +52,26 @@ test.describe('Lot 5 — Online Terrains, Square Sizes & Rectangular Grids (E2E)
     await expect(guest.getByTestId('arena-ready-duel-view')).toBeVisible({ timeout: 10000 });
     await expect(guest.getByTestId('arena-terrain-chip')).toContainText('Géant');
     await expect(guest.getByTestId('arena-terrain-chip')).toContainText('9×9');
-    await expect(guest.getByTestId('arena-terrain-chip')).toContainText('2×2+');
+    await expect(guest.getByTestId('arena-terrain-chip')).toContainText('2×2');
+    await expect(guest.getByTestId('arena-terrain-chip')).not.toContainText('2×2+');
 
     await host.getByTestId('arena-ready-btn').click();
     await guest.getByTestId('arena-ready-btn').click();
-    await expect(host.getByTestId('arena-match-terrain-chip')).toContainText('9×9 · 2×2+');
-    await expect(guest.getByTestId('arena-match-terrain-chip')).toContainText('9×9 · 2×2+');
+    await expect(host.getByTestId('arena-match-terrain-chip')).toContainText('9×9 · 2×2');
+    await expect(guest.getByTestId('arena-match-terrain-chip')).toContainText('9×9 · 2×2');
 
-    // Forming a 1x1 square on Géant awards 0 points
+    // Forming a 3x3 square on Géant (2x2 max) awards 0 points
     await playTurn(host, 'player1', 0, 0);
     await playTurn(guest, 'player2', 8, 8);
-    await playTurn(host, 'player1', 1, 0);
+    await playTurn(host, 'player1', 3, 0);
     await playTurn(guest, 'player2', 8, 7);
-    await playTurn(host, 'player1', 0, 1);
+    await playTurn(host, 'player1', 0, 3);
     await playTurn(guest, 'player2', 7, 8);
-    await playTurn(host, 'player1', 1, 1);
+    await playTurn(host, 'player1', 3, 3);
     await expect(host.getByTestId('arena-score-player1')).toHaveText('0');
   });
 
-  test('host creates staked Arena Géant 9x9 2x2+ match, guest joins via #/arena?join=CODE, and plays 9x9', async ({
+  test('host creates staked Arena Géant 9x9 2x2 match, guest joins via #/arena?join=CODE, and plays 9x9', async ({
     context,
   }) => {
     test.slow();
@@ -97,19 +99,20 @@ test.describe('Lot 5 — Online Terrains, Square Sizes & Rectangular Grids (E2E)
 
     await host.getByTestId('terrain-card-geant').click();
     await host.getByTestId('arena-step-next-btn').click();
-    await expect(host.getByTestId('arena-rules-summary')).toContainText('Géant · 9×9 · 2×2+');
+    await expect(host.getByTestId('arena-rules-summary')).toContainText('Géant · 9×9 · 2×2');
     await host.getByTestId('arena-tier-classic').click();
     await host.getByTestId('arena-create-room-btn').click();
 
     await expect(host.getByTestId('arena-waiting-lobby')).toBeVisible();
-    await expect(host.getByTestId('arena-terrain-chip')).toContainText('Géant · 9×9 · 2×2+');
+    await expect(host.getByTestId('arena-terrain-chip')).toContainText('Géant · 9×9 · 2×2');
     const code = (await host.getByTestId('arena-room-code-display').textContent())?.trim() ?? '';
 
     await guest.goto(`/#/arena?join=${code}&terrain=geant`);
     await registerPlayer(guest, 'AreneInvite', 'cobalt');
     await expect(guest.getByTestId('online-tab-arena')).toHaveAttribute('aria-selected', 'true');
     await expect(guest.getByTestId('arena-room-preview')).toBeVisible({ timeout: 10000 });
-    await expect(guest.getByTestId('arena-terrain-chip')).toContainText('Géant · 9×9 · 2×2+');
+    await expect(guest.getByTestId('arena-terrain-chip')).toContainText('Géant · 9×9 · 2×2');
+
     await guest.getByTestId('arena-join-confirm-btn').click();
 
     await expect(host).toHaveURL(new RegExp(`#/arena/play/${code}`), { timeout: 10000 });
@@ -117,7 +120,7 @@ test.describe('Lot 5 — Online Terrains, Square Sizes & Rectangular Grids (E2E)
     await host.getByTestId('arena-ready-btn').click();
     await guest.getByTestId('arena-ready-btn').click();
 
-    await expect(host.getByTestId('arena-match-terrain-chip')).toContainText('9×9 · 2×2+');
+    await expect(host.getByTestId('arena-match-terrain-chip')).toContainText('9×9 · 2×2');
     await expect(guest.locator('canvas')).toBeVisible({ timeout: 10000 });
   });
 

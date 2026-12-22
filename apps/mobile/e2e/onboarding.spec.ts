@@ -95,7 +95,7 @@ test.describe('ONB-1 Onboarding & AI Visibility E2E', () => {
 
     const introCard = page.getByTestId('opponent-intro-card');
     await expect(introCard).toBeVisible({ timeout: 4000 });
-    await expect(introCard).toContainText('Toi contre Rouge');
+    await expect(introCard).toContainText('Toi contre Bob');
     await introCard.click();
     await expect(introCard).not.toBeVisible();
 
