@@ -52,7 +52,7 @@ apps/mobile/android/capacitor-cordova-android-plugins/
 # Supabase CLI cache
 supabase/.temp/
 
-FourAndSquare/
+/FourAndSquare/
 /playtests/
 !docs/playtests/
 graphify-out/
