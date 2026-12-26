@@ -22,6 +22,7 @@ export type {
   AdsGateRejectionReason,
   AdsGateDecision,
   InterstitialContext,
+  InterstitialGameMode,
   MaybeShowInterstitialInput,
   AdsE2eRewardedOutcome,
   AdsE2eInterstitialOutcome,

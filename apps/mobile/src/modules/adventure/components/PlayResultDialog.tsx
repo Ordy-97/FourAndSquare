@@ -57,32 +57,38 @@ function useDialogSlots(
 export function PlayResultDialog(props: PlayResultDialogProps): ReactNode {
   const navigate = useNavigate();
   const { isShopUnlocked, isArenaUnlocked } = useEconomy();
+  const { loop, level, sequence, onExit } = props;
   const isDialogOpen =
-    Boolean(props.loop.playResult) &&
-    !props.loop.isResultDismissed &&
-    !NON_DIALOG_PHASES.has(props.sequence.phase);
+    Boolean(loop.playResult) && !loop.isResultDismissed && !NON_DIALOG_PHASES.has(sequence.phase);
   const { feedback, onlineSlot, isVictory } = useDialogSlots(
     props,
     isDialogOpen,
     isArenaUnlocked,
     navigate,
   );
-  const handlers = usePlayResultDialogHandlers(props.loop, props.sequence, props.onExit, feedback);
+  const handlers = usePlayResultDialogHandlers({
+    loop,
+    sequence,
+    levelId: level.id,
+    onExit,
+    feedback,
+    hasOtherOverlay: Boolean(onlineSlot),
+  });
   useResultModalAudioLifecycle(isDialogOpen, isVictory);
-  const navigateTo = (path: string) => {
+  const sanctuarySummary = useVictorySanctuarySummary(
+    level.chapterId,
+    loop.playResult?.stonesGained,
+  );
+  const go = (path: string) => {
     feedback.dismissIfIgnored();
-    props.sequence.reset();
+    sequence.reset();
     void navigate(path);
   };
-  const sanctuarySummary = useVictorySanctuarySummary(
-    props.level.chapterId,
-    props.loop.playResult?.stonesGained,
-  );
   const dialogProps = buildResultDialogProps(props, handlers, {
-    onOpenShop: () => navigateTo('/shop'),
-    onOpenRewards: () => navigateTo('/rewards'),
-    chestSummary: props.loop.rewardsOutcome?.chestSummary ?? null,
-    completedQuestIds: props.loop.rewardsOutcome?.completedQuestIds ?? [],
+    onOpenShop: () => go('/shop'),
+    onOpenRewards: () => go('/rewards'),
+    chestSummary: loop.rewardsOutcome?.chestSummary ?? null,
+    completedQuestIds: loop.rewardsOutcome?.completedQuestIds ?? [],
     isShopUnlocked,
     feedbackSlot: feedback.feedbackSlot ?? onlineSlot,
     disableEscapeOrClose: feedback.isSheetOpen,

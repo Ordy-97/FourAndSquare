@@ -56,4 +56,6 @@ export type EventName =
   | 'ad_rewarded_completed'
   | 'ad_rewarded_dismissed'
   | 'ad_rewarded_unavailable'
+  | 'ad_interstitial_shown'
+  | 'ad_interstitial_skipped'
   | 'migration_failed';

@@ -89,6 +89,10 @@ export function isOverlaySlotBusy(): boolean {
   return holder !== null;
 }
 
+export function hasPendingOverlaySlots(): boolean {
+  return holder !== null || waiters.length > 0;
+}
+
 export function resetOverlaySlots(): void {
   holder = null;
   waiters = [];

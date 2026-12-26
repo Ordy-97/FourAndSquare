@@ -162,3 +162,25 @@ Implémentés dans `apps/mobile/src/modules/economy/services/adRewardsService.ts
   - `(b)` après le chapitre 1, perte des vies → `+1 vie` dans `NoLivesView` → lancement du niveau.
   - `(c)` victoire → `Pièces ×2` → total `+200` et `1200` en stockage → bouton disparu.
   - `(d)` PWA (`NoopAdsAdapter`) : aucun bouton vidéo nulle part (carte, boutique, victoire).
+
+## Interstitiels Aventure (Prompt pub 4)
+
+- **Point de déclenchement unique** : [playResultInterstitial.ts](file:///c:/Users/John%20Doe/Desktop/FourAndSquare/apps/mobile/src/modules/adventure/components/playResultInterstitial.ts), appelé uniquement à la fermeture de `PlayResultDialog` (`onContinue`, `onNextLevel`, `onClose`, `onBackToMap`) **avant** la navigation, puis navigation exécutée quoi qu’il arrive (`finally`). `onReplay` ne déclenche jamais d’interstitiel.
+- **Aucun appel ailleurs** : Arène, Amical, Salon, Défi du jour, Saison, Ligue et Boutique n’appellent jamais `maybeShowInterstitial`.
+- **Comptage sérialisé** : à chaque fin de niveau d’Aventure non dupliquée (`commitPlayResult` → `recordAdventureLevelForAds`), `levelsPlayedSinceUnlock` et `levelsSinceLastInterstitial` sont incrémentés (victoire ou défaite, pub affichée ou non). La victoire qui débloque le chapitre 1 (`level-6`) appelle `syncUnlock(next, { countSessionLevel: true })` pour laisser `levelsPlayedSinceUnlock = 0`.
+- **Règles & priorité** (`adsInterstitialActions.ts` + `canShowInterstitial`) :
+  - Pubs disponibles, débloquées (`chapter-1/level-6`), consentement `canRequestAds()`, `mode === 'adventure'`, pas le 1er niveau de la session, ≥ 3 niveaux joués depuis le déblocage puis depuis la dernière pub, ≥ 4 min depuis la dernière interstitielle, ≥ 5 min depuis la dernière vidéo récompensée, ≤ 6 par jour.
+  - Sautée si une autre fenêtre/cinématique est active ou en attente : `hasPromptShownInSession()`, `hasPendingOverlaySlots()` (`overlaySlot.ts`), déblocage de l’Arène (`showArenaUnlock`), rappel en ligne (`onlineSlot`), ou cinématique de sanctuaire (`useSanctuaryStore.getState().pendingBuilds.length > 0`).
+  - Timeout de chargement strict de `2000 ms` (`ADS_CONFIG.interstitial.loadTimeoutMs`) : sautée sans attente visible.
+  - Préchargement silencieux de la pub suivante via `useAds()` et après chaque affichage.
+- **Expérience** :
+  - Pause/reprise audio via `pauseAudioForAd()` / `resumeAudioAfterAd()` dans un bloc `finally`.
+  - Bouton retour Android intercepté pendant la pub (`registerBackHandler('ads-interstitial-active', () => true)`) pour qu’aucune action du jeu ne se déclenche dessous.
+  - Si l’application passe en arrière-plan (`visibilitychange` → `hidden`) pendant la pub, la fermeture renvoie proprement sur la carte (`backgrounded: true` → `sequence.reset(); onExit()`).
+- **Analytics Supabase** :
+  - `ad_interstitial_shown` : `{ levelId, levelsSinceLast }` (lu avant la remise à zéro).
+  - `ad_interstitial_skipped` : `{ reason }` (aucun événement envoyé lorsque `reason === 'locked'`).
+- **Pilotage `ClockPort` en E2E** : en `DEV`, `getAdsClock()` lit `window.__FAS_ADS_E2E__.nowMs` (lorsqu’aucune horloge custom n’est injectée via `setAdsClockPort`).
+- **Tests** :
+  - Unitaires : `apps/mobile/src/modules/ads/store/adsInterstitialActions.test.ts` (toutes les raisons de refus, `locked` silencieux, timeout 2 s, pause/reprise audio, back Android, arrière-plan, `ad_interstitial_shown`, préchargement suivant).
+  - E2E Playwright : `apps/mobile/e2e/adsInterstitial.spec.ts` (3e niveau après ch. 1, `< 4 min`, après vidéo récompensée, priorité `ArenaUnlockDialog` au niveau 22).

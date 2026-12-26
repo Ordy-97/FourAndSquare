@@ -73,8 +73,13 @@ export interface InterstitialContext {
   readonly otherPromptShown: boolean;
 }
 
+export type InterstitialGameMode =
+  'adventure' | 'arena' | 'friendly' | 'salon' | 'daily' | 'season' | 'league' | 'shop';
+
 export interface MaybeShowInterstitialInput {
-  readonly isAdventure: boolean;
+  readonly mode?: InterstitialGameMode;
+  readonly isAdventure?: boolean;
+  readonly levelId?: string;
   readonly isFirstLevelOfSession?: boolean;
   readonly otherPromptShown?: boolean;
 }
@@ -88,6 +93,7 @@ export interface AdsE2eCallEntry {
 }
 
 export interface AdsE2eConfig {
+  readonly nowMs?: number;
   readonly consentStatus?: ConsentStatus;
   readonly canRequestAds?: boolean;
   readonly privacyOptionsRequired?: boolean;

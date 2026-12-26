@@ -5,9 +5,9 @@
 ## État actuel
 
 - Branche en cours : `feat/ads-rewarded-ui`
-- Dernier commit : `85d65d7` (`feat/ads-rewarded-ui` depuis `63b9cfd`)
-- Dernier `pnpm check` : `stylelint` 0, `typecheck` 3 packages 0, `pnpm test` vert (`312` game-core + `10` ui + `913` mobile), `pnpm build` vert (PWA `262` entrées / `7471.92 KiB`), `eslint` sur 100 % des fichiers créés/modifiés = 0 erreur (dont `ShopScreen.tsx` découpé avec `ShopMainBody.tsx`) ; `eslint .` global rouge uniquement sur 36 erreurs préexistantes de `feat/rewards-module` hors périmètre (26 décembre 2026)
-- Dernier `pnpm e2e` : `adsRewarded.spec.ts` (4/4 : `(a)`–`(d)`) + `adsFoundation.spec.ts` (2/2) = **6/6 verts** (`E2E_WORKERS=1`, 26 décembre 2026)
+- Dernier commit : en cours (`feat/ads-rewarded-ui`, précédent `85d65d7` / `73b24b5`)
+- Dernier `pnpm check` : `stylelint` 0, `typecheck` 3 packages 0, `pnpm test` vert (`312` game-core + `10` ui + `916` mobile), `pnpm build` vert (PWA `262` entrées / `7475.30 KiB`), `eslint` fichiers créés/modifiés = 0 erreur (36 erreurs préexistantes de `feat/rewards-module` hors périmètre) (26 décembre 2026)
+- Dernier `pnpm e2e` : `adsInterstitial.spec.ts` (2/2 verts), `adsRewarded.spec.ts` (4/4 verts), `adsFoundation.spec.ts` (2/2 sur `task-273` ; 1/2 en cold-start `adsFoundation:14` lors de la repasse) (`E2E_WORKERS=1`, 26 décembre 2026)
 - Mis à jour le : 26 décembre 2026
 
 ## Reprise rapide
@@ -70,6 +70,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | ADS-ECONOMY          | Recharge vies variable (`5`/`15 min`, `getLifeRegenIntervalMs`, `formatFullRecharge`, pont `registerAdsEconomyBridge` sans cycle, basculement sans perte), audit push/i18n, économie v4 (`adRewardsClaimed`) et 4 services purs vidéo (`grantAdLife`, `refundDefeatLife`, `doubleVictoryCoins`, `doubleChestCoins`), prix boutique 80/200 inchangés                                                                                   | Validé  | `9eff112` · [ads.md](ads.md)                                                    |
 | REWARDS-P1-P8        | Module Récompenses complet derrière flag `rewards` off (maquettes, `creditReward` atomique, coffres bois/argent/or/étoilé + réserve + timers + `fast-check`, `dailyGift` 7j, quêtes du jour + `/quests` + widget, `ChestArt`, `MapRewardsSidebarItem`, avatar Profil & Collection, `/rewards`, séquence démarrage + `/rewards/open/:chestId`, `VictoryModal` enrichi, Boutique 1 colonne 4 rayons, 3 E2E rewards + `shop`/`darkMode`) | Validé  | `71d83a8`–`5824cde` · [rewards.md](rewards.md)                                  |
 | ADS-REWARDED-UI      | Prompt pub 3 : `RewardedAdButton` (`life`/`refundLife`/`doubleCoins`/`doubleChest`), pont pause/reprise Howler, verrou anti double-tap, 5 events analytics, 5 placements (`NoLivesView`, `DefeatModal`, `VictoryRewards`, `ChapterStarChestCard` derrière flag `rewards`, `ShopLivesSection`), `coinsEarned` dans `doubleVictoryCoins`, FR/EN `ads`, tests composant & E2E `(a)`–`(d)`                                                | Validé  | `85d65d7` · [ads.md](ads.md)                                                    |
+| ADS-INTERSTITIALS    | Prompt pub 4 : interstitiels Aventure (déclencheur unique fermeture `PlayResultDialog`, comptage sérialisé, `sessionPromptArbiter` + `hasPendingOverlaySlots` + sanctuaire + Arène, timeout 2 s, pause/reprise audio, back Android, retour arrière-plan, `ad_interstitial_shown`/`skipped` sans `locked`, `ClockPort` E2E, tests unitaires & E2E)                                                                                    | Validé  | à renseigner · [ads.md](ads.md)                                                 |
 
 ## Questions ouvertes
 

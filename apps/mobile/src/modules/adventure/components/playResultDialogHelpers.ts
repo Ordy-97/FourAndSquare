@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { useAdventurePlayLoop } from '../hooks/useAdventurePlayLoop.js';
 import type { useResultSequence } from '../hooks/useResultSequence.js';
 import type { AdventureLevel } from '../model/types.js';
@@ -7,6 +7,7 @@ import { useSettingsStore } from '../../settings/index.js';
 import { extractResultStats, resolveBonusesOffered } from './PlayResultFeedback.js';
 import type { VictorySanctuarySummary } from './VictoryModal/VictorySanctuaryCard.js';
 import type { QuestId, VictoryChestSummary } from '../../rewards/index.js';
+import { runExitWithInterstitial } from './playResultInterstitial.js';
 
 export const NON_DIALOG_PHASES = new Set([
   'illuminate',
@@ -38,40 +39,51 @@ export function usePostResultExitEffect(
   }, [phase, isSheetOpen, loop, onExit]);
 }
 
-export function usePlayResultDialogHandlers(
-  loop: ReturnType<typeof useAdventurePlayLoop>,
-  sequence: ReturnType<typeof useResultSequence>,
-  onExit: () => void,
-  feedback: { readonly isSheetOpen: boolean; readonly dismissIfIgnored: () => void },
-) {
-  const handleNext = () => {
-    if (feedback.isSheetOpen) return;
-    feedback.dismissIfIgnored();
-    sequence.handleContinue();
-    if (loop.showArenaUnlock) loop.dismissResultDialog();
-    else onExit();
-  };
-  const handleReplay = () => {
-    if (feedback.isSheetOpen) return;
-    feedback.dismissIfIgnored();
-    sequence.reset();
-    loop.handleReplay();
-  };
-  const handleClose = () => {
-    if (feedback.isSheetOpen) return;
-    feedback.dismissIfIgnored();
-    sequence.reset();
-    if (loop.showArenaUnlock) loop.dismissResultDialog();
-    else onExit();
-  };
+export interface PlayResultDialogHandlerOptions {
+  readonly loop: ReturnType<typeof useAdventurePlayLoop>;
+  readonly sequence: ReturnType<typeof useResultSequence>;
+  readonly levelId: string;
+  readonly onExit: () => void;
+  readonly feedback: { readonly isSheetOpen: boolean; readonly dismissIfIgnored: () => void };
+  readonly hasOtherOverlay: boolean;
+}
 
+export function usePlayResultDialogHandlers(opts: PlayResultDialogHandlerOptions) {
+  const { loop, sequence, levelId, onExit, feedback, hasOtherOverlay } = opts;
+  const exitingRef = useRef(false);
+  const finish = () => (loop.showArenaUnlock ? loop.dismissResultDialog() : onExit());
+  const proceedToMap = () => {
+    sequence.reset();
+    finish();
+  };
+  const proceedNext = () => {
+    sequence.handleContinue();
+    finish();
+  };
+  const triggerExit = (proceed: () => void) => {
+    if (feedback.isSheetOpen) return;
+    feedback.dismissIfIgnored();
+    runExitWithInterstitial({
+      levelId,
+      exitingRef,
+      showArenaUnlock: loop.showArenaUnlock,
+      hasOtherOverlay,
+      proceed,
+      proceedCleanToMap: proceedToMap,
+    });
+  };
   usePostResultExitEffect(loop, sequence.phase, feedback.isSheetOpen, onExit);
   return {
-    onContinue: handleNext,
-    onReplay: handleReplay,
-    onNextLevel: handleNext,
-    onClose: handleClose,
-    onBackToMap: handleClose,
+    onContinue: () => triggerExit(proceedNext),
+    onNextLevel: () => triggerExit(proceedNext),
+    onClose: () => triggerExit(proceedToMap),
+    onBackToMap: () => triggerExit(proceedToMap),
+    onReplay: () => {
+      if (feedback.isSheetOpen) return;
+      feedback.dismissIfIgnored();
+      sequence.reset();
+      loop.handleReplay();
+    },
   };
 }
 

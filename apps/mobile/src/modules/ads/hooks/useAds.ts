@@ -26,7 +26,11 @@ export interface UseAdsResult {
   ) => Promise<WatchRewardedResult>;
   readonly maybeShowInterstitial: (
     ctx: MaybeShowInterstitialInput,
-  ) => Promise<{ shown: boolean; reason?: string }>;
+  ) => Promise<{
+    readonly shown: boolean;
+    readonly reason?: string;
+    readonly backgrounded?: boolean;
+  }>;
   readonly showPrivacyOptions: () => Promise<void>;
   readonly recordLevelPlayed: () => Promise<void>;
 }
@@ -39,6 +43,7 @@ function useAdsPreloadEffects(
     readonly isUnlocked: boolean;
     readonly canRequestAds: boolean;
     readonly rewardedReady: boolean;
+    readonly interstitialReady: boolean;
   },
 ): void {
   useEffect(() => {
@@ -57,6 +62,18 @@ function useAdsPreloadEffects(
     }
     void useAdsStore.getState().preloadRewarded();
   }, [flags.canRequestAds, flags.isAvailable, flags.isUnlocked, flags.rewardedReady]);
+
+  useEffect(() => {
+    if (
+      !flags.isAvailable ||
+      !flags.isUnlocked ||
+      !flags.canRequestAds ||
+      flags.interstitialReady
+    ) {
+      return;
+    }
+    void useAdsStore.getState().preloadInterstitial();
+  }, [flags.canRequestAds, flags.isAvailable, flags.isUnlocked, flags.interstitialReady]);
 }
 
 function useAdsCallbacks(completedLevels: AdsProgressSnapshot['completedLevels']) {
@@ -103,6 +120,7 @@ export function useAds(): UseAdsResult {
       isUnlocked,
       canRequestAds,
       rewardedReady: s.rewardedReady,
+      interstitialReady: s.interstitialReady,
     },
   );
   const callbacks = useAdsCallbacks(completedLevels);
