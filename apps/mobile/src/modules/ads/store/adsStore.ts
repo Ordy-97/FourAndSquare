@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createDefaultAdsState } from '../model/index.js';
+import { syncMetaAnalyticsConsent } from '../services/metaEventsBridge.js';
 import { resolveAdsPort } from '../services/resolveAdsPort.js';
 import { getAdsStorage } from '../storage/adsStorage.js';
 import { runMaybeShowInterstitial, runPreloadInterstitial } from './adsInterstitialActions.js';
@@ -36,7 +37,10 @@ export const useAdsStore = create<AdsStoreState>((set, get) => {
     adsState: createDefaultAdsState(''),
     load: () => runLoadAds(ctx),
     prepareConsent: () => runPrepareConsent(ctx),
-    showPrivacyOptions: () => resolveAdsPort().showPrivacyOptions(),
+    showPrivacyOptions: async () => {
+      await resolveAdsPort().showPrivacyOptions();
+      await syncMetaAnalyticsConsent();
+    },
     syncUnlock: (progress, options) => runSyncUnlock(ctx, progress, options),
     preloadRewarded: () => runPreloadRewarded(ctx),
     preloadInterstitial: () => runPreloadInterstitial(ctx),

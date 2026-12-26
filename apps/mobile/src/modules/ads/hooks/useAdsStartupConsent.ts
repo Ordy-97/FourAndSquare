@@ -8,6 +8,7 @@ import {
   hasStartupSplashShown,
   isStartupSplashBypassedInDev,
 } from '../../../shared/startup/index.js';
+import { syncMetaAnalyticsConsent } from '../services/metaEventsBridge.js';
 import { resolveAdsPort } from '../services/resolveAdsPort.js';
 import { useAdsStore } from '../store/adsStore.js';
 
@@ -37,6 +38,7 @@ export function useAdsStartupConsent(): void {
         .prepareConsent()
         .then((consent) => {
           if (consent.formShown) recordSessionPrompt('adsConsent');
+          return syncMetaAnalyticsConsent();
         })
         .catch(() => undefined)
         .finally(() => release());

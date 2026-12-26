@@ -1,8 +1,37 @@
 import type { MutableRefObject } from 'react';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
-import { isAdsUnlocked, resolveAdsPort, useAdsStore } from '../../ads/index.js';
+import {
+  isAdsUnlocked,
+  resolveAdsPort,
+  trackMetaLevelAchieved,
+  trackMetaTutorialCompleted,
+  useAdsStore,
+} from '../../ads/index.js';
 import { useEconomyStore, type EconomyData } from '../../economy/index.js';
 import { useSanctuaryStore } from '../../sanctuary/index.js';
+
+export function recordAdventureMetaProgress(
+  levelNumber: number,
+  isVictory: boolean,
+  isFirstWin: boolean,
+): void {
+  if (!isVictory || !isFirstWin) return;
+  if (levelNumber === 1) void trackMetaTutorialCompleted();
+  else void trackMetaLevelAchieved(levelNumber);
+}
+
+export function recordAdventurePostCommit(
+  levelNumber: number,
+  prev: EconomyData,
+  res: {
+    readonly nextEconomy: EconomyData;
+    readonly isVictory: boolean;
+    readonly isFirstWin: boolean;
+  },
+): void {
+  recordAdventureLevelForAds(prev, res.nextEconomy);
+  recordAdventureMetaProgress(levelNumber, res.isVictory, res.isFirstWin);
+}
 
 export function recordAdventureLevelForAds(prev: EconomyData, next: EconomyData): void {
   const adsStore = useAdsStore.getState();

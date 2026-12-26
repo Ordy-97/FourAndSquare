@@ -290,3 +290,85 @@ select * from public.get_daily_solve_rate((now() at time zone 'UTC')::date);
 | `cosmetic_granted`           | Objet cosmétique acquis                     | `item_id`, `type`, `source`                         |
 | `cosmetic_equipped`          | Objet cosmétique équipé                     | `item_id`, `type`, `source`                         |
 | `migration_failed`           | Échec de migration d'une sauvegarde locale  | `key`                                               |
+
+---
+
+## 10. Revenus publicitaires (`ad_paid`) & ROAS J0–J7
+
+Chaque impression publicitaire AdMob dont le revenu est connu (`valueMicros > 0` et `currency` non vide) envoie l'événement `ad_paid` dans `analytics_events` (la colonne `platform` existante est renseignée automatiquement ; `analytics_opt_out = '1'` bloque tout envoi).
+
+- **Propriétés** : `{ format: 'rewarded' | 'interstitial', placement, valueMicros, currency }`
+
+### Requête SQL : revenu publicitaire par cohorte d'installation (J0 à J7)
+
+```sql
+with install_cohorts as (
+  select
+    device_id,
+    min((created_at at time zone 'UTC')::date) as install_date
+  from analytics_events
+  where device_id is not null
+  group by device_id
+),
+ad_revenues as (
+  select
+    e.device_id,
+    c.install_date,
+    ((e.created_at at time zone 'UTC')::date - c.install_date) as day_since_install,
+    e.properties->>'currency' as currency,
+    (e.properties->>'valueMicros')::numeric / 1000000.0 as revenue
+  from analytics_events e
+  join install_cohorts c on c.device_id = e.device_id
+  where e.event_name = 'ad_paid'
+    and e.device_id is not null
+    and (e.properties->>'valueMicros') is not null
+    and ((e.created_at at time zone 'UTC')::date - c.install_date) between 0 and 7
+)
+select
+  install_date,
+  coalesce(currency, 'UNKNOWN') as currency,
+  day_since_install,
+  count(*) as paid_impressions,
+  count(distinct device_id) as monetized_devices,
+  round(sum(revenue), 6) as daily_revenue
+from ad_revenues
+group by install_date, currency, day_since_install
+order by install_date desc, currency, day_since_install asc;
+
+-- Synthèse ROAS J7 (revenu cumulé J0–J7 par cohorte d'installation) :
+with install_cohorts as (
+  select
+    device_id,
+    min((created_at at time zone 'UTC')::date) as install_date
+  from analytics_events
+  where device_id is not null
+  group by device_id
+),
+cohort_sizes as (
+  select install_date, count(*) as installed_devices
+  from install_cohorts
+  group by install_date
+),
+ad_revenues_d7 as (
+  select
+    c.install_date,
+    e.properties->>'currency' as currency,
+    sum((e.properties->>'valueMicros')::numeric / 1000000.0) as revenue_d0_d7
+  from analytics_events e
+  join install_cohorts c on c.device_id = e.device_id
+  where e.event_name = 'ad_paid'
+    and e.device_id is not null
+    and (e.properties->>'valueMicros') is not null
+    and ((e.created_at at time zone 'UTC')::date - c.install_date) between 0 and 7
+  group by c.install_date, e.properties->>'currency'
+)
+select
+  s.install_date,
+  s.installed_devices,
+  coalesce(r.currency, 'USD') as currency,
+  round(coalesce(r.revenue_d0_d7, 0), 6) as revenue_d0_d7,
+  round(coalesce(r.revenue_d0_d7, 0) / nullif(s.installed_devices, 0), 6) as arpu_d7
+from cohort_sizes s
+left join ad_revenues_d7 r on r.install_date = s.install_date
+order by s.install_date desc, currency;
+```

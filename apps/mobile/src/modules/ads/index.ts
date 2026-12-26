@@ -1,6 +1,9 @@
 export {
   ADS_CONFIG,
   ADS_STORAGE_KEY,
+  META_EVENTS_STORAGE_KEY,
+  META_MILESTONE_LEVELS,
+  META_REQUIRED_TCF_PURPOSES,
   ADMOB_TEST_APP_ID,
   ADMOB_TEST_REWARDED_ID,
   ADMOB_TEST_INTERSTITIAL_ID,
@@ -24,6 +27,13 @@ export type {
   InterstitialContext,
   InterstitialGameMode,
   MaybeShowInterstitialInput,
+  TcfConsentSnapshot,
+  MetaConsentReason,
+  MetaConsentDecision,
+  AdImpressionMetaInput,
+  MetaEventParams,
+  AnalyticsAdsPort,
+  MetaEventsHistory,
   AdsE2eRewardedOutcome,
   AdsE2eInterstitialOutcome,
   AdsE2eCallEntry,
@@ -69,3 +79,25 @@ export type {
   RewardedAdOutcome,
 } from './services/rewardedAdService.js';
 export { pauseAudioForAd, resumeAudioAfterAd } from './services/adAudioBridge.js';
+export { hasTcfPurposeConsent, evaluateMetaConsent } from './services/metaConsent.js';
+export {
+  noopAnalyticsAdsAdapter,
+  createNativeMetaAnalyticsAdapter,
+  resolveAnalyticsAdsPort,
+  setAnalyticsAdsPortForTest,
+  resetAnalyticsAdsPort,
+} from './services/metaAnalyticsAdapter.js';
+export {
+  syncMetaAnalyticsConsent,
+  trackMetaTutorialCompleted,
+  trackMetaLevelAchieved,
+  hasKnownAdRevenue,
+  handlePaidAdEvent,
+  registerAdsPaidEventsBridge,
+  resetAdsPaidEventsBridgeForTest,
+} from './services/metaEventsBridge.js';
+export {
+  getMetaEventsStorage,
+  setMetaEventsStoragePort,
+  resetMetaEventsStoragePort,
+} from './storage/metaEventsStorage.js';

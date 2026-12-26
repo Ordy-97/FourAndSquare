@@ -18,6 +18,15 @@ export type {
   AdsE2eCallEntry,
   AdsE2eConfig,
 } from './types.js';
+export type {
+  TcfConsentSnapshot,
+  MetaConsentReason,
+  MetaConsentDecision,
+  AdImpressionMetaInput,
+  MetaEventParams,
+  AnalyticsAdsPort,
+  MetaEventsHistory,
+} from './metaTypes.js';
 
 export {
   adsDailyCountsSchema,

@@ -1,6 +1,11 @@
 export const ADS_STORAGE_KEY = 'fourandsquare:ads:v1';
 export const ADS_STORAGE_SCHEMA_VERSION = 1;
 
+export const META_EVENTS_STORAGE_KEY = 'fourandsquare:meta_events:v1';
+export const META_EVENTS_SCHEMA_VERSION = 1;
+export const META_MILESTONE_LEVELS = Object.freeze([3, 5, 10] as const);
+export const META_REQUIRED_TCF_PURPOSES = Object.freeze([1, 7] as const);
+
 export const ADMOB_TEST_APP_ID = 'ca-app-pub-3940256099942544~3347511713';
 export const ADMOB_TEST_REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917';
 export const ADMOB_TEST_INTERSTITIAL_ID = 'ca-app-pub-3940256099942544/1033173712';

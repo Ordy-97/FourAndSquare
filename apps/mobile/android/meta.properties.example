@@ -1,0 +1,5 @@
+# Copy to apps/mobile/android/meta.properties (ignored by git)
+# or set facebook_app_id / facebook_client_token in ~/.gradle/gradle.properties (or META_APP_ID / META_CLIENT_TOKEN env vars).
+# Never commit production Meta credentials.
+facebook_app_id=
+facebook_client_token=

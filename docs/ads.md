@@ -184,3 +184,36 @@ Implémentés dans `apps/mobile/src/modules/economy/services/adRewardsService.ts
 - **Tests** :
   - Unitaires : `apps/mobile/src/modules/ads/store/adsInterstitialActions.test.ts` (toutes les raisons de refus, `locked` silencieux, timeout 2 s, pause/reprise audio, back Android, arrière-plan, `ad_interstitial_shown`, préchargement suivant).
   - E2E Playwright : `apps/mobile/e2e/adsInterstitial.spec.ts` (3e niveau après ch. 1, `< 4 min`, après vidéo récompensée, priorité `ArenaUnlockDialog` au niveau 22).
+
+## Attribution Meta SDK (Android natif, Prompt pub 5)
+
+- **Dépendance** : `com.facebook.android:facebook-core:19.0.1` dans `apps/mobile/android/app/build.gradle`.
+- **Identifiants hors dépôt** : `facebook_app_id` et `facebook_client_token` sont générés en ressources `resValue` depuis (par ordre de priorité) `META_APP_ID` / `META_CLIENT_TOKEN`, propriétés Gradle (`~/.gradle/gradle.properties` ou `apps/mobile/android/gradle.properties` local), ou `apps/mobile/android/meta.properties` (ignoré par git ; modèle : `apps/mobile/android/meta.properties.example`).
+- **Manifest** : démarrage et collecte coupés par défaut (`com.facebook.sdk.AutoInitEnabled = false`, `AutoLogAppEventsEnabled = false`, `AdvertiserIDCollectionEnabled = false`).
+- **Plugin Capacitor local Kotlin** : `MetaEvents` (`apps/mobile/android/app/src/main/java/com/fourandsquare/game/MetaEventsPlugin.kt`, enregistré dans `MainActivity.java`) :
+  - `getTcfConsent()` : lit `IABTCF_gdprApplies` et `IABTCF_PurposeConsents` dans les `SharedPreferences` par défaut (`${packageName}_preferences`).
+  - `enable()` : appelle `FacebookSdk.fullyInitialize()`, réactive `AutoInitEnabled`, `AutoLogAppEventsEnabled` et `AdvertiserIDCollectionEnabled`, puis déclenche `AppEventsLogger.activateApp` (`fb_mobile_activate_app`) une fois par lancement.
+  - `disable()` : coupe la collecte automatique et l’identifiant publicitaire.
+  - `logEvent(name, params)` / `logAdImpression(valueMicros, currency, format)` : ne font rien tant que `!isEnabled || !FacebookSdk.isInitialized()`.
+- **Port TypeScript** : `AnalyticsAdsPort` (`services/metaAnalyticsAdapter.ts`), avec adaptateur natif uniquement sur `android_app` + drapeau `ads`, et `noopAnalyticsAdsAdapter` sur PWA, web et tests.
+- **Règles de consentement (`services/metaConsent.ts`)** :
+  - `analytics_opt_out` actif → bloqué.
+  - `IABTCF_gdprApplies === 0` (ex. Philippines) → autorisé.
+  - `IABTCF_gdprApplies === 1` → autorisé uniquement si les finalités TCF **1** (stockage/accès) et **7** (mesure de performance publicitaire) valent `'1'`.
+  - Valeur absente/inconnue → bloqué (fail-closed).
+  - Revérifié à chaque lancement (`useAdsStartupConsent`) et après chaque passage par « Confidentialité et publicités » (`adsStore.showPrivacyOptions` / `SettingsAdsPrivacySection`).
+- **Événements envoyés à Meta (`services/metaEventsBridge.ts`)** :
+  - `fb_mobile_activate_app` : automatique à l’activation du SDK.
+  - `fb_mobile_tutorial_completion` : fin du tutoriel gamifié (niveau 1, une seule fois, stocké dans `fourandsquare:meta_events:v1`).
+  - `fb_mobile_level_achieved` (`fb_level = 3, 5, 10`) : première victoire de ces niveaux d’Aventure uniquement (une seule fois chacun).
+  - `AdImpression` (`AppEventsConstants.EVENT_NAME_AD_IMPRESSION`) : depuis `onPaidEvent` du module `ads`. `@capacitor-community/admob@8.5.1` expose `valueMicros` et `currencyCode` via `AdMobRevenueData`. **Si le plugin ne fournit pas de revenu (`valueMicros <= 0`, absent ou devise vide), aucune valeur inventée n’est envoyée** : `AdImpression` est envoyé sans valeur et `ad_paid` n’est pas émis vers Supabase.
+
+### Vérification manuelle (Gestionnaire d’événements Meta)
+
+1. Renseigner `facebook_app_id` et `facebook_client_token` dans `~/.gradle/gradle.properties` ou `apps/mobile/android/meta.properties` (jamais commité).
+2. Compiler et installer un build Android (`pnpm android:sync` puis Android Studio / `gradlew assembleDebug`).
+3. Ouvrir **Meta Events Manager** → sélectionner l’app → onglet **« Tester les événements »** (ajouter l’identifiant publicitaire Android / AAID de l’appareil de test si requis).
+4. **Test refus RGPD (EEE)** : refuser les finalités TCF 1 ou 7 dans le message UMP → vérifier qu’aucun événement n’arrive dans « Tester les événements ».
+5. **Test activation** : ouvrir **Paramètres → Confidentialité et publicités**, accepter les finalités TCF 1 et 7 (ou tester hors EEE avec `IABTCF_gdprApplies = 0`) → vérifier l’arrivée de `fb_mobile_activate_app`.
+6. Terminer le niveau 1 puis gagner les niveaux 3, 5 et 10 → vérifier `fb_mobile_tutorial_completion` et `fb_mobile_level_achieved` (`fb_level`: 3, 5, 10), chacun émis une seule fois.
+7. Visionner une vidéo récompensée ou une interstitielle → vérifier `AdImpression` (avec montant et devise si AdMob remonte l’ILRD, sans valeur sinon) et vérifier la ligne `ad_paid` correspondante dans Supabase (`analytics_events`).

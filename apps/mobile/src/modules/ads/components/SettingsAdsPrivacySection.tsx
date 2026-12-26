@@ -6,6 +6,7 @@ import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
 import { useTranslation } from 'react-i18next';
+import { syncMetaAnalyticsConsent } from '../services/metaEventsBridge.js';
 import { resolveAdsPort } from '../services/resolveAdsPort.js';
 
 const CARD_SX = {
@@ -30,7 +31,10 @@ export function SettingsAdsPrivacySection(): ReactNode {
 
   const handleOpen = (): void => {
     setOpening(true);
-    void port.showPrivacyOptions().finally(() => setOpening(false));
+    void port
+      .showPrivacyOptions()
+      .then(() => syncMetaAnalyticsConsent())
+      .finally(() => setOpening(false));
   };
 
   return (
