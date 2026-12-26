@@ -133,3 +133,32 @@ Implémentés dans `apps/mobile/src/modules/economy/services/adRewardsService.ts
   - `doubledChestChapters: number[]`
 - Migration `v3 → v4` testée (ainsi que `v1 → v4` / `v2 → v4` via les tests existants) : un double appel avant ou après rechargement ne crédite jamais deux fois.
 - Prix de la boutique inchangés dans `apps/mobile/src/modules/shop/data/shopCatalog.json` (`80` pièces pour +1 vie, `200` pièces pour la recharge complète).
+- `doubleVictoryCoins` accepte désormais une propriété optionnelle `coinsEarned` afin de doubler exactement le montant affiché/gagné dans `VictoryModal` (tout en conservant le repli sur `computeLevelReward` si omis).
+
+## Composant unique `RewardedAdButton` & placements (Prompt pub 3)
+
+- **Composant** : `apps/mobile/src/modules/ads/components/RewardedAdButton.tsx` (hook `useRewardedAdButton.ts`, service `rewardedAdService.ts`, pont audio `adAudioBridge.ts`, styles `RewardedAdButton.module.scss`).
+- **Props** : `kind` (`'life' | 'refundLife' | 'doubleCoins' | 'doubleChest'`), `placement`, `levelId`, `resultId`, `victoryContext`, `chapterNumber`, `onRewarded`, `disabled`, `fullWidth`, `borderRadius`, `variant`.
+- **États** :
+  - `hidden` (retourne `null`) si `!isAvailable || !isUnlocked` ou si déjà utilisé pour ce `resultId` / `chapterNumber`.
+  - `ready` (bouton secondaire `outlined`, zone tactile ≥ 48 px, icône `OndemandVideoOutlined`, libellés FR/EN : `+1 vie`, `Récupère ta vie`, `Pièces ×2`, `Coffre ×2`).
+  - `loading` (spinner, désactivé, verrou synchrone anti double-tap dans `adsRewardedActions.ts` + `useRewardedAdButton.ts`).
+  - `unavailable` (`Vidéo indisponible`, désactivé).
+  - `dailyCap` (`Reviens demain`, désactivé ; limite partagée `lives` entre `life` et `refundLife`).
+- **Audio & retour** :
+  - Pendant `showRewarded` : `pauseAudioForAd()` appelle `suspendForBackground()` et `setMuted(true)` sur Howler ; `resumeAudioAfterAd()` restaure systématiquement l’état dans un bloc `finally`.
+  - Récompense créditée uniquement si `{ rewarded: true }`, suivie d’une vibration légère (`capacitorHapticsPort.impact('light')`) et du son `star` si l’audio n’est pas coupé.
+  - Si la vidéo est fermée avant la fin (`{ rewarded: false }`) : aucun gain, quota inchangé, message court `Regarde jusqu’au bout pour gagner la récompense`.
+- **Placements autorisés (nulle part ailleurs)** :
+  1. `NoLivesView` (`LevelModalFooter`, `ObjectiveDialogFooter`) : bouton `+1 vie` au-dessus du bouton Salon libre.
+  2. `ResultDialog` / `DefeatModal` (`DefeatLifeRefundSlot`) : bouton `Récupère ta vie` si une vie vient d’être perdue et que les vies ne sont pas pleines (`lives < MAX_LIVES`).
+  3. `VictoryModal` / `VictoryRewards` (`VictoryRewardTiles`) : bouton `Pièces ×2` sous les tuiles de gain, affiché uniquement lorsque la séquence est terminée (`phase === 'ready'`). Anime le compteur de pièces vers le nouveau total et met à jour `resultSequenceStore` (`ADD_DOUBLED_COINS`).
+  4. Coffre de chapitre (`ChapterStarChestCard` dans `RewardsScreen`, seul écran appelant `economyStore.claimChest`) : bouton `Coffre ×2` une fois le coffre réclamé. **Note** : `RewardsScreen` est actuellement derrière le drapeau `rewards` (`off` par défaut).
+  5. Boutique (`ShopLivesSection` / `ShopLifeAdCard`) : carte `Vidéo : +1 vie` à côté des achats en pièces (masquée si `!isAvailable || !isUnlocked`).
+  - Aucun bouton vidéo en Arène, Amical, Salon ni Défi du jour.
+- **Analytics Supabase** (`analyticsService.track`) : `ad_rewarded_offered`, `ad_rewarded_started`, `ad_rewarded_completed`, `ad_rewarded_dismissed`, `ad_rewarded_unavailable` avec `{ placement, kind, levelId }`.
+- **E2E Playwright** (`apps/mobile/e2e/adsRewarded.spec.ts`) :
+  - `(a)` avant la fin du chapitre 1 : aucun bouton vidéo.
+  - `(b)` après le chapitre 1, perte des vies → `+1 vie` dans `NoLivesView` → lancement du niveau.
+  - `(c)` victoire → `Pièces ×2` → total `+200` et `1200` en stockage → bouton disparu.
+  - `(d)` PWA (`NoopAdsAdapter`) : aucun bouton vidéo nulle part (carte, boutique, victoire).

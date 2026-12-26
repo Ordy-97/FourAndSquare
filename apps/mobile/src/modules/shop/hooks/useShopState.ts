@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { BonusId } from '@fourandsquare/game-core';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import {
   getShopIntroStage,
@@ -70,6 +71,21 @@ function useShopGiftGuide(
   };
 }
 
+function useShopAdLifeCallback(
+  effects: ReturnType<typeof usePurchaseEffects>,
+  action: ReturnType<typeof useShopPurchaseAction>,
+) {
+  const { t } = useTranslation();
+  return useCallback(
+    (rect: DOMRect | null) => {
+      effects.triggerBurst(rect, '+1 ♥', 'var(--mui-palette-secondary-main)', ['lives']);
+      action.setErrorMessage(null);
+      action.setSuccessMessage(t('ads.rewarded.shopLifeToast'));
+    },
+    [action, effects, t],
+  );
+}
+
 export function useShopState() {
   const navigate = useNavigate();
   const economy = useEconomy();
@@ -85,19 +101,17 @@ export function useShopState() {
     triggerBurst: effects.triggerBurst,
   });
   const onOfferFeedback = useCallback(
-    (msg: string, isError?: boolean) => {
-      if (isError) action.setErrorMessage(msg);
-      else action.setSuccessMessage(msg);
-    },
+    (msg: string, isError?: boolean) =>
+      isError ? action.setErrorMessage(msg) : action.setSuccessMessage(msg),
     [action],
   );
   const offers = useShopRewardsOffers(onOfferFeedback);
   const giftGuide = useShopGiftGuide(economy.grantBonus, navigate);
-  const handleBack = useCallback(() => {
-    if (window.history.length > 1) void navigate(-1);
-    else void navigate('/');
-  }, [navigate]);
-
+  const handleBack = useCallback(
+    () => void (window.history.length > 1 ? navigate(-1) : navigate('/')),
+    [navigate],
+  );
+  const handleAdLifeRewarded = useShopAdLifeCallback(effects, action);
   return {
     economy,
     livesInfo,
@@ -114,6 +128,7 @@ export function useShopState() {
     offers,
     ...giftGuide,
     handleBack,
+    handleAdLifeRewarded,
     ...action,
   };
 }

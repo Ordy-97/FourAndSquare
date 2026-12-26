@@ -93,6 +93,28 @@ export function useResultModalAudioLifecycle(isDialogOpen: boolean, isVictory: b
   }, [isDialogOpen, isVictory]);
 }
 
+function buildAdProps(
+  loop: ReturnType<typeof useAdventurePlayLoop>,
+  level: AdventureLevel,
+  phase: string,
+) {
+  const playRes = loop.playResult;
+  const victoryRewardContext = playRes?.isVictory
+    ? {
+        level: { pacing: level.pacing },
+        stars: playRes.starsEarned,
+        isFirstClear: playRes.isFirstWin,
+        coinsEarned: playRes.coinsGained,
+      }
+    : undefined;
+  return {
+    resultId: playRes?.attemptId ?? loop.attemptId,
+    lifeLost: Boolean(playRes?.lifeLost),
+    victoryRewardContext,
+    isRewardSequenceReady: phase === 'ready',
+  };
+}
+
 export function buildResultDialogProps(
   props: {
     readonly loop: ReturnType<typeof useAdventurePlayLoop>;
@@ -112,8 +134,10 @@ export function buildResultDialogProps(
   },
 ) {
   const { loop, level, sequence } = props;
+  const nextNum = level.number < 72 ? level.number + 1 : null;
   return {
     levelId: level.id,
+    ...buildAdProps(loop, level, sequence.phase),
     onboardingMetrics: loop.onboardingMetrics,
     ...extractResultStats(loop.playResult),
     starSlotsConfig: level.config.starSlots,
@@ -125,9 +149,9 @@ export function buildResultDialogProps(
     onSkip: sequence.skip,
     consumesLife: level.consumesLife,
     isTutorial: !level.consumesLife,
-    hasNextLevel: Boolean(loop.nextLevel ?? level.number < 72),
-    isLastLevel: Boolean(level.number >= 72 || !loop.nextLevel),
-    nextLevelId: loop.nextLevel?.id ?? (level.number < 72 ? `level-${level.number + 1}` : null),
+    hasNextLevel: Boolean(loop.nextLevel ?? nextNum !== null),
+    isLastLevel: Boolean(nextNum === null || !loop.nextLevel),
+    nextLevelId: loop.nextLevel?.id ?? (nextNum !== null ? `level-${nextNum}` : null),
     ...extra,
     ...handlers,
   };

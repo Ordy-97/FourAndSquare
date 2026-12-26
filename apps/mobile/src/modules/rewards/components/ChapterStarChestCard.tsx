@@ -4,6 +4,7 @@ import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
+import { RewardedAdButton } from '../../ads/index.js';
 import { ChestArt } from './ChestArt.js';
 
 export interface ChapterStarChestCardProps {
@@ -31,6 +32,43 @@ const BAR_SX = {
   '& .MuiLinearProgress-bar': { bgcolor: 'var(--fas-rewards-gold-border)', borderRadius: 4 },
 } as const;
 
+function StarChestActions({
+  canClaim,
+  claimed,
+  chapterNumber,
+  onClaim,
+}: {
+  readonly canClaim: boolean;
+  readonly claimed: boolean;
+  readonly chapterNumber: number;
+  readonly onClaim?: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <>
+      {canClaim && (
+        <Button
+          size="small"
+          variant="contained"
+          onClick={onClaim}
+          sx={{ mt: 0.75, minHeight: 36, borderRadius: '999px', fontWeight: 800 }}
+        >
+          {t('rewards.chests.openAction')}
+        </Button>
+      )}
+      {claimed && (
+        <RewardedAdButton
+          kind="doubleChest"
+          placement="chapter_chest"
+          chapterNumber={chapterNumber}
+          borderRadius="999px"
+          sx={{ mt: 0.75 }}
+        />
+      )}
+    </>
+  );
+}
+
 export function ChapterStarChestCard(props: ChapterStarChestCardProps): ReactNode {
   const { t } = useTranslation();
   const canClaim =
@@ -56,16 +94,12 @@ export function ChapterStarChestCard(props: ChapterStarChestCardProps): ReactNod
         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
           {statusText}
         </Typography>
-        {canClaim ? (
-          <Button
-            size="small"
-            variant="contained"
-            onClick={props.onClaim}
-            sx={{ mt: 0.75, minHeight: 36, borderRadius: '999px', fontWeight: 800 }}
-          >
-            {t('rewards.chests.openAction')}
-          </Button>
-        ) : null}
+        <StarChestActions
+          canClaim={canClaim}
+          claimed={props.claimed}
+          chapterNumber={props.chapterNumber}
+          onClaim={props.onClaim}
+        />
       </Box>
     </Box>
   );

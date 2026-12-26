@@ -4,11 +4,11 @@
 
 ## État actuel
 
-- Branche en cours : `feat/rewards-module`
-- Dernier commit : `5824cde` (`feat/rewards-module` ; série : `71d83a8`, `b9f93c7`, `0fa9c5e`, `df32d09`, `4e7d09c`, `5824cde`)
-- Dernier `pnpm check` : vert (`eslint`, `stylelint`, `typecheck` 3 packages, `312` game-core + `10` ui + `905` mobile après correction des 3 tests `featureFlags`/`adventureLoopComponents`/`adventureSequenceCelebration`, build PWA `260` entrées / `7457.30 KiB`, 22 décembre 2026)
-- Dernier `pnpm e2e` : ciblé `rewardsQuests` + `rewardsScreen` + `rewardsStartupAndOpen` + `shop` (2/2) + `profileCosmetics` + `darkMode` (2/2) = **8/8 verts** (22 décembre 2026) ; `pnpm e2e:smoke` 15/20 (4 échecs préexistants `adventure:90` Lottie Vite, `arenaFriendDuel` 2/2, `saveTransfer` ; `darkMode` corrigé suite au renommage `Boutique` et revalidé 2/2 vert ; 22 décembre 2026)
-- Mis à jour le : 22 décembre 2026
+- Branche en cours : `feat/ads-rewarded-ui`
+- Dernier commit : en cours (`feat/ads-rewarded-ui` depuis `63b9cfd`)
+- Dernier `pnpm check` : `stylelint` 0, `typecheck` 3 packages 0, `pnpm test` vert (`312` game-core + `10` ui + `913` mobile), `pnpm build` vert (PWA `262` entrées / `7471.92 KiB`), `eslint` sur 100 % des fichiers créés/modifiés = 0 erreur (dont `ShopScreen.tsx` découpé avec `ShopMainBody.tsx`) ; `eslint .` global rouge uniquement sur 36 erreurs préexistantes de `feat/rewards-module` hors périmètre (26 décembre 2026)
+- Dernier `pnpm e2e` : `adsRewarded.spec.ts` (4/4 : `(a)`–`(d)`) + `adsFoundation.spec.ts` (2/2) = **6/6 verts** (`E2E_WORKERS=1`, 26 décembre 2026)
+- Mis à jour le : 26 décembre 2026
 
 ## Reprise rapide
 
@@ -16,7 +16,7 @@
 
 ## Prochaines étapes
 
-1. Implémenter Prompt pub 3 (`RewardedAdButton` dans `modules/ads`), puis Prompt 9 du module Récompenses (brancher `-30 min`, `cadeau ×2`, `coffre bois gratuit` et activer `VITE_FEATURE_REWARDS=true` après recette téléphone)
+1. Corriger les erreurs ESLint préexistantes de `feat/rewards-module` si souhaité, puis enchaîner sur Prompt pub 4 (interstitiels) et Prompt 9 du module Récompenses (brancher `-30 min`, `cadeau ×2`, `coffre bois gratuit` et activer `VITE_FEATURE_REWARDS=true` après recette téléphone)
 2. Finaliser la checklist physique Android (`google-services.json`, Play App Signing SHA-256 dans `assetlinks.json`, licences audio dans `docs/ASSETS.md`), puis build Play Store (`android:bundle`)
 3. Après lancement : Lot 8 (`expeditions`) et P10 iOS (`docs/playstore-readiness.md`)
 
@@ -69,6 +69,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | ADS-SOCLE            | Socle pub Android AdMob (`@capacitor-community/admob@^8.5.1`, flag `ads` off, `AdsPort` + `AdMob`/`Noop`/`Fake`, `adsConfig`, `adsGate`, `fourandsquare:ads:v1`, UMP `adsConsent`, ligne Paramètres FR/EN, `useAds`, Manifest/Gradle `ADMOB_APP_ID`, aucune pub affichée, PWA inchangée)                                                                                                                                              | Validé  | `d48c8c8` · [ads.md](ads.md)                                                    |
 | ADS-ECONOMY          | Recharge vies variable (`5`/`15 min`, `getLifeRegenIntervalMs`, `formatFullRecharge`, pont `registerAdsEconomyBridge` sans cycle, basculement sans perte), audit push/i18n, économie v4 (`adRewardsClaimed`) et 4 services purs vidéo (`grantAdLife`, `refundDefeatLife`, `doubleVictoryCoins`, `doubleChestCoins`), prix boutique 80/200 inchangés                                                                                   | Validé  | `9eff112` · [ads.md](ads.md)                                                    |
 | REWARDS-P1-P8        | Module Récompenses complet derrière flag `rewards` off (maquettes, `creditReward` atomique, coffres bois/argent/or/étoilé + réserve + timers + `fast-check`, `dailyGift` 7j, quêtes du jour + `/quests` + widget, `ChestArt`, `MapRewardsSidebarItem`, avatar Profil & Collection, `/rewards`, séquence démarrage + `/rewards/open/:chestId`, `VictoryModal` enrichi, Boutique 1 colonne 4 rayons, 3 E2E rewards + `shop`/`darkMode`) | Validé  | `71d83a8`–`5824cde` · [rewards.md](rewards.md)                                  |
+| ADS-REWARDED-UI      | Prompt pub 3 : `RewardedAdButton` (`life`/`refundLife`/`doubleCoins`/`doubleChest`), pont pause/reprise Howler, verrou anti double-tap, 5 events analytics, 5 placements (`NoLivesView`, `DefeatModal`, `VictoryRewards`, `ChapterStarChestCard` derrière flag `rewards`, `ShopLivesSection`), `coinsEarned` dans `doubleVictoryCoins`, FR/EN `ads`, tests composant & E2E `(a)`–`(d)`                                                | Validé  | à renseigner · [ads.md](ads.md)                                                 |
 
 ## Questions ouvertes
 

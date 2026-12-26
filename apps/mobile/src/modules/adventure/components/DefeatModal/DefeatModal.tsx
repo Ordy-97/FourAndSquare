@@ -9,6 +9,7 @@ import type { OnboardingAttemptMetrics } from '../../hooks/useOnboardingMetrics.
 import type { AdventureDefeatReason } from '../../services/applyLevelResultTypes.js';
 import { DefeatModalHeader } from './DefeatModalHeader.js';
 import { DefeatModalActions } from './DefeatModalActions.js';
+import { DefeatLifeRefundSlot } from './DefeatLifeRefundSlot.js';
 import { analyticsService } from '../../../../services/analyticsService.js';
 
 export interface DefeatModalProps {
@@ -19,6 +20,8 @@ export interface DefeatModalProps {
   readonly onContinue?: () => void;
   readonly onSkip?: () => void;
   readonly levelId?: string;
+  readonly resultId?: string;
+  readonly lifeLost?: boolean;
   readonly onboardingMetrics?: OnboardingAttemptMetrics;
   readonly reason?: AdventureDefeatReason;
   readonly defeatReason?: AdventureDefeatReason;
@@ -123,6 +126,11 @@ export function DefeatModal(props: DefeatModalProps): ReactNode {
     >
       <DefeatModalHeader onClose={props.onClose} closeTestId={props.closeTestId} />
       <DefeatReasonContent reason={effectiveReason} showLifeLoss={showLife} />
+      <DefeatLifeRefundSlot
+        levelId={props.levelId}
+        resultId={props.resultId}
+        lifeLost={props.lifeLost}
+      />
       {props.feedbackSlot ?? null}
       <DefeatModalActions
         onRetry={props.onRetry}

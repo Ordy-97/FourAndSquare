@@ -51,4 +51,9 @@ export type EventName =
   | 'reward_daily_gift_claimed'
   | 'reward_quest_claimed'
   | 'reward_quests_completed'
+  | 'ad_rewarded_offered'
+  | 'ad_rewarded_started'
+  | 'ad_rewarded_completed'
+  | 'ad_rewarded_dismissed'
+  | 'ad_rewarded_unavailable'
   | 'migration_failed';

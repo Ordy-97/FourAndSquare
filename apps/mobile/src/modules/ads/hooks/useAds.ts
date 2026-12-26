@@ -2,19 +2,28 @@ import { useCallback, useEffect } from 'react';
 import { useEconomyStore } from '../../economy/index.js';
 import type {
   AdsProgressSnapshot,
+  AdsState,
   MaybeShowInterstitialInput,
   RewardedAdKind,
 } from '../model/index.js';
 import { isAdsUnlocked } from '../services/adsGate.js';
 import { resolveAdsPort } from '../services/resolveAdsPort.js';
 import { useAdsStore } from '../store/adsStore.js';
+import type { WatchRewardedInput, WatchRewardedResult } from '../store/adsStoreActions.js';
 
 export interface UseAdsResult {
   readonly isAvailable: boolean;
   readonly isUnlocked: boolean;
   readonly rewardedReady: boolean;
+  readonly rewardedLoading: boolean;
+  readonly rewardedShowing: boolean;
+  readonly rewardedUnavailable: boolean;
   readonly canRequestAds: boolean;
+  readonly adsState: AdsState;
   readonly offerRewarded: (kind: RewardedAdKind) => Promise<{ rewarded: boolean }>;
+  readonly watchRewarded: (
+    input: Omit<WatchRewardedInput, 'progress'>,
+  ) => Promise<WatchRewardedResult>;
   readonly maybeShowInterstitial: (
     ctx: MaybeShowInterstitialInput,
   ) => Promise<{ shown: boolean; reason?: string }>;
@@ -50,23 +59,14 @@ function useAdsPreloadEffects(
   }, [flags.canRequestAds, flags.isAvailable, flags.isUnlocked, flags.rewardedReady]);
 }
 
-export function useAds(): UseAdsResult {
-  const completedLevels = useEconomyStore((s) => s.completedLevels);
-  const isLoaded = useAdsStore((s) => s.isLoaded);
-  const rewardedReady = useAdsStore((s) => s.rewardedReady);
-  const consentState = useAdsStore((s) => s.consentState);
-  const port = resolveAdsPort();
-  const isAvailable = port.isAvailable();
-  const isUnlocked = isAdsUnlocked({ completedLevels });
-  const canRequestAds = Boolean(consentState?.canRequestAds ?? port.canRequestAds());
-
-  useAdsPreloadEffects(
-    { completedLevels },
-    { isLoaded, isAvailable, isUnlocked, canRequestAds, rewardedReady },
-  );
-
+function useAdsCallbacks(completedLevels: AdsProgressSnapshot['completedLevels']) {
   const offerRewarded = useCallback(
     (kind: RewardedAdKind) => useAdsStore.getState().offerRewarded(kind, { completedLevels }),
+    [completedLevels],
+  );
+  const watchRewarded = useCallback(
+    (input: Omit<WatchRewardedInput, 'progress'>) =>
+      useAdsStore.getState().watchRewarded({ ...input, progress: { completedLevels } }),
     [completedLevels],
   );
   const maybeShowInterstitial = useCallback(
@@ -79,15 +79,42 @@ export function useAds(): UseAdsResult {
     () => useAdsStore.getState().recordLevelPlayed({ completedLevels }),
     [completedLevels],
   );
-
   return {
-    isAvailable,
-    isUnlocked,
-    rewardedReady,
-    canRequestAds,
     offerRewarded,
+    watchRewarded,
     maybeShowInterstitial,
     showPrivacyOptions,
     recordLevelPlayed,
+  };
+}
+
+export function useAds(): UseAdsResult {
+  const completedLevels = useEconomyStore((s) => s.completedLevels);
+  const s = useAdsStore();
+  const port = resolveAdsPort();
+  const isAvailable = port.isAvailable();
+  const isUnlocked = isAdsUnlocked({ completedLevels });
+  const canRequestAds = Boolean(s.consentState?.canRequestAds ?? port.canRequestAds());
+  useAdsPreloadEffects(
+    { completedLevels },
+    {
+      isLoaded: s.isLoaded,
+      isAvailable,
+      isUnlocked,
+      canRequestAds,
+      rewardedReady: s.rewardedReady,
+    },
+  );
+  const callbacks = useAdsCallbacks(completedLevels);
+  return {
+    isAvailable,
+    isUnlocked,
+    rewardedReady: s.rewardedReady,
+    rewardedLoading: s.rewardedLoading,
+    rewardedShowing: s.rewardedShowing,
+    rewardedUnavailable: s.rewardedUnavailable,
+    canRequestAds,
+    adsState: s.adsState,
+    ...callbacks,
   };
 }

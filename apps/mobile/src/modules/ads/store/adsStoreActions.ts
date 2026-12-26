@@ -8,17 +8,26 @@ import {
   type RewardedAdKind,
 } from '../model/index.js';
 import {
-  canOfferRewarded,
   canShowInterstitial,
   isAdsUnlocked,
   normalizeAdsStateForDay,
   recordAdventureLevelPlayed,
   recordInterstitialShown,
-  recordRewardedShown,
   syncUnlockState,
 } from '../services/adsGate.js';
 import { resolveAdsPort } from '../services/resolveAdsPort.js';
 import { getAdsClock, getAdsStorage } from '../storage/adsStorage.js';
+import {
+  runWatchRewarded,
+  type WatchRewardedInput,
+  type WatchRewardedResult,
+} from './adsRewardedActions.js';
+
+export type {
+  WatchRewardedInput,
+  WatchRewardedResult,
+  WatchRewardedStatus,
+} from './adsRewardedActions.js';
 
 export interface AdsStoreState {
   readonly isLoaded: boolean;
@@ -26,6 +35,8 @@ export interface AdsStoreState {
   readonly consentState: ConsentState | null;
   readonly rewardedReady: boolean;
   readonly rewardedLoading: boolean;
+  readonly rewardedShowing: boolean;
+  readonly rewardedUnavailable: boolean;
   readonly sessionLevelsPlayed: number;
   load(): Promise<void>;
   prepareConsent(): Promise<ConsentState>;
@@ -33,6 +44,7 @@ export interface AdsStoreState {
   syncUnlock(progress: AdsProgressSnapshot): Promise<void>;
   preloadRewarded(): Promise<boolean>;
   recordLevelPlayed(progress: AdsProgressSnapshot): Promise<void>;
+  watchRewarded(input: WatchRewardedInput): Promise<WatchRewardedResult>;
   offerRewarded(
     kind: RewardedAdKind,
     progress: AdsProgressSnapshot,
@@ -73,17 +85,25 @@ export async function runSyncUnlock(
 
 export async function runPreloadRewarded(ctx: AdsStoreCtx): Promise<boolean> {
   const port = resolveAdsPort();
-  if (!port.isAvailable() || !port.canRequestAds()) return false;
+  if (!port.isAvailable()) return false;
+  if (!port.canRequestAds()) {
+    ctx.set({ rewardedReady: false, rewardedLoading: false, rewardedUnavailable: true });
+    return false;
+  }
   if (ctx.get().rewardedReady) return true;
   if (ctx.get().rewardedLoading) return false;
 
   ctx.set({ rewardedLoading: true });
   try {
     const loaded = await port.loadRewarded();
-    ctx.set({ rewardedReady: loaded, rewardedLoading: false });
+    ctx.set({
+      rewardedReady: loaded,
+      rewardedLoading: false,
+      rewardedUnavailable: !loaded,
+    });
     return loaded;
   } catch {
-    ctx.set({ rewardedReady: false, rewardedLoading: false });
+    ctx.set({ rewardedReady: false, rewardedLoading: false, rewardedUnavailable: true });
     return false;
   }
 }
@@ -106,31 +126,13 @@ export async function runOfferRewarded(
   kind: RewardedAdKind,
   progress: AdsProgressSnapshot,
 ): Promise<{ rewarded: boolean }> {
-  const port = resolveAdsPort();
-  const unlocked = isAdsUnlocked(progress);
-  const now = getAdsClock().now();
-  const gate = canOfferRewarded(kind, ctx.get().adsState, now, {
-    isAvailable: port.isAvailable(),
-    isUnlocked: unlocked,
-  });
-  if (!gate.ok || !port.canRequestAds()) return { rewarded: false };
-
-  const ready = ctx.get().rewardedReady ? true : await runPreloadRewarded(ctx);
-  if (!ready) return { rewarded: false };
-
-  ctx.set({ rewardedReady: false });
   const placement = kind === 'lives' ? 'rewarded_lives' : 'rewarded_double_coins';
-  const result = await port.showRewarded(placement);
-  if (!result.rewarded) {
-    void runPreloadRewarded(ctx);
-    return { rewarded: false };
-  }
-
-  const nextState = recordRewardedShown(kind, ctx.get().adsState, getAdsClock().now());
-  ctx.set({ adsState: nextState });
-  await getAdsStorage().save(nextState);
-  void runPreloadRewarded(ctx);
-  return { rewarded: true };
+  const result = await runWatchRewarded(
+    ctx,
+    { gateKind: kind, placement, progress },
+    runPreloadRewarded,
+  );
+  return { rewarded: result.status === 'rewarded' };
 }
 
 export async function runMaybeShowInterstitial(

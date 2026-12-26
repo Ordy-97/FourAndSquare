@@ -12,6 +12,8 @@ import { frSettings } from './locales/fr/settings.js';
 import { enSettings } from './locales/en/settings.js';
 import { frRewards } from './locales/fr/rewards.js';
 import { enRewards } from './locales/en/rewards.js';
+import { frAds } from './locales/fr/ads.js';
+import { enAds } from './locales/en/ads.js';
 import {
   chapter1Raw,
   chapter2Raw,
@@ -139,5 +141,6 @@ describe('i18n Audit - Levels and Objectives', () => {
     expect(collectLeaves(frInvite, 'invite')).toEqual(collectLeaves(enInvite, 'invite'));
     expect(collectLeaves(frSettings, 'settings')).toEqual(collectLeaves(enSettings, 'settings'));
     expect(collectLeaves(frRewards, 'rewards')).toEqual(collectLeaves(enRewards, 'rewards'));
+    expect(collectLeaves(frAds, 'ads')).toEqual(collectLeaves(enAds, 'ads'));
   });
 });

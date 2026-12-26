@@ -67,6 +67,7 @@ export interface EconomyState {
       readonly level: { readonly pacing?: string };
       readonly stars: number;
       readonly isFirstClear: boolean;
+      readonly coinsEarned?: number;
     },
   ): Promise<{ readonly coinsAdded: number; readonly alreadyClaimed: boolean }>;
   doubleChestCoins(

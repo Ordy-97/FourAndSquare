@@ -114,7 +114,13 @@ export function LevelModalFooter(props: LevelModalFooterProps): ReactNode {
       if (onOpenLounge) onOpenLounge();
       else if (typeof window !== 'undefined') window.location.hash = '#/lounge';
     };
-    return <NoLivesView countdown={effectiveCountdown} onOpenLounge={handleOpenLounge} />;
+    return (
+      <NoLivesView
+        countdown={effectiveCountdown}
+        onOpenLounge={handleOpenLounge}
+        levelId={level.id}
+      />
+    );
   }
 
   return <PlayButton level={level} onStart={onStart} />;

@@ -111,6 +111,29 @@ describe('adRewardsService (pure functions)', () => {
       expect(res.alreadyClaimed).toBe(false);
       expect(res.state.adRewardsClaimed.doubledVictoryIds).toEqual([]);
     });
+
+    it('uses explicit coinsEarned when provided and stays idempotent', () => {
+      const base = { ...defaultEconomyData, coins: 200 };
+      const first = doubleVictoryCoins(base, 'vic-explicit', {
+        level: {},
+        stars: 3,
+        isFirstClear: true,
+        coinsEarned: 100,
+      });
+      expect(first.coinsAdded).toBe(100);
+      expect(first.alreadyClaimed).toBe(false);
+      expect(first.state.coins).toBe(300);
+
+      const second = doubleVictoryCoins(first.state, 'vic-explicit', {
+        level: {},
+        stars: 3,
+        isFirstClear: true,
+        coinsEarned: 100,
+      });
+      expect(second.coinsAdded).toBe(0);
+      expect(second.alreadyClaimed).toBe(true);
+      expect(second.state.coins).toBe(300);
+    });
   });
 
   describe('doubleChestCoins', () => {

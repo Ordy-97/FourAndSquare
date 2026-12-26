@@ -34,33 +34,26 @@ function ReadOnlyFooterButton({ onClose }: { readonly onClose?: () => void }): R
 }
 
 export function ObjectiveDialogFooter(props: ObjectiveDialogFooterProps): ReactNode {
-  const {
-    level,
-    lives: propLives,
-    countdown: propCountdown,
-    onStart,
-    readOnly,
-    onClose,
-    onOpenLounge,
-  } = props;
   const { t } = useTranslation();
   const economyLives = useLives();
+  if (props.readOnly) return <ReadOnlyFooterButton onClose={props.onClose} />;
 
-  if (readOnly) {
-    return <ReadOnlyFooterButton onClose={onClose} />;
-  }
-
-  const effectiveLives = propLives ?? economyLives.lives;
-  const effectiveCountdown = propCountdown ?? economyLives.formattedCountdown;
-  if (level.consumesLife && effectiveLives <= 0) {
+  const effectiveLives = props.lives ?? economyLives.lives;
+  const effectiveCountdown = props.countdown ?? economyLives.formattedCountdown;
+  if (props.level.consumesLife && effectiveLives <= 0) {
     const handleOpenLounge = () => {
-      onClose?.();
-      if (onOpenLounge) onOpenLounge();
+      props.onClose?.();
+      if (props.onOpenLounge) props.onOpenLounge();
       else if (typeof window !== 'undefined') window.location.hash = '#/lounge';
     };
-    return <NoLivesView countdown={effectiveCountdown} onOpenLounge={handleOpenLounge} />;
+    return (
+      <NoLivesView
+        countdown={effectiveCountdown}
+        onOpenLounge={handleOpenLounge}
+        levelId={props.level.id}
+      />
+    );
   }
-
   return (
     <Button
       variant="contained"
@@ -68,7 +61,7 @@ export function ObjectiveDialogFooter(props: ObjectiveDialogFooterProps): ReactN
       size="large"
       fullWidth
       startIcon={<PlayArrowIcon />}
-      onClick={() => onStart?.(level)}
+      onClick={() => props.onStart?.(props.level)}
       data-testid="start-level-button"
       sx={{ mt: 2, py: 1.2, fontWeight: 800, fontSize: '1rem', borderRadius: 3 }}
     >

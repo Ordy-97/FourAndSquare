@@ -71,6 +71,7 @@ export type SequenceEvent =
   | { readonly type: 'START'; readonly context: SequenceContext }
   | { readonly type: 'STEP_STAR'; readonly starIndex: number }
   | { readonly type: 'PROGRESS_COUNTERS'; readonly xp: number; readonly coins: number }
+  | { readonly type: 'ADD_DOUBLED_COINS'; readonly coinsAdded: number }
   | { readonly type: 'FINISH_ILLUMINATE' }
   | { readonly type: 'FINISH_CELEBRATE' }
   | { readonly type: 'CONTINUE_CLICKED'; readonly build?: SequenceBuildPayload }

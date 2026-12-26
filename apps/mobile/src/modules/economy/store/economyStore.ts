@@ -49,6 +49,7 @@ function createAdRewardActions(ctx: StoreContext) {
         readonly level: { readonly pacing?: string };
         readonly stars: number;
         readonly isFirstClear: boolean;
+        readonly coinsEarned?: number;
       },
     ) => executeDoubleVictoryCoins(ctx, resultId, victory),
     doubleChestCoins: (chapterNumber: number) => executeDoubleChestCoins(ctx, chapterNumber),

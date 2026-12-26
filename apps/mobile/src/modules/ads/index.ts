@@ -60,3 +60,11 @@ export {
   resetAdsStartupConsentForTest,
 } from './hooks/useAdsStartupConsent.js';
 export { SettingsAdsPrivacySection } from './components/SettingsAdsPrivacySection.js';
+export { RewardedAdButton } from './components/RewardedAdButton.js';
+export type { RewardedAdButtonProps } from './components/RewardedAdButton.js';
+export type {
+  RewardedButtonKind,
+  RewardedButtonState,
+  RewardedAdOutcome,
+} from './services/rewardedAdService.js';
+export { pauseAudioForAd, resumeAudioAfterAd } from './services/adAudioBridge.js';

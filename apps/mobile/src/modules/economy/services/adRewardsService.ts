@@ -7,6 +7,7 @@ export interface VictoryRewardContext {
   readonly level: LevelRewardContext;
   readonly stars: number;
   readonly isFirstClear: boolean;
+  readonly coinsEarned?: number;
 }
 
 export interface GrantAdLifeResult {
@@ -91,7 +92,10 @@ export function doubleVictoryCoins(
     return { state, coinsAdded: 0, alreadyClaimed: true };
   }
 
-  const coinsAdded = computeLevelReward(victory.level, victory.stars, victory.isFirstClear);
+  const coinsAdded =
+    victory.coinsEarned !== undefined
+      ? Math.max(0, Math.floor(victory.coinsEarned))
+      : computeLevelReward(victory.level, victory.stars, victory.isFirstClear);
   if (coinsAdded <= 0) {
     return { state, coinsAdded: 0, alreadyClaimed: false };
   }
