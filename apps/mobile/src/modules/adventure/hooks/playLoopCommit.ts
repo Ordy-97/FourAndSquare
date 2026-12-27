@@ -5,6 +5,7 @@ import { getShopIntroStage, setShopIntroStage } from '../../../shared/tutorial/i
 import { useDiscoveryStore } from '../../discovery/index.js';
 import { useLeagueStore } from '../../league/index.js';
 import { useMotifsStore } from '../../motifs/index.js';
+import { recordAdventurePostCommit } from '../components/playResultInterstitial.js';
 import {
   ONLINE_UNLOCK_LEVEL,
   ONLINE_UNLOCK_XP,
@@ -77,6 +78,7 @@ export function commitPlayResult(
   if (res.isVictory && !res.isDuplicate) {
     void useLeagueStore.getState().recordAction('adventure_win', `adv:${res.attemptId}`);
   }
+  if (!res.isDuplicate) recordAdventurePostCommit(level.number, prev, res);
   maybeInitShopIntro(res.isVictory, level.number, prev.shopUnlocked);
   const byLevel = level.number === ONLINE_UNLOCK_LEVEL && res.isVictory;
   const byXp = prev.xp < ONLINE_UNLOCK_XP && res.nextEconomy.xp >= ONLINE_UNLOCK_XP;

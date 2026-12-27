@@ -6,6 +6,7 @@ import {
   type SetStateAction,
 } from 'react';
 import confetti from 'canvas-confetti';
+import { trackMetaTutorialCompleted } from '../../ads/index.js';
 import { isReducedMotionPreferred } from '../../board/index.js';
 import {
   COACH_CHECKMARK_DURATION_MS,
@@ -94,6 +95,7 @@ function handleFinalOrTransition(
 
 function resolveDoneKeyAndCelebrate(isFinalStage: boolean, levelId: string, stageIndex: number) {
   if (isFinalStage && levelId === 'level-1') {
+    void trackMetaTutorialCompleted();
     if (!isReducedMotionPreferred()) {
       try {
         void confetti({ particleCount: 55, spread: 60, origin: { y: 0.6 } });

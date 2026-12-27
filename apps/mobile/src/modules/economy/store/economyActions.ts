@@ -1,6 +1,8 @@
 import { INITIAL_LIVES, ONLINE_UNLOCK_LEVEL, ONLINE_UNLOCK_XP } from '../config/index.js';
 import {
+  defaultAdRewardsClaimed,
   defaultBonusInventory,
+  type AdRewardsClaimed,
   type BonusInventory,
   type EconomyData,
   type LevelRecord,
@@ -8,7 +10,6 @@ import {
 import {
   applyDefeatLifeLoss,
   calculateCoinsGain,
-  calculateRegeneratedLives,
   calculateTotalStars,
   calculateXpGain,
   resolveNextLevelRecord,
@@ -16,18 +17,19 @@ import {
 } from '../services/index.js';
 import { getEconomyClock } from './economyClock.js';
 import { getEconomyStorage } from './economyStorage.js';
+import { computeRegen, resolveLifeRegenIntervalMs } from './lifeRegenHelper.js';
 
-export function computeRegen(
-  data: EconomyData,
-  nowMs: number,
-): { data: EconomyData; changed: boolean } {
-  const regen = calculateRegeneratedLives(data.lives, data.lastLifeLostTimestamp, nowMs);
-  if (regen.lives === data.lives && regen.lastLostTimestamp === data.lastLifeLostTimestamp) {
-    return { data, changed: false };
-  }
+function cloneAdRewardsClaimed(raw?: AdRewardsClaimed): AdRewardsClaimed {
   return {
-    data: { ...data, lives: regen.lives, lastLifeLostTimestamp: regen.lastLostTimestamp },
-    changed: true,
+    defeatLifeRefundIds: Array.from(
+      raw?.defeatLifeRefundIds ?? defaultAdRewardsClaimed.defeatLifeRefundIds,
+    ),
+    doubledVictoryIds: Array.from(
+      raw?.doubledVictoryIds ?? defaultAdRewardsClaimed.doubledVictoryIds,
+    ),
+    doubledChestChapters: Array.from(
+      raw?.doubledChestChapters ?? defaultAdRewardsClaimed.doubledChestChapters,
+    ),
   };
 }
 
@@ -45,12 +47,10 @@ export function buildVictoryState(
     ...state.completedLevels,
     [levelKey]: resolveNextLevelRecord(state.completedLevels[levelKey], outcome),
   };
-
   const current: EconomyData = {
+    ...state,
     xp: state.xp + xpGain,
     coins: state.coins + coinsGain,
-    lives: state.lives,
-    lastLifeLostTimestamp: state.lastLifeLostTimestamp,
     completedLevels: nextLevels,
     winStreak: (state.winStreak ?? 0) + 1,
     arenaUnlockSeen: state.arenaUnlockSeen ?? false,
@@ -59,8 +59,10 @@ export function buildVictoryState(
     claimedAttemptIds: state.claimedAttemptIds ?? [],
     claimedChests: state.claimedChests ?? [],
     shopUnlocked: state.shopUnlocked ?? false,
+    adRewardsClaimed: cloneAdRewardsClaimed(state.adRewardsClaimed),
   };
-  const { data } = computeRegen(current, now);
+  // Use the pre-victory interval so a life already due before unlocking Ch. 1 is not lost.
+  const { data } = computeRegen(current, now, resolveLifeRegenIntervalMs(state.completedLevels));
   return { data, nextLevels };
 }
 
@@ -78,6 +80,7 @@ export function buildDefeatData(state: EconomyData, gameMode: string, now: numbe
     claimedAttemptIds: state.claimedAttemptIds ?? [],
     claimedChests: state.claimedChests ?? [],
     shopUnlocked: state.shopUnlocked ?? false,
+    adRewardsClaimed: cloneAdRewardsClaimed(state.adRewardsClaimed),
   };
 }
 
@@ -95,6 +98,7 @@ export function toEconomyData(
     readonly claimedAttemptIds?: readonly string[];
     readonly claimedChests?: readonly number[];
     readonly shopUnlocked?: boolean;
+    readonly adRewardsClaimed?: AdRewardsClaimed;
   },
   overrides?: Partial<EconomyData>,
 ): EconomyData {
@@ -111,6 +115,7 @@ export function toEconomyData(
     claimedAttemptIds: Array.from(state.claimedAttemptIds ?? []),
     claimedChests: Array.from(state.claimedChests ?? []),
     shopUnlocked: state.shopUnlocked ?? false,
+    adRewardsClaimed: cloneAdRewardsClaimed(state.adRewardsClaimed),
     ...overrides,
   };
 }
@@ -144,6 +149,8 @@ export {
   INITIAL_LIVES,
   ONLINE_UNLOCK_LEVEL,
   ONLINE_UNLOCK_XP,
+  computeRegen,
+  resolveLifeRegenIntervalMs,
   getEconomyClock,
   getEconomyStorage,
   calculateTotalStars,

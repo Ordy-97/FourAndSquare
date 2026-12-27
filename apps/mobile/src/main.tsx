@@ -20,6 +20,7 @@ import 'driver.js/dist/driver.css';
 import './global.css';
 import './app/theme/index.scss';
 import './shared/i18n/index.js';
+import { registerAdsEconomyBridge, registerAdsPaidEventsBridge } from './modules/ads/index.js';
 import { getBoardAudio } from './modules/board/index.js';
 import { useSettingsStore } from './modules/settings/index.js';
 import { captureAcquisitionSource } from './services/acquisitionSource.js';
@@ -39,6 +40,8 @@ if (typeof window !== 'undefined') {
     captureAcquisitionSource();
   }
   capturePendingInviteRoom();
+  registerAdsEconomyBridge();
+  registerAdsPaidEventsBridge();
   getBoardAudio();
   void useSettingsStore.getState().load();
   if (!isNativePlatform() && 'serviceWorker' in navigator) {

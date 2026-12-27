@@ -7,6 +7,7 @@ import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
 import { useTranslation } from 'react-i18next';
 import type { ShopItemConfig } from '../config/index.js';
 import { ShopLifeCard } from './ShopLifeCard.js';
+import { ShopLifeAdCard } from './ShopLifeAdCard.js';
 
 export interface ShopLivesSectionProps {
   readonly items: readonly ShopItemConfig[];
@@ -17,6 +18,7 @@ export interface ShopLivesSectionProps {
   readonly pendingConfirmKey: string | null;
   readonly isPurchasing: boolean;
   readonly onPurchase: (item: ShopItemConfig, rect: DOMRect | null) => void;
+  readonly onAdLifeRewarded?: (rect: DOMRect | null) => void;
 }
 
 const HEADER_ROW_SX = {
@@ -100,7 +102,7 @@ function LivesSectionHeader({
 
 export function ShopLivesSection(props: ShopLivesSectionProps): ReactNode {
   return (
-    <Box component="section" id="shop-sec-lives" sx={{ scrollMarginTop: 16 }}>
+    <Box component="section" id="shop-sec-lives" sx={{ scrollMarginTop: 64 }}>
       <LivesSectionHeader
         lives={props.currentLives}
         maxLives={props.maxLives}
@@ -118,6 +120,11 @@ export function ShopLivesSection(props: ShopLivesSectionProps): ReactNode {
             onPurchase={props.onPurchase}
           />
         ))}
+        <ShopLifeAdCard
+          currentLives={props.currentLives}
+          maxLives={props.maxLives}
+          onAdLifeRewarded={props.onAdLifeRewarded}
+        />
       </Box>
     </Box>
   );

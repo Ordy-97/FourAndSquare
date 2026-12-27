@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
 
 def versionPropsFile = rootProject.file('version.properties')
 def appVersionCode = 1
@@ -21,6 +22,22 @@ def releaseKeyAlias = System.getenv('ANDROID_KEY_ALIAS') ?: keystoreProps.getPro
 def releaseKeyPassword = System.getenv('ANDROID_KEY_PASSWORD') ?: keystoreProps.getProperty('keyPassword')
 def hasReleaseSigning = releaseStorePath && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
 
+def admobTestAppId = 'ca-app-pub-3940256099942544~3347511713'
+def admobProps = new Properties()
+def admobPropsFile = rootProject.file('admob.properties')
+if (admobPropsFile.exists()) {
+    admobPropsFile.withInputStream { admobProps.load(it) }
+}
+def admobAppId = System.getenv('ADMOB_APP_ID') ?: (project.findProperty('ADMOB_APP_ID') ?: admobProps.getProperty('ADMOB_APP_ID', admobTestAppId))
+
+def metaProps = new Properties()
+def metaPropsFile = rootProject.file('meta.properties')
+if (metaPropsFile.exists()) {
+    metaPropsFile.withInputStream { metaProps.load(it) }
+}
+def metaAppId = (System.getenv('META_APP_ID') ?: (project.findProperty('META_APP_ID') ?: (project.findProperty('facebook_app_id') ?: metaProps.getProperty('facebook_app_id', '')))).toString().trim()
+def metaClientToken = (System.getenv('META_CLIENT_TOKEN') ?: (project.findProperty('META_CLIENT_TOKEN') ?: (project.findProperty('facebook_client_token') ?: metaProps.getProperty('facebook_client_token', '')))).toString().trim()
+
 android {
     namespace = "com.fourandsquare.game"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -30,12 +47,22 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode
         versionName appVersionName
+        manifestPlaceholders = [admobAppId: admobAppId]
+        resValue "string", "facebook_app_id", metaAppId
+        resValue "string", "facebook_client_token", metaClientToken
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_21
     }
     signingConfigs {
         release {
@@ -48,6 +75,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            manifestPlaceholders = [admobAppId: admobTestAppId]
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
@@ -70,6 +100,7 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    implementation 'com.facebook.android:facebook-core:19.0.1'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

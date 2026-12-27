@@ -1,0 +1,143 @@
+export {
+  REWARDS_STORAGE_KEY,
+  REWARDS_SCHEMA_VERSION,
+  CHEST_KINDS,
+  CHEST_SOURCES,
+  QUEST_IDS,
+  MINUTE_MS,
+  HOUR_MS,
+  REWARDS_CONFIG,
+  getQuestDefinition,
+  getDailyGiftEntry,
+} from './config/index.js';
+export type {
+  ChestKind,
+  TimedChestKind,
+  ChestSource,
+  QuestId,
+  TimedChestRule,
+  DailyGiftRewardSpec,
+  DailyGiftCalendarEntry,
+  QuestDefinition,
+} from './config/index.js';
+
+export {
+  rewardsDataSchema,
+  DEFAULT_REWARDS_DATA,
+  DEFAULT_CHESTS_STATE,
+  DEFAULT_DAILY_GIFT_STATE,
+  DEFAULT_QUESTS_STATE,
+} from './model/index.js';
+export type {
+  ChestItem,
+  ChestRewardContent,
+  OpenedChestResult,
+  ChestsState,
+  DailyGiftState,
+  QuestProgress,
+  QuestsState,
+  RewardsData,
+  ChestDropReason,
+  EarnChestResult,
+  QuestAvailabilityContext,
+  QuestStatus,
+  QuestViewItem,
+  QuestEvent,
+  DailyGiftClaimResult,
+  SpeedUpResult,
+} from './model/index.js';
+
+export {
+  getDayKey,
+  compareDayKeys,
+  getMsUntilNextDay,
+  formatDurationShort,
+  formatCountdownClock,
+  getRemainingMs,
+  isChestReady,
+  computeSpeedUpCost,
+  advanceChestQueue,
+  getReadyChests,
+  getOpeningChest,
+  getNextReadyAt,
+  getUnannouncedReadyChest,
+  getNextPendingAfter,
+  hasFreeChestSlot,
+  resolveAdventureChestDrop,
+  canClaimDailyGift,
+  getDailyGiftView,
+  buildQuestsView,
+  findQuestItem,
+} from './services/index.js';
+export type {
+  AdventureChestDrop,
+  AdventureChestDropInput,
+  DailyGiftCellStatus,
+  DailyGiftCellView,
+  DailyGiftView,
+} from './services/index.js';
+
+export {
+  rewardsMigrations,
+  setRewardsStoragePort,
+  setRewardsVersionedStorage,
+  getRewardsStorage,
+  resetRewardsStoragePort,
+  setRewardsClock,
+  getRewardsClock,
+  setRewardsRandom,
+  getRewardsRandom,
+  resetRewardsPorts,
+} from './storage/index.js';
+
+export { useRewardsStore, toRewardsData, type RewardsStoreState } from './store/index.js';
+
+export {
+  useRewardsStartupSequence,
+  type StartupRewardStep,
+  type RewardsStartupState,
+} from './hooks/index.js';
+
+export {
+  ChestArt,
+  MapQuestsWidget,
+  MapRewardsSidebarItem,
+  QuestsScreen,
+  QuestCard,
+  QuestsDailyChestCard,
+  RewardsScreen,
+  DailyGiftStripCard,
+  ChestsSlotsGrid,
+  PendingChestSheet,
+  ChapterStarChestCard,
+  DailyGiftModal,
+  ChestReadyModal,
+  ChestOpenScreen,
+  RewardsStartupOverlays,
+  VictoryChestCard,
+  VictoryQuestToast,
+  RewardCoinFlightLayer,
+  buildCoinFlights,
+  prefersReducedMotion,
+  useCoinFlights,
+} from './components/index.js';
+export type {
+  ChestArtProps,
+  QuestsScreenProps,
+  QuestCardProps,
+  RecommendedQuestLevel,
+  QuestsDailyChestCardProps,
+  RewardsScreenProps,
+  RewardsScreenChapterInfo,
+  DailyGiftStripCardProps,
+  ChestsSlotsGridProps,
+  PendingChestSheetProps,
+  ChapterStarChestCardProps,
+  DailyGiftModalProps,
+  ChestReadyModalProps,
+  RewardsStartupOverlaysProps,
+  VictoryChestCardProps,
+  VictoryChestSummary,
+  VictoryQuestToastProps,
+  CoinFlightSpec,
+} from './components/index.js';

@@ -6,8 +6,32 @@ export {
   resolveNextLevelRecord,
   type VictoryOutcomeInput,
 } from './starsService.js';
-export { calculateRegeneratedLives, applyDefeatLifeLoss, formatCooldown } from './livesService.js';
-export type { RegenerationResult, DefeatLifeLossResult } from './livesService.js';
+export {
+  getLifeRegenIntervalMs,
+  calculateRegeneratedLives,
+  applyDefeatLifeLoss,
+  formatCooldown,
+  formatFullRecharge,
+} from './livesService.js';
+export type {
+  LifeRegenIntervalOptions,
+  RegenerationResult,
+  DefeatLifeLossResult,
+} from './livesService.js';
+
+export {
+  grantAdLife,
+  refundDefeatLife,
+  doubleVictoryCoins,
+  doubleChestCoins,
+} from './adRewardsService.js';
+export type {
+  VictoryRewardContext,
+  GrantAdLifeResult,
+  RefundDefeatLifeResult,
+  DoubleVictoryCoinsResult,
+  DoubleChestCoinsResult,
+} from './adRewardsService.js';
 
 export {
   computeLevelReward,
@@ -28,5 +52,11 @@ export {
   PITY_FAILURES_THRESHOLD,
   type PityLevelContext,
 } from './pityBonusService.js';
+
+export {
+  creditReward,
+  type CreditRewardInput,
+  type CreditRewardResult,
+} from './creditRewardService.js';
 
 export { computeIsShopUnlocked } from './shopUnlockService.js';

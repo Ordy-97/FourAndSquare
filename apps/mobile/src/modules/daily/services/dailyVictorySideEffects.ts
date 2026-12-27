@@ -4,6 +4,7 @@ import { useAccountStore } from '../../account/index.js';
 import { getDiscoveryService } from '../../discovery/index.js';
 import { useEconomyStore } from '../../economy/index.js';
 import { useLeagueStore } from '../../league/index.js';
+import { useRewardsStore } from '../../rewards/index.js';
 import { useSanctuaryStore } from '../../sanctuary/index.js';
 import { submitDailyResult } from '../services/dailyCommunityService.js';
 import type { DailyCompletionOutcome } from '../services/dailyStreakService.js';
@@ -32,6 +33,12 @@ async function awardDailyStonesAndDiscovery(params: {
     useAccountStore.getState().triggerReminder('streak7');
   }
   void useLeagueStore.getState().recordAction('daily_win', `daily:${params.dateKey}`);
+  if (isFeatureEnabled('rewards')) {
+    void useRewardsStore.getState().recordQuestEvent({
+      type: 'dailyChallengeDone',
+      eventId: `daily:${params.dateKey}`,
+    });
+  }
 }
 
 async function submitAndTrackFirstWin(p: {

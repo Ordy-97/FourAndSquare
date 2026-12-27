@@ -1,38 +1,25 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
-import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import type { BonusId } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
-import { CornerstoneIcon } from '../../../sanctuary/index.js';
+import { RewardedAdButton } from '../../../ads/index.js';
+import type { VictoryRewardContext } from '../../../economy/index.js';
 import { getBonusIcon, getBonusNameKey } from '../../services/bonusUi.js';
+import { useResultSequenceStore } from '../../store/resultSequenceStore.js';
+import { CoinsTile, StonesTile, XpTile } from './VictoryRewardTiles.js';
 
 export interface VictoryRewardsProps {
   readonly xp?: number;
   readonly coins?: number;
+  readonly baseCoins?: number;
   readonly stonesGained?: number;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
-}
-
-function StonesChip({ stonesGained }: { readonly stonesGained?: number }): ReactNode {
-  const { t } = useTranslation();
-  if (!stonesGained || stonesGained <= 0) return null;
-  return (
-    <Chip
-      data-testid="result-stones-pill"
-      icon={<CornerstoneIcon size={16} />}
-      label={t('sanctuary.stonesBadge', { count: stonesGained })}
-      variant="outlined"
-      size="small"
-      sx={{
-        borderColor: 'festive.mango.main',
-        bgcolor: 'festive.mango.light',
-        color: 'text.primary',
-        fontWeight: 700,
-      }}
-    />
-  );
+  readonly disableCoinsCountUp?: boolean;
+  readonly levelId?: string;
+  readonly resultId?: string;
+  readonly victoryRewardContext?: VictoryRewardContext;
+  readonly isRewardSequenceReady?: boolean;
 }
 
 function OfferedBonusChips({
@@ -41,10 +28,9 @@ function OfferedBonusChips({
   readonly bonuses?: readonly { readonly id: BonusId; readonly count: number }[];
 }): ReactNode {
   const { t } = useTranslation();
-  if (!bonuses || bonuses.length === 0) return null;
-
+  if (!bonuses?.length) return null;
   return (
-    <>
+    <Box sx={{ display: 'flex', gap: 0.75, justifyContent: 'center', flexWrap: 'wrap', mt: 0.75 }}>
       {bonuses.map((b) => (
         <Chip
           key={b.id}
@@ -56,44 +42,109 @@ function OfferedBonusChips({
           size="small"
         />
       ))}
-    </>
+    </Box>
   );
 }
 
-export function VictoryRewards({
-  xp,
-  coins,
-  stonesGained,
-  bonusesOffered,
-}: VictoryRewardsProps): ReactNode {
-  const { t } = useTranslation();
-  const hasBonuses = Boolean(bonusesOffered && bonusesOffered.length > 0);
-  if (!xp && !coins && !stonesGained && !hasBonuses) return null;
+function RewardTilesRow(p: {
+  readonly xp: number;
+  readonly coins: number;
+  readonly stonesGained: number;
+  readonly disableCoinsCountUp?: boolean;
+  readonly animateUpgrade?: boolean;
+}): ReactNode {
+  if (p.coins <= 0 && p.xp <= 0 && p.stonesGained <= 0) return null;
+  return (
+    <Box
+      data-testid="result-rewards-row"
+      sx={{ display: 'flex', gap: 0.75, justifyContent: 'center' }}
+    >
+      {p.coins > 0 && (
+        <CoinsTile
+          coins={p.coins}
+          disableCountUp={p.disableCoinsCountUp}
+          animateUpgrade={p.animateUpgrade}
+        />
+      )}
+      {p.xp > 0 && <XpTile xp={p.xp} />}
+      {p.stonesGained > 0 && <StonesTile stonesGained={p.stonesGained} />}
+    </Box>
+  );
+}
+
+function DoubleCoinsButton(p: {
+  readonly props: VictoryRewardsProps;
+  readonly baseCoins: number;
+  readonly onApplied: (coinsAdded: number) => void;
+}): ReactNode {
+  const ready = p.props.isRewardSequenceReady ?? true;
+  if (!ready || p.baseCoins <= 0 || !p.props.resultId || !p.props.victoryRewardContext) return null;
+  return (
+    <RewardedAdButton
+      kind="doubleCoins"
+      placement="victory_modal"
+      levelId={p.props.levelId}
+      resultId={p.props.resultId}
+      victoryContext={p.props.victoryRewardContext}
+      fullWidth
+      borderRadius="50px"
+      sx={{ mt: 1 }}
+      onRewarded={(outcome) => {
+        if (outcome.coinsAdded > 0) p.onApplied(outcome.coinsAdded);
+      }}
+    />
+  );
+}
+
+function applyDoubledCoins(
+  coinsAdded: number,
+  disableCoinsCountUp: boolean | undefined,
+  addLocal: (delta: number) => void,
+): void {
+  const seq = useResultSequenceStore.getState();
+  if (seq.phase === 'ready' && seq.context?.isVictory && disableCoinsCountUp) {
+    seq.dispatch({ type: 'ADD_DOUBLED_COINS', coinsAdded });
+  } else {
+    addLocal(coinsAdded);
+  }
+}
+
+function hasAnyReward(coins: number, xp: number, stones: number, bonusCount: number): boolean {
+  return coins > 0 || xp > 0 || stones > 0 || bonusCount > 0;
+}
+
+export function VictoryRewards(props: VictoryRewardsProps): ReactNode {
+  const [localExtra, setLocalExtra] = useState(0);
+  const [didDouble, setDidDouble] = useState(false);
+  useEffect(() => {
+    setLocalExtra(0);
+    setDidDouble(false);
+  }, [props.resultId]);
+
+  const displayedCoins = (props.coins ?? 0) + localExtra;
+  const baseCoins = props.baseCoins ?? props.coins ?? 0;
+  const xp = props.xp ?? 0;
+  const stones = props.stonesGained ?? 0;
+  if (!hasAnyReward(displayedCoins, xp, stones, props.bonusesOffered?.length ?? 0)) return null;
 
   return (
-    <Box sx={{ display: 'flex', gap: 0.75, justifyContent: 'center', flexWrap: 'wrap', mb: 1 }}>
-      {xp && xp > 0 ? (
-        <Chip
-          data-testid="result-xp-chip"
-          icon={<WorkspacePremiumIcon />}
-          label={t('adventure.result.xpGain', { xp })}
-          color="primary"
-          variant="filled"
-          size="small"
-        />
-      ) : null}
-      {coins && coins > 0 ? (
-        <Chip
-          data-testid="result-coins-pill"
-          icon={<MonetizationOnIcon />}
-          label={t('adventure.result.coinsGain', { coins })}
-          color="warning"
-          variant="filled"
-          size="small"
-        />
-      ) : null}
-      <StonesChip stonesGained={stonesGained} />
-      <OfferedBonusChips bonuses={bonusesOffered} />
+    <Box sx={{ mb: 1.25 }}>
+      <RewardTilesRow
+        xp={xp}
+        coins={displayedCoins}
+        stonesGained={stones}
+        disableCoinsCountUp={props.disableCoinsCountUp}
+        animateUpgrade={didDouble}
+      />
+      <DoubleCoinsButton
+        props={props}
+        baseCoins={baseCoins}
+        onApplied={(added) => {
+          setDidDouble(true);
+          applyDoubledCoins(added, props.disableCoinsCountUp, (d) => setLocalExtra((v) => v + d));
+        }}
+      />
+      <OfferedBonusChips bonuses={props.bonusesOffered} />
     </Box>
   );
 }

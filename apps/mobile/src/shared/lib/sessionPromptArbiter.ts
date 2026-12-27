@@ -7,7 +7,10 @@ export type SessionPromptId =
   | 'onlineReminder'
   | 'discovery'
   | 'accountLink'
-  | 'mapWidgetTour';
+  | 'mapWidgetTour'
+  | 'adsConsent'
+  | 'dailyGift'
+  | 'chestReady';
 
 const shownPrompts = new Set<SessionPromptId>();
 

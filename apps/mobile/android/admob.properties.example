@@ -1,0 +1,3 @@
+# Copy to apps/mobile/android/admob.properties (ignored by git) or set ADMOB_APP_ID in ~/.gradle/gradle.properties.
+# Never commit your production AdMob App ID. Debug builds always use Google's public test App ID.
+ADMOB_APP_ID=ca-app-pub-3940256099942544~3347511713

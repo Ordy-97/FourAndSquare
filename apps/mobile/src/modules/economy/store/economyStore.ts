@@ -10,7 +10,15 @@ import {
   executeMarkShopUnlocked,
   executePurchaseItem,
 } from './bonusActions.js';
+import {
+  executeDoubleChestCoins,
+  executeDoubleVictoryCoins,
+  executeGrantAdLife,
+  executeRefundDefeatLife,
+} from './adRewardActions.js';
 import { executeCreditDailyReward } from './dailyRewardAction.js';
+import { executeCreditReward } from './creditRewardAction.js';
+import type { CreditRewardInput } from '../services/creditRewardService.js';
 import {
   buildDevToggleEconomy,
   INITIAL_LIVES,
@@ -30,24 +38,26 @@ import {
   type StoreContext,
 } from './economyCoreActions.js';
 
-function createActions(ctx: StoreContext) {
+function createAdRewardActions(ctx: StoreContext) {
   return {
-    load: () => executeLoad(ctx.set),
-    syncLives: (now?: number) => executeSync(ctx, now),
-    recordVictory: (lvl: number, stars: number, now?: number) =>
-      executeVictory(ctx, lvl, stars, now),
-    recordDefeat: (mode: string, now?: number) => executeDefeat(ctx, mode, now),
-    markArenaUnlockSeen: () => executeMarkArenaUnlockSeen(ctx),
-    markShopUnlocked: () => executeMarkShopUnlocked(ctx),
-    setXp: (xp: number) => executeSetXp(ctx, xp),
-    applyEconomyData: (data: EconomyData) => executeApplyEconomy(ctx, data),
-    syncArenaWallet: (coins: number, xp: number) => executeSyncArenaWallet(ctx, coins, xp),
-    toggleDevXp: async () => {
-      const nextData = buildDevToggleEconomy(toEconomyData(ctx.get()));
-      await executeApplyEconomy(ctx, nextData);
-    },
-    setDisplayOverrides: (overrides: { readonly coins?: number; readonly stars?: number } | null) =>
-      ctx.set({ displayOverrides: overrides }),
+    grantAdLife: (nowMs?: number) => executeGrantAdLife(ctx, nowMs),
+    refundDefeatLife: (resultId: string, nowMs?: number) =>
+      executeRefundDefeatLife(ctx, resultId, nowMs),
+    doubleVictoryCoins: (
+      resultId: string,
+      victory: {
+        readonly level: { readonly pacing?: string };
+        readonly stars: number;
+        readonly isFirstClear: boolean;
+        readonly coinsEarned?: number;
+      },
+    ) => executeDoubleVictoryCoins(ctx, resultId, victory),
+    doubleChestCoins: (chapterNumber: number) => executeDoubleChestCoins(ctx, chapterNumber),
+  };
+}
+
+function createBonusActions(ctx: StoreContext) {
+  return {
     grantBonus: (bonusId: BonusId, count: number) => executeGrantBonus(ctx, bonusId, count),
     consumeBonus: (bonusId: BonusId, count = 1) => executeConsumeBonus(ctx, bonusId, count),
     purchaseItem: (item: {
@@ -67,6 +77,30 @@ function createActions(ctx: StoreContext) {
     }) => executeClaimAttempt(ctx, input),
     creditDailyReward: (coins: number, bonusId?: BonusId, bonusCount?: number) =>
       executeCreditDailyReward(ctx, coins, bonusId, bonusCount),
+    creditReward: (reward: CreditRewardInput) => executeCreditReward(ctx, reward),
+  };
+}
+
+function createActions(ctx: StoreContext) {
+  return {
+    load: () => executeLoad(ctx.set),
+    syncLives: (now?: number) => executeSync(ctx, now),
+    recordVictory: (lvl: number, stars: number, now?: number) =>
+      executeVictory(ctx, lvl, stars, now),
+    recordDefeat: (mode: string, now?: number) => executeDefeat(ctx, mode, now),
+    markArenaUnlockSeen: () => executeMarkArenaUnlockSeen(ctx),
+    markShopUnlocked: () => executeMarkShopUnlocked(ctx),
+    setXp: (xp: number) => executeSetXp(ctx, xp),
+    applyEconomyData: (data: EconomyData) => executeApplyEconomy(ctx, data),
+    syncArenaWallet: (coins: number, xp: number) => executeSyncArenaWallet(ctx, coins, xp),
+    toggleDevXp: async () => {
+      const nextData = buildDevToggleEconomy(toEconomyData(ctx.get()));
+      await executeApplyEconomy(ctx, nextData);
+    },
+    setDisplayOverrides: (overrides: { readonly coins?: number; readonly stars?: number } | null) =>
+      ctx.set({ displayOverrides: overrides }),
+    ...createBonusActions(ctx),
+    ...createAdRewardActions(ctx),
     reset: () => executeReset(ctx.set),
   };
 }
@@ -91,6 +125,11 @@ export const useEconomyStore = create<EconomyState>((set, get) => {
     claimedAttemptIds: [],
     claimedChests: [],
     shopUnlocked: false,
+    adRewardsClaimed: {
+      defeatLifeRefundIds: [],
+      doubledVictoryIds: [],
+      doubledChestChapters: [],
+    },
     displayOverrides: null,
     ...createActions(ctx),
   };

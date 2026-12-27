@@ -9,6 +9,8 @@ export const FEATURE_FLAG_NAMES = [
   'league',
   'expeditions',
   'cosmetics',
+  'ads',
+  'rewards',
 ] as const;
 
 export type FeatureFlagName = (typeof FEATURE_FLAG_NAMES)[number];
@@ -25,6 +27,8 @@ const FEATURE_ENV_KEYS: Readonly<Record<FeatureFlagName, string>> = {
   league: 'VITE_FEATURE_LEAGUE',
   expeditions: 'VITE_FEATURE_EXPEDITIONS',
   cosmetics: 'VITE_FEATURE_COSMETICS',
+  ads: 'VITE_FEATURE_ADS',
+  rewards: 'VITE_FEATURE_REWARDS',
 };
 
 export function parseEnvFlag(raw: string | undefined): boolean {

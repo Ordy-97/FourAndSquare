@@ -8,7 +8,12 @@ import {
 } from '@fourandsquare/game-core';
 import { isFeatureEnabled } from '../../../shared/config/index.js';
 import type { EconomyData, LevelRecord } from '../../economy/index.js';
-import { calculateCoinsGain, calculateLevelStars, calculateXpGain } from '../../economy/index.js';
+import {
+  calculateCoinsGain,
+  calculateLevelStars,
+  calculateXpGain,
+  resolveLifeRegenIntervalMs,
+} from '../../economy/index.js';
 import { applyEconomyRegen } from './applyLevelRegen.js';
 import type { ApplyLevelResultInput, ApplyLevelResultOutput } from './applyLevelResultTypes.js';
 
@@ -109,7 +114,8 @@ export function handleVictory(
     xpGained,
     coinsGained,
   });
-  const nextEconomy = applyEconomyRegen(candidate, nowMs);
+  const preIntervalMs = resolveLifeRegenIntervalMs(previousEconomy.completedLevels);
+  const nextEconomy = applyEconomyRegen(candidate, nowMs, preIntervalMs);
 
   return {
     attemptId,

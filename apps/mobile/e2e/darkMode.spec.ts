@@ -39,7 +39,7 @@ test.describe('Dark Mode E2E', () => {
     await expect(html).toHaveAttribute('data-theme', 'dark');
 
     await page.goto('/#/shop');
-    await expect(page.getByText('Le Comptoir')).toBeVisible();
+    await expect(page.getByText('Boutique').first()).toBeVisible();
     await expect(html).toHaveAttribute('data-theme', 'dark');
 
     // Switch back to Light mode

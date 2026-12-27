@@ -3,6 +3,8 @@ export {
   levelRecordSchema,
   bonusInventorySchema,
   defaultBonusInventory,
+  adRewardsClaimedSchema,
+  defaultAdRewardsClaimed,
   economyDataSchema,
   defaultEconomyData,
 } from './schema.js';
@@ -15,5 +17,6 @@ export type {
   EconomyData,
   LevelRecord,
   BonusInventory,
+  AdRewardsClaimed,
   LivesDisplayInfo,
 } from './types.js';

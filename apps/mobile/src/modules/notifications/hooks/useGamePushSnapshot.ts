@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { isNativePlatform } from '../../../shared/platform/index.js';
-import { useEconomy } from '../../economy/index.js';
+import { useEconomy, useLives } from '../../economy/index.js';
 import type { PushGameSnapshot } from '../model/index.js';
 
 function computeCurrentLevel(completedLevels: Readonly<Record<string, unknown>>): number {
@@ -43,7 +43,8 @@ export function buildPushSnapshotFromState(eco: {
 }
 
 export function useGamePushSnapshot(): PushGameSnapshot {
-  const { completedLevels, winStreak, lives, isArenaUnlocked } = useEconomy();
+  const { completedLevels, winStreak, isArenaUnlocked } = useEconomy();
+  const { lives } = useLives();
   return useMemo(
     () => buildPushSnapshotFromState({ completedLevels, winStreak, lives, isArenaUnlocked }),
     [completedLevels, isArenaUnlocked, lives, winStreak],

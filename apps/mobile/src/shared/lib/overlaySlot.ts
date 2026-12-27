@@ -1,5 +1,12 @@
 export type OverlaySlotId =
-  'push' | 'pwaInstall' | 'shopTour' | 'saveTransfer' | 'discovery' | 'leagueResult' | 'levelModal';
+  | 'adsConsent'
+  | 'push'
+  | 'pwaInstall'
+  | 'shopTour'
+  | 'saveTransfer'
+  | 'discovery'
+  | 'leagueResult'
+  | 'levelModal';
 
 type Release = () => void;
 type Granted = (release: Release) => void;
@@ -10,6 +17,7 @@ interface Waiter {
 }
 
 const SIDE_ACTION_PRIORITY: readonly OverlaySlotId[] = [
+  'adsConsent',
   'shopTour',
   'discovery',
   'leagueResult',
@@ -79,6 +87,10 @@ export function holdOverlaySlotIfFree(id: OverlaySlotId): Release {
 
 export function isOverlaySlotBusy(): boolean {
   return holder !== null;
+}
+
+export function hasPendingOverlaySlots(): boolean {
+  return holder !== null || waiters.length > 0;
 }
 
 export function resetOverlaySlots(): void {

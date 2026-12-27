@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createMemoryStorage } from '../../../shared/storage/index.js';
-import { ECONOMY_STORAGE_KEY } from '../../economy/index.js';
+import { ECONOMY_SCHEMA_VERSION, ECONOMY_STORAGE_KEY } from '../../economy/index.js';
 import { SALON_STORAGE_KEY } from '../../salon/index.js';
 import { TUTORIAL_STORAGE_KEY } from '../../../shared/tutorial/index.js';
 import { applySaveTransferPacket } from './restoreService.js';
@@ -79,7 +79,8 @@ describe('snapshotService & restoreService', () => {
     expect(warnSpy).toHaveBeenCalled();
 
     const rawEconomy = JSON.parse((await targetStorage.getItem(ECONOMY_STORAGE_KEY)) ?? '{}');
-    expect(rawEconomy.version).toBe(3);
+    expect(rawEconomy.version).toBe(ECONOMY_SCHEMA_VERSION);
+    expect(rawEconomy.version).toBe(4);
     expect(rawEconomy.data.coins).toBe(150);
     expect(rawEconomy.data.completedLevels['1']).toEqual({
       stars: 2,

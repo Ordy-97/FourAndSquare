@@ -1,8 +1,8 @@
 export const MAX_LIVES = 5;
 
-export const LIFE_REGEN_MINUTES = 5;
+export const LIFE_REGEN_MINUTES_DEFAULT = 5;
 
-export const LIFE_REGEN_INTERVAL_MS = LIFE_REGEN_MINUTES * 60 * 1000;
+export const LIFE_REGEN_MINUTES_WITH_ADS = 15;
 
 export const COINS_PER_FIRST_WIN = 100;
 
@@ -21,4 +21,4 @@ export const INITIAL_LIVES = MAX_LIVES;
 
 export const ECONOMY_STORAGE_KEY = 'fourandsquare_economy_v1';
 
-export const ECONOMY_SCHEMA_VERSION = 3;
+export const ECONOMY_SCHEMA_VERSION = 4;

@@ -43,7 +43,12 @@ describe('economy v2 -> v3 migration', () => {
     await memory.setItem(ECONOMY_STORAGE_KEY, JSON.stringify(v2Envelope));
 
     const loaded = await getEconomyStorage().load();
-    expect(ECONOMY_SCHEMA_VERSION).toBe(3);
+    expect(ECONOMY_SCHEMA_VERSION).toBe(4);
+    expect(loaded.adRewardsClaimed).toEqual({
+      defeatLifeRefundIds: [],
+      doubledVictoryIds: [],
+      doubledChestChapters: [],
+    });
     expect(loaded.completedLevels['1']).toEqual({
       stars: 3,
       slots: { win: true, motif: true, challenge: true },

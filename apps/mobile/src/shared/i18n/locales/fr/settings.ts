@@ -89,6 +89,11 @@ export const frSettings = {
       },
     },
   },
+  adsPrivacy: {
+    title: 'Confidentialité et publicités',
+    desc: 'Gérer vos choix de consentement publicitaire',
+    action: 'Modifier mes préférences',
+  },
   about: {
     title: 'À propos',
     version: 'Version',
@@ -99,6 +104,7 @@ export const frSettings = {
     deleteDataSubject: 'FourAndSquare - suppression de mes données',
     deleteDataBody:
       'Bonjour,\n\nJe souhaite demander la suppression de mes données personnelles associées à FourAndSquare.\n\ndevice_id : {{deviceId}}\nID profil Arène : {{playerId}}\nPseudo Arène : {{pseudo}}',
+    deleteDataAccountLine: 'ID compte : {{accountId}}',
     notAvailable: 'aucun',
     license: 'FourAndSquare · Tous droits réservés',
   },

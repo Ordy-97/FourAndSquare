@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { BonusId } from '@fourandsquare/game-core';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import {
   getShopIntroStage,
@@ -14,6 +15,7 @@ import type { ShopBundleMode } from '../services/index.js';
 import { useInlineConfirm } from './useInlineConfirm.js';
 import { usePurchaseEffects } from './usePurchaseEffects.js';
 import { useShopPurchaseAction } from './useShopPurchaseAction.js';
+import { useShopRewardsOffers } from './useShopRewardsOffers.js';
 
 function playTapSound(): void {
   if (useSettingsStore.getState().soundEnabled) getBoardAudio().play('tap');
@@ -54,20 +56,34 @@ function useShopGiftGuide(
   useEffect(() => {
     void loadTutorialData().then(() => setShopGiftStage(getShopIntroStage()));
   }, []);
+  return {
+    shopGiftStage,
+    claimFreeGift: useCallback(() => {
+      playTapSound();
+      void grantBonus('hint', 1);
+      void setShopIntroStage('equip_next');
+      setShopGiftStage('equip_next');
+    }, [grantBonus]),
+    goToEquipNextLevel: useCallback(() => {
+      playTapSound();
+      void navigate('/');
+    }, [navigate]),
+  };
+}
 
-  const claimFreeGift = useCallback(() => {
-    playTapSound();
-    void grantBonus('hint', 1);
-    void setShopIntroStage('equip_next');
-    setShopGiftStage('equip_next');
-  }, [grantBonus]);
-
-  const goToEquipNextLevel = useCallback(() => {
-    playTapSound();
-    void navigate('/');
-  }, [navigate]);
-
-  return { shopGiftStage, claimFreeGift, goToEquipNextLevel };
+function useShopAdLifeCallback(
+  effects: ReturnType<typeof usePurchaseEffects>,
+  action: ReturnType<typeof useShopPurchaseAction>,
+) {
+  const { t } = useTranslation();
+  return useCallback(
+    (rect: DOMRect | null) => {
+      effects.triggerBurst(rect, '+1 ♥', 'var(--mui-palette-secondary-main)', ['lives']);
+      action.setErrorMessage(null);
+      action.setSuccessMessage(t('ads.rewarded.shopLifeToast'));
+    },
+    [action, effects, t],
+  );
 }
 
 export function useShopState() {
@@ -78,19 +94,24 @@ export function useShopState() {
   const effects = usePurchaseEffects();
   const { bundleMode, setBundleMode } = useBundleModeState(confirm.clear);
   const { highlightedBonusId, focusBonusCard } = useFocusBonusCard();
-  const { purchaseItem, grantBonus } = economy;
   const action = useShopPurchaseAction({
-    purchaseItem,
+    walletCoins: economy.coins,
+    purchaseItem: economy.purchaseItem,
     confirm,
     triggerBurst: effects.triggerBurst,
   });
-  const giftGuide = useShopGiftGuide(grantBonus, navigate);
-
-  const handleBack = useCallback(() => {
-    if (window.history.length > 1) navigate(-1);
-    else void navigate('/');
-  }, [navigate]);
-
+  const onOfferFeedback = useCallback(
+    (msg: string, isError?: boolean) =>
+      isError ? action.setErrorMessage(msg) : action.setSuccessMessage(msg),
+    [action],
+  );
+  const offers = useShopRewardsOffers(onOfferFeedback);
+  const giftGuide = useShopGiftGuide(economy.grantBonus, navigate);
+  const handleBack = useCallback(
+    () => void (window.history.length > 1 ? navigate(-1) : navigate('/')),
+    [navigate],
+  );
+  const handleAdLifeRewarded = useShopAdLifeCallback(effects, action);
   return {
     economy,
     livesInfo,
@@ -104,8 +125,10 @@ export function useShopState() {
     highlightedBonusId,
     focusBonusCard,
     effects,
+    offers,
     ...giftGuide,
     handleBack,
+    handleAdLifeRewarded,
     ...action,
   };
 }

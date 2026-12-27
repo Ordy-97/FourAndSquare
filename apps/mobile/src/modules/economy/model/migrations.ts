@@ -1,5 +1,5 @@
 import type { MigrationStep } from '../../../shared/storage/index.js';
-import { defaultBonusInventory } from './schema.js';
+import { defaultAdRewardsClaimed, defaultBonusInventory } from './schema.js';
 
 function migrateLevelRecordToV3(raw: unknown): unknown {
   if (typeof raw !== 'object' || raw === null) return raw;
@@ -26,6 +26,33 @@ function migrateCompletedLevelsToV3(rawCompleted: unknown): Record<string, unkno
     out[levelId] = migrateLevelRecordToV3(rec);
   }
   return out;
+}
+
+function toStringArray(value: unknown, fallback: readonly string[]): string[] {
+  return Array.isArray(value) ? [...value] : [...fallback];
+}
+
+function toNumberArray(value: unknown, fallback: readonly number[]): number[] {
+  return Array.isArray(value) ? [...value] : [...fallback];
+}
+
+function migrateAdRewardsClaimedToV4(raw: unknown) {
+  const claimed =
+    typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : undefined;
+  return {
+    defeatLifeRefundIds: toStringArray(
+      claimed?.defeatLifeRefundIds,
+      defaultAdRewardsClaimed.defeatLifeRefundIds,
+    ),
+    doubledVictoryIds: toStringArray(
+      claimed?.doubledVictoryIds,
+      defaultAdRewardsClaimed.doubledVictoryIds,
+    ),
+    doubledChestChapters: toNumberArray(
+      claimed?.doubledChestChapters,
+      defaultAdRewardsClaimed.doubledChestChapters,
+    ),
+  };
 }
 
 export const economyMigrations: readonly MigrationStep[] = [
@@ -60,6 +87,19 @@ export const economyMigrations: readonly MigrationStep[] = [
       return {
         ...record,
         completedLevels: migrateCompletedLevelsToV3(record.completedLevels),
+      };
+    },
+  },
+  {
+    toVersion: 4,
+    migrate: (oldData: unknown): unknown => {
+      if (typeof oldData !== 'object' || oldData === null) {
+        return oldData;
+      }
+      const record = oldData as Record<string, unknown>;
+      return {
+        ...record,
+        adRewardsClaimed: migrateAdRewardsClaimedToV4(record.adRewardsClaimed),
       };
     },
   },

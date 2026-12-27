@@ -72,6 +72,29 @@ function handleLifecycleEvent(
   return null;
 }
 
+function handlePhaseEvent(
+  state: SequenceState,
+  event: SequenceEvent,
+  ctx: SequenceContext,
+  reduced: boolean,
+): SequenceState {
+  if (event.type === 'FINISH_ILLUMINATE') return finishIlluminate(state);
+  if (event.type === 'ADD_DOUBLED_COINS' && state.phase === 'ready' && event.coinsAdded > 0) {
+    return {
+      ...state,
+      context: { ...ctx, coinsGained: ctx.coinsGained + event.coinsAdded },
+      displayedCoins: state.displayedCoins + event.coinsAdded,
+    };
+  }
+  if (state.phase === 'celebrate') return handleCelebrateEvents(state, event, ctx);
+  if (state.phase === 'flight') return handleFlightEvents(state, event, ctx);
+  if (state.phase === 'motif' || state.phase === 'stoneFill') {
+    return handleMotifOrStoneFillEvents(state, event, ctx);
+  }
+  if (state.phase === 'build') return handleBuildEvents(state, event, ctx, reduced);
+  return handlePawnAndObjectiveEvents(state, event, ctx);
+}
+
 export function transitionSequence(
   state: SequenceState,
   event: SequenceEvent,
@@ -82,12 +105,5 @@ export function transitionSequence(
   if (lifecycle) return lifecycle;
   const ctx = state.context;
   if (!ctx) return state;
-  if (event.type === 'FINISH_ILLUMINATE') return finishIlluminate(state);
-  if (state.phase === 'celebrate') return handleCelebrateEvents(state, event, ctx);
-  if (state.phase === 'flight') return handleFlightEvents(state, event, ctx);
-  if (state.phase === 'motif' || state.phase === 'stoneFill') {
-    return handleMotifOrStoneFillEvents(state, event, ctx);
-  }
-  if (state.phase === 'build') return handleBuildEvents(state, event, ctx, reduced);
-  return handlePawnAndObjectiveEvents(state, event, ctx);
+  return handlePhaseEvent(state, event, ctx, reduced);
 }

@@ -10,6 +10,12 @@ import { useVictoryModalHandlers } from './useVictoryModalHandlers.js';
 import { useScrollToLevel } from '../../hooks/useScrollToLevel.js';
 import type { OnboardingAttemptMetrics } from '../../hooks/useOnboardingMetrics.js';
 import { analyticsService } from '../../../../services/analyticsService.js';
+import {
+  VictoryQuestToast,
+  type QuestId,
+  type VictoryChestSummary,
+} from '../../../rewards/index.js';
+import type { VictoryRewardContext } from '../../../economy/index.js';
 
 export interface VictoryModalProps {
   readonly open: boolean;
@@ -19,6 +25,10 @@ export interface VictoryModalProps {
   readonly onReplay: () => void;
   readonly onSkip?: () => void;
   readonly levelId?: string;
+  readonly resultId?: string;
+  readonly victoryRewardContext?: VictoryRewardContext;
+  readonly isRewardSequenceReady?: boolean;
+  readonly baseCoinsGained?: number;
   readonly turnCount?: number;
   readonly onboardingMetrics?: OnboardingAttemptMetrics;
   readonly stars?: number;
@@ -32,6 +42,10 @@ export interface VictoryModalProps {
   readonly coinsGained?: number;
   readonly stonesGained?: number;
   readonly sanctuarySummary?: VictorySanctuarySummary;
+  readonly chestSummary?: VictoryChestSummary | null;
+  readonly completedQuestIds?: readonly QuestId[];
+  readonly onOpenRewards?: () => void;
+  readonly disableCoinsCountUp?: boolean;
   readonly bonusesOffered?: readonly { readonly id: BonusId; readonly count: number }[];
   readonly hasNextLevel?: boolean;
   readonly isLastLevel?: boolean;
@@ -86,6 +100,29 @@ function VictoryTracking(props: VictoryModalProps): null {
   return null;
 }
 
+function toBodyProps(p: VictoryModalProps, earnedStars: EarnedStars) {
+  return {
+    earnedStars,
+    starSlotsConfig: p.starSlotsConfig,
+    earnedSlots: p.earnedSlots,
+    newlyEarnedSlots: p.newlyEarnedSlots,
+    xp: p.xpGained,
+    coins: p.coinsGained,
+    baseCoins: p.baseCoinsGained,
+    stonesGained: p.stonesGained,
+    sanctuarySummary: p.sanctuarySummary,
+    chestSummary: p.chestSummary,
+    onOpenRewards: p.onOpenRewards,
+    disableCoinsCountUp: p.disableCoinsCountUp,
+    levelId: p.levelId,
+    resultId: p.resultId,
+    victoryRewardContext: p.victoryRewardContext,
+    isRewardSequenceReady: p.isRewardSequenceReady,
+    bonusesOffered: p.bonusesOffered,
+    streak: p.streak ?? p.winStreak ?? 0,
+  };
+}
+
 function VictoryModalBody(
   props: VictoryModalProps & {
     readonly earnedStars: EarnedStars;
@@ -96,18 +133,7 @@ function VictoryModalBody(
     <>
       <VictoryTracking {...props} />
       <VictoryHeader onClose={props.onClose} closeTestId={props.closeTestId} />
-      <VictoryBodyContent
-        earnedStars={props.earnedStars}
-        starSlotsConfig={props.starSlotsConfig}
-        earnedSlots={props.earnedSlots}
-        newlyEarnedSlots={props.newlyEarnedSlots}
-        xp={props.xpGained}
-        coins={props.coinsGained}
-        stonesGained={props.stonesGained}
-        sanctuarySummary={props.sanctuarySummary}
-        bonusesOffered={props.bonusesOffered}
-        streak={props.streak ?? props.winStreak ?? 0}
-      />
+      <VictoryBodyContent {...toBodyProps(props, props.earnedStars)} />
       {props.feedbackSlot ?? null}
       <VictoryActions
         onNext={props.handlers.handleNext}
@@ -138,6 +164,7 @@ export function VictoryModal(props: VictoryModalProps): ReactNode {
       onClick={props.onSkip}
     >
       <VictoryModalBody {...props} earnedStars={earnedStars} handlers={handlers} />
+      {props.open ? <VictoryQuestToast questIds={props.completedQuestIds} /> : null}
     </GameModal>
   );
 }

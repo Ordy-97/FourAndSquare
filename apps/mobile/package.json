@@ -1,6 +1,6 @@
 {
   "name": "@fourandsquare/mobile",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,6 +21,7 @@
     "android:bundle": "pnpm android:sync && tsx scripts/buildAndroidBundle.ts bundleRelease"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor/android": "^8.6.3",
     "@capacitor/app": "^8.1.2",
     "@capacitor/browser": "^8.0.5",
@@ -64,6 +65,7 @@
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",
+    "fast-check": "^4.10.2",
     "happy-dom": "^21.0.3",
     "sass": "^1.85.0",
     "tsx": "^4.23.15",

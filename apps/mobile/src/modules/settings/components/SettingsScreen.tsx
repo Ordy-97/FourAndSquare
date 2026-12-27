@@ -13,6 +13,7 @@ import { SettingsWalkthroughSection } from './SettingsWalkthroughSection.js';
 import { SettingsPwaSection } from './SettingsPwaSection.js';
 import { SettingsAccountSection } from '../../account/index.js';
 import { SettingsSaveTransferSection } from '../../save-transfer/index.js';
+import { SettingsAdsPrivacySection } from '../../ads/index.js';
 import { SettingsNotificationsSection } from './SettingsNotificationsSection.js';
 import { DevShopPreviewSection } from './DevShopPreviewSection.js';
 import { SettingsAboutSection } from './SettingsAboutSection.js';
@@ -43,6 +44,7 @@ function SettingsSectionsContainer(): ReactNode {
 
       <SettingsNotificationsSection />
       <SettingsPwaSection />
+      <SettingsAdsPrivacySection />
       <DevShopPreviewSection />
       <SettingsAboutSection />
     </Container>

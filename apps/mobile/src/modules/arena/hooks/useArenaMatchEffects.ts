@@ -1,7 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { capacitorHapticsPort } from '../../../shared/lib/ports/index.js';
 import { createEffectsHandler, getBoardAudio, useAnimationEngine } from '../../board/index.js';
+import { isFeatureEnabled } from '../../../shared/config/index.js';
 import { useEconomyStore } from '../../economy/index.js';
+import { useRewardsStore } from '../../rewards/index.js';
 import { useSettingsStore } from '../../settings/index.js';
 import type { ArenaPlayerProfile, ArenaRoom } from '../model/index.js';
 import { resolveArenaTransport } from '../services/resolveTransport.js';
@@ -51,6 +53,18 @@ export async function syncArenaWalletOnUpdate(
     return;
   }
   if (next.status === 'finished' && prev?.status !== 'finished') {
+    if (isFeatureEnabled('rewards')) {
+      const store = useRewardsStore.getState();
+      void store.recordQuestEvent({ type: 'loungeOrFriendPlayed', eventId: `arena:${next.id}` });
+      const localSquares = next.gameState.scores.player1;
+      if (localSquares > 0) {
+        void store.recordQuestEvent({
+          type: 'squaresFormed',
+          eventId: `arena:${next.id}:sq`,
+          count: localSquares,
+        });
+      }
+    }
     const s = await loadArenaSession();
     if (!s.sessionToken) return;
     const p = await resolveArenaTransport().getProfile(s.sessionToken);
