@@ -4,11 +4,11 @@
 
 ## État actuel
 
-- Branche en cours : `feat/ads-rewarded-ui`
-- Dernier commit : en cours (`feat/ads-rewarded-ui`, précédents `ceb0e45`, `63491d3`, `85d65d7`)
-- Dernier `pnpm check` : `eslint` fichiers créés/modifiés = 0 erreur (36 erreurs préexistantes de `feat/rewards-module` hors périmètre), `stylelint` 0, `typecheck` 3 packages 0, `pnpm test` vert (`312` game-core + `10` ui + `924` mobile), `pnpm build` vert (PWA `262` entrées / `7478.38 KiB`), Android `:app:compileDebugKotlin` vert (JBR Java 21, `facebook-core:19.0.1`) (26 décembre 2026)
+- Branche en cours : `feat/privacy-google-deletion`
+- Dernier commit : en cours (`feat/privacy-google-deletion`, précédents `afe2b55`, `ceb0e45`, `63491d3`, `85d65d7`)
+- Dernier `pnpm check` : `eslint` fichiers créés/modifiés = 0 erreur (36 erreurs préexistantes de `feat/rewards-module` hors périmètre), `stylelint` 0, `typecheck` 3 packages 0, `pnpm test` vert (`312` game-core + `10` ui + `930` mobile), `pnpm build:bundle` vert (PWA `262` entrées / `7478.60 KiB`) (27 décembre 2026)
 - Dernier `pnpm e2e` : `adsInterstitial.spec.ts` (2/2 verts), `adsRewarded.spec.ts` (4/4 verts), `adsFoundation.spec.ts` (2/2 sur `task-273` ; 1/2 en cold-start `adsFoundation:14` lors de la repasse) (`E2E_WORKERS=1`, 26 décembre 2026)
-- Mis à jour le : 26 décembre 2026
+- Mis à jour le : 27 décembre 2026
 
 ## Reprise rapide
 
@@ -72,6 +72,7 @@ Index complet dans [history/README.md](history/README.md) et décisions détaill
 | ADS-REWARDED-UI      | Prompt pub 3 : `RewardedAdButton` (`life`/`refundLife`/`doubleCoins`/`doubleChest`), pont pause/reprise Howler, verrou anti double-tap, 5 events analytics, 5 placements (`NoLivesView`, `DefeatModal`, `VictoryRewards`, `ChapterStarChestCard` derrière flag `rewards`, `ShopLivesSection`), `coinsEarned` dans `doubleVictoryCoins`, FR/EN `ads`, tests composant & E2E `(a)`–`(d)`                                                    | Validé  | `85d65d7` · [ads.md](ads.md)                                                    |
 | ADS-INTERSTITIALS    | Prompt pub 4 : interstitiels Aventure (déclencheur unique fermeture `PlayResultDialog`, comptage sérialisé, `sessionPromptArbiter` + `hasPendingOverlaySlots` + sanctuaire + Arène, timeout 2 s, pause/reprise audio, back Android, retour arrière-plan, `ad_interstitial_shown`/`skipped` sans `locked`, `ClockPort` E2E, tests unitaires & E2E)                                                                                         | Validé  | `63491d3` · [ads.md](ads.md)                                                    |
 | ADS-META-ATTRIBUTION | Prompt pub 5 : `facebook-core:19.0.1` (Android, auto-init coupé, `meta.properties.example`), plugin Kotlin `MetaEvents` (`getTcfConsent`, `enable`, `disable`, `logEvent`, `logAdImpression`), `AnalyticsAdsPort` (natif/`Noop`), consentement TCF (`gdprApplies=0` ou 1+7), `fb_mobile_tutorial_completion`, `fb_mobile_level_achieved` (3/5/10), `AdImpression` + `ad_paid` Supabase + requête ROAS J0–J7, tests & `compileDebugKotlin` | Validé  | `ceb0e45` · [ads.md](ads.md)                                                    |
+| PRIVACY-GOOGLE-DEL   | Politiques `privacy.html` & `privacy-en.html` (date 27 décembre 2026, Google facultatif, mention sans pub conservée), migration `20261227000000_delete_player_data_auth_user.sql` (`auth.users`, `daily_results`, `arena_players` reverse lookup, compteur `league_members`), `SettingsAboutSection` (ID compte si connecté), FR/EN `settings` & tests SQL/privacy/UI                                                                     | Validé  | en cours                                                                        |
 
 ## Questions ouvertes
 

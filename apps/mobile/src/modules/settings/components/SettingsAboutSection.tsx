@@ -6,6 +6,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import PrivacyTipOutlinedIcon from '@mui/icons-material/PrivacyTipOutlined';
 import { useTranslation } from 'react-i18next';
 import { InviteFriendButton } from '../../../features/invite/index.js';
+import { useAccountStore } from '../../account/index.js';
 import { SettingsFeedbackEntry } from '../../feedback/index.js';
 import { APP_VERSION, SUPPORT_EMAIL } from '../../../shared/config/index.js';
 import {
@@ -18,6 +19,7 @@ import {
 
 function useDeleteDataMailtoHref(): string {
   const { t } = useTranslation();
+  const session = useAccountStore((s) => s.session);
   const [identity, setIdentity] = useState<DeleteDataIdentity>(() => getSyncDeleteDataIdentity());
 
   useEffect(() => {
@@ -31,11 +33,15 @@ function useDeleteDataMailtoHref(): string {
   }, []);
 
   const fallback = t('settings.about.notAvailable');
-  const body = t('settings.about.deleteDataBody', {
+  const baseBody = t('settings.about.deleteDataBody', {
     deviceId: identity.deviceId ?? fallback,
     playerId: identity.playerId ?? fallback,
     pseudo: identity.pseudo ?? fallback,
   });
+  const accountId = session && !session.isAnonymous ? session.userId : null;
+  const body = accountId
+    ? `${baseBody}\n${t('settings.about.deleteDataAccountLine', { accountId })}`
+    : baseBody;
 
   return buildDeleteDataMailto({
     email: SUPPORT_EMAIL,

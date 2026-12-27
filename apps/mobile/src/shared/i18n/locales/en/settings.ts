@@ -103,6 +103,7 @@ export const enSettings = {
     deleteDataSubject: 'FourAndSquare - data deletion request',
     deleteDataBody:
       'Hello,\n\nI would like to request deletion of my personal data associated with FourAndSquare.\n\ndevice_id: {{deviceId}}\nArena profile ID: {{playerId}}\nArena username: {{pseudo}}',
+    deleteDataAccountLine: 'Account ID: {{accountId}}',
     notAvailable: 'none',
     license: 'FourAndSquare · All rights reserved',
   },

@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router';
 import { i18n } from '../../../shared/i18n/index.js';
 import { DEVICE_ID_STORAGE_KEY } from '../../../shared/device/index.js';
 import { ARENA_STORAGE_KEY } from '../../arena/index.js';
+import { useAccountStore } from '../../account/index.js';
 import {
   buildDeleteDataMailto,
   loadDeleteDataIdentity,
@@ -13,9 +14,20 @@ import {
 } from './deleteDataMailto.js';
 import { SettingsAboutSection } from '../components/SettingsAboutSection.js';
 
+function renderAboutSection() {
+  return render(
+    <I18nextProvider i18n={i18n}>
+      <MemoryRouter>
+        <SettingsAboutSection />
+      </MemoryRouter>
+    </I18nextProvider>,
+  );
+}
+
 describe('deleteDataMailto & SettingsAboutSection', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    useAccountStore.setState({ status: 'idle', session: null });
   });
 
   afterEach(() => {
@@ -94,13 +106,7 @@ describe('deleteDataMailto & SettingsAboutSection', () => {
       }),
     );
 
-    render(
-      <I18nextProvider i18n={i18n}>
-        <MemoryRouter>
-          <SettingsAboutSection />
-        </MemoryRouter>
-      </I18nextProvider>,
-    );
+    renderAboutSection();
 
     const privacyLink = screen.getByTestId('settings-privacy-link');
     expect(privacyLink.getAttribute('href')).toBe('/privacy.html');
@@ -113,6 +119,40 @@ describe('deleteDataMailto & SettingsAboutSection', () => {
       expect(decoded).toContain('dev-777');
       expect(decoded).toContain('player-888');
       expect(decoded).toContain('Nora');
+      expect(decoded).not.toContain('ID compte');
+    });
+  });
+
+  it('omits account ID for anonymous sessions and appends it for Google sessions', async () => {
+    useAccountStore.setState({
+      status: 'anonymous',
+      session: { userId: 'anon-uid', isAnonymous: true, linkedProvider: null, email: null },
+    });
+    const anonView = renderAboutSection();
+    await waitFor(() => {
+      const decoded = decodeURIComponent(
+        screen.getByTestId('settings-delete-data-link').getAttribute('href') ?? '',
+      );
+      expect(decoded).not.toContain('ID compte');
+      expect(decoded).not.toContain('anon-uid');
+    });
+    anonView.unmount();
+
+    useAccountStore.setState({
+      status: 'linked',
+      session: {
+        userId: 'auth-uid-123',
+        isAnonymous: false,
+        linkedProvider: 'google',
+        email: 'player@example.com',
+      },
+    });
+    renderAboutSection();
+    await waitFor(() => {
+      const decoded = decodeURIComponent(
+        screen.getByTestId('settings-delete-data-link').getAttribute('href') ?? '',
+      );
+      expect(decoded).toContain('ID compte : auth-uid-123');
     });
   });
 });
