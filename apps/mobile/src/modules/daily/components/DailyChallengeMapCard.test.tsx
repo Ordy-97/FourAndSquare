@@ -31,7 +31,7 @@ describe('DailyChallengeMapCard', () => {
     mockNavigate.mockReset();
     setEconomyStoragePort(createMemoryStorage());
     setDailyStoragePort(createMemoryStorage());
-    setDailyClock({ now: () => Date.UTC(2026, 11, 8, 19, 0, 0) });
+    setDailyClock({ now: () => Date.UTC(2026, 11, 28, 19, 0, 0) });
     await useEconomyStore.getState().reset();
   });
 
@@ -48,12 +48,16 @@ describe('DailyChallengeMapCard', () => {
     expect((card as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('renders New state after level 3 and navigates to /daily on click', async () => {
+  it('renders New state with family label & discovery badge after level 3 and navigates to /daily', async () => {
     await useEconomyStore.getState().recordVictory(3, 3);
     renderCard();
     const card = screen.getByTestId('daily-challenge-map-card');
     expect(card.getAttribute('data-state')).toBe('new');
     expect(screen.getByTestId('daily-card-new-badge')).toBeDefined();
+    await waitFor(() => {
+      expect(screen.getByTestId('daily-card-family')).toBeDefined();
+    });
+    expect(screen.getByTestId('daily-card-discovery-badge')).toBeDefined();
 
     fireEvent.click(card);
     expect(mockNavigate).toHaveBeenCalledWith('/daily');
@@ -65,14 +69,14 @@ describe('DailyChallengeMapCard', () => {
       ...DEFAULT_DAILY_STORAGE_DATA,
       currentStreak: 2,
       bestStreak: 2,
-      lastCompletedDate: '2026-12-08',
+      lastCompletedDate: '2026-12-28',
       history: {
-        '2026-12-08': {
-          puzzleId: 'daily-002',
+        '2026-12-28': {
+          puzzleId: 'd2-001',
           stars: 3,
-          moves: 2,
+          moves: 4,
           attemptsToWin: 1,
-          completedAtMs: Date.UTC(2026, 11, 8, 18, 0, 0),
+          completedAtMs: Date.UTC(2026, 11, 28, 18, 0, 0),
         },
       },
     });

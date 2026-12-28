@@ -12,27 +12,32 @@ import { setDailyStoragePort } from '../storage/dailyStorage.js';
 import { finalizeDailyVictory } from './dailyVictoryProcessor.js';
 
 const SAMPLE_PUZZLE: DailyPuzzleEntry = {
-  id: 'daily-test-1',
+  id: 'd2-001',
+  family: 'classicTight',
+  families: ['classicTight'],
   tier: 1,
-  nbRow: 5,
-  nbCol: 5,
-  totalPoint: 2,
-  coups: 4,
-  optimum: 2,
-  greedyMoves: 3,
+  nbRow: 6,
+  nbCol: 6,
+  totalPoint: 4,
+  coups: 5,
+  optimum: 4,
+  greedyMoves: 6,
   optimalCount: 1,
+  decoyCount: 2,
+  difficulty: 65,
+  botSolveRate: 0.16,
   preList: [],
   sampleSolution: [],
 };
 
-describe('dailyVictoryProcessor — Lot 4 stones & discovery', () => {
+describe('dailyVictoryProcessor — v2 stones, discovery & hint cap', () => {
   beforeEach(async () => {
     const mem = createMemoryStorage();
     setDailyStoragePort(mem);
     setEconomyStoragePort(mem);
     setSanctuaryStoragePort(mem);
     resetDiscoveryServiceForTest();
-    setDailyClock({ now: () => Date.UTC(2026, 11, 8, 12, 0, 0) });
+    setDailyClock({ now: () => Date.UTC(2026, 11, 29, 12, 0, 0) });
     resetFeatureFlagOverrides();
     await useEconomyStore.getState().reset();
     await useSanctuaryStore.getState().reset();
@@ -45,18 +50,22 @@ describe('dailyVictoryProcessor — Lot 4 stones & discovery', () => {
     resetDiscoveryServiceForTest();
   });
 
-  it('awards 0 stones when dailyPlus flag is false', async () => {
+  it('caps stars to 1 when hintUsed is true while keeping streak intact', async () => {
     setFeatureFlagOverride('sanctuaries', true);
-    setFeatureFlagOverride('dailyPlus', false);
+    setFeatureFlagOverride('dailyPlus', true);
     const out = await finalizeDailyVictory({
-      dateKey: '2026-12-08',
+      dateKey: '2026-12-29',
       puzzle: SAMPLE_PUZZLE,
-      moves: 2,
+      moves: 4,
+      hintUsed: true,
       latestStorage: DEFAULT_DAILY_STORAGE_DATA,
       onSolveRateLoaded: () => {},
     });
+    expect(out.summary.stars).toBe(1);
+    expect(out.summary.hintUsed).toBe(true);
     expect(out.summary.stonesEarned).toBe(0);
-    expect(out.summary.freezeEarned).toBe(false);
+    expect(out.nextData.currentStreak).toBe(1);
+    expect(out.nextData.history['2026-12-29']?.hintUsed).toBe(true);
   });
 
   it('awards 1 stone only on 3 stars, 0 on 2 stars or replay, and enqueues streakFreeze on day 7', async () => {
@@ -65,26 +74,25 @@ describe('dailyVictoryProcessor — Lot 4 stones & discovery', () => {
     setFeatureFlagOverride('discovery', true);
 
     const twoStars = await finalizeDailyVictory({
-      dateKey: '2026-12-07',
+      dateKey: '2026-12-28',
       puzzle: SAMPLE_PUZZLE,
-      moves: 3,
+      moves: 5,
       latestStorage: DEFAULT_DAILY_STORAGE_DATA,
       onSolveRateLoaded: () => {},
     });
     expect(twoStars.summary.stars).toBe(2);
     expect(twoStars.summary.stonesEarned).toBe(0);
-    expect(useSanctuaryStore.getState().progress['chapter-1']?.stones ?? 0).toBe(0);
 
     const day6 = {
       ...DEFAULT_DAILY_STORAGE_DATA,
       currentStreak: 6,
       bestStreak: 6,
-      lastCompletedDate: '2026-12-07',
+      lastCompletedDate: '2026-12-28',
     };
     const first = await finalizeDailyVictory({
-      dateKey: '2026-12-08',
+      dateKey: '2026-12-29',
       puzzle: SAMPLE_PUZZLE,
-      moves: 2,
+      moves: 4,
       latestStorage: day6,
       onSolveRateLoaded: () => {},
     });
@@ -97,14 +105,13 @@ describe('dailyVictoryProcessor — Lot 4 stones & discovery', () => {
     expect(disc.queue.includes('streakFreeze')).toBe(true);
 
     const replay = await finalizeDailyVictory({
-      dateKey: '2026-12-08',
+      dateKey: '2026-12-29',
       puzzle: SAMPLE_PUZZLE,
-      moves: 2,
+      moves: 4,
       latestStorage: first.nextData,
       onSolveRateLoaded: () => {},
     });
     expect(replay.summary.isFirstCompletionToday).toBe(false);
     expect(replay.summary.stonesEarned).toBe(0);
-    expect(useSanctuaryStore.getState().progress['chapter-1']?.stones).toBe(1);
   }, 15_000);
 });

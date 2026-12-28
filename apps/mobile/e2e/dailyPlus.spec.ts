@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { getDailyPuzzleIndex, toUtcDateKey } from '@fourandsquare/game-core';
 import { calculateLayout, pointToPixel } from '../src/modules/board/geometry/index.js';
-import rawPool from '../src/modules/daily/data/dailyPuzzles.v1.json' with { type: 'json' };
+import rawPool from '../src/modules/daily/data/dailyPuzzles.v2.json' with { type: 'json' };
 import { assertNoHudOverlap, seedDailyAppStorage } from './helpers/dailySeed.js';
 
-const DAY_MS = Date.UTC(2026, 11, 8, 15, 0, 0);
+const DAY_MS = Date.UTC(2026, 11, 28, 15, 0, 0);
 
 test.describe('Lot 4 — Défi du jour enrichi (dailyPlus) E2E', () => {
   test('awards daily stones once, updates sanctuary & lit flame with zero HUD overlap, and shows streak-saved freeze bubble', async ({
@@ -14,7 +14,7 @@ test.describe('Lot 4 — Défi du jour enrichi (dailyPlus) E2E', () => {
     await page.addInitScript(() => {
       window.localStorage.setItem(
         'fas_dev_feature_flags',
-        JSON.stringify({ sanctuaries: true, dailyPlus: true }),
+        JSON.stringify({ sanctuaries: true, dailyPlus: true, rewards: false, ads: false }),
       );
       const sanctuaryRaw = JSON.stringify({
         version: 1,
@@ -33,22 +33,24 @@ test.describe('Lot 4 — Défi du jour enrichi (dailyPlus) E2E', () => {
 
     await page.goto('/#/daily');
     await expect(page.getByTestId('daily-challenge-screen')).toBeVisible({ timeout: 10000 });
+    const ruleBtn = page.getByTestId('daily-rule-continue-btn');
+    if (await ruleBtn.isVisible()) await ruleBtn.click();
 
     const idx = getDailyPuzzleIndex(toUtcDateKey(DAY_MS), rawPool.puzzles.length, rawPool.epochUtc);
     const puzzle = rawPool.puzzles[idx];
     expect(puzzle).toBeDefined();
     if (!puzzle) return;
 
-    const canvas = page.locator('canvas').first();
-    const box = await canvas.boundingBox();
-    expect(box).not.toBeNull();
-    if (!box) return;
-
-    const layout = calculateLayout(box.width, box.height, puzzle.nbRow, puzzle.nbCol);
+    const canvas = page.getByTestId('board-canvas');
+    await expect(canvas).toBeVisible();
     for (const pt of puzzle.sampleSolution) {
+      const box = await canvas.boundingBox();
+      expect(box).not.toBeNull();
+      if (!box) return;
+      const layout = calculateLayout(box.width, box.height, puzzle.nbRow, puzzle.nbCol);
       const px = pointToPixel(pt, layout);
       await page.mouse.click(box.x + px.x, box.y + px.y);
-      await page.waitForTimeout(80);
+      await page.waitForTimeout(100);
     }
 
     const modal = page.getByTestId('daily-result-modal');
@@ -89,18 +91,24 @@ test.describe('Lot 4 — Défi du jour enrichi (dailyPlus) E2E', () => {
   test('consumes streak freeze and shows Série sauvée bubble on map open after 1 missed day', async ({
     page,
   }) => {
-    await seedDailyAppStorage(page, { unlockLevel3: true, nowMs: DAY_MS });
+    // Use Tuesday 2026-12-29 so the frozen missed day (Monday 2026-12-28) sits at streak-day-0
+    const tuesdayMs = Date.UTC(2026, 11, 29, 15, 0, 0);
+    await seedDailyAppStorage(page, { unlockLevel3: true, nowMs: tuesdayMs });
     await page.addInitScript(() => {
-      window.localStorage.setItem('fas_dev_feature_flags', JSON.stringify({ dailyPlus: true }));
+      window.localStorage.setItem(
+        'fas_dev_feature_flags',
+        JSON.stringify({ dailyPlus: true, rewards: false, ads: false }),
+      );
       const saved = {
-        version: 2,
+        version: 3,
         data: {
           currentStreak: 7,
           bestStreak: 7,
-          lastCompletedDate: '2026-12-06',
+          lastCompletedDate: '2026-12-27',
           freezes: 1,
           lastFreezeDate: null,
           claimedMilestones: [3, 7],
+          seenFamilies: ['classicTight'],
           hasSeenCoachIntro: true,
           activeAttemptDate: null,
           activeAttemptCount: 0,
