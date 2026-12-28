@@ -43,13 +43,13 @@ describe('TRANSFERABLE_STORAGE_KEYS completeness (Lot 6)', () => {
     expect(TRANSFERABLE_STORAGE_KEYS.length).toBe(EXPECTED_VERSIONED_KEYS.length);
   });
 
-  it('registers a valid storage descriptor for every transferable key and daily v2', async () => {
+  it('registers a valid storage descriptor for every transferable key and daily v3', async () => {
     for (const key of TRANSFERABLE_STORAGE_KEYS) {
       const descriptor = await getStorageDescriptor(key);
       expect(descriptor, `Missing descriptor for key: ${key}`).toBeDefined();
     }
     const dailyDescriptor = await getStorageDescriptor(DAILY_STORAGE_KEY);
     expect(dailyDescriptor?.currentVersion).toBe(DAILY_SCHEMA_VERSION);
-    expect(dailyDescriptor?.currentVersion).toBe(2);
+    expect(dailyDescriptor?.currentVersion).toBe(3);
   });
 });
