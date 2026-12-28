@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { DailyPuzzleEntry } from '@fourandsquare/game-core';
+import type { DailyPuzzleEntry, Point } from '@fourandsquare/game-core';
 import { useNavigate } from 'react-router';
 import { useRegisterBackHandler } from '../../../shared/navigation/index.js';
 import { useAnimationEngine, useGameSession } from '../../board/index.js';
+import { DAILY_HINT_AFTER_FAILED_ATTEMPTS } from '../config/dailyConfig.js';
 import type { DailyStorageData } from '../model/schema.js';
 import type { DailyLeaderboardResult } from '../services/dailyCommunityService.js';
 import { buildDailyAdventureLevel } from '../services/dailyLevelAdapter.js';
@@ -15,7 +16,12 @@ import { useDailyIllumination } from './useDailyIllumination.js';
 export interface DailySessionInput {
   readonly dateKey: string;
   readonly puzzle: DailyPuzzleEntry;
+  readonly isDiscoveryDay: boolean;
   readonly initialStorage: DailyStorageData;
+}
+
+function hasUnseenFamily(puzzle: DailyPuzzleEntry, seen: readonly string[]): boolean {
+  return puzzle.families.some((fam) => !seen.includes(fam));
 }
 
 function useDailyCoreState(input: DailySessionInput) {
@@ -23,7 +29,14 @@ function useDailyCoreState(input: DailySessionInput) {
     recordDailyAttempt(input.initialStorage, input.dateKey),
   );
   const [attemptKey, setAttemptKey] = useState(1);
+  const [showRuleCard, setShowRuleCard] = useState(() =>
+    hasUnseenFamily(input.puzzle, input.initialStorage.seenFamilies),
+  );
+  const [showFamilyCoach, setShowFamilyCoach] = useState(false);
   const [showCoachIntro, setShowCoachIntro] = useState(!input.initialStorage.hasSeenCoachIntro);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [hintUsed, setHintUsed] = useState(false);
+  const [hintPoint, setHintPoint] = useState<Point | null>(null);
   const [outcome, setOutcome] = useState<DailyOutcomeSummary | null>(null);
   const [solveRatePct, setSolveRatePct] = useState<number | null>(null);
   const [leaderboard, setLeaderboard] = useState<DailyLeaderboardResult | null>(null);
@@ -33,8 +46,18 @@ function useDailyCoreState(input: DailySessionInput) {
     setStorage,
     attemptKey,
     setAttemptKey,
+    showRuleCard,
+    setShowRuleCard,
+    showFamilyCoach,
+    setShowFamilyCoach,
     showCoachIntro,
     setShowCoachIntro,
+    failedAttempts,
+    setFailedAttempts,
+    hintUsed,
+    setHintUsed,
+    hintPoint,
+    setHintPoint,
     outcome,
     setOutcome,
     solveRatePct,
@@ -59,6 +82,7 @@ function useDailyLifecycleHooks(p: {
     return true;
   });
   useDailyMountAnalytics(p.dateKey, p.puzzle.id, p.initialStorage);
+  const onDefeat = useCallback(() => p.stateBag.setFailedAttempts((n) => n + 1), [p.stateBag]);
   useDailyEndEffect({
     endResult: p.session.state.endResult,
     gameState: p.session.state,
@@ -69,15 +93,18 @@ function useDailyLifecycleHooks(p: {
     dateKey: p.dateKey,
     puzzle: p.puzzle,
     storage: p.stateBag.storage,
+    hintUsed: p.stateBag.hintUsed,
     handledEndRef: p.stateBag.handledEndRef,
     startIllumination: p.seq.start,
     setStorage: p.stateBag.setStorage,
     setOutcome: p.stateBag.setOutcome,
     setSolveRatePct: p.stateBag.setSolveRatePct,
     setLeaderboard: p.stateBag.setLeaderboard,
+    onDefeat,
   });
   return useDailyHandlers({
     dateKey: p.dateKey,
+    puzzle: p.puzzle,
     seq: p.seq,
     ...p.stateBag,
     getElapsedMs: () => p.session.state.elapsedMs ?? 0,
@@ -109,6 +136,7 @@ export function useDailyChallengeSession(input: DailySessionInput) {
     seq,
     goBack,
   });
+  const canShowHint = stateBag.failedAttempts >= DAILY_HINT_AFTER_FAILED_ATTEMPTS;
 
   return {
     level,
@@ -119,7 +147,12 @@ export function useDailyChallengeSession(input: DailySessionInput) {
     illumination: seq.illumination,
     phase: seq.phase,
     isVictory: seq.isVictory,
+    showRuleCard: stateBag.showRuleCard,
+    showFamilyCoach: stateBag.showFamilyCoach,
     showCoachIntro: stateBag.showCoachIntro,
+    canShowHint,
+    hintUsed: stateBag.hintUsed,
+    hintPoint: stateBag.hintPoint,
     outcome: stateBag.outcome,
     solveRatePct: stateBag.solveRatePct,
     leaderboard: stateBag.leaderboard,

@@ -16,6 +16,7 @@ export interface DailyCompletionInput {
   readonly nowMs: number;
   readonly attemptElapsedMs?: number;
   readonly enableFreezes?: boolean;
+  readonly hintUsed?: boolean;
 }
 
 export interface DailyCompletionOutcome {
@@ -87,6 +88,7 @@ function applyFirstCompletion(
     moves: input.moves,
     attemptsToWin: Math.max(1, getTodayAttemptCount(reconciled, input.dateKey)),
     totalTimeMs: computeCumulatedTimeMs(reconciled, input.dateKey, input.attemptElapsedMs),
+    ...(input.hintUsed ? { hintUsed: true } : {}),
     completedAtMs: input.nowMs,
   };
   const { nextStreak, nextLastCompleted } = computeNextStreak(reconciled, input.dateKey);

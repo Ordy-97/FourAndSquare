@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import ReplayIcon from '@mui/icons-material/Replay';
 import ShareIcon from '@mui/icons-material/Share';
 import { StarRating } from '@fourandsquare/ui';
 import { useTranslation } from 'react-i18next';
+import { formatDailyFamiliesLabel, getDailyFamilyIcon } from '../config/dailyFamilyUi.js';
 import { formatUtcHmsCountdown } from '../services/dailyLevelAdapter.js';
 import type { DailyLeaderboardResult } from '../services/dailyCommunityService.js';
 import type { DailyOutcomeSummary } from '../services/dailyVictoryProcessor.js';
@@ -100,6 +102,22 @@ function DailyResultActions(p: DailyResultBodyProps): ReactNode {
   );
 }
 
+function ResultFamilyChip({ outcome }: { readonly outcome: DailyOutcomeSummary }): ReactNode {
+  const { t } = useTranslation();
+  if (!outcome.families?.length) return null;
+  const Icon = getDailyFamilyIcon(outcome.families[0] ?? 'classicTight');
+  return (
+    <Chip
+      size="small"
+      variant="outlined"
+      icon={<Icon />}
+      data-testid="daily-result-family-chip"
+      label={formatDailyFamiliesLabel(outcome.families, t)}
+      sx={{ fontWeight: 700 }}
+    />
+  );
+}
+
 export function DailyResultBody(props: DailyResultBodyProps): ReactNode {
   const { t } = useTranslation();
   const { outcome } = props;
@@ -108,11 +126,22 @@ export function DailyResultBody(props: DailyResultBodyProps): ReactNode {
       <Typography variant="h5" sx={{ fontWeight: 800 }}>
         {outcome.isVictory ? t('daily.result.victoryTitle') : t('daily.result.defeatTitle')}
       </Typography>
+      <ResultFamilyChip outcome={outcome} />
       {outcome.isVictory ? (
         <StarRating earned={outcome.stars} animate />
       ) : (
         <Typography variant="body2" color="text.secondary">
           {t('daily.result.defeatBody')}
+        </Typography>
+      )}
+      {outcome.isVictory && outcome.hintUsed && (
+        <Typography
+          variant="caption"
+          color="warning.main"
+          data-testid="daily-result-hint-note"
+          sx={{ fontWeight: 700 }}
+        >
+          {t('daily.result.hintUsedNote')}
         </Typography>
       )}
       <DailyResultStats

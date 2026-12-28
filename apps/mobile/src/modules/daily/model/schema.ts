@@ -7,6 +7,7 @@ export const dailyDayRecordSchema = z.object({
   moves: z.number().int().positive(),
   attemptsToWin: z.number().int().positive(),
   totalTimeMs: z.number().int().nonnegative().optional(),
+  hintUsed: z.boolean().optional(),
   completedAtMs: z.number().nonnegative(),
 });
 
@@ -27,6 +28,7 @@ export const dailyStorageDataSchema = z.object({
     .nullable()
     .default(null),
   claimedMilestones: z.array(z.number().int().positive()).default([]),
+  seenFamilies: z.array(z.string()).default([]),
   hasSeenCoachIntro: z.boolean().default(false),
   activeAttemptDate: z.string().nullable().default(null),
   activeAttemptCount: z.number().int().nonnegative().default(0),
@@ -43,6 +45,7 @@ export const DEFAULT_DAILY_STORAGE_DATA: DailyStorageData = {
   freezes: 0,
   lastFreezeDate: null,
   claimedMilestones: [],
+  seenFamilies: [],
   hasSeenCoachIntro: false,
   activeAttemptDate: null,
   activeAttemptCount: 0,

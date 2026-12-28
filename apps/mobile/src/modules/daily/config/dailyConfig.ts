@@ -1,8 +1,9 @@
-import type { BonusId } from '@fourandsquare/game-core';
+import { DAILY_DIFFICULTY_CONFIG, type BonusId } from '@fourandsquare/game-core';
 
 export const DAILY_STORAGE_KEY = 'fourandsquare:daily:v1';
-export const DAILY_SCHEMA_VERSION = 2;
+export const DAILY_SCHEMA_VERSION = 3;
 export const DAILY_UNLOCK_LEVEL = 3;
+export const DAILY_HINT_AFTER_FAILED_ATTEMPTS = DAILY_DIFFICULTY_CONFIG.hintAfterFailedAttempts;
 export const STREAK_FREEZE_MAX = 2;
 export const STREAK_FREEZE_MILESTONE_DAYS = 7;
 export const DAILY_FREEZE_SAVED_MS = 2000;

@@ -8,6 +8,7 @@ export const frAdventureObjectives = {
   puzzleBlockLock: "2 menaces : Verrou sur l'une, bloque l'autre !",
   puzzleEfficiency: 'Ferme {{totalPoint}} carrés en {{coups}} coups max.',
   puzzleEfficiencyGold: 'Obtiens {{totalPoint}} carrés (doré = 2) en {{coups}} coups max.',
+  puzzleEfficiencyPoints: 'Atteins {{totalPoint}} points en {{coups}} coups max.',
   sprint: 'Ferme {{totalPoint}} carrés en {{totalTime}} s max !',
   sprintGold: 'Obtiens {{totalPoint}} carrés (doré = 2) en {{totalTime}} s max !',
   chronoTurn: 'Ferme {{totalPoint}} carrés ({{turnTimer}} s / tour).',

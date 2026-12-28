@@ -11,6 +11,7 @@ export interface DailyShareInput {
   readonly stars: 1 | 2 | 3;
   readonly moves: number;
   readonly attempts: number;
+  readonly hintUsed?: boolean;
   readonly locale: 'fr' | 'en';
 }
 
@@ -29,12 +30,14 @@ export function buildDailyShareText(input: DailyShareInput): string {
     const starLabel = input.stars === 1 ? '1 star' : `${input.stars} stars`;
     const moveLabel = input.moves === 1 ? '1 move' : `${input.moves} moves`;
     const tryLabel = input.attempts === 1 ? '1 try' : `${input.attempts} tries`;
-    return `FourAndSquare · Daily ${dateLabel} · ${starLabel} in ${moveLabel} (${tryLabel})`;
+    const hintSuffix = input.hintUsed ? ' · hint used' : '';
+    return `FourAndSquare · Daily ${dateLabel} · ${starLabel} in ${moveLabel} (${tryLabel})${hintSuffix}`;
   }
   const starLabel = input.stars === 1 ? '1 étoile' : `${input.stars} étoiles`;
   const moveLabel = input.moves === 1 ? '1 coup' : `${input.moves} coups`;
   const tryLabel = input.attempts === 1 ? '1 essai' : `${input.attempts} essais`;
-  return `FourAndSquare · Défi du ${dateLabel} · ${starLabel} en ${moveLabel} (${tryLabel})`;
+  const hintSuffix = input.hintUsed ? ' · coup de pouce' : '';
+  return `FourAndSquare · Défi du ${dateLabel} · ${starLabel} en ${moveLabel} (${tryLabel})${hintSuffix}`;
 }
 
 export async function shareDailyChallengeResult(
@@ -52,6 +55,7 @@ export async function shareDailyChallengeResult(
         stars: input.stars,
         moves: input.moves,
         attempts: input.attempts,
+        hint_used: Boolean(input.hintUsed),
         channel: res.channel,
       },
     });
