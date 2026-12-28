@@ -9,6 +9,9 @@ export interface SubmitDailyResultInput {
   readonly stars: number;
   readonly attempts: number;
   readonly totalTimeMs?: number;
+  readonly puzzleId?: string;
+  readonly family?: string;
+  readonly hintUsed?: boolean;
 }
 
 export const dailyLeaderboardEntrySchema = z.object({
@@ -63,6 +66,9 @@ export async function submitDailyResult(input: SubmitDailyResultInput): Promise<
       p_stars: input.stars,
       p_attempts: input.attempts,
       p_total_time_ms: totalTimeMs,
+      p_puzzle_id: input.puzzleId ?? null,
+      p_family: input.family ?? null,
+      p_hint_used: input.hintUsed ?? null,
     });
   } catch {
     // Offline-safe: ignore community sync errors
