@@ -2,14 +2,8 @@ import type { SquareSizesConfig } from '../../config/index.js';
 import type { CellState, Grid, Point } from '../../grid/index.js';
 import type { Square } from '../../squares/index.js';
 import { computeMinPointsForSquares } from '../validator/minPoints.js';
-import type { CombinationSearchState } from './solverUtils.js';
-import {
-  filterRelevantCandidateCells,
-  searchCombinations,
-  sortCellsByProximity,
-} from './solverUtils.js';
+import { searchIncidenceAtDepth } from './incidenceSearch.js';
 import type { TargetEvalContext } from './targetEvaluator.js';
-import { tryEvaluateOrder } from './targetEvaluator.js';
 
 export interface OptimalSolverOptions {
   readonly startGrid: Grid;
@@ -22,8 +16,11 @@ export interface OptimalSolverOptions {
   readonly shape?: 'tilted' | 'size3';
   readonly shapeCount?: number;
   readonly doubleSquare?: boolean;
+  readonly doubleSquareCount?: number;
   readonly allowTilted?: boolean;
   readonly squareSizes?: SquareSizesConfig;
+  readonly maxMoves?: number;
+  readonly maxSolutions?: number;
 }
 
 function countUsableCells(grid: Grid): number {
@@ -34,20 +31,6 @@ function countUsableCells(grid: Grid): number {
     }
   }
   return count;
-}
-
-function prepareCandidateCells(
-  grid: Grid,
-  free: readonly Point[],
-  hit: Point | null,
-  allowTilted?: boolean,
-): { cells: readonly Point[]; hitMandatory: boolean } {
-  const hitMandatory = Boolean(hit && grid.cells[hit.row]?.[hit.col] !== 'player1');
-  const candidate = hitMandatory
-    ? free.filter((p) => p.row !== hit?.row || p.col !== hit?.col)
-    : free;
-  const relevant = filterRelevantCandidateCells(candidate, grid, allowTilted);
-  return { cells: sortCellsByProximity(relevant, hit), hitMandatory };
 }
 
 function createTargetEvalContext(options: OptimalSolverOptions): TargetEvalContext {
@@ -63,16 +46,16 @@ function createTargetEvalContext(options: OptimalSolverOptions): TargetEvalConte
     shape: options.shape,
     shapeCount: options.shapeCount,
     doubleSquare: options.doubleSquare,
+    doubleSquareCount: options.doubleSquareCount,
     allowTilted: options.allowTilted,
     squareSizes: options.squareSizes,
   };
 }
 
 function computeEffectiveSquareTarget(options: OptimalSolverOptions): number {
-  const maxPtsPerSq = Math.max(1, ...Object.values(options.squareSizes?.points ?? {}));
-  const hasGold = Boolean(options.goldDots && options.goldDots.length > 0);
-  const multiplier = hasGold ? maxPtsPerSq * 2 : maxPtsPerSq;
-  return multiplier > 1 ? Math.ceil(options.target / multiplier) : options.target;
+  if (options.doubleSquare) return 2 * (options.doubleSquareCount ?? 1);
+  if (options.squareSizes?.points || options.goldDots?.length) return 1;
+  return options.target;
 }
 
 export function findOptimalSolutions(options: OptimalSolverOptions): {
@@ -81,30 +64,27 @@ export function findOptimalSolutions(options: OptimalSolverOptions): {
 } {
   const { startGrid, freeCells, pointToHit = null } = options;
   const evalCtx = createTargetEvalContext(options);
-  const { cells: sortedCells, hitMandatory } = prepareCandidateCells(
-    startGrid,
-    freeCells,
-    pointToHit,
-    options.allowTilted,
+  const hitMandatory = Boolean(
+    pointToHit && startGrid.cells[pointToHit.row]?.[pointToHit.col] !== 'player1',
   );
-  const effectiveSquareTarget = computeEffectiveSquareTarget(options);
-  const minRequired = computeMinPointsForSquares(
-    effectiveSquareTarget,
+  const maxK = Math.min(freeCells.length, options.maxMoves ?? freeCells.length);
+  const maxSolutions = options.maxSolutions ?? 10;
+  const minReq = computeMinPointsForSquares(
+    computeEffectiveSquareTarget(options),
     startGrid.nbRow,
     startGrid.nbCol,
   );
-  const startK = Math.max(1, minRequired - countUsableCells(startGrid));
+  const startK = Math.max(1, minReq - countUsableCells(startGrid));
 
-  for (let k = startK; k <= freeCells.length; k += 1) {
-    const solutions: (readonly Point[])[] = [];
-    const state: CombinationSearchState = {
-      elements: sortedCells,
+  for (let k = startK; k <= maxK; k += 1) {
+    const solutions = searchIncidenceAtDepth({
+      opts: options,
+      evalCtx,
+      cells: freeCells,
       k,
-      check: (comb) => tryEvaluateOrder(evalCtx, comb),
-      results: solutions,
-    };
-    const initialComb = hitMandatory && pointToHit ? [pointToHit] : [];
-    searchCombinations(state, 0, initialComb);
+      hitMandatory,
+      maxSolutions,
+    });
     if (solutions.length > 0) return { optimum: k, solutions };
   }
   return { optimum: Number.POSITIVE_INFINITY, solutions: [] };
