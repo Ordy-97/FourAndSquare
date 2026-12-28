@@ -1,34 +1,9 @@
 import type { Point } from '../../grid/index.js';
-import {
-  buildIncidenceIndex,
-  type CandidateSquare,
-  type IncidenceIndex,
-} from './incidenceIndex.js';
+import { squarePotentialPts, updateSquareCompletion, type SearchCtx } from './incidenceHelpers.js';
+import { buildIncidenceIndex } from './incidenceIndex.js';
 import type { OptimalSolverOptions } from './optimalSolver.js';
 import { findValidPlayOrder } from './playOrderSearch.js';
 import type { TargetEvalContext } from './targetEvaluator.js';
-
-interface SearchCtx {
-  readonly index: IncidenceIndex;
-  readonly evalCtx: TargetEvalContext;
-  readonly k: number;
-  readonly maxSolutions: number;
-  readonly missing: number[];
-  readonly results: (readonly Point[])[];
-  readonly chosenPts: Point[];
-  readonly orderedIds: readonly number[];
-  score: number;
-  completedTilted: number;
-  completedSize3: number;
-  completedCount: number;
-}
-
-function updateSquareCompletion(sc: SearchCtx, sq: CandidateSquare, sign: 1 | -1): void {
-  sc.score += sign * sq.points;
-  sc.completedCount += sign;
-  if (sq.isTilted) sc.completedTilted += sign;
-  if (sq.isSize3) sc.completedSize3 += sign;
-}
 
 function applyCellPick(sc: SearchCtx, cellIdx: number, delta: -1 | 1): void {
   for (const sqId of sc.index.cellToSquares[cellIdx] ?? []) {
@@ -76,11 +51,6 @@ function canFinishAtLastMove(sc: SearchCtx, list: readonly number[]): boolean {
     return hits >= (e.shapeCount ?? 1) && sc.score + gain >= Math.max(1, e.target);
   }
   return sc.score + gain >= e.target;
-}
-
-function squarePotentialPts(sc: SearchCtx, idx: number, rem: number): number {
-  const m = sc.missing[idx] ?? 99;
-  return m >= 1 && m <= rem ? (sc.index.squares[idx]?.points ?? 0) : 0;
 }
 
 function hasEnoughPotentialScore(sc: SearchCtx, rem: number): boolean {

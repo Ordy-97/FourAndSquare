@@ -5,15 +5,13 @@ import Typography from '@mui/material/Typography';
 import { getDailyFamilySpec, type DailyPuzzleEntry } from '@fourandsquare/game-core';
 import { useTranslation } from 'react-i18next';
 import { useTrackScreen } from '../../../hooks/useAnalytics.js';
-import { CoachStrip, EndGameBanner } from '../../adventure/index.js';
-import { BoardCanvas } from '../../board/index.js';
+import { CoachStrip } from '../../adventure/index.js';
 import { useDailyChallengeSession } from '../hooks/useDailyChallengeSession.js';
 import type { DailyStorageData } from '../model/schema.js';
 import { getTodayDailyPuzzle } from '../services/dailyPoolLoader.js';
 import { getDailyStorage } from '../storage/dailyStorage.js';
-import { DailyFamilyRuleCard } from './DailyFamilyRuleCard.js';
+import { DailyBoardCanvasArea, DailySessionOverlays } from './DailyChallengeOverlays.js';
 import { DailyPlayHeader } from './DailyPlayHeader.js';
-import { DailyResultModal } from './DailyResultModal.js';
 
 interface LoadedDailyState {
   readonly dateKey: string;
@@ -36,38 +34,14 @@ const CONTAINER_SX = {
   overflow: 'hidden',
 } as const;
 
-function DailyBoardCanvasArea({
-  vm,
-  defeatReason,
-}: {
-  readonly vm: ReturnType<typeof useDailyChallengeSession>;
-  readonly defeatReason: 'movesExceeded' | undefined;
-}): ReactNode {
-  const { state } = vm.session;
-  return (
-    <>
-      <Box sx={{ flex: 1, minHeight: 0, width: '100%', display: 'flex' }}>
-        <BoardCanvas
-          state={state}
-          onPlay={vm.handlePlay}
-          showAids={false}
-          animations={vm.animations}
-          illumination={vm.illumination}
-          hintPoint={vm.hintPoint}
-          disabled={vm.phase !== 'playing' || vm.showRuleCard}
-          suppressCanvasTacticalLabel
-        />
-      </Box>
-      {vm.phase === 'illuminate' && (
-        <EndGameBanner
-          isVictory={vm.isVictory}
-          defeatReason={defeatReason}
-          gameState={state}
-          level={vm.level}
-        />
-      )}
-    </>
-  );
+function resolveDailyCoachKey(
+  vm: ReturnType<typeof useDailyChallengeSession>,
+  puzzle: DailyPuzzleEntry,
+): string | null {
+  if (vm.showFamilyCoach) {
+    return getDailyFamilySpec(puzzle.families[0] ?? 'classicTight').coachKey;
+  }
+  return vm.showCoachIntro ? 'daily.screen.coachIntro' : null;
 }
 
 function DailyBoardSession({ data }: { readonly data: LoadedDailyState }): ReactNode {
@@ -75,11 +49,7 @@ function DailyBoardSession({ data }: { readonly data: LoadedDailyState }): React
   const maxMoves = vm.level.config.coups ?? data.puzzle.coups;
   const defeatReason =
     !vm.isVictory && vm.session.state.movesCount >= maxMoves ? 'movesExceeded' : undefined;
-  const coachKey = vm.showFamilyCoach
-    ? getDailyFamilySpec(data.puzzle.families[0] ?? 'classicTight').coachKey
-    : vm.showCoachIntro
-      ? 'daily.screen.coachIntro'
-      : null;
+  const coachKey = resolveDailyCoachKey(vm, data.puzzle);
   return (
     <Container maxWidth="xs" disableGutters sx={CONTAINER_SX} data-testid="daily-challenge-screen">
       <DailyPlayHeader
@@ -96,21 +66,11 @@ function DailyBoardSession({ data }: { readonly data: LoadedDailyState }): React
       />
       {coachKey && <CoachStrip messageKey={coachKey} expression="encouraging" showMascot />}
       <DailyBoardCanvasArea vm={vm} defeatReason={defeatReason} />
-      {vm.showRuleCard && (
-        <DailyFamilyRuleCard
-          families={data.puzzle.families}
-          isDiscoveryDay={data.isDiscoveryDay}
-          onContinue={vm.handleDismissRuleCard}
-        />
-      )}
-      <DailyResultModal
-        open={vm.phase === 'modal'}
+      <DailySessionOverlays
         dateKey={data.dateKey}
-        outcome={vm.outcome}
-        solveRatePct={vm.solveRatePct}
-        leaderboard={vm.leaderboard}
-        onRetry={vm.handleRestart}
-        onBackToMap={vm.goBack}
+        puzzle={data.puzzle}
+        isDiscoveryDay={data.isDiscoveryDay}
+        vm={vm}
       />
     </Container>
   );

@@ -1,5 +1,5 @@
 import type { Point } from '../../grid/index.js';
-import { createPoint, isPointInBounds } from '../../grid/index.js';
+import { createPoint } from '../../grid/index.js';
 import type { RandomPort } from '../../types.js';
 import {
   addUniquePts,
@@ -11,6 +11,8 @@ import {
   type CandidateSpec,
 } from './dailyCandidateHelpers.js';
 import { buildClassicCandidate } from './dailyFamilyBuildersA.js';
+
+export { buildAimBigCandidate } from './dailyFamilyBuildersAimBig.js';
 
 export function pickHubInteriorPoints(preList: readonly Point[], size: number): Point[] {
   if (preList.length === 0) return allGridCells(size);
@@ -55,108 +57,6 @@ export function buildGoldRushCandidate(
     totalPoint: targetOpt === 4 ? randInt(rng, 5, 7) : randInt(rng, 6, 8),
     modifiers: [{ type: 'gold', startsAtTurn: 1, dots: rng.next() < 0.5 ? [g1] : [g1, g2] }],
   };
-}
-
-function build3x3Plus2x2AimBig(size: 6 | 7, targetOpt: 4 | 5, rng: RandomPort): CandidateSpec {
-  const preList: Point[] = [];
-  const used = new Set<string>();
-  const r = randInt(rng, 0, Math.max(0, size - 4));
-  const c = randInt(rng, 0, Math.max(0, size - 6));
-  const sq3 = [
-    createPoint(r, c),
-    createPoint(r, c + 3),
-    createPoint(r + 3, c),
-    createPoint(r + 3, c + 3),
-  ];
-  const sq2 = [
-    createPoint(r, c + 3),
-    createPoint(r, c + 5),
-    createPoint(r + 2, c + 3),
-    createPoint(r + 2, c + 5),
-  ];
-  const validSq2 = sq2.every((p) => isPointInBounds(p, size, size));
-  if (validSq2) {
-    const keep3 = targetOpt === 4 ? 1 : 0;
-    addUniquePts(preList, used, sq3.slice(0, keep3), size);
-    addUniquePts(preList, used, [createPoint(r, c + 5), createPoint(r + 2, c + 5)], size);
-    const blocked = new Set<string>([...sq3, ...sq2].map(ptKey));
-    tryPlaceDecoys({
-      size,
-      preList,
-      used,
-      count: randInt(rng, 2, 3),
-      squareSize: 1,
-      rng,
-      extraBlocked: blocked,
-      minGap: 1,
-    });
-    return {
-      nbRow: size,
-      nbCol: size,
-      totalPoint: 9,
-      preList,
-      squareSizes: { points: { '1': 1, '2': 3, '3': 6 } },
-    };
-  }
-  const base = buildClassicCandidate(size, targetOpt, rng);
-  return {
-    ...base,
-    totalPoint: targetOpt === 4 ? randInt(rng, 7, 10) : randInt(rng, 8, 12),
-    squareSizes: { points: { '1': 1, '2': 3, '3': 6 } },
-  };
-}
-
-function buildDual2x2AimBig(size: 6 | 7, targetOpt: 4 | 5, rng: RandomPort): CandidateSpec {
-  const preList: Point[] = [];
-  const used = new Set<string>();
-  const r = randInt(rng, 0, size - 3);
-  const c = randInt(rng, 0, Math.max(0, size - 5));
-  const all = [
-    createPoint(r, c),
-    createPoint(r, c + 2),
-    createPoint(r + 2, c),
-    createPoint(r + 2, c + 2),
-    createPoint(r, c + 4),
-    createPoint(r + 2, c + 4),
-  ];
-  const sh = [...all].sort(() => rng.next() - 0.5);
-  const keep = targetOpt === 4 ? 2 : 1;
-  addUniquePts(preList, used, sh.slice(0, keep), size);
-  const blocked = new Set<string>(all.map(ptKey));
-  tryPlaceDecoys({
-    size,
-    preList,
-    used,
-    count: randInt(rng, 2, 3),
-    squareSize: 1,
-    rng,
-    extraBlocked: blocked,
-  });
-  return {
-    nbRow: size,
-    nbCol: size,
-    totalPoint: 6,
-    preList,
-    squareSizes: { points: { '1': 1, '2': 3, '3': 6 } },
-  };
-}
-
-export function buildAimBigCandidate(
-  size: 6 | 7,
-  targetOpt: 4 | 5,
-  rng: RandomPort,
-): CandidateSpec {
-  if (rng.next() < 0.65) {
-    const base = buildClassicCandidate(size, targetOpt, rng);
-    return {
-      ...base,
-      totalPoint: targetOpt === 4 ? randInt(rng, 9, 12) : randInt(rng, 10, 14),
-      squareSizes: { points: { '1': 1, '2': 3, '3': 6 } },
-    };
-  }
-  return rng.next() < 0.5
-    ? buildDual2x2AimBig(size, targetOpt, rng)
-    : build3x3Plus2x2AimBig(size, targetOpt, rng);
 }
 
 export function buildThawCandidate(size: 6 | 7, targetOpt: 4 | 5, rng: RandomPort): CandidateSpec {

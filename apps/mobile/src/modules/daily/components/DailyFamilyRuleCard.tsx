@@ -46,18 +46,19 @@ const CARD_SX = {
   cursor: 'pointer',
 } as const;
 
-function RuleCardInner(p: {
+function RuleCardHeader({
+  families,
+  isDiscoveryDay,
+}: {
   readonly families: readonly DailyFamilyId[];
   readonly isDiscoveryDay: boolean;
-  readonly onContinue: () => void;
 }): ReactNode {
   const { t } = useTranslation();
-  const primary = p.families[0] ?? 'classicTight';
+  const primary = families[0] ?? 'classicTight';
   const Icon = getDailyFamilyIcon(primary);
-  const title = formatDailyFamiliesLabel(p.families, t);
   return (
-    <Paper elevation={6} sx={CARD_SX}>
-      {p.isDiscoveryDay && (
+    <>
+      {isDiscoveryDay && (
         <Chip
           icon={<AutoAwesomeIcon />}
           label={t('daily.ruleCard.badge')}
@@ -70,9 +71,23 @@ function RuleCardInner(p: {
       <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
         <Icon color="primary" />
         <Typography variant="h6" component="h2" sx={{ fontWeight: 800 }}>
-          {title}
+          {formatDailyFamiliesLabel(families, t)}
         </Typography>
       </Box>
+    </>
+  );
+}
+
+function RuleCardInner(p: {
+  readonly families: readonly DailyFamilyId[];
+  readonly isDiscoveryDay: boolean;
+  readonly onContinue: () => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  const primary = p.families[0] ?? 'classicTight';
+  return (
+    <Paper elevation={6} sx={CARD_SX}>
+      <RuleCardHeader families={p.families} isDiscoveryDay={p.isDiscoveryDay} />
       <DailyFamilyMiniCanvas family={primary} />
       <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
         {formatDailyFamiliesRule(p.families, t)}

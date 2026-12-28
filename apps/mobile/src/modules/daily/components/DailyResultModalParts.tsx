@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import ReplayIcon from '@mui/icons-material/Replay';
 import ShareIcon from '@mui/icons-material/Share';
 import { StarRating } from '@fourandsquare/ui';
 import { useTranslation } from 'react-i18next';
-import { formatDailyFamiliesLabel, getDailyFamilyIcon } from '../config/dailyFamilyUi.js';
 import { formatUtcHmsCountdown } from '../services/dailyLevelAdapter.js';
 import type { DailyLeaderboardResult } from '../services/dailyCommunityService.js';
 import type { DailyOutcomeSummary } from '../services/dailyVictoryProcessor.js';
+import { ResultFamilyChip } from './DailyResultFamilyChip.js';
 import { DailyResultStats } from './DailyResultStats.js';
 export { triggerDailyShare, useUtcCountdownMs } from './dailyResultHooks.js';
 
@@ -99,22 +98,6 @@ function DailyResultActions(p: DailyResultBodyProps): ReactNode {
         {t('daily.result.backToMapBtn')}
       </Button>
     </Box>
-  );
-}
-
-function ResultFamilyChip({ outcome }: { readonly outcome: DailyOutcomeSummary }): ReactNode {
-  const { t } = useTranslation();
-  if (!outcome.families?.length) return null;
-  const Icon = getDailyFamilyIcon(outcome.families[0] ?? 'classicTight');
-  return (
-    <Chip
-      size="small"
-      variant="outlined"
-      icon={<Icon />}
-      data-testid="daily-result-family-chip"
-      label={formatDailyFamiliesLabel(outcome.families, t)}
-      sx={{ fontWeight: 700 }}
-    />
   );
 }
 
