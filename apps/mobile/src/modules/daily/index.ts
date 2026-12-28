@@ -1,6 +1,7 @@
 export {
   DAILY_COINS_BY_STARS,
   DAILY_FREEZE_SAVED_MS,
+  DAILY_HINT_AFTER_FAILED_ATTEMPTS,
   DAILY_SCHEMA_VERSION,
   DAILY_STORAGE_KEY,
   DAILY_STREAK_CHESTS,
@@ -24,9 +25,11 @@ export {
 } from './storage/dailyStorage.js';
 export { getDailyClock, resetDailyClock, setDailyClock } from './services/dailyClock.js';
 export {
+  getDailyPuzzleContextForDate,
   getDailyPuzzleForDate,
   getTodayDailyPuzzle,
   loadDailyPuzzlePool,
+  type DailyPuzzleContext,
 } from './services/dailyPoolLoader.js';
 export {
   awardMilestoneFreeze,

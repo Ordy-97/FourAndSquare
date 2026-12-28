@@ -47,6 +47,8 @@ export interface PushSubscriptionRow {
   readonly last_played_at: string;
   readonly last_notified_at: string | null;
   readonly last_message_key: string | null;
+  readonly last_daily_notified_date?: string | null;
+  readonly last_daily_message_key?: string | null;
   readonly current_level: number;
   readonly win_streak: number;
   readonly lives: number;

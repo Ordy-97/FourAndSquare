@@ -8,6 +8,7 @@ export const enAdventureObjectives = {
   puzzleBlockLock: '2 threats: Lock one, block the other!',
   puzzleEfficiency: 'Close {{totalPoint}} squares in {{coups}} moves max.',
   puzzleEfficiencyGold: 'Score {{totalPoint}} squares (gold = 2) in {{coups}} moves max.',
+  puzzleEfficiencyPoints: 'Reach {{totalPoint}} points in {{coups}} moves max.',
   sprint: 'Close {{totalPoint}} squares within {{totalTime}}s!',
   sprintGold: 'Reach {{totalPoint}} squares (gold = 2) within {{totalTime}}s!',
   chronoTurn: 'Close {{totalPoint}} squares ({{turnTimer}}s per turn).',

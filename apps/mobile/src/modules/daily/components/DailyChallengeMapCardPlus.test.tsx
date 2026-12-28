@@ -25,7 +25,7 @@ describe('DailyChallengeMapCard — Lot 4 flame & freeze', () => {
   beforeEach(async () => {
     setEconomyStoragePort(createMemoryStorage());
     setDailyStoragePort(createMemoryStorage());
-    setDailyClock({ now: () => Date.UTC(2026, 11, 8, 19, 0, 0) });
+    setDailyClock({ now: () => Date.UTC(2026, 11, 28, 19, 0, 0) });
     resetFeatureFlagOverrides();
     setFeatureFlagOverride('dailyPlus', true);
     await useEconomyStore.getState().reset();
@@ -43,7 +43,7 @@ describe('DailyChallengeMapCard — Lot 4 flame & freeze', () => {
       ...DEFAULT_DAILY_STORAGE_DATA,
       currentStreak: 6,
       bestStreak: 6,
-      lastCompletedDate: '2026-12-07',
+      lastCompletedDate: '2026-12-27',
       freezes: 1,
     });
     renderDailyCard();
@@ -60,15 +60,15 @@ describe('DailyChallengeMapCard — Lot 4 flame & freeze', () => {
       ...DEFAULT_DAILY_STORAGE_DATA,
       currentStreak: 7,
       bestStreak: 7,
-      lastCompletedDate: '2026-12-08',
+      lastCompletedDate: '2026-12-28',
       freezes: 1,
       history: {
-        '2026-12-08': {
-          puzzleId: 'daily-002',
+        '2026-12-28': {
+          puzzleId: 'd2-001',
           stars: 3,
-          moves: 2,
+          moves: 4,
           attemptsToWin: 1,
-          completedAtMs: Date.UTC(2026, 11, 8, 18, 0, 0),
+          completedAtMs: Date.UTC(2026, 11, 28, 18, 0, 0),
         },
       },
     });
@@ -86,7 +86,7 @@ describe('DailyChallengeMapCard — Lot 4 flame & freeze', () => {
       ...DEFAULT_DAILY_STORAGE_DATA,
       currentStreak: 7,
       bestStreak: 7,
-      lastCompletedDate: '2026-12-06',
+      lastCompletedDate: '2026-12-26',
       freezes: 1,
     });
 

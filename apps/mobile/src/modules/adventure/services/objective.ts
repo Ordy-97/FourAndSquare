@@ -8,24 +8,28 @@ function hasGoldScoring(config: LevelConfig): boolean {
   return !isCapture && (config.modifiers ?? []).some((m) => m.type === 'gold');
 }
 
+function resolveEfficiencyObjectiveKey(config: LevelConfig): string {
+  if (config.victoryCondition === 'noConcede') {
+    return isLockPuzzleConfig(config)
+      ? 'adventure.objectives.puzzleBlockLock'
+      : 'adventure.objectives.puzzleBlock';
+  }
+  if (config.squareSizes?.points) return 'adventure.objectives.puzzleEfficiencyPoints';
+  if (config.pointToHit) return 'adventure.objectives.pointToHitCoups';
+  if (hasGoldScoring(config)) return 'adventure.objectives.puzzleEfficiencyGold';
+  return 'adventure.objectives.puzzleEfficiency';
+}
+
 function describePuzzleObjective(config: LevelConfig): ObjectiveDescription | null {
   if (!config.only && config.victoryCondition !== 'noConcede') return null;
   if (!config.preList || config.preList.length === 0) return null;
-  const isBlock = config.victoryCondition === 'noConcede';
-  const params: Record<string, string | number> = {
-    totalPoint: config.totalPoint,
-    coups: config.coups ?? 0,
-  };
   return {
     archetype: 'puzzle',
-    translationKey: isBlock
-      ? isLockPuzzleConfig(config)
-        ? 'adventure.objectives.puzzleBlockLock'
-        : 'adventure.objectives.puzzleBlock'
-      : hasGoldScoring(config)
-        ? 'adventure.objectives.puzzleEfficiencyGold'
-        : 'adventure.objectives.puzzleEfficiency',
-    params,
+    translationKey: resolveEfficiencyObjectiveKey(config),
+    params: {
+      totalPoint: config.totalPoint,
+      coups: config.coups ?? 0,
+    },
   };
 }
 

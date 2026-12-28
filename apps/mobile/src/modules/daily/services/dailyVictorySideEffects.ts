@@ -41,12 +41,18 @@ async function awardDailyStonesAndDiscovery(params: {
   }
 }
 
-async function submitAndTrackFirstWin(p: {
+export interface FirstWinSideEffectsParams {
   readonly dateKey: string;
+  readonly puzzleId: string;
+  readonly family: string;
+  readonly hintUsed: boolean;
   readonly moves: number;
   readonly stars: 1 | 2 | 3;
+  readonly stoneAmount: number;
   readonly outcome: DailyCompletionOutcome;
-}): Promise<void> {
+}
+
+async function submitAndTrackFirstWin(p: FirstWinSideEffectsParams): Promise<void> {
   await submitDailyResult({
     dailyDate: p.dateKey,
     solved: true,
@@ -54,11 +60,17 @@ async function submitAndTrackFirstWin(p: {
     stars: p.stars,
     attempts: p.outcome.todayRecord.attemptsToWin,
     totalTimeMs: p.outcome.todayRecord.totalTimeMs,
+    puzzleId: p.puzzleId,
+    family: p.family,
+    hintUsed: p.hintUsed,
   });
   analyticsService.track({
     eventName: 'daily_completed',
     properties: {
       date: p.dateKey,
+      puzzle_id: p.puzzleId,
+      family: p.family,
+      hint_used: p.hintUsed,
       moves: p.moves,
       stars: p.stars,
       attempts: p.outcome.todayRecord.attemptsToWin,
@@ -72,13 +84,7 @@ async function submitAndTrackFirstWin(p: {
   }
 }
 
-export async function applyFirstWinSideEffects(params: {
-  readonly dateKey: string;
-  readonly moves: number;
-  readonly stars: 1 | 2 | 3;
-  readonly stoneAmount: number;
-  readonly outcome: DailyCompletionOutcome;
-}): Promise<void> {
+export async function applyFirstWinSideEffects(params: FirstWinSideEffectsParams): Promise<void> {
   await getDailyStorage().save(params.outcome.nextData);
   await useEconomyStore
     .getState()

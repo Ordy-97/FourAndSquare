@@ -27,12 +27,14 @@ export interface DailyEndEffectParams {
   readonly dateKey: string;
   readonly puzzle: DailyPuzzleEntry;
   readonly storage: DailyStorageData;
+  readonly hintUsed?: boolean;
   readonly handledEndRef: MutableRefObject<boolean>;
   readonly startIllumination: (victory: boolean) => void;
   readonly setStorage: (data: DailyStorageData) => void;
   readonly setOutcome: (outcome: DailyOutcomeSummary) => void;
   readonly setSolveRatePct: (pct: number | null) => void;
   readonly setLeaderboard: (lb: DailyLeaderboardResult | null) => void;
+  readonly onDefeat?: () => void;
 }
 
 function recordDailyMotifs(p: DailyEndEffectParams): void {
@@ -48,10 +50,13 @@ function recordDailyMotifs(p: DailyEndEffectParams): void {
     .recordMatchMotifs(detected, attemptId, { levelId: p.puzzle.id, mode: 'daily' });
 }
 
-function buildDefeatOutcome(p: DailyEndEffectParams, nextStorage: DailyEndEffectParams['storage']) {
+function buildDefeatOutcome(
+  p: DailyEndEffectParams,
+  nextStorage: DailyStorageData,
+): DailyOutcomeSummary {
   return {
     isVictory: false,
-    stars: 0 as const,
+    stars: 0,
     moves: p.movesCount,
     optimum: p.puzzle.optimum,
     attempts: Math.max(1, getTodayAttemptCount(nextStorage, p.dateKey)),
@@ -62,6 +67,8 @@ function buildDefeatOutcome(p: DailyEndEffectParams, nextStorage: DailyEndEffect
     freezeEarned: false,
     streakChest: null,
     isFirstCompletionToday: false,
+    families: p.puzzle.families,
+    hintUsed: Boolean(p.hintUsed),
   };
 }
 
@@ -76,6 +83,7 @@ function handleGameOverTransition(p: DailyEndEffectParams): void {
       moves: p.movesCount,
       latestStorage: p.storage,
       attemptElapsedMs: p.gameState?.elapsedMs ?? 0,
+      hintUsed: p.hintUsed,
       onSolveRateLoaded: p.setSolveRatePct,
       onLeaderboardLoaded: p.setLeaderboard,
     }).then((res) => {
@@ -84,6 +92,7 @@ function handleGameOverTransition(p: DailyEndEffectParams): void {
     });
     return;
   }
+  p.onDefeat?.();
   const nextStorage = recordDailyAttemptElapsed(p.storage, p.dateKey, p.gameState?.elapsedMs ?? 0);
   if (nextStorage !== p.storage) {
     p.setStorage(nextStorage);

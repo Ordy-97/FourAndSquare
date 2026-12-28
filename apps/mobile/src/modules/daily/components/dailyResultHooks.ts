@@ -30,6 +30,7 @@ export async function triggerDailyShare(
     stars: outcome.stars,
     moves: outcome.moves,
     attempts: outcome.attempts,
+    hintUsed: outcome.hintUsed,
     locale,
   });
   if (res.shared) onShared();

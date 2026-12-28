@@ -51,7 +51,7 @@ test('shows clean spacing on Map, unlinked fallback, and Daily Challenge global 
   await page.addInitScript(() => {
     window.localStorage.setItem(
       'fas_dev_feature_flags',
-      JSON.stringify({ account: true, league: true, dailyPlus: true }),
+      JSON.stringify({ account: true, league: true, dailyPlus: true, rewards: false, ads: false }),
     );
     const tourSeed = JSON.stringify({
       version: 1,

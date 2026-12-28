@@ -4,27 +4,7 @@ import Typography from '@mui/material/Typography';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import StarIcon from '@mui/icons-material/Star';
 import { useTranslation } from 'react-i18next';
-
-export function MiniGrid3x3(): ReactNode {
-  return (
-    <Box
-      aria-hidden="true"
-      sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 4.5px)', gap: '2.5px' }}
-    >
-      {Array.from({ length: 9 }, (_, i) => (
-        <Box
-          key={i}
-          sx={{
-            width: 4.5,
-            height: 4.5,
-            borderRadius: '50%',
-            bgcolor: i === 4 ? 'warning.main' : 'var(--fas-daily-card-dot)',
-          }}
-        />
-      ))}
-    </Box>
-  );
-}
+export { CardFamilyLine, DiscoveryPill, MiniGrid3x3 } from './DailyCardVisualParts.js';
 
 export function formatUtcCountdown(
   ms: number,

@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { formatUtcHmsCountdown } from '../services/dailyLevelAdapter.js';
 import type { DailyLeaderboardResult } from '../services/dailyCommunityService.js';
 import type { DailyOutcomeSummary } from '../services/dailyVictoryProcessor.js';
+import { ResultFamilyChip } from './DailyResultFamilyChip.js';
 import { DailyResultStats } from './DailyResultStats.js';
 export { triggerDailyShare, useUtcCountdownMs } from './dailyResultHooks.js';
 
@@ -108,11 +109,22 @@ export function DailyResultBody(props: DailyResultBodyProps): ReactNode {
       <Typography variant="h5" sx={{ fontWeight: 800 }}>
         {outcome.isVictory ? t('daily.result.victoryTitle') : t('daily.result.defeatTitle')}
       </Typography>
+      <ResultFamilyChip outcome={outcome} />
       {outcome.isVictory ? (
         <StarRating earned={outcome.stars} animate />
       ) : (
         <Typography variant="body2" color="text.secondary">
           {t('daily.result.defeatBody')}
+        </Typography>
+      )}
+      {outcome.isVictory && outcome.hintUsed && (
+        <Typography
+          variant="caption"
+          color="warning.main"
+          data-testid="daily-result-hint-note"
+          sx={{ fontWeight: 700 }}
+        >
+          {t('daily.result.hintUsedNote')}
         </Typography>
       )}
       <DailyResultStats
