@@ -21,6 +21,7 @@
     "levels:report": "tsx scripts/levelsReport.ts",
     "assign:star-slots": "tsx scripts/assignStarSlots.ts",
     "daily:generate": "tsx scripts/generateDailyPuzzles.ts",
+    "daily:verify": "tsx scripts/verifyDailyPuzzles.ts",
     "build": "tsc"
   },
   "devDependencies": {

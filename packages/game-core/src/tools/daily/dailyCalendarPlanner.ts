@@ -42,7 +42,7 @@ function pickUrgentFamily(
     const last = lastSeen.get(fam);
     if (last === undefined) return fam;
     const gap = day - last;
-    if (gap >= maxAllowed - 1 && gap > maxGap) {
+    if (gap >= maxAllowed - 2 && gap > maxGap) {
       maxGap = gap;
       mostOverdue = fam;
     }
@@ -102,10 +102,7 @@ function computeTier5ComboDays(rngNext: () => number): Set<number> {
   return comboDays;
 }
 
-interface SlotParams {
-  readonly tierCfg: DailyFamilyTierConfig;
-  readonly day: number;
-  readonly prevFamilies: readonly DailyFamilyId[];
+interface PlannerCtx {
   readonly lastSeen: Map<DailyFamilyId, number>;
   readonly comboDays: Set<number>;
   readonly pairCursor: { value: number };
@@ -113,49 +110,46 @@ interface SlotParams {
   readonly rngNext: () => number;
 }
 
-function chooseSlotFamilies(p: SlotParams): readonly DailyFamilyId[] {
-  if (p.tierCfg.tier === 5 && p.comboDays.has(p.day)) {
-    return pickCombinedPair(p.prevFamilies, p.pairCursor, p.pairOrder);
+function pickFamilies(
+  tierCfg: DailyFamilyTierConfig,
+  day: number,
+  prev: readonly DailyFamilyId[],
+  ctx: PlannerCtx,
+): readonly DailyFamilyId[] {
+  if (tierCfg.tier === 5 && ctx.comboDays.has(day)) {
+    return pickCombinedPair(prev, ctx.pairCursor, ctx.pairOrder);
   }
-  const urgent = pickUrgentFamily(p.tierCfg.availableFamilies, p.lastSeen, p.day, p.prevFamilies);
-  return [
-    urgent ??
-      pickWeightedFamily(p.tierCfg.availableFamilies, p.lastSeen, p.prevFamilies, p.rngNext),
-  ];
+  const urgent = pickUrgentFamily(tierCfg.availableFamilies, ctx.lastSeen, day, prev);
+  return [urgent ?? pickWeightedFamily(tierCfg.availableFamilies, ctx.lastSeen, prev, ctx.rngNext)];
 }
 
 export function planDailyCalendar(count = DAILY_POOL_SIZE, seed = 20261228): DailySlotPlan[] {
   const rng = createSeededRandomPort(seed);
   const rngNext = () => rng.next();
-  const lastSeen = new Map<DailyFamilyId, number>();
-  const pairOrder = shufflePairs(rngNext);
-  const pairCursor = { value: 0 };
-  const comboDays = computeTier5ComboDays(rngNext);
+  const ctx: PlannerCtx = {
+    lastSeen: new Map<DailyFamilyId, number>(),
+    comboDays: computeTier5ComboDays(rngNext),
+    pairCursor: { value: 0 },
+    pairOrder: shufflePairs(rngNext),
+    rngNext,
+  };
   const plans: DailySlotPlan[] = [];
-  let prevFamilies: readonly DailyFamilyId[] = [];
+  let prev: readonly DailyFamilyId[] = [];
   for (let idx = 0; idx < count; idx += 1) {
-    const day = idx + 1;
-    const tierCfg = getTierConfigForDay(day);
-    const families = chooseSlotFamilies({
-      tierCfg,
-      day,
-      prevFamilies,
-      lastSeen,
-      comboDays,
-      pairCursor,
-      pairOrder,
-      rngNext,
-    });
-    for (const fam of families) lastSeen.set(fam, day);
-    prevFamilies = families;
+    const tierCfg = getTierConfigForDay(idx + 1);
+    const families = pickFamilies(tierCfg, idx + 1, prev, ctx);
+    for (const fam of families) ctx.lastSeen.set(fam, idx + 1);
+    prev = families;
+    const gridSize = rngNext() < 0.5 ? 6 : 7;
+    const targetOptimum = rngNext() < 0.55 ? 4 : 5;
     plans.push({
       index: idx,
-      day,
+      day: idx + 1,
       tier: tierCfg.tier,
       family: families[0] ?? 'classicTight',
       families,
-      gridSize: rngNext() < 0.5 ? 6 : 7,
-      targetOptimum: rngNext() < 0.55 ? 4 : 5,
+      gridSize,
+      targetOptimum,
     });
   }
   return plans;
