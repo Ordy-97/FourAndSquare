@@ -1,6 +1,7 @@
 import webpush from 'npm:web-push@3.6.7';
 import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { CORS_HEADERS, handleTestPush, jsonRes, sendOne, type RequestPayload } from './handlers.ts';
+import { dispatchDailyChallengeAlerts } from './dailyChallengeAlert.ts';
 import { dispatchSundayLeagueAlerts } from './leagueAlert.ts';
 import { pickContextualMessage } from './messages.ts';
 import { computeDaysInactive, isSubscriptionEligible } from './schedule.ts';
@@ -57,6 +58,30 @@ async function dispatchScheduledSub(
   return res;
 }
 
+async function dispatchEligibleSubs(
+  eligible: readonly PushSubscriptionRow[],
+  now: Date,
+  supabase: SupabaseClient,
+  requestedScenario: PushScenario,
+) {
+  const prunedIds = new Set<string>();
+  let sent = 0;
+  let failed = 0;
+  let pruned = 0;
+  for (const sub of eligible) {
+    const res = await dispatchScheduledSub(sub, now, supabase, requestedScenario);
+    if (res.ok) sent += 1;
+    else {
+      failed += 1;
+      if (res.pruned) {
+        pruned += 1;
+        prunedIds.add(sub.id);
+      }
+    }
+  }
+  return { sent, failed, pruned, prunedIds };
+}
+
 async function handleScheduledPush(
   supabase: SupabaseClient,
   requestedScenario: PushScenario = 'auto',
@@ -69,26 +94,22 @@ async function handleScheduledPush(
   const now = new Date();
   const rows = data as PushSubscriptionRow[];
   const eligible = rows.filter((sub) => isSubscriptionEligible(sub, now));
-  let sent = 0;
-  let failed = 0;
-  let pruned = 0;
-  for (const sub of eligible) {
-    const res = await dispatchScheduledSub(sub, now, supabase, requestedScenario);
-    if (res.ok) sent += 1;
-    else {
-      failed += 1;
-      if (res.pruned) pruned += 1;
-    }
-  }
-  const leagueSent = await dispatchSundayLeagueAlerts(supabase, rows, now);
+  const stats = await dispatchEligibleSubs(eligible, now, supabase, requestedScenario);
+  const activeRows = rows.filter((sub) => !stats.prunedIds.has(sub.id));
+  const dailyStats = await dispatchDailyChallengeAlerts(supabase, activeRows, now);
+  const leagueSent = await dispatchSundayLeagueAlerts(supabase, activeRows, now);
   return jsonRes({
     mode: 'scheduled',
     checked: rows.length,
     eligible: eligible.length,
-    sent,
+    sent: stats.sent,
+    dailyChallengeEligible: dailyStats.eligible,
+    dailyChallengeSent: dailyStats.sent,
+    dailyChallengeFailed: dailyStats.failed,
+    dailyChallengePruned: dailyStats.pruned,
     leagueSent,
-    failed,
-    pruned,
+    failed: stats.failed,
+    pruned: stats.pruned,
   });
 }
 
